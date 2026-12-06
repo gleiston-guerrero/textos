@@ -1,0 +1,1395 @@
+\documentclass[12pt,twoside,openright]{book}
+
+%---------------------------------------------------------
+% Idioma español, con soporte de caracteres modernos
+%---------------------------------------------------------
+\usepackage[spanish, es-noquoting, es-noshorthands, es-tabla, es-noindentfirst]{babel}
+
+\usepackage{booktabs}
+\usepackage{emoji}
+
+\usepackage{eurosym}
+\usepackage{listings}
+
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{microtype}      % Mejora espaciado y legibilidad
+\microtypesetup{protrusion=true, expansion=true}
+\usepackage{multirow}
+%---------------------------------------------------------
+% Matemáticas y símbolos
+%---------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{comment}
+\usepackage{csquotes}
+%---------------------------------------------------------
+% Paquetes gráficos y figuras
+%---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs-imgs/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% Rótulos: cuerpo menor que el texto (10 pt frente a 12 pt), interlineado sencillo, etiqueta en negrita sans azul;
+% separación explícita entre rótulo y objeto (tablas: rótulo arriba; figuras: rótulo abajo)
+\DeclareCaptionFont{azulrotulo}{\color{libroAzul}}
+\captionsetup{
+	font={footnotesize,singlespacing},
+	labelfont={bf,sf,azulrotulo},
+	labelsep=period,
+	justification=justified,
+	singlelinecheck=true,
+	margin=0.5cm
+}
+\captionsetup[table]{position=top,skip=7.5pt}
+\captionsetup[figure]{position=bottom,skip=9pt}
+\captionsetup[lstlisting]{position=bottom,skip=6pt}
+
+\usepackage{tabularx}
+% TikZ y librerías necesarias para tus figuras
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes, backgrounds}
+
+%---------------------------------------------------------
+% Encabezados y pies de página
+%---------------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+% Partes y capítulos inician en página impar; la página en blanco previa queda sin encabezado ni número
+\makeatletter
+\renewcommand{\cleardoublepage}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% Ajuste recomendado por fancyhdr
+\setlength{\headheight}{15.21004pt}
+\addtolength{\topmargin}{-0.21004pt}
+
+%---------------------------------------------------------
+% Hipervínculos y navegación en PDF
+%---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+% Tolerancia adicional para evitar líneas que sobresalgan del margen
+\setlength{\emergencystretch}{3em}
+
+%---------------------------------------------------------
+% Listas mejoradas
+%---------------------------------------------------------
+\usepackage{enumitem}
+
+%---------------------------------------------------------
+% Bibliografía BibLaTeX con estilo IEEE
+%---------------------------------------------------------
+\usepackage[
+backend=biber,
+bibstyle=ieee,
+citestyle=numeric-comp,
+sortcites=true,
+sorting=none
+]{biblatex}
+
+
+
+\addbibresource{refs.bib}
+% Citas compactas: [1,2], [1--4], [1,2,5--10]
+\renewcommand*{\multicitedelim}{\addcomma}
+
+%---------------------------------------------------------
+% Espaciado y formato del documento
+%---------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+% Espacio vertical reducido e igual (arriba y abajo, normal y corto) alrededor de las expresiones destacadas con \[ \]
+\appto\normalsize{\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}}
+% Separación entre párrafos: ligeramente mayor que el interlineado (sin sangría adicional)
+\setlength{\parskip}{0.45em plus 0.15em minus 0.05em}
+% Separación uniforme (12 pt) entre el texto y cualquier figura, tabla o listado
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\setlength{\LTpre}{12pt}
+\setlength{\LTpost}{6pt}
+
+%---------------------------------------------------------
+% Ajuste de tablas (tamaño y espaciado académico)
+%---------------------------------------------------------
+\usepackage{etoolbox}
+
+% Tablas: cuerpo de 10 pt (texto de 12 pt), igual que los rótulos, con interlineado sencillo
+\AtBeginEnvironment{tabular}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{table}{\footnotesize\setstretch{1}\setlength{\parskip}{0pt}}
+% Tablas largas y tablas de ancho fijo con el mismo cuerpo e interlineado que las demás tablas
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{figure}{\setlength{\parskip}{0pt}}
+% Tras un rótulo o el borde de una tabla, la separación con el elemento siguiente es cerca de 1,5 veces la separación entre párrafos:
+% en las figuras y tablas fijas [H] se descuenta del \intextsep inferior el \parskip que añade el párrafo siguiente;
+% en las flotantes arriba o abajo de la página rige \textfloatsep
+% Encabezado de las páginas siguientes de una tabla larga: sin número, con un rótulo reducido
+\newcommand{\continuaciontabla}[1]{\caption*{\textit{Viene de la página anterior.} #1}}
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep
+	\if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+	\box\@currbox\vskip\dimexpr\intextsep-7pt\relax}
+\makeatother
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	left=3cm,
+	right=2.5cm,
+	top=3cm,
+	bottom=3cm
+}
+% El pie se baja 0.25 cm respecto del valor por defecto para separar el número de página del texto
+\addtolength{\footskip}{0.25cm}
+% El encabezado (texto y línea) ocupa exactamente el ancho entre los márgenes izquierdo y derecho
+\setlength{\headwidth}{\textwidth}
+\fancyheadoffset{0pt}
+% Las páginas que solo contienen figuras o tablas se llenan desde arriba (sin centrado vertical)
+\makeatletter
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{fontspec}
+
+%========================================================
+% Listados UPSAM 2.0 con colores (lstlisting)
+%========================================================
+% Requiere en el preámbulo:
+\usepackage[table]{xcolor}
+% \usepackage{listings}
+%
+% (Opcional pero recomendable para acentos en comentarios/strings)
+% \usepackage[T1]{fontenc}
+% \usepackage[utf8]{inputenc} % si NO compila con LuaLaTeX/XeLaTeX
+%========================================================
+
+%========================================================
+% LISTADOS DE CÓDIGO CON ESTILO EDITORIAL Y COLORES
+%========================================================
+\usepackage{listings}
+\usepackage[table]{xcolor}
+
+%--------------------------------------------------------
+% Paleta de colores general
+%--------------------------------------------------------
+\definecolor{codebg}{RGB}{250,250,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codekeyword}{RGB}{0,76,153}
+\definecolor{codetype}{RGB}{128,0,128}
+\definecolor{codecomment}{RGB}{100,100,100}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codechar}{RGB}{180,60,20}
+\definecolor{codenumberliteral}{RGB}{156,101,0}
+\definecolor{codeidentifier}{RGB}{0,70,0}
+\definecolor{codeoperator}{RGB}{0,0,0}
+\definecolor{codeannotation}{RGB}{43,145,175}
+\definecolor{codepreproc}{RGB}{128,64,0}
+
+% Paleta específica UPSAM ya compatible con tu texto
+\definecolor{upsamKeyword}{RGB}{0,76,153}
+\definecolor{upsamType}{RGB}{128,0,128}
+\definecolor{upsamId}{RGB}{0,70,0}
+\definecolor{upsamInt}{RGB}{153,76,0}
+\definecolor{upsamReal}{RGB}{153,0,76}
+\definecolor{upsamString}{RGB}{163,21,21}
+\definecolor{upsamComment}{RGB}{120,120,120}
+\definecolor{upsamOp}{RGB}{0,0,0}
+\definecolor{upsamBg}{RGB}{250,250,250}
+\definecolor{upsamFrame}{RGB}{220,220,220}
+
+% Colores para tablas ya existentes
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisencabezado}{RGB}{220,230,242}
+% Encabezados de tabla: recuadro negro (arriba, abajo y a los lados) alrededor del fondo
+% del encabezado, sin franjas blancas, y primera fila de datos sombreada.
+% Los filetes se dibujan solo sobre las columnas de la tabla; las alturas
+% coinciden con las de \toprule, \cmidrule y \midrule de booktabs.
+\makeatletter
+\newdimen\cabw \cabw=0pt
+% Margen superior e inferior de cada fila del encabezado de las tablas (pedido del autor: unos 6 pt).
+\newdimen\cabmargen \cabmargen=6pt
+\newif\ifcabfila
+\protected\def\cabizq{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\protected\def\cabder{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\def\cabL{\vrule\@width\cabw}
+\def\@cabregla#1#2{\multispan{#1}{\CT@arc@\leaders\hrule\@height#2\hfill}\cr}
+\def\@cabfranja#1#2{\multispan{#1}\cabL{\color{grisencabezado}\leaders\hrule\@height#2\hfill}\cabL\cr}
+\def\@cabgris#1#2{\multispan{#1}\hskip\cabw{\color{grisclaro}\leaders\hrule\@height#2\hfill}\hskip\cabw\cr}
+\def\cabsegm#1#2#3{\multispan{#1}#2{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}{\CT@arc@\leaders\hrule\@height\cmidrulewidth\hfill}{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}#3}
+\def\cabsegb#1#2#3{\multispan{#1}#2{\color{grisencabezado}\leaders\hrule\@height\cmidrulewidth\hfill}#3}
+\newcommand{\iniciocab}[1]{\noalign{\vskip\abovetopsep}\@cabregla{#1}{\heavyrulewidth}\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\cabcmid}[2]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}#2\cr\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\fincab}[1]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}\@cabregla{#1}{\heavyrulewidth}%
+  \@cabgris{#1}{\ifdim\belowrulesep>\dimexpr\heavyrulewidth-\lightrulewidth\relax\dimexpr\belowrulesep-\heavyrulewidth+\lightrulewidth\relax\else\z@\fi}%
+  \noalign{\global\rownum=\ifx\@currenvir\@cabLT\z@\else\@ne\fi}\showrowcolors}
+\def\@cabLT{longtable}
+\newcommand{\iniciodatos}{\noalign{\global\rownum=\@ne}\showrowcolors}
+% Fondo de celda solapado 0.3pt con la celda vecina: evita la franja blanca vertical que algunos visores muestran entre celdas coloreadas (el ancho de la tabla no cambia).
+\def\CT@@do@color{\global\let\CT@do@color\relax\advance\@tempdimc.3\p@\@tempdima\wd\z@\advance\@tempdima\@tempdimb\advance\@tempdima\@tempdimc\kern-\@tempdimb\leaders\vrule\hskip\@tempdima\@plus1fill\kern-\@tempdimc\hskip-\wd\z@\@plus-1fill}
+\makeatother
+
+%--------------------------------------------------------
+% Estilo base común para todos los lenguajes
+%--------------------------------------------------------
+\lstdefinestyle{basecode}{
+	aboveskip=14pt,
+	backgroundcolor=\color{codebg},
+	basicstyle=\ttfamily\small,
+	belowskip=3.5pt,
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	columns=fullflexible,
+	commentstyle=\color{codecomment}\itshape,
+	extendedchars=true,
+	frame=single,
+	frameround=ffff,
+	framesep=6pt,
+	framexleftmargin=0.45cm,
+	identifierstyle=\color{codeidentifier},
+	inputencoding=utf8,
+	keepspaces=true,
+	keywordstyle=\color{codekeyword}\bfseries,
+	numbers=left,
+	numberstyle=\scriptsize\color{codenumbers},
+	numbersep=8pt,
+	rulecolor=\color{codeframe},
+	showstringspaces=false,
+	showspaces=false,
+	showtabs=false,
+	stepnumber=1,
+	stringstyle=\color{codestring},
+	tabsize=4,
+	upquote=true,
+	xleftmargin=0.6cm,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+	{<-}{{$\leftarrow$}}2
+}
+
+%--------------------------------------------------------
+% UPSAM
+%--------------------------------------------------------
+\lstdefinelanguage{UPSAM}{
+	alsoletter={.},
+	commentstyle=\color{upsamComment}\itshape,
+	keywordstyle=[2]\color{upsamType}\bfseries,
+	keywordstyle=[3]\color{upsamOp}\bfseries,
+	morecomment=[s]{\{}{\}},
+	morekeywords=[1]{
+		Algoritmo,Programa,Var,Inicio,Fin,InicioAlgoritmo,FinAlgoritmo,
+		Si,si,Entonces,entonces,sino,Sino,SiNo,FinSi,Fin_Si,
+		Mientras,Haga,FinMientras,Fin_Mientras,
+		Para,Hasta,Con,Paso,FinPara,Fin_Para,
+		Repetir,HastaQue,Hasta_Que,
+		Funcion,Function,Retornar,Devolver,retornar,devolver,
+		FinFuncion,Fin_Funcion,FinFunction,Fin_Function
+	},
+	morekeywords=[2]{
+		entero,ENTERO,real,REAL,cadena,CADENA,
+		logico,LOGICO,LÓGICO,verdadero,VERDADERO,falso,FALSO
+	},
+	morekeywords=[3]{MOD,DIV,AND,OR,NOT},
+	morestring=[b]",
+	sensitive=true,
+	stringstyle=\color{upsamString},
+		keywordstyle=[1]\color{upsamKeyword}\bfseries,
+	literate=
+	{0.0}{{\textcolor{upsamReal}{0.0}}}3
+	{0.1}{{\textcolor{upsamReal}{0.1}}}3
+	{0.2}{{\textcolor{upsamReal}{0.2}}}3
+	{0.3}{{\textcolor{upsamReal}{0.3}}}3
+	{0.4}{{\textcolor{upsamReal}{0.4}}}3
+	{0.5}{{\textcolor{upsamReal}{0.5}}}3
+	{0.6}{{\textcolor{upsamReal}{0.6}}}3
+	{0.7}{{\textcolor{upsamReal}{0.7}}}3
+	{0.8}{{\textcolor{upsamReal}{0.8}}}3
+	{0.9}{{\textcolor{upsamReal}{0.9}}}3
+	{<-}{{\textcolor{upsamOp}{$\leftarrow$}}}2
+	{<=}{{\textcolor{upsamOp}{$\leq$}}}2
+	{>=}{{\textcolor{upsamOp}{$\geq$}}}2
+	{<>}{{\textcolor{upsamOp}{$\neq$}}}2
+	{:=}{{\textcolor{upsamOp}{:=}}}2
+	{||}{{\textcolor{upsamOp}{\textbar\textbar}}}2
+	{|}{{\textcolor{upsamOp}{\textbar}}}1
+	{&}{{\textcolor{upsamOp}{\&}}}1
+	{^}{{\textcolor{upsamOp}{\textasciicircum}}}1
+	{<<}{{\textcolor{upsamOp}{\textless\textless}}}2
+	{>>}{{\textcolor{upsamOp}{\textgreater\textgreater}}}2
+}
+
+\lstdefinestyle{upsam}{
+	backgroundcolor=\color{upsamBg},
+	identifierstyle=\color{upsamId},
+	language=UPSAM,
+	numbers=left,
+	rulecolor=\color{upsamFrame},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Java
+%--------------------------------------------------------
+\lstdefinestyle{javaStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords=[2]{String,Integer,Double,Boolean,Character,Long,Short,Float,Byte,Void},
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	style=basecode,
+	literate=
+	{0}{{\textcolor{codenumberliteral}{0}}}1
+	{1}{{\textcolor{codenumberliteral}{1}}}1
+	{2}{{\textcolor{codenumberliteral}{2}}}1
+	{3}{{\textcolor{codenumberliteral}{3}}}1
+	{4}{{\textcolor{codenumberliteral}{4}}}1
+	{5}{{\textcolor{codenumberliteral}{5}}}1
+	{6}{{\textcolor{codenumberliteral}{6}}}1
+	{7}{{\textcolor{codenumberliteral}{7}}}1
+	{8}{{\textcolor{codenumberliteral}{8}}}1
+	{9}{{\textcolor{codenumberliteral}{9}}}1
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+}
+
+%--------------------------------------------------------
+% C
+%--------------------------------------------------------
+\lstdefinestyle{cStyle}{
+	commentstyle=[2]\color{codepreproc}\bfseries,
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C,
+	morekeywords=[2]{size_t,int,char,float,double,void,long,short,unsigned,signed,struct,enum,union},
+	morecomment=[l]{\#},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% C++
+%--------------------------------------------------------
+\lstdefinestyle{cppStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C++,
+	morekeywords=[2]{string,vector,map,set,list,queue,stack,pair,auto,bool},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% Python
+%--------------------------------------------------------
+\lstdefinestyle{pythonStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Python,
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	morekeywords=[2]{self,True,False,None,int,float,str,list,dict,set,tuple},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% JavaScript
+%--------------------------------------------------------
+\lstdefinestyle{jsStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords={
+		break,case,catch,class,const,continue,debugger,default,delete,do,else,
+		export,extends,finally,for,function,if,import,in,instanceof,let,new,
+		of,return,super,switch,this,throw,try,typeof,var,void,while,with,yield
+	},
+	morekeywords=[2]{true,false,null,undefined,Number,String,Boolean,Array,Object,Promise,Map,Set},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% SQL
+%--------------------------------------------------------
+\lstdefinestyle{sqlStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=SQL,
+	morekeywords=[2]{INT,VARCHAR,CHAR,DATE,DATETIME,DECIMAL,FLOAT,DOUBLE,BOOLEAN,TEXT,INTEGER,PRIMARY,KEY,NOT,NULL,VARCHAR,AND,CREATE,NUMERIC,INSERT INTO,},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Pascal
+%--------------------------------------------------------
+\lstdefinestyle{pascalStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Pascal,
+	morekeywords=[2]{integer,real,string,boolean,char,array,record,set,file},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Go
+%--------------------------------------------------------
+\lstdefinelanguage{Go}{
+	morekeywords={
+		break,default,func,interface,select,case,defer,go,map,struct,chan,
+		else,goto,package,switch,const,fallthrough,if,range,type,continue,
+		for,import,return,var
+	},
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]`,
+	sensitive=true
+}
+
+\lstdefinestyle{goStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Go,
+	morekeywords=[2]{int,int8,int16,int32,int64,uint,float32,float64,string,bool,byte,rune,error},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Haskell
+%--------------------------------------------------------
+\lstdefinelanguage{HaskellCustom}{
+	morecomment=[l]{--},
+	morecomment=[n]{\{-}{-\}},
+	morekeywords={
+		case,of,class,data,default,deriving,do,else,if,import,in,infix,infixl,
+		infixr,instance,let,module,newtype,then,type,where
+	},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{haskellStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=HaskellCustom,
+	morekeywords=[2]{Int,Integer,Float,Double,Bool,String,Char,Maybe,Either,IO},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Prolog
+%--------------------------------------------------------
+\lstdefinelanguage{PrologCustom}{
+	morekeywords={is,not,fail,true,false},
+	morecomment=[l]{\%},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{prologStyle}{
+	language=PrologCustom,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Ensamblador x86 básico
+%--------------------------------------------------------
+\lstdefinelanguage{ASMx86}{
+	morecomment=[l]{;},
+	morekeywords={
+		mov,add,sub,mul,div,inc,dec,cmp,jmp,je,jne,jg,jl,jge,jle,
+		push,pop,call,ret,int,xor,and,or,not,section,global
+	},
+	morestring=[b]",
+	sensitive=false
+}
+
+\lstdefinestyle{asmStyle}{
+	language=ASMx86,
+	morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,esp,ebp,ax,bx,cx,dx,al,ah,bl,bh},
+	keywordstyle=[2]\color{codetype}\bfseries,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Alias de estilos para mantener compatibilidad
+%--------------------------------------------------------
+\lstdefinestyle{bashStyle}{
+	style=basecode,
+	language=bash,
+	morekeywords={git,cd},
+	morecomment=[l]{\#},
+}
+
+%\lstdefinestyle{Java}{style=javaStyle}
+%\lstdefinestyle{C}{style=cStyle}
+
+%--------------------------------------------------------
+% Estilo por defecto global
+%--------------------------------------------------------
+% Interlineado del código algo menor que el del texto (≈15 pt frente a ≈18 pt)
+\AtBeginEnvironment{lstlisting}{\par\setstretch{1.1}}
+\lstset{
+	style=basecode,
+	breaklines=true,
+	breakautoindent=true,
+	postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+	columns=fullflexible
+}
+% Evita que el borde superior del marco de un listado quede solo al pie de una página (activo en los capítulos 2 y 3)
+\makeatletter
+\newif\ifmarcounido
+\lst@AddToHook{Init}{\ifmarcounido\ifvmode\nobreak\fi\fi}
+\makeatother
+% Rótulo de \paragraph inmediatamente después de un listado: no añade más espacio que el que separa
+% el rótulo del listado de un párrafo normal
+\makeatletter
+\newif\if@traslistado
+\AfterEndEnvironment{lstlisting}{\global\@traslistadotrue}
+\AddToHook{para/begin}{\global\@traslistadofalse}
+\renewcommand\paragraph{\if@traslistado\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+	{\@startsection{paragraph}{4}{\z@}{1sp}{-1em}{\normalfont\normalsize\bfseries}}%
+	{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}}
+\makeatother
+
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+
+% Fuente monoespaciada con caracteres de dibujo de cajas (═ ─ │ └) usados en los listados
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+% Fuente auxiliar para símbolos Unicode amplios
+\newfontfamily\unicodesymbols{FreeSerif}
+
+% Fuente para emoji (ajusta según tu sistema)
+\newfontfamily\emojiFont{Segoe UI Emoji}[
+UprightFont = {*},
+BoldFont = {*},
+ItalicFont = {*},
+BoldItalicFont = {*}
+]
+
+% Fuente para emojis
+\setemojifont{Segoe UI Emoji} % Windows
+% \setemojifont{Noto Color Emoji} % Linux
+% \setemojifont{Apple Color Emoji} % Mac
+
+\newtcolorbox{importantbox}{
+	colback=gray!5,
+	colframe=gray!70,
+	boxrule=0.8pt,
+	arc=4pt,
+	left=8pt,
+	right=8pt,
+	top=6pt,
+	bottom=6pt,
+	enhanced,
+	breakable
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\unisym}[1]{{\unicodesymbols #1}}
+\newcommand{\emojisym}[1]{{\emojiFont #1}}
+\newcommand{\AcadBubble}[2]{%
+	\begin{center}
+		\begin{tikzpicture}
+			
+			% Caja principal (texto)
+			\node[
+			draw=libroAzul!45,
+			fill=libroCeleste!35,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=10pt,
+			inner ysep=10pt,
+			text width=0.90\linewidth,
+			align=justify
+			] (B) {\ignorespaces #2\unskip};
+			
+			% Pestaña de título (FUERA de la caja, arriba)
+			\node[
+			draw=libroAzul,
+			fill=libroAzul,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=12pt,
+			inner ysep=6pt,
+			anchor=south west
+			] (T) at ([xshift=10pt,yshift=2pt]B.north west)
+			{\fuenteTitulos\bfseries\color{white}#1};
+			
+			% Ícono (círculo) a la izquierda de la pestaña, sin tapar texto
+			\node[
+			circle,
+			draw=libroAcento,
+			fill=libroAcento,
+			line width=0.8pt,
+			minimum size=7mm
+			] at ([xshift=-6mm]T.west)
+			{\scriptsize\bfseries\color{white}i};
+			
+		\end{tikzpicture}
+	\end{center}%
+}
+
+%=========================================================
+% DISEÑO EDITORIAL: paleta, títulos, encabezados, partes, capítulos y carátula
+%=========================================================
+\definecolor{libroAzul}{RGB}{0,51,102}
+\definecolor{libroAzulMedio}{RGB}{0,76,153}
+\definecolor{libroAcento}{RGB}{242,140,40}
+\definecolor{libroCeleste}{RGB}{214,228,244}
+\definecolor{libroGris}{RGB}{105,105,105}
+% Estilos de los diagramas UML del caso de mantenimiento (capítulo 1)
+\tikzset{
+	umlact/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=5pt, align=center, font=\footnotesize\singuiones, text width=#1, minimum height=0.8cm, inner sep=3pt},
+	umlact/.default=2.7cm,
+	umldec/.style={diamond, aspect=1.7, draw=libroAcento, line width=0.7pt, fill=libroAcento!12, align=center, font=\footnotesize, inner sep=0.5pt},
+	umlini/.style={circle, fill=libroAzul, minimum size=0.32cm, inner sep=0pt},
+	umlfin/.style={circle, draw=libroAzul, line width=0.7pt, fill=white, minimum size=0.42cm, inner sep=0pt, path picture={\fill[libroAzul] (path picture bounding box.center) circle (0.11cm);}},
+	umlflujo/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=libroAzul},
+	umlguarda/.style={font=\scriptsize\itshape\singuiones, text=libroGris, inner sep=1.5pt},
+	umlestado/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=8pt, minimum width=2.4cm, minimum height=0.9cm, font=\footnotesize\bfseries, text=libroAzul},
+	umlclase/.style={rectangle split, rectangle split parts=3, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,white,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlenum/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzulMedio,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlmodulo/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,libroCeleste!35}, font=\scriptsize\singuiones, align=left, inner sep=4pt, text width=#1},
+	umldep/.style={-{Stealth[open, length=2.4mm]}, dashed, line width=0.6pt, draw=libroGris}
+}
+% Caja con encabezado azul para las figuras explicativas: x, y superior, ancho, alto, encabezado, cuerpo
+\newcommand{\cajafig}[6]{%
+	\pgfmathsetmacro\anchocaja{#3-0.3}%
+	\fill[white, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\fill[libroAzul, rounded corners=3pt] (#1,#2) rectangle ++(#3,-0.42);
+	\fill[libroAzul] (#1,#2-0.25) rectangle ++(#3,-0.17);
+	\draw[libroAzul, line width=0.6pt, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\node[text=white, font=\scriptsize\bfseries\singuiones] at (#1+#3/2,#2-0.21) {#5};
+	\node[text width=\anchocaja cm, align=center, anchor=north, inner sep=0pt] at (#1+#3/2,#2-0.55) {#6};}
+\newfontfamily\fuenteTitulos{Latin Modern Sans}
+\newcommand{\motivobinario}{10100010 00011000 10000100 00110010\\00100001 11111100 00111110 01010110\\01111100 11001111 10110010 01001110\\01110111 11000000 00101100 11100111\\11011000 01001000 00100010 11110011\\11100011 10001001 01101010 00100110\\01110111 10000101 01011001 01011011\\10000001 01100000 01000101 01110011\\10001000 00100110 00010010 01101110\\10101011 10010010 01010100 11000111\\10110101 11011100 00011001 01110110\\10010100 10001010 11100000 10001101\\10110100 00101011 11001001 10000110\\00110101 00110111 10010100 11011000}
+
+\makeatletter
+% Títulos de sección: sans serif azul, número en color de acento
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\fuenteTitulos\color{libroAzulMedio}\raggedright}}
+\renewcommand\@seccntformat[1]{{\color{libroAcento}\csname the#1\endcsname}\hspace{0.7em}}
+
+% Pestaña lateral con el número de capítulo, en el borde exterior de la página
+\newcommand{\pestanacapitulo}{%
+	\if@mainmatter\ifnum\c@chapter>\z@
+	\begin{tikzpicture}[remember picture,overlay]
+		\pgfmathsetmacro{\posPestana}{mod(\c@chapter-1,10)}
+		\ifodd\c@page
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north east);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-1.0cm,0)$) rectangle ($(P)+(0.4cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(-0.5cm,-0.8cm)$) {\thechapter};
+		\else
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north west);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-0.4cm,0)$) rectangle ($(P)+(1.0cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(0.5cm,-0.8cm)$) {\thechapter};
+		\fi
+	\end{tikzpicture}%
+	\fi\fi}
+
+% Encabezado y pie: título en gris, línea de acento, número de página en el pie
+\fancyhf{}
+\fancyhead[RE]{\fuenteTitulos\small\color{libroGris}\nouppercase{\leftmark}\pestanacapitulo}
+\fancyhead[LO]{\fuenteTitulos\small\color{libroGris}\nouppercase{\rightmark}\pestanacapitulo}
+\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{libroAcento}\hrule\@height\headrulewidth\@width\headwidth}\vskip-\headrulewidth}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Apertura de capítulo: banda azul a sangre en la parte superior con número y título
+\newcommand{\singuiones}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\renewcommand{\@makechapterhead}[1]{%
+	\thispagestyle{plain}%
+	{\parindent\z@\noindent\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+		\fill[libroAcento] ([yshift=-8.4cm]current page.north west) rectangle ([yshift=-8.62cm]current page.north east);
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.08,font=\ttfamily\scriptsize] at ([xshift=-0.8cm,yshift=-8.0cm]current page.north east) {\motivobinario};
+		\node[anchor=north east,inner sep=0pt,text=libroAcento,font=\fontsize{120}{120}\selectfont\fuenteTitulos\bfseries] at ([xshift=-2.3cm,yshift=-2.0cm]current page.north east) {\thechapter};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (L) at ([xshift=3cm,yshift=-2.4cm]current page.north west) {\MakeUppercase{\@chapapp}};
+		\fill[libroAcento] ([yshift=-0.35cm]L.south west) rectangle ++(2.3cm,-0.1cm);
+		\node[anchor=north west,inner sep=0pt,text width=11.2cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{26}{32}\selectfont\singuiones] at ([yshift=-0.9cm]L.south west) {#1};
+	\end{tikzpicture}\par}%
+	\vspace*{5.6cm}\par}
+\renewcommand{\@makeschapterhead}[1]{%
+	{\parindent\z@\raggedright\normalfont
+	\noindent\begin{tikzpicture}
+		\node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left,font=\fuenteTitulos\bfseries\fontsize{26}{31}\selectfont\singuiones,text=libroAzul] (T) at (0,0) {#1};
+		\fill[libroAcento] ([yshift=-0.35cm]T.south west) rectangle ++(2.3cm,-0.09cm);
+		\draw[libroAzul!35,line width=0.6pt] ([xshift=2.5cm,yshift=-0.395cm]T.south west) -- ++(\textwidth-2.5cm,0);
+	\end{tikzpicture}\par
+	\vskip 24\p@}}
+
+% Página de parte: fondo azul a página completa, numeral grande, título y ruta de capítulos con su página
+\renewcommand\part{%
+	\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{empty}%
+	\null
+	\secdef\@part\@spart}
+\newcommand{\rutacapitulos}{%
+	\begingroup
+	\offinterlineskip\color{white}%
+	\etocsetnexttocdepth{chapter}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{}{}%
+	\etocsetstyle{chapter}{}{}{%
+		\noindent\begin{tikzpicture}
+			\useasboundingbox (-0.7,-0.9) rectangle (\textwidth-0.7cm,0.9);
+			\draw[libroAcento!80,line width=1.6pt] (0,0.9) -- (0,-0.9);
+			\node[circle,fill=libroAcento,draw=libroAzul,line width=2pt,text=white,minimum size=1.3cm,inner sep=0pt,font=\fuenteTitulos\bfseries\Large] at (0,0) {\etocnumber};
+			\node[anchor=west,inner sep=0pt,text width=\textwidth-4.6cm,align=left,text=white,font=\fuenteTitulos\large\singuiones] at (1.05,0) {\etocname};
+			\node[anchor=east,fill=white,rounded corners=7pt,text=libroAzul,minimum width=1.7cm,inner sep=4.5pt,font=\fuenteTitulos\bfseries\normalsize] at (\textwidth-0.7cm,0) {p.\,\etocpage};
+		\end{tikzpicture}\par}{}%
+	\localtableofcontents
+	\endgroup}
+\def\@part[#1]#2{%
+	\ifnum \c@secnumdepth >-2\relax
+		\refstepcounter{part}%
+		\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+	\else
+		\addcontentsline{toc}{part}{#1}%
+	\fi
+	\markboth{}{}%
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+		\fill[libroAcento] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+		\node[anchor=north east,inner sep=0pt,text=white,opacity=0.09,font=\fontsize{240}{240}\selectfont\fuenteTitulos\bfseries] at ([xshift=-1.2cm,yshift=-1.2cm]current page.north east) {\thepart};
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.06,font=\ttfamily\tiny] at ([xshift=-1.2cm,yshift=1.0cm]current page.south east) {\motivobinario};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\LARGE] (PL) at ([xshift=3cm,yshift=-4.2cm]current page.north west) {PARTE \thepart};
+		\fill[libroAcento] ([yshift=-0.5cm]PL.south west) rectangle ++(3cm,-0.15cm);
+		\node[anchor=north west,inner sep=0pt,text width=14.5cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{30}{36}\selectfont\singuiones] at ([yshift=-1.3cm]PL.south west) {#2};
+		\node[anchor=north west,inner sep=0pt,text=libroCeleste,font=\fuenteTitulos\bfseries\small] (CL) at ([xshift=3cm,yshift=-11.6cm]current page.north west) {CAPÍTULOS DE ESTA PARTE};
+		\draw[libroCeleste,opacity=0.5,line width=0.5pt] ([yshift=-0.25cm]CL.south west) -- ++(\textwidth,0);
+	\end{tikzpicture}%
+	\par\vspace*{8.6cm}%
+	\rutacapitulos
+	\@endpart}
+\makeatother
+
+\raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
+
+%---------------------------------------------------------
+% Inicio del documento
+%---------------------------------------------------------
+%---------------------------------------------------------
+% Nombres de listados, fuente de figuras y apertura de capítulos
+%---------------------------------------------------------
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% Fuente de una figura (se escribe debajo del caption)
+\newcommand{\fuente}[1]{%
+	\par\vspace{0.4ex}{\centering\footnotesize\textit{Fuente:} #1\par}}
+
+\usepackage{etoc}
+\usepackage{multicol}
+\definecolor{aperturaAzul}{RGB}{0,51,102}
+\definecolor{aperturaFondo}{RGB}{240,245,251}
+
+\newtcolorbox{cajaobjetivos}{
+	enhanced, breakable=false,
+	colback=aperturaFondo, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Objetivos del capítulo}
+}
+
+\newtcolorbox{cajaconceptos}{
+	enhanced, breakable=false,
+	colback=white, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Conceptos clave}
+}
+
+% Encabezado de capítulo más compacto para que la página de apertura quepa completa
+\makeatletter
+\makeatother
+
+% \aperturacapitulo{presentación}{objetivos como \item}{conceptos como \item}
+\newcommand{\aperturacapitulo}[3]{%
+	\begingroup
+	\singlespacing\small
+	\setlength{\parskip}{0pt}%
+	{\itshape #1\par}
+	\vfill
+	\begin{cajaobjetivos}
+		Al finalizar este capítulo, el lector será capaz de:
+		\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+			#2
+		\end{itemize}
+	\end{cajaobjetivos}
+	\vfill
+	{\large\bfseries\color{aperturaAzul}Contenido del capítulo\par}
+	\vspace{0.6ex}
+	{\color{aperturaAzul}\hrule height 0.6pt}
+	\vspace{0.8ex}
+	\begingroup
+	\etocsetnexttocdepth{section}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{\noindent\makebox[2.2em][l]{\etocnumber}\etocname\leaders\hbox to 0.8em{\hss.\hss}\hfill\etocpage\par\vspace{2pt}}{}%
+	\localtableofcontents
+	\endgroup
+	\vfill
+	\begin{cajaconceptos}
+		\begin{multicols}{3}
+			\begin{itemize}[leftmargin=1.2em, itemsep=0pt, topsep=0pt]
+				#3
+			\end{itemize}
+		\end{multicols}
+	\end{cajaconceptos}
+	\endgroup
+	\clearpage}
+
+% Páginas en orientación horizontal: márgenes reducidos para que las tablas extensas ocupen menos páginas
+\newcommand{\iniciohorizontal}{\newgeometry{a4paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm}\setlength{\headwidth}{\textwidth}\begin{landscape}\small}
+\newcommand{\finhorizontal}{\end{landscape}\restoregeometry\setlength{\headwidth}{\textwidth}}
+% Ancho de la etiqueta más larga de cada cuestionario (para que los números romanos no invadan el margen)
+\newlength{\anchoetiqueta}
+% Sangría: solo lleva sangría el párrafo que sigue a otro párrafo; no la llevan el primero tras un título
+% (opción es-noindentfirst de babel) ni el que sigue a un listado, figura, tabla o lista
+\usepackage{noindentafter}
+\NoIndentAfterEnv{lstlisting}
+\NoIndentAfterEnv{figure}
+\NoIndentAfterEnv{table}
+\NoIndentAfterEnv{longtable}
+\NoIndentAfterEnv{itemize}
+\NoIndentAfterEnv{enumerate}
+\NoIndentAfterEnv{description}
+\NoIndentAfterEnv{center}
+\NoIndentAfterEnv{verbatim}
+\NoIndentAfterEnv{tcolorbox}
+\makeatletter
+\newcommand{\sinsangriatras}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
+\makeatother
+\AfterEndEnvironment{table}{\sinsangriatras}
+\AfterEndEnvironment{figure}{\sinsangriatras}
+
+\begin{document}
+	
+	\frontmatter
+	
+	\title{Programación básica:\\
+		de los sistemas de información al código}
+	\author{Gleiston Guerrero Ulloa}
+	\date{}
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+			\fill[libroAzulMedio] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.35cm]current page.north east);
+			\node[anchor=north east,align=right,inner sep=0pt,text=white,opacity=0.12,font=\ttfamily\small] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {\motivobinario};
+			% Ventana de editor de código decorativa
+			\begin{scope}[shift={([xshift=-8.8cm,yshift=-27.3cm]current page.north east)}]
+				\fill[white,opacity=0.08,rounded corners=6pt] (0,0) rectangle (7.6cm,4.6cm);
+				\foreach \c [count=\k] in {libroAcento,libroCeleste,white} \fill[\c,opacity=0.6] (0.35cm+\k*0.4cm-0.4cm,4.2cm) circle (0.1cm);
+				\node[anchor=north west,inner sep=0pt,align=left,font=\ttfamily\footnotesize,text=libroCeleste] at (0.35cm,3.75cm) {%
+					{\color{libroAcento}public class} Lector \{\\
+					\hspace*{1.2em}{\color{libroAcento}public static void} main(String[] args) \{\\
+					\hspace*{2.4em}System.out.println({\color{white}"Hola, mundo"});\\
+					\hspace*{1.2em}\}\\
+					\}};
+			\end{scope}
+			\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (S) at ([xshift=2.5cm,yshift=-10.6cm]current page.north west) {FUNDAMENTOS DE PROGRAMACIÓN CON JAVA};
+			\node[anchor=north west,inner sep=0pt,text width=16cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{54}{60}\selectfont] (T) at ([yshift=-0.9cm]S.south west) {Programación\\básica};
+			\fill[libroAcento] ([yshift=-0.8cm]T.south west) rectangle ++(4cm,-0.22cm);
+			\node[anchor=north west,inner sep=0pt,text width=15cm,align=left,text=libroCeleste,font=\fuenteTitulos\fontsize{22}{28}\selectfont] at ([yshift=-1.6cm]T.south west) {De los sistemas de información al código};
+			\node[anchor=north west,inner sep=0pt,text=white,font=\fuenteTitulos\bfseries\LARGE] (A) at ([xshift=2.5cm,yshift=-22.3cm]current page.north west) {Gleiston Guerrero Ulloa};
+			\draw[libroAcento,line width=0.8pt] ([yshift=0.5cm]A.north west) -- ++(5cm,0);
+		\end{tikzpicture}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\chapter*{Prefacio}
+	% Propósito del libro, público objetivo,
+	% enfoque hacia los sistemas de información,
+	% qué logrará el lector al terminar el libro,
+	% recomendaciones de lectura y uso del material.
+	
+	\mainmatter
+\setcounter{chapter}{9}
+\setcounter{page}{625}
+		\chapter{Estructuras de selección \label{ch:chapter10}}
+		\aperturacapitulo
+			{Las estructuras de selección permiten que un programa elija entre distintos caminos según los datos. Este capítulo estudia la selección simple, doble y múltiple en Java y su uso en reglas de negocio habituales.}
+			{
+				\item Implementar decisiones con las sentencias if, if-else y switch de Java.
+				\item Construir condiciones simples y compuestas correctas y legibles.
+				\item Elegir la estructura de selección más adecuada para cada situación.
+				\item Evitar errores frecuentes en el anidamiento y en la agrupación de casos.
+			}
+			{
+				\item Selección simple
+				\item Selección doble
+				\item Selección múltiple
+				\item Sentencia if
+				\item Sentencia switch
+				\item Condición compuesta
+				\item Anidamiento
+				\item Regla de negocio
+			}
+		%---------------------------------------------------------
+			Las estructuras de selección permiten que un programa elija entre dos o más rutas de ejecución a partir del resultado de una evaluación lógica. Su función central consiste en introducir variabilidad controlada en el comportamiento del software. En lugar de ejecutar siempre el mismo conjunto de instrucciones, el programa analiza el estado de sus datos y, con base en ello, determina la acción apropiada. Este mecanismo es esencial en sistemas informacionales porque la mayor parte de sus operaciones depende de reglas, restricciones, excepciones o clasificaciones~\cite{Deitel2025Java,Sebesta2018Concepts,Leidig2021Competency}.
+			
+			Desde un punto de vista operativo, seleccionar implica comparar, discriminar y decidir. Dicho de otra forma, la estructura no solo pregunta si algo es verdadero o falso, sino que transforma esa respuesta en una consecuencia computacional observable. Cuando una aplicación verifica si un usuario posee permisos suficientes, si un monto supera un límite, si un estudiante cumple un requisito o si un sensor rebasa un umbral, está ejecutando una forma de selección. La calidad de esa selección incide directamente en la confiabilidad funcional del programa~\cite{Sommerville2015Software,McConnell2004Code}.
+			
+			En Java, las estructuras de selección más relevantes en la etapa inicial son \texttt{if}, \texttt{if-else}, las cadenas \texttt{if-else if-else} y \texttt{switch}. Aunque todas persiguen el mismo propósito general, no son intercambiables en todos los contextos. \texttt{if} ofrece máxima flexibilidad para evaluar expresiones booleanas arbitrarias; \texttt{switch}, en cambio, resulta más apropiada cuando se desea seleccionar entre alternativas discretas basadas en el valor de una sola expresión. Saber distinguir cuándo conviene cada una forma parte de la competencia programadora y no constituye un detalle secundario de estilo~\cite{Sebesta2018Concepts,Halterman2018Fundamentals,Deitel2025Java}.
+			
+			%---------------------------------------------------------
+			\section{Selección simple y doble}
+			%---------------------------------------------------------
+				La distinción entre ambas formas no es solo sintáctica. El principiante suele pensar en la selección como una pregunta simple, pero en la práctica profesional muchas decisiones requieren modelar también la consecuencia del caso negativo. La ausencia de una rama alternativa, cuando esta sí es necesaria, genera algoritmos incompletos, estados silenciosos o comportamientos ambiguos. Por ello, no conviene ver \texttt{if} y \texttt{if-else} como meras variantes sintácticas, sino como herramientas con intenciones algorítmicas distintas, como exponen \textcite{Robins2003Learning,Sentance2019PRIMM}.
+				
+				\subsection{Selección simple}
+					La selección simple representa la forma más elemental de control condicional. Su propósito consiste en ejecutar un bloque de instrucciones únicamente si una condición es verdadera. Si la condición es falsa, el programa no realiza ninguna acción asociada a ese bloque y continúa con las instrucciones siguientes. Esta forma resulta adecuada cuando el problema exige una reacción positiva ante cierta situación, pero no requiere una respuesta explícita en caso contrario. En validaciones preliminares, verificación de rangos y activación de mensajes informativos, esta estructura suele ser suficiente~\cite{Deitel2025Java,Sebesta2018Concepts}. El Listado de código~\ref{lst:cap10-1} presenta un ejemplo: la validación de la mayoría de edad.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Selección simple: validación de mayoría de edad (Java)},label={lst:cap10-1}]
+int edad = 20;
+
+if(edad >= 18){
+	System.out.println("El usuario es mayor de edad.");
+} \end{lstlisting}
+					
+					En este primer ejemplo, la intención del algoritmo es puntual: solo interesa reaccionar cuando la condición se cumple. No existe una consecuencia operativa definida para el caso contrario. Esta clase de diseño aparece, por ejemplo, cuando una plataforma agrega una observación a un registro, activa un aviso o habilita una opción sin necesidad de manejar todavía el escenario opuesto. El Listado de código~\ref{lst:cap10-2} presenta un ejemplo de selección doble: evaluación de estado académico.
+					
+				\subsection{Selección doble}
+					La selección doble amplía este patrón incorporando una alternativa formal para el caso en que la condición no se cumpla. En vez de limitarse a decidir si se ejecuta un bloque, el algoritmo define dos caminos mutuamente excluyentes: uno para la verdad y otro para la falsedad. Esta estructura es más expresiva en situaciones donde ambas ramas son significativas, como la determinación del estado de aprobación, la autorización o rechazo de una operación, o la clasificación inicial de un dato en dos categorías opuestas, según lo planteado por \textcite{Halterman2018Fundamentals,Deitel2025Java}.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Selección doble: evaluación de estado académico (Java)},label={lst:cap10-2}]
+int nota = 65;
+
+if(nota >= 70){
+	System.out.println("Aprobado");
+}else{
+	System.out.println("Reprobado");
+} \end{lstlisting}
+					
+					En el segundo caso, ambas ramas tienen valor funcional. El algoritmo no queda completo si solo se define el resultado favorable. Obsérvese que la estructura doble no solo decide: también documenta la política académica que se está implementando. Esa capacidad para volver explícita una regla de negocio es una de las razones por las que las estructuras de selección ocupan un lugar central en el diseño de aplicaciones informacionales~\cite{Leidig2021Competency,Sommerville2015Software}.
+					
+					Los bloques alternativos permiten asociar consecuencias distintas a los resultados opuestos de una evaluación. En vez de dejar implícito lo que sucede cuando una condición falla, la estructura expresa con claridad qué ruta debe seguirse en cada caso. Esta explicitud es pedagógicamente valiosa porque fuerza a pensar el algoritmo como un espacio de decisiones completas y no solo como una secuencia de respuestas parciales, según documentan \textcite{Deitel2025Java,Halterman2018Fundamentals}.
+					
+					En Java, estos bloques se delimitan mediante llaves, lo que facilita identificar con precisión el alcance de cada rama. Aunque en ejemplos pequeños podría parecer suficiente colocar una sola instrucción sin llaves, en material formativo y en software mantenible resulta preferible conservar siempre la delimitación explícita. Esta decisión reduce errores por edición posterior, evita ambigüedades de lectura y mejora la uniformidad del estilo, tal como describen \textcite{McConnell2004Code,Buse2010Readability}. El Listado de código~\ref{lst:cap10-6} presenta un ejemplo de bloques alternativos en una operación financiera simple.
+					
+					En lenguajes como Python, la idea algorítmica es la misma, aunque el bloque se determina por indentación; en Java y C++, la delimitación con llaves hace visible la frontera estructural del cuerpo condicional. Esta diferencia sintáctica puede parecer menor, pero pedagógicamente es relevante: Java fuerza a percibir con claridad el bloque como unidad de ejecución, lo que favorece una comprensión más explícita de la agrupación de instrucciones~\cite{Sebesta2018Concepts}.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Bloques alternativos en una operación financiera simple (Java)},label={lst:cap10-6}]
+double saldo = 100.0;
+double retiro = 120.0;
+
+if(retiro <= saldo){
+	saldo = saldo - retiro;
+	System.out.println("Retiro realizado.");
+}else{
+	System.out.println("Fondos insuficientes.");
+} \end{lstlisting}
+					
+					En este ejemplo, la rama verdadera no solo confirma una condición, sino que modifica el estado del sistema; la rama falsa, por su parte, preserva dicho estado e informa la razón de la no ejecución. Esta dualidad ilustra una idea importante en aplicaciones informacionales: las decisiones suelen afectar tanto los datos como la comunicación con el usuario. La selección no es simplemente una bifurcación lógica; es también una política de acción y de respuesta.
+					
+				\subsection{Selección encadenada con else if}
+					Cuando la lógica crece, los bloques alternativos pueden encadenarse mediante \texttt{else if}. Esta posibilidad conviene cuando se modelan varios escenarios mutuamente excluyentes ordenados por prioridad. Sin embargo, no debe utilizarse como sustituto automático de cualquier forma de selección múltiple. Si la lógica depende del valor discreto de una misma expresión, suele ser más expresiva una estructura \texttt{switch}; si depende de relaciones booleanas heterogéneas, el encadenamiento con \texttt{else if} puede ser la opción más adecuada~\cite{Sebesta2018Concepts,Halterman2018Fundamentals}.
+					
+					En una cadena \texttt{if-else if-else}, las condiciones se evalúan en el orden en que están escritas; se ejecuta el bloque de la primera que resulta verdadera y las restantes ya no se evalúan. El \texttt{else} final, si existe, atiende todos los casos que ninguna condición anterior cubrió~\cite{Deitel2025Java,Halterman2018Fundamentals}. El Listado de código~\ref{lst:cap10-elseif} clasifica un promedio en cuatro categorías mediante este esquema.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Selección encadenada para clasificar un promedio (Java)},label={lst:cap10-elseif}]
+double promedio = 8.4;
+
+if (promedio >= 9.0) {
+	System.out.println("Sobresaliente");
+} else if (promedio >= 7.0) {
+	System.out.println("Aprobado");
+} else if (promedio >= 5.0) {
+	System.out.println("Supletorio");
+} else {
+	System.out.println("Reprobado");
+} \end{lstlisting}
+					
+					Con un promedio de 8.4, la primera condición es falsa y la segunda verdadera, por lo que el programa muestra «Aprobado» sin evaluar las demás. El orden de las condiciones forma parte de la lógica: si la comparación \texttt{promedio >= 5.0} se escribiera en primer lugar, ese mismo promedio se clasificaría como «Supletorio», porque esa condición también es verdadera y la cadena se detendría en ella. Por eso, cuando los intervalos se definen con límites inferiores, las condiciones se ordenan del límite mayor al menor.
+					
+				%---------------------------------------------------------
+				\subsection{Anidamiento}
+				%---------------------------------------------------------
+					El anidamiento aparece cuando una estructura de decisión contiene en su interior otra estructura condicional. Su utilidad radica en que permite representar decisiones jerárquicas: primero se resuelve una evaluación general y, dentro de la rama correspondiente, se plantean nuevas evaluaciones más específicas. Este patrón se ajusta bien a situaciones donde la validez de una segunda pregunta depende del resultado de la primera~\cite{Deitel2025Java,Sebesta2018Concepts}.
+					
+					En el aprendizaje inicial, el anidamiento cumple una función importante porque obliga a seguir el flujo del programa con atención. El programador debe comprender que no todas las condiciones están activas al mismo tiempo; algunas solo se evalúan si una ruta previa las habilita. Esta comprensión dinámica del control es fundamental para evitar interpretaciones erróneas del algoritmo y para desarrollar habilidad de trazado mental o manual~\cite{Robins2003Learning,Lahtinen2005Study}. El Listado de código~\ref{lst:cap10-7} presenta un ejemplo de anidamiento de decisiones.
+
+					\begin{lstlisting}[style=javaStyle,caption={Anidamiento de decisiones (Java)},label={lst:cap10-7}]
+int edad = 22;
+boolean estudiante = true;
+
+if(edad < 30){
+	if(estudiante){
+		System.out.println("Accede al descuento estudiantil.");
+	}else{
+		System.out.println("No posee condición estudiantil.");
+	}
+}else{
+	System.out.println("No aplica para esta promoción.");
+} \end{lstlisting}
+					
+					El código anterior muestra una jerarquía lógica clara. La primera decisión determina si el solicitante entra al rango etario de análisis; solo dentro de esa rama tiene sentido preguntar por la condición estudiantil. Este orden no es accidental: responde a una economía lógica y funcional. Plantear ambas preguntas sin esa jerarquía haría menos comprensible el algoritmo y podría conducir a mensajes inconsistentes.
+					
+					No obstante, un uso excesivo de anidamientos deteriora la legibilidad. Cuando las ramas se profundizan demasiado, el lector pierde facilidad para identificar el contexto de cada instrucción. En tales casos, conviene reconsiderar el diseño: a veces es preferible separar la lógica en métodos auxiliares, usar indicadores booleanos intermedios o reestructurar las decisiones para que cada bloque mantenga una complejidad manejable. Esta preocupación por la legibilidad no es estética; se relaciona directamente con la calidad y la mantenibilidad del software~\cite{McConnell2004Code,Buse2010Readability}.
+					
+			%---------------------------------------------------------
+			\section{Condiciones de selección}
+			%---------------------------------------------------------
+				Toda estructura de selección depende de una condición, es decir, de una expresión cuyo resultado final debe ser \texttt{true} o \texttt{false}. En Java, este requisito no es opcional: la condición debe ser booleana de manera explícita. Esta exigencia fortalece la seguridad semántica del lenguaje, porque impide ambigüedades comunes en otros entornos donde valores numéricos o referencias pueden interpretarse indirectamente como verdad o falsedad. Desde la formación inicial, esta característica obliga a pensar con rigor qué se está evaluando y por qué~\cite{Sebesta2018Concepts,Deitel2025Java}.
+
+				Las condiciones simples se construyen a partir de una sola relación. Suelen apoyarse en operadores relacionales como \texttt{<}, \texttt{>}, \texttt{<=}, \texttt{>=}, \texttt{==} y \texttt{!=}. Aunque su forma es sencilla, su correcta interpretación es crucial. Una comparación mal planteada puede introducir errores funcionales difíciles de detectar si el resultado aparentemente luce razonable. Por esa razón, el aprendizaje de las condiciones no debe restringirse a la enumeración de operadores, sino extenderse a la lectura precisa de la lógica expresada~\cite{McConnell2004Code,Halterman2018Fundamentals}. El Listado de código~\ref{lst:cap10-3} presenta un ejemplo de condición simple.
+
+				\begin{lstlisting}[style=javaStyle,caption={Condición simple (Java)},label={lst:cap10-3}]
+int numero = 10;
+
+if(numero > 0){
+	System.out.println("El número es positivo");
+} \end{lstlisting}
+				Las condiciones compuestas aparecen cuando una sola comparación no basta para representar la regla del problema. En tales casos, se combinan varias proposiciones mediante operadores lógicos como \texttt{\&\&} (conjunción), \texttt{||} (disyunción) y \texttt{!} (negación). Estas composiciones permiten modelar restricciones simultáneas, alternativas válidas o exclusiones. En un SI, es habitual exigir que un usuario cumpla varias condiciones a la vez, o que satisfaga al menos una de varias posibles credenciales~\cite{Sebesta2018Concepts,Deitel2025Java}. El Listado de código~\ref{lst:cap10-4} presenta un ejemplo de condición compuesta, en el que ambas condiciones deben cumplirse para conceder el permiso.
+
+				\begin{lstlisting}[style=javaStyle,caption={Condición compuesta (Java)},label={lst:cap10-4}]
+int edad = 25;
+boolean licencia = true;
+
+if(edad >= 18 && licencia){
+	System.out.println("Puede conducir.");
+} \end{lstlisting}
+				
+				Una condición también puede consistir en una variable booleana consultada directamente, sin compararla de nuevo con \texttt{true} o \texttt{false}. Este patrón es especialmente importante porque enseña a distinguir entre preguntar por un hecho lógico ya calculado y recalcular innecesariamente una condición. Cuando el programa dispone de indicadores como \texttt{activo}, \texttt{autenticado}, \texttt{disponible} o \texttt{procesado}, la forma más clara y correcta suele ser evaluarlos directamente~\cite{McConnell2004Code,Buse2010Readability}. El Listado de código~\ref{lst:cap10-5} presenta un ejemplo de evaluación directa de una variable booleana.
+
+				\begin{lstlisting}[style=javaStyle,caption={Evaluación directa de una variable booleana (Java)},label={lst:cap10-5}]
+boolean sistemaActivo = true;
+
+if(sistemaActivo){
+	System.out.println("El sistema se encuentra operativo.");
+} \end{lstlisting}
+				
+				Desde una perspectiva aplicada, conviene que el programador advierta que la dificultad no reside en escribir la condición, sino en formular correctamente la regla que esa condición representa. Muchos errores del principiante no nacen de la sintaxis, sino de confundir la política del problema con una expresión booleana incorrecta o incompleta. De ahí que la práctica deliberada sobre condiciones deba integrar lectura, interpretación, reformulación y prueba con distintos datos de entrada~\cite{Robins2003Learning,Lahtinen2005Study,Sentance2019PRIMM}.
+				
+
+		%---------------------------------------------------------
+			\section{Selección múltiple}
+			%---------------------------------------------------------
+				Cuando la decisión del algoritmo depende del valor de una sola expresión que puede asumir varias alternativas discretas, la selección múltiple ofrece una forma más ordenada de expresar la lógica. En Java, esta necesidad se resuelve mediante \texttt{switch}, estructura que organiza cada alternativa en ramas etiquetadas con \texttt{case}. Su principal virtud no consiste solo en abreviar el código, sino en hacer visible que todas las opciones pertenecen a una misma dimensión de decisión~\cite{Halterman2018Fundamentals,Deitel2025Java}.
+				
+				Desde el punto de vista de la lectura, \texttt{switch} comunica con rapidez que el programa está seleccionando entre categorías predefinidas. Esta claridad supera, en muchos casos, a una cadena extensa de \texttt{if-else if}, particularmente cuando todas las comparaciones se realizan sobre el mismo valor. Halterman señala expresamente que, cuando es aplicable, \texttt{switch} suele resultar más legible que un equivalente multinivel con \texttt{if/else} y puede incluso permitir al compilador generar código más eficiente~\cite{Robins2003Learning}.
+				
+				En Java moderno, \texttt{switch} puede utilizarse con tipos enteros, \texttt{char}, \texttt{String} y enumeraciones. Esta amplitud de uso lo vuelve especialmente útil en menús, clasificación de códigos, interpretación de estados, traducción de abreviaturas y despacho de acciones. En aplicaciones informacionales, ello se traduce en decisiones como procesar el rol de un usuario, interpretar el estado de un trámite o clasificar el mes para calcular una regla asociada, de acuerdo con lo señalado por \textcite{Deitel2025Java,Leidig2021Competency}. El Listado de código~\ref{lst:cap10-8} presenta un ejemplo de selección múltiple básica.
+
+				\begin{lstlisting}[style=javaStyle,caption={Selección múltiple básica (Java)},label={lst:cap10-8}]
+int dia = 3;
+
+switch(dia){
+	case 1:
+		System.out.println("Lunes");
+	break;
+	case 2:
+		System.out.println("Martes");
+	break;
+	case 3:
+		System.out.println("Miércoles");
+	break;
+	default:
+		System.out.println("Día no válido");
+} \end{lstlisting}
+				Un elemento didáctico decisivo en esta estructura es comprender que todos los \texttt{case} pertenecen al mismo bloque de selección y que el flujo puede continuar hacia casos posteriores si no se interrumpe explícitamente. Esta particularidad hace de \texttt{switch} una estructura potente, pero también propensa a errores si no se la entiende con precisión.
+					
+				%---------------------------------------------------------
+				\subsection{Casos}
+				%---------------------------------------------------------
+					Cada \texttt{case} representa un valor específico que, al coincidir con la expresión evaluada, habilita la ejecución de un conjunto de instrucciones. En esencia, los casos son alternativas etiquetadas dentro de una misma estructura de decisión. Su orden puede favorecer la lectura humana, aunque la lógica de selección depende del valor y no de la posición textual. Aun así, organizar los casos de manera coherente mejora la mantenibilidad y la comprensión global del programa~\cite{Halterman2018Fundamentals,McConnell2004Code}.
+					
+					Una técnica particularmente útil consiste en agrupar varios \texttt{case} consecutivos que comparten la misma consecuencia. Este patrón evita repetir instrucciones idénticas y expresa con claridad que varios valores pertenecen a una misma categoría lógica. En problemas de clasificación discreta, esta agrupación no es una mera conveniencia sintáctica, sino una forma de modelar taxonomías dentro del algoritmo. El Listado de código~\ref{lst:cap10-9} presenta un ejemplo de agrupación de casos.
+
+					\begin{lstlisting}[style=javaStyle,caption={Agrupación de casos (Java)},label={lst:cap10-9}]
+int mes = 7;
+int dias;
+
+switch(mes){
+	case 1: case 3: case 5: case 7:
+	case 8: case 10: case 12:
+		dias = 31;
+	break;
+	case 4: case 6: case 9: case 11:
+		dias = 30;
+	break;
+	case 2:
+		dias = 28;
+	break;
+	default:
+		dias = -1;
+} \end{lstlisting}
+					En términos aplicados, este diseño es valioso porque hace visible la relación entre el dato de entrada y la categoría operativa que le corresponde. El algoritmo no “aprende” meses; refleja una regla del dominio. Por ello, el programador debe advertir que escribir un \texttt{switch} correcto exige comprender la estructura conceptual del problema y no solo recordar palabras reservadas.
+					
+					En Java, \texttt{switch} no está pensado para intervalos arbitrarios de valores numéricos, como “entre 0 y 10” o “mayor que 100”. Para esas situaciones, \texttt{if-else} sigue siendo la herramienta más apropiada. La fortaleza de \texttt{switch} reside en la selección por coincidencia de valores discretos. Confundir estos dominios de uso conduce a diseños forzados o poco naturales, según lo planteado por \textcite{Deitel2025Java,Sebesta2018Concepts}.
+					
+				%---------------------------------------------------------
+				\subsection{Expresiones switch con flechas}
+				%---------------------------------------------------------
+					A partir de Java~14, \texttt{switch} admite una segunda forma, con etiquetas \texttt{case} seguidas de una flecha (\texttt{->}) en lugar de dos puntos. En esta forma no existe la continuación hacia el caso siguiente, por lo que no se necesita \texttt{break}; un mismo \texttt{case} puede agrupar varios valores separados por comas; y la estructura completa puede usarse como expresión que produce un valor~\cite{Bierman2019JEP361}. El Listado de código~\ref{lst:cap10-switchFlecha} clasifica un día de la semana con esta forma.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Expresión switch con flechas (Java)},label={lst:cap10-switchFlecha}]
+int dia = 6;
+
+String tipo = switch (dia) {
+	case 1, 2, 3, 4, 5 -> "Día laborable";
+	case 6, 7 -> "Fin de semana";
+	default -> "Día no válido";
+};
+System.out.println(tipo); \end{lstlisting}
+					
+					Cuando \texttt{switch} se usa como expresión, el compilador exige que cubra todos los valores posibles de la expresión evaluada; para un \texttt{int}, eso obliga a incluir \texttt{default}~\cite{Bierman2019JEP361}. Esta exigencia convierte en error de compilación una omisión que, en la forma tradicional, solo se descubriría al ejecutar el programa con un valor no previsto, y anticipa el problema de cobertura que se analiza a continuación.
+					
+				%---------------------------------------------------------
+				\subsection{Cobertura}
+				%---------------------------------------------------------
+					La cobertura en una estructura de selección múltiple se refiere al grado en que el conjunto de casos definidos contempla todos los valores relevantes que pueden aparecer durante la ejecución. En programación formativa, este principio es crucial porque enseña a pensar en el algoritmo no solo desde los casos esperados, sino también desde los escenarios faltantes, atípicos o inválidos. Un \texttt{switch} aparentemente correcto puede ser funcionalmente incompleto si deja sin tratamiento valores que el sistema sí podría recibir, de acuerdo con lo señalado por \textcite{Sommerville2015Software,McConnell2004Code}.
+					
+					En este sentido, el bloque \texttt{default} desempeña una función de cierre lógico y de defensa operacional. Su presencia no sustituye el diseño cuidadoso de los casos válidos, pero sí ofrece una respuesta controlada cuando aparece una situación imprevista. En sistemas informacionales, esta rama puede utilizarse para informar un error, registrar una incidencia, asignar un valor centinela o evitar que el programa continúe en un estado incoherente.
+					
+					La cobertura también tiene una dimensión de prueba y verificación. Diseñar bien una estructura de selección implica comprobar qué sucede con entradas típicas, entradas límite y entradas incorrectas. Esta práctica conecta directamente con la calidad del software y con la necesidad de reducir fallos provocados por rutas no consideradas. El currículo contemporáneo de sistemas y programación insiste en la importancia de construir competencias que articulen lógica, prueba y mantenimiento, no solo escritura inicial de código~\cite{Buse2010Readability,Sentance2019PRIMM}.
+					
+					Trabajar cobertura desarrolla una actitud de anticipación. El programador deja de pensar únicamente en “qué debería pasar” y empieza a preguntarse también “qué podría pasar y cómo respondería el programa”. Esa transición es una señal clara de madurez algorítmica.
+					
+			%---------------------------------------------------------
+			\section{Errores frecuentes en las estructuras de selección}
+			%---------------------------------------------------------
+				Uno de los errores más comunes en \texttt{switch} consiste en omitir \texttt{break}. Cuando esto sucede, el flujo continúa hacia el siguiente \texttt{case}, fenómeno conocido como \emph{fall-through}. Aunque en algunos contextos esta continuidad puede aprovecharse deliberadamente, en la programación inicial suele ser fuente de resultados erróneos porque el programador espera que cada caso actúe como una rama independiente. Comprender este comportamiento es indispensable para leer correctamente la estructura~\cite{Halterman2018Fundamentals}.
+				
+				Otro error habitual consiste en usar \texttt{switch} cuando la decisión depende de expresiones relacionales o rangos. Forzar esta estructura en problemas que naturalmente requieren \texttt{if-else} genera código artificial, difícil de mantener y más propenso a equivocaciones. La buena programación no consiste en usar la estructura más vistosa, sino la que expresa con mayor fidelidad la lógica del problema~\cite{Sebesta2018Concepts,McConnell2004Code}.
+				
+				También son frecuentes los errores de comparación en estructuras \texttt{if}. En Java, los tipos primitivos se comparan con \texttt{==}, pero los objetos, como las cadenas, deben compararse semánticamente mediante \texttt{equals}. Ignorar esta diferencia produce fallos funcionales sutiles que el principiante no siempre detecta de inmediato. Dado que gran parte de las decisiones en sistemas informacionales involucra texto, estados codificados o identificadores, esta distinción merece tratamiento explícito en la formación inicial.
+				
+				Finalmente, las condiciones excesivamente largas y poco estructuradas reducen la comprensibilidad del algoritmo. Cuando una sola línea acumula muchas negaciones, conjunciones y disyunciones, el problema deja de ser sintáctico y pasa a ser cognitivo: el lector ya no puede verificar con facilidad qué regla se está implementando. La investigación en legibilidad del código advierte precisamente que la comprensión humana del programa constituye un componente central de su calidad~\cite{Buse2010Readability}. En tales casos, conviene introducir variables booleanas intermedias o dividir la decisión en pasos más transparentes.
+			
+			\section*{Cuestionario de autoevaluación}
+			
+				\settowidth{\anchoetiqueta}{\textbf{X.10.}}
+				\begin{enumerate}[labelwidth=\anchoetiqueta, labelsep=0.6em, leftmargin=\dimexpr\anchoetiqueta+0.6em\relax, align=left]
+					
+					\item[\textbf{X.1.}] Según el capítulo, las estructuras de selección permiten que un programa:
+					\begin{enumerate}
+						\item[a)] ejecute siempre la misma secuencia sin variaciones
+						\item[b)] altere su comportamiento según el resultado de una condición
+						\item[c)] elimine toda necesidad de variables
+						\item[d)] sustituya completamente a las estructuras de repetición
+					\end{enumerate}
+					
+					\item[\textbf{X.2.}] La finalidad central de una estructura condicional es:
+					\begin{enumerate}
+						\item[a)] almacenar información permanente
+						\item[b)] decidir entre rutas alternativas de ejecución
+						\item[c)] repetir indefinidamente una operación
+						\item[d)] declarar tipos de datos compuestos
+					\end{enumerate}
+					
+					\item[\textbf{X.3.}] En la selección simple y doble, una condición debe entenderse como:
+					\begin{enumerate}
+						\item[a)] una instrucción de salida en consola
+						\item[b)] una expresión que produce un valor verdadero o falso
+						\item[c)] una cadena de caracteres cualquiera
+						\item[d)] una asignación aritmética obligatoria
+					\end{enumerate}
+					
+					\item[\textbf{X.4.}] El capítulo destaca que muchos errores de principiantes no nacen de la sintaxis, sino de:
+					\begin{enumerate}
+						\item[a)] usar demasiados comentarios
+						\item[b)] confundir la política del problema con una expresión booleana incorrecta o incompleta
+						\item[c)] emplear variables numéricas
+						\item[d)] utilizar llaves en los bloques
+					\end{enumerate}
+					
+					\item[\textbf{X.5.}] Una condición compuesta se caracteriza por:
+					\begin{enumerate}
+						\item[a)] contener exclusivamente operadores aritméticos
+						\item[b)] combinar varias evaluaciones mediante operadores lógicos
+						\item[c)] aparecer solo en estructuras \texttt{switch}
+						\item[d)] no requerir comparación alguna
+					\end{enumerate}
+					
+					\item[\textbf{X.6.}] Los bloques alternativos permiten:
+					\begin{enumerate}
+						\item[a)] asociar consecuencias distintas a los resultados opuestos de una evaluación
+						\item[b)] ejecutar siempre ambas ramas de una decisión
+						\item[c)] evitar toda forma de validación
+						\item[d)] reemplazar completamente las condiciones booleanas
+					\end{enumerate}
+					
+					\item[\textbf{X.7.}] En Java, el uso explícito de llaves en bloques alternativos es recomendable porque:
+					\begin{enumerate}
+						\item[a)] aumenta el consumo de memoria
+						\item[b)] reduce ambigüedades de lectura y errores por edición posterior
+						\item[c)] elimina el uso de \texttt{else}
+						\item[d)] convierte automáticamente el código en selección múltiple
+					\end{enumerate}
+					
+					\item[\textbf{X.8.}] En una estructura \texttt{if-else}, la rama falsa puede:
+					\begin{enumerate}
+						\item[a)] confirmar una condición verdadera
+						\item[b)] preservar el estado del sistema e informar la razón de la no ejecución
+						\item[c)] ejecutar siempre el mismo cálculo que la rama verdadera
+						\item[d)] usarse solo para mensajes decorativos
+					\end{enumerate}
+					
+					\item[\textbf{X.9.}] El encadenamiento mediante \texttt{else if} conviene especialmente cuando:
+					\begin{enumerate}
+						\item[a)] existen varios escenarios mutuamente excluyentes ordenados por prioridad
+						\item[b)] se comparan rangos arbitrarios con \texttt{switch}
+						\item[c)] no hay condiciones booleanas
+						\item[d)] se desea repetir indefinidamente una decisión
+					\end{enumerate}
+					
+					\item[\textbf{X.10.}] El anidamiento aparece cuando:
+					\begin{enumerate}
+						\item[a)] una estructura de decisión contiene otra en su interior
+						\item[b)] dos variables comparten el mismo nombre
+						\item[c)] se omite la rama \texttt{else}
+						\item[d)] una condición se reemplaza por un bucle
+					\end{enumerate}
+					
+					\item[\textbf{X.11.}] La utilidad principal del anidamiento radica en que permite representar:
+					\begin{enumerate}
+						\item[a)] operaciones aritméticas sucesivas
+						\item[b)] decisiones jerárquicas
+						\item[c)] solo menús numéricos
+						\item[d)] estructuras lineales sin bifurcación
+					\end{enumerate}
+					
+					\item[\textbf{X.12.}] En el aprendizaje inicial, el anidamiento obliga al programador a comprender que:
+					\begin{enumerate}
+						\item[a)] todas las condiciones están activas simultáneamente
+						\item[b)] algunas condiciones solo se evalúan si una ruta previa las habilita
+						\item[c)] las ramas internas siempre se ejecutan primero
+						\item[d)] el flujo del programa no depende de decisiones previas
+					\end{enumerate}
+					
+					\item[\textbf{X.13.}] Un riesgo de usar anidamientos excesivos es:
+					\begin{enumerate}
+						\item[a)] la mejora automática del rendimiento
+						\item[b)] el deterioro de la legibilidad
+						\item[c)] la eliminación de errores lógicos
+						\item[d)] la conversión del código en estructura iterativa
+					\end{enumerate}
+					
+					\item[\textbf{X.14.}] La selección múltiple con \texttt{switch} resulta más adecuada cuando:
+					\begin{enumerate}
+						\item[a)] la decisión depende del valor de una sola expresión con alternativas discretas
+						\item[b)] la lógica depende de rangos arbitrarios como “mayor que” o “entre”
+						\item[c)] se necesita evaluar expresiones booleanas heterogéneas
+						\item[d)] se quiere evitar toda etiqueta explícita
+					\end{enumerate}
+					
+					\item[\textbf{X.15.}] Una ventaja didáctica de \texttt{switch} es que:
+					\begin{enumerate}
+						\item[a)] muestra que todas las alternativas pertenecen a una misma dimensión de decisión
+						\item[b)] reemplaza cualquier forma de validación
+						\item[c)] funciona mejor con intervalos abiertos y desigualdades
+						\item[d)] impide por completo errores de flujo
+					\end{enumerate}
+					
+					\item[\textbf{X.16.}] Cada \texttt{case} dentro de un \texttt{switch} representa:
+					\begin{enumerate}
+						\item[a)] una repetición controlada
+						\item[b)] un valor específico que habilita un conjunto de instrucciones
+						\item[c)] una condición relacional compleja
+						\item[d)] una declaración de variable local
+					\end{enumerate}
+					
+					\item[\textbf{X.17.}] El bloque \texttt{default} cumple principalmente la función de:
+					\begin{enumerate}
+						\item[a)] sustituir todos los \texttt{case}
+						\item[b)] ofrecer una respuesta controlada ante valores no contemplados
+						\item[c)] forzar la terminación inmediata del programa
+						\item[d)] repetir la última rama válida
+					\end{enumerate}
+					
+					\item[\textbf{X.18.}] En una estructura de selección múltiple, la cobertura se refiere a:
+					\begin{enumerate}
+						\item[a)] la cantidad de líneas del \texttt{switch}
+						\item[b)] el grado en que los casos definidos contemplan todos los valores relevantes
+						\item[c)] el uso obligatorio de \texttt{String}
+						\item[d)] la profundidad del anidamiento interno
+					\end{enumerate}
+					
+					\item[\textbf{X.19.}] Uno de los errores más frecuentes en \texttt{switch} consiste en:
+					\begin{enumerate}
+						\item[a)] declarar demasiadas variables booleanas
+						\item[b)] omitir \texttt{break}, provocando \textit{fall-through}
+						\item[c)] usar \texttt{default}
+						\item[d)] comparar valores discretos
+					\end{enumerate}
+					
+					\item[\textbf{X.20.}] El capítulo advierte que \texttt{switch} no está pensado para:
+					\begin{enumerate}
+						\item[a)] valores discretos como enteros, \texttt{char}, \texttt{String} o enumeraciones
+						\item[b)] menús y clasificación de códigos
+						\item[c)] intervalos arbitrarios y expresiones relacionales del tipo “entre 0 y 10” o “mayor que 100”
+						\item[d)] despacho de acciones por coincidencia exacta
+					\end{enumerate}
+					
+				\end{enumerate}
+		
+			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
+			\markright{Guía para el uso de la IA generativa}
+				Las estructuras de selección concentran muchos de los errores lógicos más frecuentes en los programas: rangos que se superponen, valores que quedan sin clasificar y condiciones compuestas que no expresan lo que se pretendía. Un asistente de IA es un buen revisor de condiciones, siempre que se le pida señalar problemas en lugar de reescribir el código, porque el objetivo del capítulo es aprender a construir decisiones correctas~\cite{Denny2024Computing}.
+				
+				\subsection*{Qué pedirle a la IA en este capítulo}
+					Conviene pedirle que revise una cadena de \texttt{if-else} en busca de rangos superpuestos, huecos entre condiciones y valores límite que deberían probarse. También puede mostrar una misma decisión escrita con \texttt{if-else} anidados, con condiciones compuestas y con \texttt{switch}, para comparar su legibilidad.
+					
+					Para practicar la lógica booleana, el asistente puede proponer expresiones con los operadores \texttt{\&\&}, \texttt{||} y \texttt{!} para simplificar, y verificar las respuestas del lector con una tabla de verdad.
+				
+				\subsection*{Instrucciones sugeridas}
+					Las tres instrucciones siguientes se centran en la revisión de condiciones. Cada una pide al asistente que revise o explique, no que resuelva; así, la decisión final sobre el código sigue siendo del lector, que debe comprobar cada sugerencia con sus propios casos de prueba antes de aceptarla.
+					
+					\AcadBubble{Instrucción sugerida 1}{Revisa esta cadena de if-else que clasifica a un cliente según su consumo mensual. No la reescribas: dime si hay rangos que se superponen o valores que quedan sin clasificar, y qué valores límite debería probar.}
+					
+					\AcadBubble{Instrucción sugerida 2}{Muéstrame la misma decisión escrita con if-else anidados, con condiciones compuestas y con switch de Java, y explica cuál es más legible en este caso y por qué.}
+					
+					\AcadBubble{Instrucción sugerida 3}{Dame cinco expresiones lógicas con los operadores \&\&, || y ! para que yo las simplifique. Luego verifica mis respuestas con una tabla de verdad para cada expresión.}
+				
+				\subsection*{Los valores límite que el asistente olvida}
+					Cuando se le pide probar una decisión, el asistente suele proponer valores típicos, como un consumo de 50 o de 300, y omitir los que más errores revelan: los iguales al umbral, el inmediatamente inferior y el inmediatamente superior. Por eso conviene construir una tabla propia de casos de prueba con esos tres valores para cada límite y añadir, además, valores inválidos, como un consumo negativo.
+					
+					También debe considerarse la versión de Java. La forma de \texttt{switch} con flechas, que el asistente propone con frecuencia, existe desde Java~14; en versiones anteriores solo está disponible la forma clásica con \texttt{case} y \texttt{break}. Compilar el código propuesto en la versión instalada evita sorpresas.
+				
+		%===================================
+\end{document}

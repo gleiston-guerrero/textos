@@ -1,0 +1,2050 @@
+\documentclass[12pt,twoside,openright]{book}
+
+%---------------------------------------------------------
+% Idioma español, con soporte de caracteres modernos
+%---------------------------------------------------------
+\usepackage[spanish, es-noquoting, es-noshorthands, es-tabla, es-noindentfirst]{babel}
+
+\usepackage{booktabs}
+\usepackage{emoji}
+
+\usepackage{eurosym}
+\usepackage{listings}
+
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{microtype}      % Mejora espaciado y legibilidad
+\microtypesetup{protrusion=true, expansion=true}
+\usepackage{multirow}
+%---------------------------------------------------------
+% Matemáticas y símbolos
+%---------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{comment}
+\usepackage{csquotes}
+%---------------------------------------------------------
+% Paquetes gráficos y figuras
+%---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs-imgs/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% Rótulos: cuerpo menor que el texto (10 pt frente a 12 pt), interlineado sencillo, etiqueta en negrita sans azul;
+% separación explícita entre rótulo y objeto (tablas: rótulo arriba; figuras: rótulo abajo)
+\DeclareCaptionFont{azulrotulo}{\color{libroAzul}}
+\captionsetup{
+	font={footnotesize,singlespacing},
+	labelfont={bf,sf,azulrotulo},
+	labelsep=period,
+	justification=justified,
+	singlelinecheck=true,
+	margin=0.5cm
+}
+\captionsetup[table]{position=top,skip=7.5pt}
+\captionsetup[figure]{position=bottom,skip=9pt}
+\captionsetup[lstlisting]{position=bottom,skip=6pt}
+
+\usepackage{tabularx}
+% TikZ y librerías necesarias para tus figuras
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes, backgrounds}
+
+%---------------------------------------------------------
+% Encabezados y pies de página
+%---------------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+% Partes y capítulos inician en página impar; la página en blanco previa queda sin encabezado ni número
+\makeatletter
+\renewcommand{\cleardoublepage}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% Ajuste recomendado por fancyhdr
+\setlength{\headheight}{15.21004pt}
+\addtolength{\topmargin}{-0.21004pt}
+
+%---------------------------------------------------------
+% Hipervínculos y navegación en PDF
+%---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+% Tolerancia adicional para evitar líneas que sobresalgan del margen
+\setlength{\emergencystretch}{3em}
+
+%---------------------------------------------------------
+% Listas mejoradas
+%---------------------------------------------------------
+\usepackage{enumitem}
+
+%---------------------------------------------------------
+% Bibliografía BibLaTeX con estilo IEEE
+%---------------------------------------------------------
+\usepackage[
+backend=biber,
+bibstyle=ieee,
+citestyle=numeric-comp,
+sortcites=true,
+sorting=none
+]{biblatex}
+
+
+
+\addbibresource{refs.bib}
+% Citas compactas: [1,2], [1--4], [1,2,5--10]
+\renewcommand*{\multicitedelim}{\addcomma}
+
+%---------------------------------------------------------
+% Espaciado y formato del documento
+%---------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+% Espacio vertical reducido e igual (arriba y abajo, normal y corto) alrededor de las expresiones destacadas con \[ \]
+\appto\normalsize{\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}}
+% Separación entre párrafos: ligeramente mayor que el interlineado (sin sangría adicional)
+\setlength{\parskip}{0.45em plus 0.15em minus 0.05em}
+% Separación uniforme (12 pt) entre el texto y cualquier figura, tabla o listado
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\setlength{\LTpre}{12pt}
+\setlength{\LTpost}{6pt}
+
+%---------------------------------------------------------
+% Ajuste de tablas (tamaño y espaciado académico)
+%---------------------------------------------------------
+\usepackage{etoolbox}
+
+% Tablas: cuerpo de 10 pt (texto de 12 pt), igual que los rótulos, con interlineado sencillo
+\AtBeginEnvironment{tabular}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{table}{\footnotesize\setstretch{1}\setlength{\parskip}{0pt}}
+% Tablas largas y tablas de ancho fijo con el mismo cuerpo e interlineado que las demás tablas
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{figure}{\setlength{\parskip}{0pt}}
+% Tras un rótulo o el borde de una tabla, la separación con el elemento siguiente es cerca de 1,5 veces la separación entre párrafos:
+% en las figuras y tablas fijas [H] se descuenta del \intextsep inferior el \parskip que añade el párrafo siguiente;
+% en las flotantes arriba o abajo de la página rige \textfloatsep
+% Encabezado de las páginas siguientes de una tabla larga: sin número, con un rótulo reducido
+\newcommand{\continuaciontabla}[1]{\caption*{\textit{Viene de la página anterior.} #1}}
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep
+	\if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+	\box\@currbox\vskip\dimexpr\intextsep-7pt\relax}
+\makeatother
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	left=3cm,
+	right=2.5cm,
+	top=3cm,
+	bottom=3cm
+}
+% El pie se baja 0.25 cm respecto del valor por defecto para separar el número de página del texto
+\addtolength{\footskip}{0.25cm}
+% El encabezado (texto y línea) ocupa exactamente el ancho entre los márgenes izquierdo y derecho
+\setlength{\headwidth}{\textwidth}
+\fancyheadoffset{0pt}
+% Las páginas que solo contienen figuras o tablas se llenan desde arriba (sin centrado vertical)
+\makeatletter
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{fontspec}
+
+%========================================================
+% Listados UPSAM 2.0 con colores (lstlisting)
+%========================================================
+% Requiere en el preámbulo:
+\usepackage[table]{xcolor}
+% \usepackage{listings}
+%
+% (Opcional pero recomendable para acentos en comentarios/strings)
+% \usepackage[T1]{fontenc}
+% \usepackage[utf8]{inputenc} % si NO compila con LuaLaTeX/XeLaTeX
+%========================================================
+
+%========================================================
+% LISTADOS DE CÓDIGO CON ESTILO EDITORIAL Y COLORES
+%========================================================
+\usepackage{listings}
+\usepackage[table]{xcolor}
+
+%--------------------------------------------------------
+% Paleta de colores general
+%--------------------------------------------------------
+\definecolor{codebg}{RGB}{250,250,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codekeyword}{RGB}{0,76,153}
+\definecolor{codetype}{RGB}{128,0,128}
+\definecolor{codecomment}{RGB}{100,100,100}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codechar}{RGB}{180,60,20}
+\definecolor{codenumberliteral}{RGB}{156,101,0}
+\definecolor{codeidentifier}{RGB}{0,70,0}
+\definecolor{codeoperator}{RGB}{0,0,0}
+\definecolor{codeannotation}{RGB}{43,145,175}
+\definecolor{codepreproc}{RGB}{128,64,0}
+
+% Paleta específica UPSAM ya compatible con tu texto
+\definecolor{upsamKeyword}{RGB}{0,76,153}
+\definecolor{upsamType}{RGB}{128,0,128}
+\definecolor{upsamId}{RGB}{0,70,0}
+\definecolor{upsamInt}{RGB}{153,76,0}
+\definecolor{upsamReal}{RGB}{153,0,76}
+\definecolor{upsamString}{RGB}{163,21,21}
+\definecolor{upsamComment}{RGB}{120,120,120}
+\definecolor{upsamOp}{RGB}{0,0,0}
+\definecolor{upsamBg}{RGB}{250,250,250}
+\definecolor{upsamFrame}{RGB}{220,220,220}
+
+% Colores para tablas ya existentes
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisencabezado}{RGB}{220,230,242}
+% Encabezados de tabla: recuadro negro (arriba, abajo y a los lados) alrededor del fondo
+% del encabezado, sin franjas blancas, y primera fila de datos sombreada.
+% Los filetes se dibujan solo sobre las columnas de la tabla; las alturas
+% coinciden con las de \toprule, \cmidrule y \midrule de booktabs.
+\makeatletter
+\newdimen\cabw \cabw=0pt
+% Margen superior e inferior de cada fila del encabezado de las tablas (pedido del autor: unos 6 pt).
+\newdimen\cabmargen \cabmargen=6pt
+\newif\ifcabfila
+\protected\def\cabizq{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\protected\def\cabder{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\def\cabL{\vrule\@width\cabw}
+\def\@cabregla#1#2{\multispan{#1}{\CT@arc@\leaders\hrule\@height#2\hfill}\cr}
+\def\@cabfranja#1#2{\multispan{#1}\cabL{\color{grisencabezado}\leaders\hrule\@height#2\hfill}\cabL\cr}
+\def\@cabgris#1#2{\multispan{#1}\hskip\cabw{\color{grisclaro}\leaders\hrule\@height#2\hfill}\hskip\cabw\cr}
+\def\cabsegm#1#2#3{\multispan{#1}#2{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}{\CT@arc@\leaders\hrule\@height\cmidrulewidth\hfill}{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}#3}
+\def\cabsegb#1#2#3{\multispan{#1}#2{\color{grisencabezado}\leaders\hrule\@height\cmidrulewidth\hfill}#3}
+\newcommand{\iniciocab}[1]{\noalign{\vskip\abovetopsep}\@cabregla{#1}{\heavyrulewidth}\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\cabcmid}[2]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}#2\cr\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\fincab}[1]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}\@cabregla{#1}{\heavyrulewidth}%
+  \@cabgris{#1}{\ifdim\belowrulesep>\dimexpr\heavyrulewidth-\lightrulewidth\relax\dimexpr\belowrulesep-\heavyrulewidth+\lightrulewidth\relax\else\z@\fi}%
+  \noalign{\global\rownum=\ifx\@currenvir\@cabLT\z@\else\@ne\fi}\showrowcolors}
+\def\@cabLT{longtable}
+\newcommand{\iniciodatos}{\noalign{\global\rownum=\@ne}\showrowcolors}
+% Fondo de celda solapado 0.3pt con la celda vecina: evita la franja blanca vertical que algunos visores muestran entre celdas coloreadas (el ancho de la tabla no cambia).
+\def\CT@@do@color{\global\let\CT@do@color\relax\advance\@tempdimc.3\p@\@tempdima\wd\z@\advance\@tempdima\@tempdimb\advance\@tempdima\@tempdimc\kern-\@tempdimb\leaders\vrule\hskip\@tempdima\@plus1fill\kern-\@tempdimc\hskip-\wd\z@\@plus-1fill}
+\makeatother
+
+%--------------------------------------------------------
+% Estilo base común para todos los lenguajes
+%--------------------------------------------------------
+\lstdefinestyle{basecode}{
+	aboveskip=14pt,
+	backgroundcolor=\color{codebg},
+	basicstyle=\ttfamily\small,
+	belowskip=3.5pt,
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	columns=fullflexible,
+	commentstyle=\color{codecomment}\itshape,
+	extendedchars=true,
+	frame=single,
+	frameround=ffff,
+	framesep=6pt,
+	framexleftmargin=0.45cm,
+	identifierstyle=\color{codeidentifier},
+	inputencoding=utf8,
+	keepspaces=true,
+	keywordstyle=\color{codekeyword}\bfseries,
+	numbers=left,
+	numberstyle=\scriptsize\color{codenumbers},
+	numbersep=8pt,
+	rulecolor=\color{codeframe},
+	showstringspaces=false,
+	showspaces=false,
+	showtabs=false,
+	stepnumber=1,
+	stringstyle=\color{codestring},
+	tabsize=4,
+	upquote=true,
+	xleftmargin=0.6cm,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+	{<-}{{$\leftarrow$}}2
+}
+
+%--------------------------------------------------------
+% UPSAM
+%--------------------------------------------------------
+\lstdefinelanguage{UPSAM}{
+	alsoletter={.},
+	commentstyle=\color{upsamComment}\itshape,
+	keywordstyle=[2]\color{upsamType}\bfseries,
+	keywordstyle=[3]\color{upsamOp}\bfseries,
+	morecomment=[s]{\{}{\}},
+	morekeywords=[1]{
+		Algoritmo,Programa,Var,Inicio,Fin,InicioAlgoritmo,FinAlgoritmo,
+		Si,si,Entonces,entonces,sino,Sino,SiNo,FinSi,Fin_Si,
+		Mientras,Haga,FinMientras,Fin_Mientras,
+		Para,Hasta,Con,Paso,FinPara,Fin_Para,
+		Repetir,HastaQue,Hasta_Que,
+		Funcion,Function,Retornar,Devolver,retornar,devolver,
+		FinFuncion,Fin_Funcion,FinFunction,Fin_Function
+	},
+	morekeywords=[2]{
+		entero,ENTERO,real,REAL,cadena,CADENA,
+		logico,LOGICO,LÓGICO,verdadero,VERDADERO,falso,FALSO
+	},
+	morekeywords=[3]{MOD,DIV,AND,OR,NOT},
+	morestring=[b]",
+	sensitive=true,
+	stringstyle=\color{upsamString},
+		keywordstyle=[1]\color{upsamKeyword}\bfseries,
+	literate=
+	{0.0}{{\textcolor{upsamReal}{0.0}}}3
+	{0.1}{{\textcolor{upsamReal}{0.1}}}3
+	{0.2}{{\textcolor{upsamReal}{0.2}}}3
+	{0.3}{{\textcolor{upsamReal}{0.3}}}3
+	{0.4}{{\textcolor{upsamReal}{0.4}}}3
+	{0.5}{{\textcolor{upsamReal}{0.5}}}3
+	{0.6}{{\textcolor{upsamReal}{0.6}}}3
+	{0.7}{{\textcolor{upsamReal}{0.7}}}3
+	{0.8}{{\textcolor{upsamReal}{0.8}}}3
+	{0.9}{{\textcolor{upsamReal}{0.9}}}3
+	{<-}{{\textcolor{upsamOp}{$\leftarrow$}}}2
+	{<=}{{\textcolor{upsamOp}{$\leq$}}}2
+	{>=}{{\textcolor{upsamOp}{$\geq$}}}2
+	{<>}{{\textcolor{upsamOp}{$\neq$}}}2
+	{:=}{{\textcolor{upsamOp}{:=}}}2
+	{||}{{\textcolor{upsamOp}{\textbar\textbar}}}2
+	{|}{{\textcolor{upsamOp}{\textbar}}}1
+	{&}{{\textcolor{upsamOp}{\&}}}1
+	{^}{{\textcolor{upsamOp}{\textasciicircum}}}1
+	{<<}{{\textcolor{upsamOp}{\textless\textless}}}2
+	{>>}{{\textcolor{upsamOp}{\textgreater\textgreater}}}2
+}
+
+\lstdefinestyle{upsam}{
+	backgroundcolor=\color{upsamBg},
+	identifierstyle=\color{upsamId},
+	language=UPSAM,
+	numbers=left,
+	rulecolor=\color{upsamFrame},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Java
+%--------------------------------------------------------
+\lstdefinestyle{javaStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords=[2]{String,Integer,Double,Boolean,Character,Long,Short,Float,Byte,Void},
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	style=basecode,
+	literate=
+	{0}{{\textcolor{codenumberliteral}{0}}}1
+	{1}{{\textcolor{codenumberliteral}{1}}}1
+	{2}{{\textcolor{codenumberliteral}{2}}}1
+	{3}{{\textcolor{codenumberliteral}{3}}}1
+	{4}{{\textcolor{codenumberliteral}{4}}}1
+	{5}{{\textcolor{codenumberliteral}{5}}}1
+	{6}{{\textcolor{codenumberliteral}{6}}}1
+	{7}{{\textcolor{codenumberliteral}{7}}}1
+	{8}{{\textcolor{codenumberliteral}{8}}}1
+	{9}{{\textcolor{codenumberliteral}{9}}}1
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+}
+
+%--------------------------------------------------------
+% C
+%--------------------------------------------------------
+\lstdefinestyle{cStyle}{
+	commentstyle=[2]\color{codepreproc}\bfseries,
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C,
+	morekeywords=[2]{size_t,int,char,float,double,void,long,short,unsigned,signed,struct,enum,union},
+	morecomment=[l]{\#},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% C++
+%--------------------------------------------------------
+\lstdefinestyle{cppStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C++,
+	morekeywords=[2]{string,vector,map,set,list,queue,stack,pair,auto,bool},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% Python
+%--------------------------------------------------------
+\lstdefinestyle{pythonStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Python,
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	morekeywords=[2]{self,True,False,None,int,float,str,list,dict,set,tuple},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% JavaScript
+%--------------------------------------------------------
+\lstdefinestyle{jsStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords={
+		break,case,catch,class,const,continue,debugger,default,delete,do,else,
+		export,extends,finally,for,function,if,import,in,instanceof,let,new,
+		of,return,super,switch,this,throw,try,typeof,var,void,while,with,yield
+	},
+	morekeywords=[2]{true,false,null,undefined,Number,String,Boolean,Array,Object,Promise,Map,Set},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% SQL
+%--------------------------------------------------------
+\lstdefinestyle{sqlStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=SQL,
+	morekeywords=[2]{INT,VARCHAR,CHAR,DATE,DATETIME,DECIMAL,FLOAT,DOUBLE,BOOLEAN,TEXT,INTEGER,PRIMARY,KEY,NOT,NULL,VARCHAR,AND,CREATE,NUMERIC,INSERT INTO,},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Pascal
+%--------------------------------------------------------
+\lstdefinestyle{pascalStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Pascal,
+	morekeywords=[2]{integer,real,string,boolean,char,array,record,set,file},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Go
+%--------------------------------------------------------
+\lstdefinelanguage{Go}{
+	morekeywords={
+		break,default,func,interface,select,case,defer,go,map,struct,chan,
+		else,goto,package,switch,const,fallthrough,if,range,type,continue,
+		for,import,return,var
+	},
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]`,
+	sensitive=true
+}
+
+\lstdefinestyle{goStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Go,
+	morekeywords=[2]{int,int8,int16,int32,int64,uint,float32,float64,string,bool,byte,rune,error},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Haskell
+%--------------------------------------------------------
+\lstdefinelanguage{HaskellCustom}{
+	morecomment=[l]{--},
+	morecomment=[n]{\{-}{-\}},
+	morekeywords={
+		case,of,class,data,default,deriving,do,else,if,import,in,infix,infixl,
+		infixr,instance,let,module,newtype,then,type,where
+	},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{haskellStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=HaskellCustom,
+	morekeywords=[2]{Int,Integer,Float,Double,Bool,String,Char,Maybe,Either,IO},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Prolog
+%--------------------------------------------------------
+\lstdefinelanguage{PrologCustom}{
+	morekeywords={is,not,fail,true,false},
+	morecomment=[l]{\%},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{prologStyle}{
+	language=PrologCustom,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Ensamblador x86 básico
+%--------------------------------------------------------
+\lstdefinelanguage{ASMx86}{
+	morecomment=[l]{;},
+	morekeywords={
+		mov,add,sub,mul,div,inc,dec,cmp,jmp,je,jne,jg,jl,jge,jle,
+		push,pop,call,ret,int,xor,and,or,not,section,global
+	},
+	morestring=[b]",
+	sensitive=false
+}
+
+\lstdefinestyle{asmStyle}{
+	language=ASMx86,
+	morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,esp,ebp,ax,bx,cx,dx,al,ah,bl,bh},
+	keywordstyle=[2]\color{codetype}\bfseries,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Alias de estilos para mantener compatibilidad
+%--------------------------------------------------------
+\lstdefinestyle{bashStyle}{
+	style=basecode,
+	language=bash,
+	morekeywords={git,cd},
+	morecomment=[l]{\#},
+}
+
+%\lstdefinestyle{Java}{style=javaStyle}
+%\lstdefinestyle{C}{style=cStyle}
+
+%--------------------------------------------------------
+% Estilo por defecto global
+%--------------------------------------------------------
+% Interlineado del código algo menor que el del texto (≈15 pt frente a ≈18 pt)
+\AtBeginEnvironment{lstlisting}{\par\setstretch{1.1}}
+\lstset{
+	style=basecode,
+	breaklines=true,
+	breakautoindent=true,
+	postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+	columns=fullflexible
+}
+% Evita que el borde superior del marco de un listado quede solo al pie de una página (activo en los capítulos 2 y 3)
+\makeatletter
+\newif\ifmarcounido
+\lst@AddToHook{Init}{\ifmarcounido\ifvmode\nobreak\fi\fi}
+\makeatother
+% Rótulo de \paragraph inmediatamente después de un listado: no añade más espacio que el que separa
+% el rótulo del listado de un párrafo normal
+\makeatletter
+\newif\if@traslistado
+\AfterEndEnvironment{lstlisting}{\global\@traslistadotrue}
+\AddToHook{para/begin}{\global\@traslistadofalse}
+\renewcommand\paragraph{\if@traslistado\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+	{\@startsection{paragraph}{4}{\z@}{1sp}{-1em}{\normalfont\normalsize\bfseries}}%
+	{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}}
+\makeatother
+
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+
+% Fuente monoespaciada con caracteres de dibujo de cajas (═ ─ │ └) usados en los listados
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+% Fuente auxiliar para símbolos Unicode amplios
+\newfontfamily\unicodesymbols{FreeSerif}
+
+% Fuente para emoji (ajusta según tu sistema)
+\newfontfamily\emojiFont{Segoe UI Emoji}[
+UprightFont = {*},
+BoldFont = {*},
+ItalicFont = {*},
+BoldItalicFont = {*}
+]
+
+% Fuente para emojis
+\setemojifont{Segoe UI Emoji} % Windows
+% \setemojifont{Noto Color Emoji} % Linux
+% \setemojifont{Apple Color Emoji} % Mac
+
+\newtcolorbox{importantbox}{
+	colback=gray!5,
+	colframe=gray!70,
+	boxrule=0.8pt,
+	arc=4pt,
+	left=8pt,
+	right=8pt,
+	top=6pt,
+	bottom=6pt,
+	enhanced,
+	breakable
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\unisym}[1]{{\unicodesymbols #1}}
+\newcommand{\emojisym}[1]{{\emojiFont #1}}
+\newcommand{\AcadBubble}[2]{%
+	\begin{center}
+		\begin{tikzpicture}
+			
+			% Caja principal (texto)
+			\node[
+			draw=libroAzul!45,
+			fill=libroCeleste!35,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=10pt,
+			inner ysep=10pt,
+			text width=0.90\linewidth,
+			align=justify
+			] (B) {\ignorespaces #2\unskip};
+			
+			% Pestaña de título (FUERA de la caja, arriba)
+			\node[
+			draw=libroAzul,
+			fill=libroAzul,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=12pt,
+			inner ysep=6pt,
+			anchor=south west
+			] (T) at ([xshift=10pt,yshift=2pt]B.north west)
+			{\fuenteTitulos\bfseries\color{white}#1};
+			
+			% Ícono (círculo) a la izquierda de la pestaña, sin tapar texto
+			\node[
+			circle,
+			draw=libroAcento,
+			fill=libroAcento,
+			line width=0.8pt,
+			minimum size=7mm
+			] at ([xshift=-6mm]T.west)
+			{\scriptsize\bfseries\color{white}i};
+			
+		\end{tikzpicture}
+	\end{center}%
+}
+
+%=========================================================
+% DISEÑO EDITORIAL: paleta, títulos, encabezados, partes, capítulos y carátula
+%=========================================================
+\definecolor{libroAzul}{RGB}{0,51,102}
+\definecolor{libroAzulMedio}{RGB}{0,76,153}
+\definecolor{libroAcento}{RGB}{242,140,40}
+\definecolor{libroCeleste}{RGB}{214,228,244}
+\definecolor{libroGris}{RGB}{105,105,105}
+% Estilos de los diagramas UML del caso de mantenimiento (capítulo 1)
+\tikzset{
+	umlact/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=5pt, align=center, font=\footnotesize\singuiones, text width=#1, minimum height=0.8cm, inner sep=3pt},
+	umlact/.default=2.7cm,
+	umldec/.style={diamond, aspect=1.7, draw=libroAcento, line width=0.7pt, fill=libroAcento!12, align=center, font=\footnotesize, inner sep=0.5pt},
+	umlini/.style={circle, fill=libroAzul, minimum size=0.32cm, inner sep=0pt},
+	umlfin/.style={circle, draw=libroAzul, line width=0.7pt, fill=white, minimum size=0.42cm, inner sep=0pt, path picture={\fill[libroAzul] (path picture bounding box.center) circle (0.11cm);}},
+	umlflujo/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=libroAzul},
+	umlguarda/.style={font=\scriptsize\itshape\singuiones, text=libroGris, inner sep=1.5pt},
+	umlestado/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=8pt, minimum width=2.4cm, minimum height=0.9cm, font=\footnotesize\bfseries, text=libroAzul},
+	umlclase/.style={rectangle split, rectangle split parts=3, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,white,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlenum/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzulMedio,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlmodulo/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,libroCeleste!35}, font=\scriptsize\singuiones, align=left, inner sep=4pt, text width=#1},
+	umldep/.style={-{Stealth[open, length=2.4mm]}, dashed, line width=0.6pt, draw=libroGris}
+}
+% Caja con encabezado azul para las figuras explicativas: x, y superior, ancho, alto, encabezado, cuerpo
+\newcommand{\cajafig}[6]{%
+	\pgfmathsetmacro\anchocaja{#3-0.3}%
+	\fill[white, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\fill[libroAzul, rounded corners=3pt] (#1,#2) rectangle ++(#3,-0.42);
+	\fill[libroAzul] (#1,#2-0.25) rectangle ++(#3,-0.17);
+	\draw[libroAzul, line width=0.6pt, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\node[text=white, font=\scriptsize\bfseries\singuiones] at (#1+#3/2,#2-0.21) {#5};
+	\node[text width=\anchocaja cm, align=center, anchor=north, inner sep=0pt] at (#1+#3/2,#2-0.55) {#6};}
+\newfontfamily\fuenteTitulos{Latin Modern Sans}
+\newcommand{\motivobinario}{10100010 00011000 10000100 00110010\\00100001 11111100 00111110 01010110\\01111100 11001111 10110010 01001110\\01110111 11000000 00101100 11100111\\11011000 01001000 00100010 11110011\\11100011 10001001 01101010 00100110\\01110111 10000101 01011001 01011011\\10000001 01100000 01000101 01110011\\10001000 00100110 00010010 01101110\\10101011 10010010 01010100 11000111\\10110101 11011100 00011001 01110110\\10010100 10001010 11100000 10001101\\10110100 00101011 11001001 10000110\\00110101 00110111 10010100 11011000}
+
+\makeatletter
+% Títulos de sección: sans serif azul, número en color de acento
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\fuenteTitulos\color{libroAzulMedio}\raggedright}}
+\renewcommand\@seccntformat[1]{{\color{libroAcento}\csname the#1\endcsname}\hspace{0.7em}}
+
+% Pestaña lateral con el número de capítulo, en el borde exterior de la página
+\newcommand{\pestanacapitulo}{%
+	\if@mainmatter\ifnum\c@chapter>\z@
+	\begin{tikzpicture}[remember picture,overlay]
+		\pgfmathsetmacro{\posPestana}{mod(\c@chapter-1,10)}
+		\ifodd\c@page
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north east);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-1.0cm,0)$) rectangle ($(P)+(0.4cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(-0.5cm,-0.8cm)$) {\thechapter};
+		\else
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north west);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-0.4cm,0)$) rectangle ($(P)+(1.0cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(0.5cm,-0.8cm)$) {\thechapter};
+		\fi
+	\end{tikzpicture}%
+	\fi\fi}
+
+% Encabezado y pie: título en gris, línea de acento, número de página en el pie
+\fancyhf{}
+\fancyhead[RE]{\fuenteTitulos\small\color{libroGris}\nouppercase{\leftmark}\pestanacapitulo}
+\fancyhead[LO]{\fuenteTitulos\small\color{libroGris}\nouppercase{\rightmark}\pestanacapitulo}
+\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{libroAcento}\hrule\@height\headrulewidth\@width\headwidth}\vskip-\headrulewidth}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Apertura de capítulo: banda azul a sangre en la parte superior con número y título
+\newcommand{\singuiones}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\renewcommand{\@makechapterhead}[1]{%
+	\thispagestyle{plain}%
+	{\parindent\z@\noindent\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+		\fill[libroAcento] ([yshift=-8.4cm]current page.north west) rectangle ([yshift=-8.62cm]current page.north east);
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.08,font=\ttfamily\scriptsize] at ([xshift=-0.8cm,yshift=-8.0cm]current page.north east) {\motivobinario};
+		\node[anchor=north east,inner sep=0pt,text=libroAcento,font=\fontsize{120}{120}\selectfont\fuenteTitulos\bfseries] at ([xshift=-2.3cm,yshift=-2.0cm]current page.north east) {\thechapter};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (L) at ([xshift=3cm,yshift=-2.4cm]current page.north west) {\MakeUppercase{\@chapapp}};
+		\fill[libroAcento] ([yshift=-0.35cm]L.south west) rectangle ++(2.3cm,-0.1cm);
+		\node[anchor=north west,inner sep=0pt,text width=11.2cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{26}{32}\selectfont\singuiones] at ([yshift=-0.9cm]L.south west) {#1};
+	\end{tikzpicture}\par}%
+	\vspace*{5.6cm}\par}
+\renewcommand{\@makeschapterhead}[1]{%
+	{\parindent\z@\raggedright\normalfont
+	\noindent\begin{tikzpicture}
+		\node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left,font=\fuenteTitulos\bfseries\fontsize{26}{31}\selectfont\singuiones,text=libroAzul] (T) at (0,0) {#1};
+		\fill[libroAcento] ([yshift=-0.35cm]T.south west) rectangle ++(2.3cm,-0.09cm);
+		\draw[libroAzul!35,line width=0.6pt] ([xshift=2.5cm,yshift=-0.395cm]T.south west) -- ++(\textwidth-2.5cm,0);
+	\end{tikzpicture}\par
+	\vskip 24\p@}}
+
+% Página de parte: fondo azul a página completa, numeral grande, título y ruta de capítulos con su página
+\renewcommand\part{%
+	\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{empty}%
+	\null
+	\secdef\@part\@spart}
+\newcommand{\rutacapitulos}{%
+	\begingroup
+	\offinterlineskip\color{white}%
+	\etocsetnexttocdepth{chapter}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{}{}%
+	\etocsetstyle{chapter}{}{}{%
+		\noindent\begin{tikzpicture}
+			\useasboundingbox (-0.7,-0.9) rectangle (\textwidth-0.7cm,0.9);
+			\draw[libroAcento!80,line width=1.6pt] (0,0.9) -- (0,-0.9);
+			\node[circle,fill=libroAcento,draw=libroAzul,line width=2pt,text=white,minimum size=1.3cm,inner sep=0pt,font=\fuenteTitulos\bfseries\Large] at (0,0) {\etocnumber};
+			\node[anchor=west,inner sep=0pt,text width=\textwidth-4.6cm,align=left,text=white,font=\fuenteTitulos\large\singuiones] at (1.05,0) {\etocname};
+			\node[anchor=east,fill=white,rounded corners=7pt,text=libroAzul,minimum width=1.7cm,inner sep=4.5pt,font=\fuenteTitulos\bfseries\normalsize] at (\textwidth-0.7cm,0) {p.\,\etocpage};
+		\end{tikzpicture}\par}{}%
+	\localtableofcontents
+	\endgroup}
+\def\@part[#1]#2{%
+	\ifnum \c@secnumdepth >-2\relax
+		\refstepcounter{part}%
+		\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+	\else
+		\addcontentsline{toc}{part}{#1}%
+	\fi
+	\markboth{}{}%
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+		\fill[libroAcento] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+		\node[anchor=north east,inner sep=0pt,text=white,opacity=0.09,font=\fontsize{240}{240}\selectfont\fuenteTitulos\bfseries] at ([xshift=-1.2cm,yshift=-1.2cm]current page.north east) {\thepart};
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.06,font=\ttfamily\tiny] at ([xshift=-1.2cm,yshift=1.0cm]current page.south east) {\motivobinario};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\LARGE] (PL) at ([xshift=3cm,yshift=-4.2cm]current page.north west) {PARTE \thepart};
+		\fill[libroAcento] ([yshift=-0.5cm]PL.south west) rectangle ++(3cm,-0.15cm);
+		\node[anchor=north west,inner sep=0pt,text width=14.5cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{30}{36}\selectfont\singuiones] at ([yshift=-1.3cm]PL.south west) {#2};
+		\node[anchor=north west,inner sep=0pt,text=libroCeleste,font=\fuenteTitulos\bfseries\small] (CL) at ([xshift=3cm,yshift=-11.6cm]current page.north west) {CAPÍTULOS DE ESTA PARTE};
+		\draw[libroCeleste,opacity=0.5,line width=0.5pt] ([yshift=-0.25cm]CL.south west) -- ++(\textwidth,0);
+	\end{tikzpicture}%
+	\par\vspace*{8.6cm}%
+	\rutacapitulos
+	\@endpart}
+\makeatother
+
+\raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
+
+%---------------------------------------------------------
+% Inicio del documento
+%---------------------------------------------------------
+%---------------------------------------------------------
+% Nombres de listados, fuente de figuras y apertura de capítulos
+%---------------------------------------------------------
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% Fuente de una figura (se escribe debajo del caption)
+\newcommand{\fuente}[1]{%
+	\par\vspace{0.4ex}{\centering\footnotesize\textit{Fuente:} #1\par}}
+
+\usepackage{etoc}
+\usepackage{multicol}
+\definecolor{aperturaAzul}{RGB}{0,51,102}
+\definecolor{aperturaFondo}{RGB}{240,245,251}
+
+\newtcolorbox{cajaobjetivos}{
+	enhanced, breakable=false,
+	colback=aperturaFondo, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Objetivos del capítulo}
+}
+
+\newtcolorbox{cajaconceptos}{
+	enhanced, breakable=false,
+	colback=white, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Conceptos clave}
+}
+
+% Encabezado de capítulo más compacto para que la página de apertura quepa completa
+\makeatletter
+\makeatother
+
+% \aperturacapitulo{presentación}{objetivos como \item}{conceptos como \item}
+\newcommand{\aperturacapitulo}[3]{%
+	\begingroup
+	\singlespacing\small
+	\setlength{\parskip}{0pt}%
+	{\itshape #1\par}
+	\vfill
+	\begin{cajaobjetivos}
+		Al finalizar este capítulo, el lector será capaz de:
+		\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+			#2
+		\end{itemize}
+	\end{cajaobjetivos}
+	\vfill
+	{\large\bfseries\color{aperturaAzul}Contenido del capítulo\par}
+	\vspace{0.6ex}
+	{\color{aperturaAzul}\hrule height 0.6pt}
+	\vspace{0.8ex}
+	\begingroup
+	\etocsetnexttocdepth{section}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{\noindent\makebox[2.2em][l]{\etocnumber}\etocname\leaders\hbox to 0.8em{\hss.\hss}\hfill\etocpage\par\vspace{2pt}}{}%
+	\localtableofcontents
+	\endgroup
+	\vfill
+	\begin{cajaconceptos}
+		\begin{multicols}{3}
+			\begin{itemize}[leftmargin=1.2em, itemsep=0pt, topsep=0pt]
+				#3
+			\end{itemize}
+		\end{multicols}
+	\end{cajaconceptos}
+	\endgroup
+	\clearpage}
+
+% Páginas en orientación horizontal: márgenes reducidos para que las tablas extensas ocupen menos páginas
+\newcommand{\iniciohorizontal}{\newgeometry{a4paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm}\setlength{\headwidth}{\textwidth}\begin{landscape}\small}
+\newcommand{\finhorizontal}{\end{landscape}\restoregeometry\setlength{\headwidth}{\textwidth}}
+% Ancho de la etiqueta más larga de cada cuestionario (para que los números romanos no invadan el margen)
+\newlength{\anchoetiqueta}
+% Sangría: solo lleva sangría el párrafo que sigue a otro párrafo; no la llevan el primero tras un título
+% (opción es-noindentfirst de babel) ni el que sigue a un listado, figura, tabla o lista
+\usepackage{noindentafter}
+\NoIndentAfterEnv{lstlisting}
+\NoIndentAfterEnv{figure}
+\NoIndentAfterEnv{table}
+\NoIndentAfterEnv{longtable}
+\NoIndentAfterEnv{itemize}
+\NoIndentAfterEnv{enumerate}
+\NoIndentAfterEnv{description}
+\NoIndentAfterEnv{center}
+\NoIndentAfterEnv{verbatim}
+\NoIndentAfterEnv{tcolorbox}
+\makeatletter
+\newcommand{\sinsangriatras}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
+\makeatother
+\AfterEndEnvironment{table}{\sinsangriatras}
+\AfterEndEnvironment{figure}{\sinsangriatras}
+
+\begin{document}
+	
+	\frontmatter
+	
+	\title{Programación básica:\\
+		de los sistemas de información al código}
+	\author{Gleiston Guerrero Ulloa}
+	\date{}
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+			\fill[libroAzulMedio] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.35cm]current page.north east);
+			\node[anchor=north east,align=right,inner sep=0pt,text=white,opacity=0.12,font=\ttfamily\small] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {\motivobinario};
+			% Ventana de editor de código decorativa
+			\begin{scope}[shift={([xshift=-8.8cm,yshift=-27.3cm]current page.north east)}]
+				\fill[white,opacity=0.08,rounded corners=6pt] (0,0) rectangle (7.6cm,4.6cm);
+				\foreach \c [count=\k] in {libroAcento,libroCeleste,white} \fill[\c,opacity=0.6] (0.35cm+\k*0.4cm-0.4cm,4.2cm) circle (0.1cm);
+				\node[anchor=north west,inner sep=0pt,align=left,font=\ttfamily\footnotesize,text=libroCeleste] at (0.35cm,3.75cm) {%
+					{\color{libroAcento}public class} Lector \{\\
+					\hspace*{1.2em}{\color{libroAcento}public static void} main(String[] args) \{\\
+					\hspace*{2.4em}System.out.println({\color{white}"Hola, mundo"});\\
+					\hspace*{1.2em}\}\\
+					\}};
+			\end{scope}
+			\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (S) at ([xshift=2.5cm,yshift=-10.6cm]current page.north west) {FUNDAMENTOS DE PROGRAMACIÓN CON JAVA};
+			\node[anchor=north west,inner sep=0pt,text width=16cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{54}{60}\selectfont] (T) at ([yshift=-0.9cm]S.south west) {Programación\\básica};
+			\fill[libroAcento] ([yshift=-0.8cm]T.south west) rectangle ++(4cm,-0.22cm);
+			\node[anchor=north west,inner sep=0pt,text width=15cm,align=left,text=libroCeleste,font=\fuenteTitulos\fontsize{22}{28}\selectfont] at ([yshift=-1.6cm]T.south west) {De los sistemas de información al código};
+			\node[anchor=north west,inner sep=0pt,text=white,font=\fuenteTitulos\bfseries\LARGE] (A) at ([xshift=2.5cm,yshift=-22.3cm]current page.north west) {Gleiston Guerrero Ulloa};
+			\draw[libroAcento,line width=0.8pt] ([yshift=0.5cm]A.north west) -- ++(5cm,0);
+		\end{tikzpicture}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\chapter*{Prefacio}
+	% Propósito del libro, público objetivo,
+	% enfoque hacia los sistemas de información,
+	% qué logrará el lector al terminar el libro,
+	% recomendaciones de lectura y uso del material.
+	
+	\mainmatter
+\setcounter{chapter}{11}
+\setcounter{page}{659}
+		\chapter{Aplicaciones integradoras de estructuras de control \label{ch:chapter12}}
+		\aperturacapitulo
+			{Este capítulo combina selección y repetición en aplicaciones completas. Cuatro ejercicios integradores, sobre control de calificaciones, análisis de rendimientos financieros, facturación de un servicio por bloques de consumo y simulación de un cajero automático, muestran cómo se articulan estas estructuras en un programa real.}
+			{
+				\item Combinar estructuras de selección y repetición en una misma solución.
+				\item Diseñar programas que validen datos, clasifiquen resultados y generen indicadores.
+				\item Organizar una aplicación de consola completa a partir de un enunciado.
+				\item Verificar el comportamiento de una solución integradora con casos de prueba.
+			}
+			{
+				\item Ejercicio integrador
+				\item Validación
+				\item Clasificación
+				\item Indicador
+				\item Promedio
+				\item Rendimiento
+				\item Reporte
+				\item Caso de prueba
+			}
+		%==========================================================
+			El desarrollo de aplicaciones informacionales requiere mecanismos que permitan alterar el orden natural de ejecución de las instrucciones para responder a condiciones cambiantes, flujos de entrada heterogéneos y necesidades operativas concretas. Sin estas construcciones, un programa se limitaría a ejecutar instrucciones de forma lineal, lo que resultaría insuficiente para representar validaciones, clasificación de datos, procesamiento de colecciones, navegación entre estados o tratamiento de eventos. Las estructuras de control constituyen uno de los primeros espacios donde el programador deja de escribir instrucciones aisladas y comienza a modelar comportamiento algorítmico con intención, criterio y secuencia lógica~\cite{Sommerville2015Software,Deitel2025Java,Leidig2021Competency,Robins2003Learning}. Así, cada ejercicio integra varias estructuras de control en una sola solución.
+			
+			En Java, el control del flujo se expresa mediante estructuras sintácticamente explícitas, semánticamente rigurosas y estrechamente ligadas al tipo booleano. Esta relación entre sintaxis, tipos y ejecución favorece un aprendizaje disciplinado, ya que obliga a formular condiciones correctas, delimitar bloques con precisión y explicitar las rutas posibles del algoritmo. Desde la perspectiva de la construcción de software, dicha disciplina beneficia la mantenibilidad y la lectura posterior del código, aspecto especialmente relevante cuando el programa evoluciona, se integra con otros módulos o debe ser comprendido por terceros~\cite{Sebesta2018Concepts,McConnell2004Code,Buse2010Readability}. La legibilidad es, por tanto, una propiedad técnica del código y no una preferencia estética.
+			
+			En aplicaciones informacionales reales, las estructuras de control aparecen en casi todos los procesos significativos. Un sistema académico las utiliza para validar matrículas, calcular estados de aprobación y restringir accesos; un sistema comercial las emplea para aplicar descuentos, autorizar pagos y clasificar inventarios; un sistema de monitoreo las aprovecha para reaccionar ante umbrales, disparar alertas y filtrar eventos. Aprender a programarlas no debe reducirse a memorizar la forma de \texttt{if}, \texttt{switch}, \texttt{while} o \texttt{for}; exige comprender la lógica de decisión, la organización de los bloques y las consecuencias de cada diseño sobre la claridad, la corrección y la extensibilidad del sistema~\cite{Leidig2021Competency,Sentance2019PRIMM,Sommerville2015Software}.
+			
+			Además, el dominio de estas estructuras fortalece una habilidad intelectual más amplia: la capacidad de descomponer un problema en estados, decisiones y repeticiones observables. La literatura sobre enseñanza de la programación ha mostrado de manera consistente que las mayores dificultades del principiante no provienen solo de la sintaxis, sino de la comprensión del comportamiento dinámico del programa, del seguimiento del estado y de la relación entre la intención algorítmica y la ejecución efectiva~\cite{Robins2003Learning,Lahtinen2005Study,Bennedsen2007Failure}. Por ello, el tratamiento de este capítulo debe ser simultáneamente técnico, pedagógico y aplicado.
+			
+			\section{Ejercicio integrador: control de calificaciones en una aplicación informacional}
+			%================================================================
+				El problema que se propone consiste en desarrollar un programa que simule un sistema básico de gestión de calificaciones en un contexto académico. La aplicación debe permitir registrar un conjunto de notas, validarlas rigurosamente, clasificarlas según distintos criterios y generar indicadores relevantes como el promedio general, la cantidad de estudiantes aprobados, reprobados y aquellos con desempeño destacado. Además, el sistema debe ofrecer un menú interactivo que permita consultar los resultados procesados de manera estructurada. Este escenario no solo representa una situación común en aplicaciones educativas, sino que también refleja procesos típicos de los SI, donde los datos deben ser capturados, transformados y analizados para apoyar la toma de decisiones~\cite{Anand2013Literature,Alenezi2021Software}. En este sentido, el problema integra múltiples decisiones, validaciones y repeticiones, por lo que constituye un caso adecuado para aplicar de manera conjunta las estructuras de control estudiadas en este capítulo dentro de un contexto informacional realista y significativo.
+				
+				El Listado de código \ref{lst:IntegradorEstructurasControl} presenta una solución completa implementada en Java dentro de una única función \texttt{main}. El código ha sido cuidadosamente estructurado y documentado con comentarios que evidencian el uso explícito de estructuras de selección simple y múltiple, condiciones simples y compuestas, anidamiento de decisiones, ciclos de repetición (\texttt{while}, \texttt{do-while} y \texttt{for}), así como el empleo sistemático de contadores y acumuladores. Cada sección del programa responde a una intención algorítmica claramente identificable, lo que no solo permite ejecutar correctamente la solución, sino también comprender cómo se organizan y articulan las distintas estructuras de control en una aplicación concreta. Este enfoque resulta coherente con las prácticas recomendadas en IS, donde la claridad estructural y la legibilidad del código son factores clave para su mantenimiento, evolución y refactorización futura~\cite{Abid2020Years,Aho2007Compilers}.
+				
+				\begin{lstlisting}[style=javaStyle,caption={Ejercicio integrador en una sola función \texttt{main} (Java)},label=lst:IntegradorEstructurasControl]
+import java.util.Scanner;
+
+public class ControlCalificacionesIntegrado {
+	public static void main(String[] args) {
+		// =========================================================
+		// EJERCICIO INTEGRADOR DE ESTRUCTURAS DE CONTROL
+		// ---------------------------------------------------------
+		// Este programa integra:
+		// 1. Selección simple
+		// 2. Selección doble
+		// 3. Condiciones simples y compuestas
+		// 4. Evaluación directa de variables booleanas
+		// 5. Anidamiento de decisiones
+		// 6. Selección múltiple con switch
+		// 7. Repetición condicional con while
+		// 8. Repetición con postcondición mediante do-while
+		// 9. Repetición por contador con for
+		// 10. Contadores y acumuladores
+		// 11. Menú de opciones en una aplicación informacional
+		// =========================================================
+		
+		Scanner entrada = new Scanner(System.in);
+		
+		// ---------------------------------------------------------
+		// DECLARACIÓN DE VARIABLES GENERALES DEL PROGRAMA
+		// ---------------------------------------------------------
+		int cantidadEstudiantes;   // Cantidad total de estudiantes a procesar
+		int contador = 0;          // Contador principal del ciclo while
+		int aprobados = 0;         // Contador de estudiantes aprobados
+		int reprobados = 0;        // Contador de estudiantes reprobados
+		int excelentes = 0;        // Contador de estudiantes con nota excelente
+		int notasAltas = 0;        // Contador de notas altas (85 o más)
+		double sumaNotas = 0;      // Acumulador para sumar todas las notas
+		double promedio = 0;       // Promedio general del grupo
+		double nota;               // Nota individual ingresada
+		boolean datosProcesados = false; // Indica si ya se ingresaron y procesaron datos
+		boolean salir = false;            // Controla la salida del menú principal
+		
+		System.out.println("==============================================");
+		System.out.println(" SISTEMA BÁSICO DE CONTROL DE CALIFICACIONES ");
+		System.out.println("==============================================");
+		
+		// ---------------------------------------------------------
+		// DO-WHILE
+		// Se usa una repetición de postcondición porque se desea
+		// pedir al menos una vez la cantidad de estudiantes.
+		// Además, se valida que la cantidad sea mayor que cero.
+		// ---------------------------------------------------------
+		do {
+			System.out.print("Ingrese la cantidad de estudiantes: ");
+			cantidadEstudiantes = entrada.nextInt();
+			
+			// SELECCIÓN SIMPLE:
+			// Solo actúa si la cantidad es inválida.
+			if (cantidadEstudiantes <= 0) {
+				System.out.println("Error: la cantidad debe ser mayor que cero.");
+			}
+			
+		} while (cantidadEstudiantes <= 0);
+		
+		// ---------------------------------------------------------
+		// WHILE
+		// Repetición condicional para ingresar las notas de todos
+		// los estudiantes. Se repite mientras el contador sea menor
+		// que la cantidad total de estudiantes.
+		// ---------------------------------------------------------
+		while (contador < cantidadEstudiantes) {
+			System.out.print("Ingrese la nota del estudiante " + (contador + 1) + " (0 a 100): ");
+			nota = entrada.nextDouble();
+			
+			// CONDICIÓN COMPUESTA:
+			// Se valida que la nota esté en un rango permitido.
+			if (nota < 0 || nota > 100) {
+				System.out.println("Nota inválida. Debe estar entre 0 y 100.");
+				continue; // Vuelve a pedir la misma nota sin avanzar el contador
+			}
+			
+			// ACUMULADOR:
+			// Se suma cada nota válida para luego calcular el promedio.
+			sumaNotas += nota;
+			
+			// SELECCIÓN DOBLE:
+			// Clasifica la nota en aprobada o reprobada.
+			if (nota >= 70) {
+				aprobados++;
+			} else {
+				reprobados++;
+			}
+			
+			// SELECCIÓN SIMPLE:
+			// Detecta el caso particular de nota perfecta.
+			if (nota == 100) {
+				System.out.println("Observación: calificación perfecta.");
+			}
+			
+			// CONDICIÓN COMPUESTA:
+			// Cuenta cuántos estudiantes tienen excelencia.
+			if (nota >= 90 && nota <= 100) {
+				excelentes++;
+			}
+			
+			// EVALUACIÓN DIRECTA DE BOOLEANO:
+			// La condición se calcula primero y luego se evalúa directamente.
+			boolean esNotaAlta = nota >= 85;
+			if (esNotaAlta) {
+				notasAltas++;
+			}
+			
+			// ANIDAMIENTO:
+			// Se realiza una clasificación más detallada según la nota.
+			if (nota >= 70) {
+				if (nota >= 90) {
+					System.out.println("Clasificación: aprobado con excelencia.");
+				} else {
+					System.out.println("Clasificación: aprobado.");
+				}
+			} else {
+				if (nota >= 50) {
+					System.out.println("Clasificación: reprobado, pero recuperable.");
+				} else {
+					System.out.println("Clasificación: reprobado con bajo rendimiento.");
+				}
+			}
+			
+			// CONTADOR:
+			// Avanza al siguiente estudiante.
+			contador++;
+		}
+		
+		// ---------------------------------------------------------
+		// CÁLCULO FINAL DEL PROMEDIO
+		// ---------------------------------------------------------
+		promedio = sumaNotas / cantidadEstudiantes;
+		datosProcesados = true;
+		
+		// ---------------------------------------------------------
+		// DO-WHILE + SWITCH
+		// Menú principal de consulta. El menú debe mostrarse
+		// al menos una vez y repetirse hasta que el usuario
+		// seleccione la opción de salida.
+		// ---------------------------------------------------------
+		do {
+			System.out.println("\n============== MENÚ DE CONSULTA ==============");
+			System.out.println("1. Mostrar cantidad de aprobados");
+			System.out.println("2. Mostrar cantidad de reprobados");
+			System.out.println("3. Mostrar promedio general");
+			System.out.println("4. Mostrar cantidad de excelentes");
+			System.out.println("5. Mostrar cantidad de notas altas");
+			System.out.println("6. Mostrar resumen final");
+			System.out.println("7. Mostrar tabla de números del 1 al 5");
+			System.out.println("8. Salir");
+			System.out.print("Seleccione una opción: ");
+			
+			int opcion = entrada.nextInt();
+			
+			// SWITCH:
+			// Selección múltiple para procesar la opción elegida.
+			switch (opcion) {
+				case 1:
+					// EVALUACIÓN DIRECTA DE BOOLEANO:
+					if (datosProcesados) {
+						System.out.println("Aprobados: " + aprobados);
+					}
+					break;
+				case 2:
+					if (datosProcesados) {
+						System.out.println("Reprobados: " + reprobados);
+					}
+					break;
+				case 3:
+					if (datosProcesados) {
+						System.out.printf("Promedio general: %.2f%n", promedio);
+					}
+					break;
+				case 4:
+					if (datosProcesados) {
+						System.out.println("Excelentes (90 a 100): " + excelentes);
+					}
+					break;
+				case 5:
+					if (datosProcesados) {
+						System.out.println("Notas altas (85 o más): " + notasAltas);
+					}
+					break;
+				case 6:
+					if (datosProcesados) {
+						System.out.println("\n========== RESUMEN FINAL ==========");
+						System.out.println("Cantidad de estudiantes: " + cantidadEstudiantes);
+						System.out.println("Aprobados: " + aprobados);
+						System.out.println("Reprobados: " + reprobados);
+						System.out.println("Excelentes: " + excelentes);
+						System.out.println("Notas altas: " + notasAltas);
+						System.out.printf("Promedio general: %.2f%n", promedio);
+						
+						// -----------------------------------------
+						// IF - ELSE IF - ELSE
+						// Clasifica el promedio general del grupo.
+						// -----------------------------------------
+						int categoriaPromedio;
+						
+						if (promedio >= 90) {
+							categoriaPromedio = 1;
+						} else if (promedio >= 80) {
+							categoriaPromedio = 2;
+						} else if (promedio >= 70) {
+							categoriaPromedio = 3;
+						} else if (promedio >= 60) {
+							categoriaPromedio = 4;
+						} else {
+							categoriaPromedio = 5;
+						}
+						
+						// SWITCH adicional:
+						// Interpreta la categoría del promedio.
+						switch (categoriaPromedio) {
+							case 1:
+								System.out.println("Interpretación del grupo: rendimiento sobresaliente.");
+								break;
+							case 2:
+								System.out.println("Interpretación del grupo: rendimiento muy bueno.");
+								break;
+							case 3:
+								System.out.println("Interpretación del grupo: rendimiento aceptable.");
+								break;
+							case 4:
+								System.out.println("Interpretación del grupo: rendimiento en riesgo.");
+								break;
+							default:
+								System.out.println("Interpretación del grupo: rendimiento deficiente.");
+						}
+					}
+					break;
+				case 7:
+					System.out.println("Tabla de números del 1 al 5:");
+					// FOR:
+					// Repetición por contador con número conocido de iteraciones.
+					for (int i = 1; i <= 5; i++) {
+						System.out.println("Iteración " + i + ": valor = " + i);
+					}
+					break;
+				case 8:
+					salir = true;
+					System.out.println("Fin del programa.");
+					break;
+				default:
+					System.out.println("Opción no válida.");
+			}
+			
+		} while (!salir);
+		
+		entrada.close();
+	}
+} \end{lstlisting}
+				
+				La solución integra, dentro de una sola función \texttt{main}, los principales mecanismos de control estudiados en este capítulo. Su planteamiento se inspira en un escenario académico sencillo, pero suficientemente rico desde el punto de vista algorítmico: registrar calificaciones, validarlas, clasificarlas, acumular resultados y ofrecer un menú de consulta. De este modo, el problema no se limita a ilustrar la sintaxis de un lenguaje, sino que muestra cómo las estructuras de control cooperan para resolver una necesidad propia de una aplicación informacional, donde los datos son procesados de forma dinámica y contextualizada, según lo planteado por \textcite{Alenezi2021Software}.
+				
+				Este ejercicio resulta especialmente útil porque reúne en un mismo programa la selección simple, la selección doble, las condiciones compuestas, la evaluación directa de variables booleanas, el anidamiento, la selección múltiple con \texttt{switch}, la repetición condicional con \texttt{while} y \texttt{do-while}, la repetición por contador con \texttt{for}, así como el uso de contadores, acumuladores e iteraciones. En consecuencia, permite que el lector observe que estas estructuras no deben aprenderse como piezas aisladas, sino como recursos complementarios que modelan decisiones, repeticiones y estados dentro de un sistema computacional más amplio, en línea con los principios fundamentales de diseño algorítmico, según lo planteado por \textcite{Aho2007Compilers}.
+				
+				También conviene destacar que el programa se mantiene deliberadamente en una sola función \texttt{main}. Esta decisión no responde a una recomendación de diseño para sistemas de gran escala, sino a una intención pedagógica: facilitar que el programador principiante pueda seguir la continuidad del flujo completo sin fragmentarlo todavía en métodos. Esta estrategia didáctica permite concentrar la atención en la lógica del control de flujo antes de introducir conceptos de modularización, los cuales pueden abordarse posteriormente mediante procesos de refactorización progresiva del código~\cite{Abid2020Years}.
+				
+				Este programa comienza utilizando una repetición de postcondición para garantizar que el usuario ingrese una cantidad válida de estudiantes. Esta primera fase resulta especialmente relevante, ya que muestra que, antes de procesar información, una aplicación debe verificar la validez de sus datos de entrada. En otras palabras, el programa no asume que el usuario proporcionará siempre valores correctos, sino que incorpora una validación explícita mediante estructuras de control, lo que contribuye a la robustez del sistema.
+				
+				Posteriormente, se emplea una repetición condicional con \texttt{while} para capturar las calificaciones. En esta etapa aparecen los contadores y acumuladores como elementos fundamentales del procesamiento iterativo. Los contadores permiten registrar cuántos estudiantes pertenecen a determinadas categorías, mientras que el acumulador reúne la suma total de notas para calcular posteriormente el promedio. Esta combinación constituye una de las aplicaciones más frecuentes de los ciclos en sistemas informacionales: recorrer conjuntos de datos y construir resultados agregados a partir de cada iteración.
+				
+				A lo largo del ingreso de notas, el programa integra diversas formas de selección. La validación del rango permitido utiliza una condición compuesta; la clasificación entre aprobado y reprobado emplea una selección doble; la identificación de excelencia y notas altas incorpora condiciones adicionales; y la clasificación detallada del rendimiento se desarrolla mediante anidamiento. Este conjunto de decisiones muestra que, en aplicaciones reales, la lógica de control rara vez se limita a una única comparación, sino que suele involucrar múltiples niveles de análisis sobre un mismo dato.
+				
+				Una vez procesadas las calificaciones, el programa activa un menú repetitivo controlado mediante \texttt{do-while} y gestionado con \texttt{switch}. Esta combinación resulta particularmente ilustrativa, ya que evidencia el uso de la selección múltiple en un contexto de interacción con el usuario. Cada opción del menú representa un caso discreto, lo que demuestra que \texttt{switch} es especialmente adecuado cuando una única variable determina una acción entre varias alternativas posibles.
+				
+				El ejercicio también incorpora un segundo \texttt{switch} para interpretar la categoría del promedio general del grupo. Esta decisión refuerza la idea de que la selección múltiple no solo es útil para la navegación en menús, sino también para traducir valores discretos en interpretaciones semánticas dentro del dominio del problema. Finalmente, el uso del ciclo \texttt{for} en una de las opciones añade una demostración clara de repetición por contador, completando así la integración de los mecanismos fundamentales de control estudiados en el capítulo.
+				
+				El valor principal de este ejercicio reside en que no presenta las estructuras de control como elementos aislados, sino como componentes interrelacionados dentro de un mismo flujo algorítmico, apoyando a los principiantes de la programación. Esta integración favorece una comprensión más profunda del comportamiento dinámico de los programas y prepara al programador para enfrentar problemas más complejos en el desarrollo de software.
+				
+			%================================================================
+			\section{Ejercicio integrador: análisis de rendimientos en una aplicación financiera}
+			%================================================================
+				El problema que se propone consiste en desarrollar un programa que simule un sistema básico de análisis de rendimientos financieros en un contexto organizacional. La aplicación debe permitir registrar una serie de valores numéricos que representen rendimientos porcentuales de un conjunto de periodos, validarlos dentro de un rango razonable, clasificarlos según distintos criterios de desempeño y generar indicadores relevantes para la interpretación del comportamiento financiero. Entre dichos indicadores deben incluirse el promedio general de rendimiento, la cantidad de periodos con ganancia, con pérdida y con estabilidad, así como la identificación de rendimientos sobresalientes o críticos. Además, el sistema debe ofrecer un menú interactivo que permita consultar los resultados procesados de manera estructurada. Este escenario resulta especialmente pertinente porque refleja procesos habituales en aplicaciones financieras y estadísticas, donde los datos deben ser capturados, depurados, resumidos e interpretados para apoyar decisiones de control, seguimiento y evaluación~\cite{Anand2013Literature,Alenezi2021Software}.
+				
+				El Listado de código \ref{lst:IntegradorFinanzasEstadistica} presenta una solución completa implementada en Java dentro de una única función \texttt{main}. El código ha sido organizado y comentado para evidenciar el uso explícito de estructuras de selección simple y múltiple, condiciones simples y compuestas, anidamiento de decisiones, ciclos de repetición (\texttt{while}, \texttt{do-while} y \texttt{for}), así como el empleo sistemático de contadores, acumuladores y variables auxiliares para el cálculo estadístico. Cada bloque del programa responde a una intención algorítmica claramente identificable, lo que permite no solo ejecutar correctamente la solución, sino también comprender cómo se articulan las estructuras de control dentro de una aplicación financiera de complejidad inicial. Este enfoque resulta coherente con principios de diseño algorítmico y con prácticas de construcción de software donde la claridad estructural y la legibilidad del código constituyen factores esenciales para su comprensión y mantenimiento~\cite{Abid2020Years,Aho2007Compilers}.
+				
+				\begin{lstlisting}[style=javaStyle,caption={Ejercicio integrador de análisis financiero-estadístico en una sola función \texttt{main} (Java)},label={lst:IntegradorFinanzasEstadistica}]
+import java.util.Scanner;
+
+public class AnalisisRendimientosIntegrado {
+	public static void main(String[] args) {
+		// =========================================================
+		// EJERCICIO INTEGRADOR DE ESTRUCTURAS DE CONTROL
+		// ORIENTADO A FINANZAS Y ESTADÍSTICA
+		// ---------------------------------------------------------
+		// Este programa integra:
+		// 1. Selección simple
+		// 2. Selección doble
+		// 3. Condiciones simples y compuestas
+		// 4. Evaluación directa de variables booleanas
+		// 5. Anidamiento de decisiones
+		// 6. Selección múltiple con switch
+		// 7. Repetición condicional con while
+		// 8. Repetición con postcondición mediante do-while
+		// 9. Repetición por contador con for
+		// 10. Contadores, acumuladores, máximo y mínimo
+		// 11. Menú de consulta en una aplicación financiera
+		// =========================================================
+		
+		Scanner entrada = new Scanner(System.in);
+		// ---------------------------------------------------------
+		// DECLARACIÓN DE VARIABLES GENERALES
+		// ---------------------------------------------------------
+		int cantidadPeriodos;      // Total de periodos a analizar
+		int contador = 0;          // Control principal del ciclo while
+		int ganancias = 0;         // Cuenta periodos con rendimiento positivo
+		int perdidas = 0;          // Cuenta periodos con rendimiento negativo
+		int estables = 0;          // Cuenta periodos con rendimiento igual a cero
+		int sobresalientes = 0;    // Rendimientos muy altos
+		int criticos = 0;          // Rendimientos muy bajos
+		double rendimiento;        // Valor de rendimiento ingresado
+		double sumaRendimientos = 0; // Acumulador para el promedio
+		double promedio = 0;       // Promedio general de rendimientos
+		double maximo = 0;         // Mayor rendimiento registrado
+		double minimo = 0;         // Menor rendimiento registrado
+		boolean primerDato = true; // Permite inicializar máximo y mínimo
+		boolean datosProcesados = false; // Indica si ya se procesaron datos
+		boolean salir = false;     // Controla la salida del menú
+		
+		System.out.println("======================================================");
+		System.out.println(" SISTEMA BÁSICO DE ANÁLISIS DE RENDIMIENTOS FINANCIEROS ");
+		System.out.println("======================================================");
+		
+		// ---------------------------------------------------------
+		// DO-WHILE
+		// Solicita al menos una vez la cantidad de periodos.
+		// Se valida que sea un entero positivo.
+		// ---------------------------------------------------------
+		do {
+			System.out.print("Ingrese la cantidad de periodos a analizar: ");
+			cantidadPeriodos = entrada.nextInt();
+			// SELECCIÓN SIMPLE:
+			// Solo reacciona cuando la cantidad es inválida.
+			if (cantidadPeriodos <= 0) {
+				System.out.println("Error: la cantidad debe ser mayor que cero.");
+			}
+			
+		} while (cantidadPeriodos <= 0);
+		
+		// ---------------------------------------------------------
+		// WHILE
+		// Permite ingresar los rendimientos de todos los periodos.
+		// ---------------------------------------------------------
+		while (contador < cantidadPeriodos) {
+			System.out.print("Ingrese el rendimiento del periodo " + (contador + 1) + " (entre -100 y 100): ");
+			rendimiento = entrada.nextDouble();
+			// CONDICIÓN COMPUESTA:
+			// Se valida que el rendimiento esté dentro de un rango razonable.
+			if (rendimiento < -100 || rendimiento > 100) {
+				System.out.println("Dato inválido. El rendimiento debe estar entre -100 y 100.");
+				continue; // Repite el mismo periodo sin aumentar el contador
+			}
+			
+			// ACUMULADOR:
+			// Se suma el rendimiento válido para calcular el promedio.
+			sumaRendimientos += rendimiento;
+			
+			// INICIALIZACIÓN DE MÁXIMO Y MÍNIMO CON EL PRIMER DATO
+			if (primerDato) {
+				maximo = rendimiento;
+				minimo = rendimiento;
+				primerDato = false;
+			}
+			// SELECCIÓN SIMPLE:
+			// Actualiza máximo y mínimo cuando corresponde.
+			if (rendimiento > maximo) {
+				maximo = rendimiento;
+			}
+			if (rendimiento < minimo) {
+				minimo = rendimiento;
+			}
+			
+			// SELECCIÓN DOBLE + ANIDAMIENTO:
+			// Clasifica el rendimiento como ganancia o pérdida.
+			if (rendimiento > 0) {
+				ganancias++;
+				
+				if (rendimiento >= 15) {
+					sobresalientes++;
+					System.out.println("Clasificación: ganancia sobresaliente.");
+				} else {
+					System.out.println("Clasificación: ganancia moderada.");
+				}
+			} else {
+				if (rendimiento < 0) {
+					perdidas++;
+					
+					if (rendimiento <= -10) {
+						criticos++;
+						System.out.println("Clasificación: pérdida crítica.");
+					} else {
+						System.out.println("Clasificación: pérdida moderada.");
+					}
+				} else {
+					estables++;
+					System.out.println("Clasificación: periodo estable.");
+				}
+			}
+			
+			// EVALUACIÓN DIRECTA DE BOOLEANO:
+			// Determina si el rendimiento pertenece a una zona de bajo riesgo.
+			boolean bajoRiesgo = rendimiento >= -2 && rendimiento <= 5;
+			if (bajoRiesgo) {
+				System.out.println("Observación: rendimiento dentro de zona de bajo riesgo.");
+			}
+			// SELECCIÓN SIMPLE:
+			// Detecta un caso financiero especial.
+			if (rendimiento == 0) {
+				System.out.println("Observación: no hubo variación en el periodo.");
+			}
+			
+			contador++;
+		}
+		
+		// ---------------------------------------------------------
+		// CÁLCULO FINAL DEL PROMEDIO
+		// ---------------------------------------------------------
+		promedio = sumaRendimientos / cantidadPeriodos;
+		datosProcesados = true;
+		// ---------------------------------------------------------
+		// DO-WHILE + SWITCH
+		// Menú principal de consulta de resultados.
+		// ---------------------------------------------------------
+		do {
+			System.out.println("\n================ MENÚ DE CONSULTA ================");
+			System.out.println("1. Mostrar cantidad de periodos con ganancia");
+			System.out.println("2. Mostrar cantidad de periodos con pérdida");
+			System.out.println("3. Mostrar cantidad de periodos estables");
+			System.out.println("4. Mostrar promedio general de rendimiento");
+			System.out.println("5. Mostrar rendimiento máximo y mínimo");
+			System.out.println("6. Mostrar cantidad de rendimientos sobresalientes y críticos");
+			System.out.println("7. Mostrar resumen interpretativo");
+			System.out.println("8. Mostrar tabla de índices de periodos");
+			System.out.println("9. Salir");
+			System.out.print("Seleccione una opción: ");
+			
+			int opcion = entrada.nextInt();
+			
+			switch (opcion) {
+				case 1:
+					if (datosProcesados) {
+						System.out.println("Periodos con ganancia: " + ganancias);
+					}
+					break;
+				case 2:
+					if (datosProcesados) {
+						System.out.println("Periodos con pérdida: " + perdidas);
+					}
+					break;
+				case 3:
+					if (datosProcesados) {
+						System.out.println("Periodos estables: " + estables);
+					}
+					break;
+				case 4:
+					if (datosProcesados) {
+						System.out.printf("Promedio general de rendimiento: %.2f%%%n", promedio);
+					}
+					break;
+				case 5:
+					if (datosProcesados) {
+						System.out.printf("Rendimiento máximo: %.2f%%%n", maximo);
+						System.out.printf("Rendimiento mínimo: %.2f%%%n", minimo);
+					}
+					break;
+				case 6:
+					if (datosProcesados) {
+						System.out.println("Rendimientos sobresalientes: " + sobresalientes);
+						System.out.println("Rendimientos críticos: " + criticos);
+					}
+					break;
+				case 7:
+					if (datosProcesados) {
+						System.out.println("\n========== RESUMEN INTERPRETATIVO ==========");
+						System.out.println("Cantidad de periodos analizados: " + cantidadPeriodos);
+						System.out.println("Ganancias: " + ganancias);
+						System.out.println("Pérdidas: " + perdidas);
+						System.out.println("Estables: " + estables);
+						System.out.println("Sobresalientes: " + sobresalientes);
+						System.out.println("Críticos: " + criticos);
+						System.out.printf("Promedio: %.2f%%%n", promedio);
+						System.out.printf("Máximo: %.2f%%%n", maximo);
+						System.out.printf("Mínimo: %.2f%%%n", minimo);
+						// -----------------------------------------
+						// IF - ELSE IF - ELSE
+						// Clasifica el promedio financiero general.
+						// -----------------------------------------
+						int categoriaPromedio;
+						
+						if (promedio >= 12) {
+							categoriaPromedio = 1;
+						} else if (promedio >= 5) {
+							categoriaPromedio = 2;
+						} else if (promedio >= 0) {
+							categoriaPromedio = 3;
+						} else if (promedio >= -5) {
+							categoriaPromedio = 4;
+						} else {
+							categoriaPromedio = 5;
+						}
+						
+						// SWITCH adicional:
+						// Interpreta la categoría del promedio.
+						System.out.print("Interpretación: ");
+						switch (categoriaPromedio) {
+							case 1:
+								System.out.println("rendimiento financiero sobresaliente.");
+								break;
+							case 2:
+								System.out.println("rendimiento financiero favorable.");
+								break;
+							case 3:
+								System.out.println("rendimiento financiero estable.");
+								break;
+							case 4:
+								System.out.println("rendimiento financiero en riesgo.");
+								break;
+							default:
+								System.out.println("rendimiento financiero desfavorable.");
+						}
+					}
+					break;
+				case 8:
+					System.out.println("Tabla de índices de periodos:");
+					
+					// FOR:
+					// Repetición por contador con un número conocido de iteraciones.
+					for (int i = 1; i <= cantidadPeriodos; i++) {
+						System.out.println("Periodo " + i);
+					}
+					break;
+				case 9:
+					salir = true;
+					System.out.println("Fin del programa.");
+					break;
+				default:
+					System.out.println("Opción no válida.");
+			}
+		} while (!salir);
+		entrada.close();
+	}
+} \end{lstlisting}
+				
+				La solución integra, dentro de una sola función \texttt{main}, los principales mecanismos de control estudiados en este capítulo. Su planteamiento se inspira en un escenario financiero y estadístico sencillo, pero suficientemente rico desde el punto de vista algorítmico: registrar rendimientos, validarlos, clasificarlos, acumular resultados y ofrecer un menú de consulta. De este modo, el problema no se limita a ilustrar la sintaxis de un lenguaje, sino que muestra cómo las estructuras de control cooperan para resolver una necesidad propia de una aplicación informacional, donde los datos son capturados, resumidos e interpretados para apoyar decisiones~\cite{Anand2013Literature,Alenezi2021Software}.
+				
+				Este ejercicio resulta especialmente valioso porque reúne en un mismo programa la selección simple, la selección doble, las condiciones compuestas, la evaluación directa de variables booleanas, el anidamiento, la selección múltiple con \texttt{switch}, la repetición condicional con \texttt{while} y \texttt{do-while}, la repetición por contador con \texttt{for}, así como el uso de contadores, acumuladores y variables para el cálculo de extremos. En consecuencia, permite que el lector observe que estas estructuras no deben aprenderse como construcciones aisladas, sino como recursos complementarios que modelan decisiones, repeticiones y estados dentro de un proceso analítico más amplio~\cite{Aho2007Compilers}.
+				
+				También conviene destacar que el programa se mantiene deliberadamente en una sola función \texttt{main}. Esta decisión responde a una finalidad pedagógica concreta: facilitar que el programador principiante pueda seguir la continuidad del flujo completo sin fragmentarlo todavía en métodos auxiliares. De esta manera, la atención se concentra en la lógica de control, en el encadenamiento de decisiones y en la forma en que las iteraciones transforman progresivamente el estado del programa. Una vez comprendida esta versión integral, el mismo problema puede refactorizarse como ejercicio posterior para introducir modularización y diseño más estructurado~\cite{Abid2020Years}.
+				
+				El programa comienza con una repetición de postcondición para asegurar que la cantidad de periodos ingresada sea válida. Esta primera fase enseña que, en una aplicación financiera, la confiabilidad del análisis depende de la calidad de los datos desde el inicio. Posteriormente, mediante una repetición condicional con \texttt{while}, se capturan los rendimientos y se procesan de manera iterativa. En esta etapa intervienen contadores para clasificar los periodos y acumuladores para construir los indicadores globales, lo que permite apreciar cómo una estructura repetitiva puede servir al mismo tiempo para registrar información y para resumirla estadísticamente.
+				
+				A lo largo del ingreso de rendimientos, el programa aplica decisiones sucesivas que distinguen entre ganancias, pérdidas, periodos estables, comportamientos sobresalientes, situaciones críticas y zonas de bajo riesgo. Esta combinación pone de manifiesto que la selección, en contextos reales, no suele reducirse a una sola comparación aislada, sino que implica interpretar el mismo dato desde diferentes perspectivas funcionales. Después, una vez procesados todos los valores, el programa activa un menú repetitivo controlado con \texttt{do-while} y gestionado con \texttt{switch}, lo que evidencia cómo la selección múltiple puede utilizarse tanto para la navegación funcional dentro del sistema como para la interpretación semántica de resultados. Ambos usos aparecen con frecuencia en aplicaciones de gestión.
+				
+				Finalmente, el ejercicio incorpora un segundo \texttt{switch} para traducir la categoría del promedio financiero en una valoración comprensible y añade un ciclo \texttt{for} para ilustrar una repetición por contador en un contexto de consulta. El valor central de este problema reside en que no presenta las estructuras de control como elementos desconectados, sino como partes interdependientes de un mismo flujo algorítmico. Esta integración favorece una comprensión más profunda del comportamiento dinámico del programa y prepara al lector para problemas más complejos en finanzas computacionales, estadística aplicada y desarrollo de software orientado al análisis de datos. Además, ejercita el uso de acumuladores dentro de estructuras de decisión.
+			
+			%================================================================
+			\section{Ejercicio integrador: facturación de consumo de agua por bloques}
+			%================================================================
+				Una empresa de servicio de agua potable necesita un programa que calcule la factura mensual de un grupo de clientes y entregue al final un resumen para el área comercial. El precio del metro cúbico no es único: aumenta por bloques a medida que crece el consumo, de manera que cada bloque se cobra a su propio precio. Además, los clientes comerciales pagan un cargo fijo mayor y un recargo sobre el consumo. Este tipo de cálculo por tramos aparece en tarifas de servicios, en impuestos progresivos y en comisiones por volumen de ventas, y es un caso típico de selección encadenada dentro de un ciclo~\cite{Deitel2025Java,Halterman2018Fundamentals}.
+
+				\subsection{Análisis del problema}
+					La Tabla~\ref{tab:tarifaAgua} presenta la tarifa que aplica el programa. Los valores son hipotéticos y se eligieron para facilitar la comprobación manual de los resultados. El cálculo es acumulativo: un cliente que consume 20~m\textsuperscript{3} paga los primeros 15 al precio del primer bloque y solo los 5 restantes al precio del segundo, no los 20 al precio más alto. Esta forma de cálculo es la misma que aplican las tablas de impuesto progresivo, en las que cada tramo de ingreso tributa con su propia tasa.
+
+					\begin{table}[H]
+						\centering
+						\caption{Tarifa hipotética por bloques de consumo empleada en el ejercicio}
+						\label{tab:tarifaAgua}
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}>{\raggedright\arraybackslash\hsize=1.2\hsize}X >{\raggedright\arraybackslash\hsize=0.9\hsize}X >{\raggedright\arraybackslash\hsize=0.9\hsize}X!{\cabder}}
+							\iniciocab{3}
+							\rowcolor{grisencabezado}
+							\textbf{Concepto} & \textbf{Cliente residencial} & \textbf{Cliente comercial} \\
+							\fincab{3}
+							Bloque 1: de 0 a 15 m\textsuperscript{3} & 0.30 por m\textsuperscript{3} & 0.30 por m\textsuperscript{3} \\
+							Bloque 2: de 16 a 30 m\textsuperscript{3} & 0.45 por m\textsuperscript{3} & 0.45 por m\textsuperscript{3} \\
+							Bloque 3: más de 30 m\textsuperscript{3} & 0.70 por m\textsuperscript{3} & 0.70 por m\textsuperscript{3} \\
+							Recargo sobre el cargo por consumo & Ninguno & 20\,\% \\
+							Cargo fijo mensual & 2.00 & 5.00 \\
+							\bottomrule
+						\end{tabularx}
+						\fuente{Elaboración propia con valores hipotéticos.}
+					\end{table}
+
+					Las entradas son la cantidad de clientes y, para cada uno, su tipo y su consumo del mes en metros cúbicos enteros, tal como los registra un medidor. El proceso valida cada dato, calcula el cargo por consumo según los bloques, aplica el cargo fijo y el recargo que correspondan, y actualiza los totales. Las salidas son el valor de cada factura, una alerta cuando el consumo supera 30~m\textsuperscript{3} y un resumen con el total facturado, el promedio por cliente, la cantidad de clientes de cada tipo, la cantidad de consumos altos y el cliente con la mayor factura.
+
+				\subsection{Solución en Java}
+					El Listado de código~\ref{lst:IntegradorFacturacionAgua} presenta la solución. Al igual que los ejercicios anteriores, se escribe en una sola función \texttt{main} para que el flujo completo pueda seguirse de principio a fin; los comentarios señalan la estructura de control que se aplica en cada parte.
+
+					\begin{lstlisting}[style=javaStyle,caption={Facturación de consumo de agua por bloques (Java)},label={lst:IntegradorFacturacionAgua}]
+import java.util.Scanner;
+
+public class FacturacionAgua {
+	public static void main(String[] args) {
+		Scanner entrada = new Scanner(System.in);
+
+		// Tarifa hipotética por bloques (dólares por metro cúbico)
+		final double PRECIO_BLOQUE1 = 0.30;   // de 0 a 15 m3
+		final double PRECIO_BLOQUE2 = 0.45;   // de 16 a 30 m3
+		final double PRECIO_BLOQUE3 = 0.70;   // más de 30 m3
+		final double CARGO_FIJO_RESIDENCIAL = 2.00;
+		final double CARGO_FIJO_COMERCIAL = 5.00;
+		final double RECARGO_COMERCIAL = 0.20; // 20 % sobre el cargo por consumo
+		final int UMBRAL_ALTO = 30;            // consumo que activa una alerta
+
+		// Validación de la cantidad de clientes (do-while)
+		int clientes;
+		do {
+			System.out.print("Número de clientes a facturar: ");
+			clientes = entrada.nextInt();
+			if (clientes <= 0) {
+				System.out.println("La cantidad debe ser mayor que cero.");
+			}
+		} while (clientes <= 0);
+
+		// Contadores y acumuladores del reporte
+		double totalFacturado = 0;
+		double mayorFactura = 0;
+		int clienteMayor = 0;
+		int residenciales = 0;
+		int comerciales = 0;
+		int consumosAltos = 0;
+
+		// Procesamiento de cada cliente (for)
+		for (int i = 1; i <= clientes; i++) {
+			System.out.println("--- Cliente " + i + " ---");
+
+			int tipo;
+			do {
+				System.out.print("Tipo (1 = residencial, 2 = comercial): ");
+				tipo = entrada.nextInt();
+			} while (tipo != 1 && tipo != 2);
+
+			int consumo;
+			do {
+				System.out.print("Consumo del mes en m3: ");
+				consumo = entrada.nextInt();
+			} while (consumo < 0);
+
+			// Cargo por consumo con bloques acumulativos (if-else if-else)
+			double cargoConsumo;
+			if (consumo <= 15) {
+				cargoConsumo = consumo * PRECIO_BLOQUE1;
+			} else if (consumo <= 30) {
+				cargoConsumo = 15 * PRECIO_BLOQUE1 + (consumo - 15) * PRECIO_BLOQUE2;
+			} else {
+				cargoConsumo = 15 * PRECIO_BLOQUE1 + 15 * PRECIO_BLOQUE2
+						+ (consumo - 30) * PRECIO_BLOQUE3;
+			}
+
+			// Cargo fijo y recargo según el tipo de cliente (switch)
+			double total;
+			switch (tipo) {
+				case 1:
+					total = CARGO_FIJO_RESIDENCIAL + cargoConsumo;
+					residenciales++;
+					break;
+				default:
+					total = CARGO_FIJO_COMERCIAL + cargoConsumo * (1 + RECARGO_COMERCIAL);
+					comerciales++;
+			}
+
+			System.out.printf("Total a pagar: %.2f%n", total);
+
+			// Alerta de consumo alto (selección simple)
+			if (consumo > UMBRAL_ALTO) {
+				System.out.println("Alerta: consumo alto, se sugiere revisar fugas.");
+				consumosAltos++;
+			}
+
+			// Acumulación y búsqueda del máximo
+			totalFacturado += total;
+			if (total > mayorFactura) {
+				mayorFactura = total;
+				clienteMayor = i;
+			}
+		}
+
+		// Reporte final
+		System.out.println("===== Resumen de facturación =====");
+		System.out.printf("Total facturado: %.2f%n", totalFacturado);
+		System.out.printf("Promedio por cliente: %.2f%n", totalFacturado / clientes);
+		System.out.println("Residenciales: " + residenciales + "  Comerciales: " + comerciales);
+		System.out.println("Consumos altos: " + consumosAltos);
+		System.out.printf("Mayor factura: cliente %d con %.2f%n", clienteMayor, mayorFactura);
+		entrada.close();
+	}
+} \end{lstlisting}
+
+					El programa se organiza en tres fases. En la primera, un \texttt{do-while} obliga a ingresar una cantidad de clientes mayor que cero; la repetición con evaluación posterior es la adecuada porque la pregunta debe formularse al menos una vez. En la segunda, un \texttt{for} procesa a cada cliente, ya que la cantidad de iteraciones se conoce antes de empezar; dentro de él, otros dos \texttt{do-while} validan el tipo, con la condición compuesta \texttt{tipo != 1 \&\& tipo != 2}, y el consumo. En la tercera, después del ciclo, se presenta el resumen con los valores acumulados.
+
+					El núcleo del ejercicio es la cadena \texttt{if-else if-else} que calcula el cargo por consumo. Sus condiciones se escriben de menor a mayor límite superior, de modo que la primera verdadera identifica el bloque más alto alcanzado; en cada rama, los bloques inferiores se cobran completos y solo el excedente se cobra al precio del bloque alcanzado. A continuación, un \texttt{switch} aplica el cargo fijo y el recargo según el tipo de cliente. La rama \texttt{default} corresponde al cliente comercial, lo que es seguro porque la validación previa garantiza que el tipo solo puede ser 1 o 2; además, permite que el compilador compruebe que la variable \texttt{total} recibe un valor en todos los caminos posibles~\cite{Deitel2025Java}.
+
+					Finalmente, el cuerpo del ciclo combina un contador condicionado, \texttt{consumosAltos}, que solo aumenta cuando se cumple la condición de alerta; un acumulador, \texttt{totalFacturado}; y la búsqueda del máximo, que actualiza a la vez el valor de la mayor factura y el número del cliente que la generó. El promedio se calcula fuera del ciclo, una sola vez, dividiendo el acumulador entre la cantidad de clientes, que nunca es cero gracias a la validación inicial. Así se evita repetir la división en cada vuelta y se previene la división entre cero.
+
+				\subsection{Verificación con casos de prueba}
+					Los casos de prueba de la Tabla~\ref{tab:pruebasAgua} se eligieron para recorrer cada rama de la cadena de bloques, los dos tipos de cliente y los valores límite de 0, 15 y 30~m\textsuperscript{3}, donde suelen aparecer los errores de comparación~\cite{Sommerville2015Software,McConnell2004Code}. El resultado esperado se calculó a mano con la Tabla~\ref{tab:tarifaAgua} y coincidió con el obtenido al ejecutar el programa.
+
+					\begin{table}[htbp]
+						\centering
+						\caption{Casos de prueba de la facturación de consumo de agua}
+						\label{tab:pruebasAgua}
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}>{\raggedright\arraybackslash\hsize=0.75\hsize}X >{\raggedright\arraybackslash\hsize=0.6\hsize}X >{\raggedright\arraybackslash\hsize=1.85\hsize}X >{\raggedright\arraybackslash\hsize=0.8\hsize}X!{\cabder}}
+							\iniciocab{4}
+							\rowcolor{grisencabezado}
+							\textbf{Tipo} & \textbf{Consumo (m\textsuperscript{3})} & \textbf{Cálculo} & \textbf{Total esperado} \\
+							\fincab{4}
+							Residencial & 0 & $2.00 + 0$ & 2.00 \\
+							Residencial & 10 & $2.00 + 10 \times 0.30$ & 5.00 \\
+							Residencial & 15 & $2.00 + 15 \times 0.30$ & 6.50 \\
+							Residencial & 20 & $2.00 + 4.50 + 5 \times 0.45$ & 8.75 \\
+							Residencial & 30 & $2.00 + 4.50 + 15 \times 0.45$ & 13.25 \\
+							Comercial & 40 & $5.00 + (4.50 + 6.75 + 10 \times 0.70) \times 1.20$ & 26.90 \\
+							\bottomrule
+						\end{tabularx}
+						\fuente{Elaboración propia.}
+					\end{table}
+
+					Al ejecutar el programa con los clientes de 10, 20 y 15~m\textsuperscript{3} residenciales y el de 40~m\textsuperscript{3} comercial, el resumen informa un total facturado de 47.15, un promedio de 11.79 por cliente, una sola alerta de consumo alto y la mayor factura en el cliente comercial. Una ampliación natural consiste en leer la tarifa desde un archivo de configuración, de modo que un cambio de precios no exija modificar ni recompilar el programa. Si un total calculado difiere del esperado, la fila correspondiente de la tabla indica qué tramo de la tarifa debe revisarse.
+
+			%================================================================
+			\section{Ejercicio integrador: simulación de un cajero automático}
+			%================================================================
+				Un cajero automático es un ejemplo cotidiano de sistema transaccional: identifica al usuario, ofrece un conjunto de operaciones y aplica en cada una reglas del negocio antes de modificar el saldo. Este ejercicio simula su funcionamiento en la consola. A diferencia de los ejercicios anteriores, el programa no procesa un lote de datos conocido de antemano, sino una sesión interactiva cuya duración decide el usuario, lo que obliga a combinar una repetición controlada por un contador de intentos con otra controlada por la opción elegida en un menú~\cite{Deitel2025Java,Halterman2018Fundamentals}.
+
+				\subsection{Reglas de operación}
+					La simulación aplica las siguientes reglas, que el programa debe verificar antes de modificar cualquier dato:
+
+					\begin{enumerate}
+						\item El usuario dispone de tres intentos para ingresar su PIN; al tercer error, la tarjeta se retiene y la sesión termina sin mostrar el menú.
+						\item Una vez autenticado, el usuario puede consultar el saldo, retirar, depositar o salir, y el menú se repite hasta que elija salir.
+						\item Un retiro debe ser un monto positivo y múltiplo de 10, no puede superar el saldo y, sumado a lo ya retirado en el día, no puede exceder un límite diario de 500.
+						\item El cajero entrega el retiro en billetes de 20 y, si hace falta, uno de 10.
+						\item Un depósito debe ser un monto positivo.
+						\item Al salir, el programa informa cuántas transacciones se completaron.
+					\end{enumerate}
+
+					Los montos se manejan como números enteros de dólares, igual que los billetes que entrega un cajero; así se evitan los errores de redondeo de los tipos de punto flotante en las comparaciones de la regla~3. El PIN se escribe en el código únicamente porque se trata de una simulación: en un sistema real se verifica contra un servicio protegido de la entidad financiera y nunca forma parte del código fuente~\cite{Sommerville2015Software}.
+
+				\subsection{Solución en Java}
+					El Listado de código~\ref{lst:IntegradorCajero} presenta la solución, organizada en dos bloques: la autenticación y el menú de operaciones.
+
+					\begin{lstlisting}[style=javaStyle,caption={Simulación de un cajero automático (Java)},label={lst:IntegradorCajero}]
+import java.util.Scanner;
+
+public class CajeroAutomatico {
+	public static void main(String[] args) {
+		Scanner entrada = new Scanner(System.in);
+
+		final int PIN_CORRECTO = 4826;     // solo para la simulación
+		final int MAX_INTENTOS = 3;
+		final int LIMITE_DIARIO = 500;      // dólares por día
+		double saldo = 1200.00;
+		int retiradoHoy = 0;
+		int transacciones = 0;
+
+		// 1. Autenticación con intentos limitados (while, contador y bandera)
+		int intentos = 0;
+		boolean autenticado = false;
+		while (intentos < MAX_INTENTOS && !autenticado) {
+			System.out.print("Ingrese su PIN: ");
+			int pin = entrada.nextInt();
+			intentos++;
+			if (pin == PIN_CORRECTO) {
+				autenticado = true;
+			} else {
+				System.out.println("PIN incorrecto. Intentos restantes: "
+						+ (MAX_INTENTOS - intentos));
+			}
+		}
+
+		if (!autenticado) {
+			System.out.println("Tarjeta retenida. Comuníquese con su banco.");
+			entrada.close();
+			return;
+		}
+
+		// 2. Menú de operaciones (do-while y switch)
+		int opcion;
+		do {
+			System.out.println("1. Saldo  2. Retiro  3. Depósito  0. Salir");
+			System.out.print("Opción: ");
+			opcion = entrada.nextInt();
+
+			switch (opcion) {
+				case 1:
+					System.out.printf("Saldo disponible: %.2f%n", saldo);
+					break;
+				case 2:
+					System.out.print("Monto a retirar (múltiplo de 10): ");
+					int retiro = entrada.nextInt();
+					// Reglas verificadas en orden (if-else if-else)
+					if (retiro <= 0 || retiro % 10 != 0) {
+						System.out.println("Monto no válido.");
+					} else if (retiro > saldo) {
+						System.out.println("Saldo insuficiente.");
+					} else if (retiradoHoy + retiro > LIMITE_DIARIO) {
+						System.out.println("Supera el límite diario. Disponible hoy: "
+								+ (LIMITE_DIARIO - retiradoHoy));
+					} else {
+						saldo -= retiro;
+						retiradoHoy += retiro;
+						transacciones++;
+						int billetes20 = retiro / 20;
+						int billetes10 = (retiro % 20) / 10;
+						System.out.println("Entregados: " + billetes20 + " billetes de 20 y "
+								+ billetes10 + " de 10.");
+						System.out.printf("Nuevo saldo: %.2f%n", saldo);
+					}
+					break;
+				case 3:
+					System.out.print("Monto a depositar: ");
+					int deposito = entrada.nextInt();
+					if (deposito > 0) {
+						saldo += deposito;
+						transacciones++;
+						System.out.printf("Depósito registrado. Nuevo saldo: %.2f%n", saldo);
+					} else {
+						System.out.println("Monto no válido.");
+					}
+					break;
+				case 0:
+					System.out.println("Gracias por utilizar el cajero.");
+					break;
+				default:
+					System.out.println("Opción no válida.");
+			}
+		} while (opcion != 0);
+
+		System.out.println("Transacciones realizadas: " + transacciones);
+		entrada.close();
+	}
+} \end{lstlisting}
+
+					La autenticación usa un \texttt{while} con una condición compuesta de dos partes: el ciclo continúa mientras queden intentos y el usuario no se haya autenticado. La bandera \texttt{autenticado} y el contador \texttt{intentos} son las dos variables que pueden hacer falsa esa condición; si alguna de ellas no se actualizara dentro del cuerpo, el ciclo no terminaría. Al salir del ciclo, la evaluación directa de la bandera, \texttt{!autenticado}, distingue por cuál de las dos razones terminó, y la instrucción \texttt{return} finaliza el programa sin llegar al menú~\cite{Deitel2025Java}.
+
+					El menú combina \texttt{do-while} y \texttt{switch}, la misma pareja del primer ejercicio del capítulo: el menú debe mostrarse al menos una vez y cada opción conduce a un bloque distinto. Dentro del caso del retiro, la cadena \texttt{if-else if-else} verifica las reglas en un orden deliberado: primero la validez del monto, después el saldo y por último el límite diario, de modo que el mensaje que recibe el usuario indica la primera regla que su solicitud no cumple. Solo la rama final, en la que todas las reglas se cumplen, modifica el saldo, el total retirado en el día y el contador de transacciones. El cálculo de billetes aprovecha la división entera y el operador de residuo: para un retiro de 50, \texttt{50 / 20} es 2 y \texttt{(50 \% 20) / 10} es 1. Este cálculo supone que el cajero dispone de billetes suficientes de cada denominación; un sistema real consultaría además el inventario de la máquina y rechazaría la operación si no pudiera entregar el monto exacto. Esa verificación encajaría como una condición más del bloque \texttt{if-else}, antes de descontar el saldo, de modo que el cliente nunca perdería dinero por un retiro que no puede entregarse.
+
+				\subsection{Recorrido de una sesión de ejemplo}
+					El Listado de código~\ref{lst:SesionCajero} muestra una sesión real del programa, con los datos ingresados por el usuario a continuación de cada solicitud. La sesión recorre un PIN incorrecto, un retiro aceptado, un retiro que supera el límite diario, un monto no válido y un depósito.
+
+					\begin{lstlisting}[style=basecode,caption={Sesión de ejemplo del cajero automático (consola)},label={lst:SesionCajero}]
+Ingrese su PIN: 1111
+PIN incorrecto. Intentos restantes: 2
+Ingrese su PIN: 4826
+1. Saldo  2. Retiro  3. Depósito  0. Salir
+Opción: 2
+Monto a retirar (múltiplo de 10): 300
+Entregados: 15 billetes de 20 y 0 de 10.
+Nuevo saldo: 900.00
+1. Saldo  2. Retiro  3. Depósito  0. Salir
+Opción: 2
+Monto a retirar (múltiplo de 10): 250
+Supera el límite diario. Disponible hoy: 200
+1. Saldo  2. Retiro  3. Depósito  0. Salir
+Opción: 2
+Monto a retirar (múltiplo de 10): 35
+Monto no válido.
+1. Saldo  2. Retiro  3. Depósito  0. Salir
+Opción: 3
+Monto a depositar: 100
+Depósito registrado. Nuevo saldo: 1000.00
+1. Saldo  2. Retiro  3. Depósito  0. Salir
+Opción: 0
+Gracias por utilizar el cajero.
+Transacciones realizadas: 2 \end{lstlisting}
+
+					La sesión permite comprobar cada regla. El primer PIN falla y el contador indica dos intentos restantes. El retiro de 300 se entrega en 15 billetes de 20 y deja el saldo en 900. El retiro de 250 se rechaza aunque el saldo alcanza, porque 300 más 250 supera el límite de 500, y el mensaje informa que solo quedan 200 disponibles en el día. El monto de 35 se rechaza por no ser múltiplo de 10, y el depósito de 100 lleva el saldo a 1000. Al salir, el programa informa dos transacciones, porque los intentos rechazados no se cuentan. Una tercera ejecución con tres PIN incorrectos completa la verificación: el programa muestra el mensaje de tarjeta retenida y termina sin presentar el menú.
+			
+			\section*{Cuestionario de autoevaluación}
+				\settowidth{\anchoetiqueta}{\textbf{XII.10.}}
+				\begin{enumerate}[labelwidth=\anchoetiqueta, labelsep=0.6em, leftmargin=\dimexpr\anchoetiqueta+0.6em\relax, align=left]
+					
+					\item[\textbf{XII.1.}] Según el capítulo, en aplicaciones informacionales reales las estructuras de control:
+					\begin{enumerate}
+						\item[a)] pueden sustituirse siempre por asignaciones simples
+						\item[b)] aparecen solo en ejemplos académicos aislados
+						\item[c)] se usan únicamente para imprimir mensajes
+						\item[d)] intervienen en casi todos los procesos significativos del sistema
+					\end{enumerate}
+					
+					\item[\textbf{XII.2.}] Aprender a programar estructuras de control no debe reducirse a memorizar la forma de \texttt{if}, \texttt{switch}, \texttt{while} o \texttt{for}, sino a:
+					\begin{enumerate}
+						\item[a)] usar la menor cantidad posible de variables
+						\item[b)] comprender la lógica de decisión, la organización de bloques y las consecuencias del diseño
+						\item[c)] copiar ejemplos sin comprenderlos
+						\item[d)] evitar menús interactivos
+					\end{enumerate}
+					
+					\item[\textbf{XII.3.}] El dominio de las estructuras de control fortalece especialmente:
+					\begin{enumerate}
+						\item[a)] la capacidad de descomponer problemas en estados, decisiones y repeticiones observables
+						\item[b)] el reemplazo de algoritmos por interfaces
+						\item[c)] la eliminación de toda validación
+						\item[d)] la memorización de palabras reservadas
+					\end{enumerate}
+					
+					\item[\textbf{XII.4.}] En el ejercicio integrador de calificaciones, el problema consiste en desarrollar un programa que simule:
+					\begin{enumerate}
+						\item[a)] un sistema de compresión de archivos
+						\item[b)] una aplicación de conversión binaria
+						\item[c)] un sistema básico de gestión de calificaciones en un contexto académico
+						\item[d)] un editor de texto para docentes
+					\end{enumerate}
+					
+					\item[\textbf{XII.5.}] Entre las funciones principales de la aplicación de calificaciones se encuentra:
+					\begin{enumerate}
+						\item[a)] reemplazar todo análisis por menús estáticos
+						\item[b)] únicamente almacenar nombres de estudiantes
+						\item[c)] registrar notas, validarlas, clasificarlas y calcular indicadores relevantes
+						\item[d)] solo imprimir una lista fija de resultados
+					\end{enumerate}
+					
+					\item[\textbf{XII.6.}] El promedio general, en el ejercicio de control de calificaciones, se obtiene mediante:
+					\begin{enumerate}
+						\item[a)] una selección múltiple directa
+						\item[b)] la comparación de la primera y la última nota
+						\item[c)] un contador sin acumulación
+						\item[d)] la suma acumulada de notas dividida para la cantidad procesada
+					\end{enumerate}
+					
+					\item[\textbf{XII.7.}] En la captura de calificaciones, el uso de \texttt{while} resulta adecuado porque:
+					\begin{enumerate}
+						\item[a)] permite una repetición condicional durante el ingreso y procesamiento de datos
+						\item[b)] solo puede emplearse con texto
+						\item[c)] impide toda validación del rango
+						\item[d)] reemplaza al menú del sistema
+					\end{enumerate}
+					
+					\item[\textbf{XII.8.}] En el procesamiento iterativo del ejercicio académico, los contadores permiten:
+					\begin{enumerate}
+						\item[a)] registrar cuántos estudiantes pertenecen a categorías determinadas
+						\item[b)] clasificar el promedio general por sí solos
+						\item[c)] sustituir todas las condiciones compuestas
+						\item[d)] almacenar la suma de notas
+					\end{enumerate}
+					
+					\item[\textbf{XII.9.}] En ese mismo ejercicio, los acumuladores permiten:
+					\begin{enumerate}
+						\item[a)] reemplazar el uso de variables numéricas
+						\item[b)] generar menús con \texttt{switch}
+						\item[c)] detener automáticamente el programa
+						\item[d)] construir resultados agregados como la suma total de notas
+					\end{enumerate}
+					
+					\item[\textbf{XII.10.}] La validación del rango permitido para una nota utiliza:
+					\begin{enumerate}
+						\item[a)] una selección múltiple obligatoria
+						\item[b)] una condición compuesta
+						\item[c)] un arreglo bidimensional
+						\item[d)] un bucle infinito
+					\end{enumerate}
+					
+					\item[\textbf{XII.11.}] La clasificación entre aprobado y reprobado en el ejercicio de calificaciones se modela con:
+					\begin{enumerate}
+						\item[a)] una estructura de postcondición
+						\item[b)] un \texttt{for} con contador fijo
+						\item[c)] una selección doble
+						\item[d)] una clase abstracta
+					\end{enumerate}
+					
+					\item[\textbf{XII.12.}] La identificación de excelencia y notas altas demuestra que, en aplicaciones reales:
+					\begin{enumerate}
+						\item[a)] la lógica de control suele involucrar múltiples niveles de análisis sobre un mismo dato
+						\item[b)] basta una sola comparación simple para todos los casos
+						\item[c)] los rangos no requieren validación previa
+						\item[d)] toda clasificación debe hacerse con \texttt{switch}
+					\end{enumerate}
+					
+					\item[\textbf{XII.13.}] Una vez procesadas las calificaciones, el programa activa un menú repetitivo controlado mediante:
+					\begin{enumerate}
+						\item[a)] \texttt{switch} y \texttt{break} solamente
+						\item[b)] \texttt{while} y arreglos
+						\item[c)] \texttt{do-while} y \texttt{switch}
+						\item[d)] \texttt{for} y \texttt{if}
+					\end{enumerate}
+					
+					\item[\textbf{XII.14.}] En ese menú, el uso de \texttt{switch} resulta adecuado porque:
+					\begin{enumerate}
+						\item[a)] obliga a ejecutar todas las opciones
+						\item[b)] cada opción representa un caso discreto determinado por una única variable
+						\item[c)] permite comparar intervalos arbitrarios complejos
+						\item[d)] sustituye todo uso de \texttt{if}
+					\end{enumerate}
+					
+					\item[\textbf{XII.15.}] El segundo \texttt{switch} del ejercicio académico sirve para:
+					\begin{enumerate}
+						\item[a)] ordenar las calificaciones ingresadas
+						\item[b)] capturar las notas una por una
+						\item[c)] validar que el usuario exista en el sistema
+						\item[d)] interpretar semánticamente la categoría del promedio general del grupo
+					\end{enumerate}
+					
+					\item[\textbf{XII.16.}] La opción del menú que imprime una tabla de números del 1 al 5 ejemplifica:
+					\begin{enumerate}
+						\item[a)] anidamiento de \texttt{switch}
+						\item[b)] repetición por contador con \texttt{for}
+						\item[c)] selección doble
+						\item[d)] acumulación de máximos
+					\end{enumerate}
+					
+					\item[\textbf{XII.17.}] El valor principal del ejercicio de control de calificaciones reside en que:
+					\begin{enumerate}
+						\item[a)] presenta las estructuras de control como elementos aislados e independientes
+						\item[b)] integra varios mecanismos de control dentro de un mismo flujo algorítmico
+						\item[c)] evita por completo los contextos reales
+						\item[d)] reemplaza la lógica por sintaxis
+					\end{enumerate}
+					
+					\item[\textbf{XII.18.}] El ejercicio 12.2 se orienta al desarrollo de un programa que simule:
+					\begin{enumerate}
+						\item[a)] una herramienta de edición de matrices
+						\item[b)] un compilador de pseudocódigo
+						\item[c)] un sistema básico de análisis de rendimientos financieros en un contexto organizacional
+						\item[d)] un sistema de control de caracteres Unicode
+					\end{enumerate}
+					
+					\item[\textbf{XII.19.}] Tanto el ejercicio académico como el financiero comparten la idea de que los datos deben:
+					\begin{enumerate}
+						\item[a)] capturarse, transformarse y analizarse para apoyar la toma de decisiones
+						\item[b)] almacenarse sin validación ni clasificación
+						\item[c)] convertirse siempre en texto antes del procesamiento
+						\item[d)] eliminarse al concluir cada iteración
+					\end{enumerate}
+					
+					\item[\textbf{XII.20.}] En conjunto, el capítulo 12 enfatiza que las estructuras de control:
+					\begin{enumerate}
+						\item[a)] son innecesarias en aplicaciones organizacionales
+						\item[b)] adquieren pleno significado cuando cooperan para resolver problemas informacionales completos
+						\item[c)] deben enseñarse sin contexto de uso
+						\item[d)] solo tienen sentido cuando se estudian de forma separada
+					\end{enumerate}
+					
+				\end{enumerate}
+		
+			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
+			\markright{Guía para el uso de la IA generativa}
+				Los ejercicios integradores de este capítulo se parecen a los encargos reales: un enunciado extenso, datos variados y una solución que combina decisiones y repeticiones. En este contexto, la IA generativa puede apoyar tres tareas distintas: aclarar el enunciado, generar datos de prueba y revisar el programa terminado. Ninguna de ellas reemplaza el diseño de la solución, que es el núcleo del aprendizaje y debe reflejar el trabajo propio~\cite{Miao2023Guidance}.
+				
+				\subsection*{Qué pedirle a la IA en este capítulo}
+					Para aclarar un enunciado, el asistente puede representar al usuario del sistema y responder preguntas sobre reglas de negocio, como las tarifas por bloques de consumo de agua. Para probar el programa, puede generar conjuntos de datos que incluyan valores típicos, ceros, negativos y extremos.
+					
+					Una vez terminado el programa, el asistente puede revisarlo con una lista de criterios definida por el lector, como la validación de entradas, la claridad de los mensajes, los nombres descriptivos o la ausencia de código repetido, y señalar los problemas sin reescribir la solución.
+				
+				\subsection*{Instrucciones sugeridas}
+					Las tres instrucciones siguientes corresponden a esas tres tareas.
+					
+					\AcadBubble{Instrucción sugerida 1}{Actúa como el usuario de una junta de agua potable. Descríbeme cómo se factura el consumo por bloques y responde a mis preguntas de aclaración, sin proponer la solución del programa.}
+					
+					\AcadBubble{Instrucción sugerida 2}{Revisa mi programa del cajero automático con esta lista: validación de entradas, mensajes claros, nombres descriptivos, ausencia de código repetido y casos no contemplados. Señala solo los problemas, sin reescribir el programa.}
+					
+					\AcadBubble{Instrucción sugerida 3}{Genera un archivo CSV con 20 registros de consumo de agua (código de medidor y metros cúbicos) que incluya valores típicos, ceros, negativos y valores muy altos, para probar mi programa.}
+				
+				\subsection*{Revisar con criterios propios}
+					Una revisión del asistente es una lista de sugerencias, no de órdenes. Cada observación debe evaluarse: algunas señalan errores reales, otras proponen cambios de estilo discutibles y unas pocas pueden ser incorrectas. Conviene registrar qué sugerencias se aceptaron y por qué, porque ese registro muestra el criterio del lector y facilita explicar la solución ante otras personas.
+					
+					Si el ejercicio forma parte de una evaluación, deben respetarse las normas de la institución sobre el uso de IA y declararse el apoyo recibido. Un programa revisado con ayuda del asistente sigue siendo propio cuando el lector puede explicar cada línea y justificar cada decisión.
+				
+		%================================================
+\end{document}

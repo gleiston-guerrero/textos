@@ -1,0 +1,1291 @@
+\documentclass[12pt,twoside,openright]{book}
+
+%---------------------------------------------------------
+% Idioma español, con soporte de caracteres modernos
+%---------------------------------------------------------
+\usepackage[spanish, es-noquoting, es-noshorthands, es-tabla, es-noindentfirst]{babel}
+
+\usepackage{booktabs}
+\usepackage{emoji}
+
+\usepackage{eurosym}
+\usepackage{listings}
+
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{microtype}      % Mejora espaciado y legibilidad
+\microtypesetup{protrusion=true, expansion=true}
+\usepackage{multirow}
+%---------------------------------------------------------
+% Matemáticas y símbolos
+%---------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{comment}
+\usepackage{csquotes}
+%---------------------------------------------------------
+% Paquetes gráficos y figuras
+%---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs-imgs/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% Rótulos: cuerpo menor que el texto (10 pt frente a 12 pt), interlineado sencillo, etiqueta en negrita sans azul;
+% separación explícita entre rótulo y objeto (tablas: rótulo arriba; figuras: rótulo abajo)
+\DeclareCaptionFont{azulrotulo}{\color{libroAzul}}
+\captionsetup{
+	font={footnotesize,singlespacing},
+	labelfont={bf,sf,azulrotulo},
+	labelsep=period,
+	justification=justified,
+	singlelinecheck=true,
+	margin=0.5cm
+}
+\captionsetup[table]{position=top,skip=7.5pt}
+\captionsetup[figure]{position=bottom,skip=9pt}
+\captionsetup[lstlisting]{position=bottom,skip=6pt}
+
+\usepackage{tabularx}
+% TikZ y librerías necesarias para tus figuras
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes, backgrounds}
+
+%---------------------------------------------------------
+% Encabezados y pies de página
+%---------------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+% Partes y capítulos inician en página impar; la página en blanco previa queda sin encabezado ni número
+\makeatletter
+\renewcommand{\cleardoublepage}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% Ajuste recomendado por fancyhdr
+\setlength{\headheight}{15.21004pt}
+\addtolength{\topmargin}{-0.21004pt}
+
+%---------------------------------------------------------
+% Hipervínculos y navegación en PDF
+%---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+% Tolerancia adicional para evitar líneas que sobresalgan del margen
+\setlength{\emergencystretch}{3em}
+
+%---------------------------------------------------------
+% Listas mejoradas
+%---------------------------------------------------------
+\usepackage{enumitem}
+
+%---------------------------------------------------------
+% Bibliografía BibLaTeX con estilo IEEE
+%---------------------------------------------------------
+\usepackage[
+backend=biber,
+bibstyle=ieee,
+citestyle=numeric-comp,
+sortcites=true,
+sorting=none
+]{biblatex}
+
+
+
+\addbibresource{refs.bib}
+% Citas compactas: [1,2], [1--4], [1,2,5--10]
+\renewcommand*{\multicitedelim}{\addcomma}
+
+%---------------------------------------------------------
+% Espaciado y formato del documento
+%---------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+% Espacio vertical reducido e igual (arriba y abajo, normal y corto) alrededor de las expresiones destacadas con \[ \]
+\appto\normalsize{\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}}
+% Separación entre párrafos: ligeramente mayor que el interlineado (sin sangría adicional)
+\setlength{\parskip}{0.45em plus 0.15em minus 0.05em}
+% Separación uniforme (12 pt) entre el texto y cualquier figura, tabla o listado
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\setlength{\LTpre}{12pt}
+\setlength{\LTpost}{6pt}
+
+%---------------------------------------------------------
+% Ajuste de tablas (tamaño y espaciado académico)
+%---------------------------------------------------------
+\usepackage{etoolbox}
+
+% Tablas: cuerpo de 10 pt (texto de 12 pt), igual que los rótulos, con interlineado sencillo
+\AtBeginEnvironment{tabular}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{table}{\footnotesize\setstretch{1}\setlength{\parskip}{0pt}}
+% Tablas largas y tablas de ancho fijo con el mismo cuerpo e interlineado que las demás tablas
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{figure}{\setlength{\parskip}{0pt}}
+% Tras un rótulo o el borde de una tabla, la separación con el elemento siguiente es cerca de 1,5 veces la separación entre párrafos:
+% en las figuras y tablas fijas [H] se descuenta del \intextsep inferior el \parskip que añade el párrafo siguiente;
+% en las flotantes arriba o abajo de la página rige \textfloatsep
+% Encabezado de las páginas siguientes de una tabla larga: sin número, con un rótulo reducido
+\newcommand{\continuaciontabla}[1]{\caption*{\textit{Viene de la página anterior.} #1}}
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep
+	\if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+	\box\@currbox\vskip\dimexpr\intextsep-7pt\relax}
+\makeatother
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	left=3cm,
+	right=2.5cm,
+	top=3cm,
+	bottom=3cm
+}
+% El pie se baja 0.25 cm respecto del valor por defecto para separar el número de página del texto
+\addtolength{\footskip}{0.25cm}
+% El encabezado (texto y línea) ocupa exactamente el ancho entre los márgenes izquierdo y derecho
+\setlength{\headwidth}{\textwidth}
+\fancyheadoffset{0pt}
+% Las páginas que solo contienen figuras o tablas se llenan desde arriba (sin centrado vertical)
+\makeatletter
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{fontspec}
+
+%========================================================
+% Listados UPSAM 2.0 con colores (lstlisting)
+%========================================================
+% Requiere en el preámbulo:
+\usepackage[table]{xcolor}
+% \usepackage{listings}
+%
+% (Opcional pero recomendable para acentos en comentarios/strings)
+% \usepackage[T1]{fontenc}
+% \usepackage[utf8]{inputenc} % si NO compila con LuaLaTeX/XeLaTeX
+%========================================================
+
+%========================================================
+% LISTADOS DE CÓDIGO CON ESTILO EDITORIAL Y COLORES
+%========================================================
+\usepackage{listings}
+\usepackage[table]{xcolor}
+
+%--------------------------------------------------------
+% Paleta de colores general
+%--------------------------------------------------------
+\definecolor{codebg}{RGB}{250,250,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codekeyword}{RGB}{0,76,153}
+\definecolor{codetype}{RGB}{128,0,128}
+\definecolor{codecomment}{RGB}{100,100,100}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codechar}{RGB}{180,60,20}
+\definecolor{codenumberliteral}{RGB}{156,101,0}
+\definecolor{codeidentifier}{RGB}{0,70,0}
+\definecolor{codeoperator}{RGB}{0,0,0}
+\definecolor{codeannotation}{RGB}{43,145,175}
+\definecolor{codepreproc}{RGB}{128,64,0}
+
+% Paleta específica UPSAM ya compatible con tu texto
+\definecolor{upsamKeyword}{RGB}{0,76,153}
+\definecolor{upsamType}{RGB}{128,0,128}
+\definecolor{upsamId}{RGB}{0,70,0}
+\definecolor{upsamInt}{RGB}{153,76,0}
+\definecolor{upsamReal}{RGB}{153,0,76}
+\definecolor{upsamString}{RGB}{163,21,21}
+\definecolor{upsamComment}{RGB}{120,120,120}
+\definecolor{upsamOp}{RGB}{0,0,0}
+\definecolor{upsamBg}{RGB}{250,250,250}
+\definecolor{upsamFrame}{RGB}{220,220,220}
+
+% Colores para tablas ya existentes
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisencabezado}{RGB}{220,230,242}
+% Encabezados de tabla: recuadro negro (arriba, abajo y a los lados) alrededor del fondo
+% del encabezado, sin franjas blancas, y primera fila de datos sombreada.
+% Los filetes se dibujan solo sobre las columnas de la tabla; las alturas
+% coinciden con las de \toprule, \cmidrule y \midrule de booktabs.
+\makeatletter
+\newdimen\cabw \cabw=0pt
+% Margen superior e inferior de cada fila del encabezado de las tablas (pedido del autor: unos 6 pt).
+\newdimen\cabmargen \cabmargen=6pt
+\newif\ifcabfila
+\protected\def\cabizq{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\protected\def\cabder{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\def\cabL{\vrule\@width\cabw}
+\def\@cabregla#1#2{\multispan{#1}{\CT@arc@\leaders\hrule\@height#2\hfill}\cr}
+\def\@cabfranja#1#2{\multispan{#1}\cabL{\color{grisencabezado}\leaders\hrule\@height#2\hfill}\cabL\cr}
+\def\@cabgris#1#2{\multispan{#1}\hskip\cabw{\color{grisclaro}\leaders\hrule\@height#2\hfill}\hskip\cabw\cr}
+\def\cabsegm#1#2#3{\multispan{#1}#2{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}{\CT@arc@\leaders\hrule\@height\cmidrulewidth\hfill}{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}#3}
+\def\cabsegb#1#2#3{\multispan{#1}#2{\color{grisencabezado}\leaders\hrule\@height\cmidrulewidth\hfill}#3}
+\newcommand{\iniciocab}[1]{\noalign{\vskip\abovetopsep}\@cabregla{#1}{\heavyrulewidth}\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\cabcmid}[2]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}#2\cr\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\fincab}[1]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}\@cabregla{#1}{\heavyrulewidth}%
+  \@cabgris{#1}{\ifdim\belowrulesep>\dimexpr\heavyrulewidth-\lightrulewidth\relax\dimexpr\belowrulesep-\heavyrulewidth+\lightrulewidth\relax\else\z@\fi}%
+  \noalign{\global\rownum=\ifx\@currenvir\@cabLT\z@\else\@ne\fi}\showrowcolors}
+\def\@cabLT{longtable}
+\newcommand{\iniciodatos}{\noalign{\global\rownum=\@ne}\showrowcolors}
+% Fondo de celda solapado 0.3pt con la celda vecina: evita la franja blanca vertical que algunos visores muestran entre celdas coloreadas (el ancho de la tabla no cambia).
+\def\CT@@do@color{\global\let\CT@do@color\relax\advance\@tempdimc.3\p@\@tempdima\wd\z@\advance\@tempdima\@tempdimb\advance\@tempdima\@tempdimc\kern-\@tempdimb\leaders\vrule\hskip\@tempdima\@plus1fill\kern-\@tempdimc\hskip-\wd\z@\@plus-1fill}
+\makeatother
+
+%--------------------------------------------------------
+% Estilo base común para todos los lenguajes
+%--------------------------------------------------------
+\lstdefinestyle{basecode}{
+	aboveskip=14pt,
+	backgroundcolor=\color{codebg},
+	basicstyle=\ttfamily\small,
+	belowskip=3.5pt,
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	columns=fullflexible,
+	commentstyle=\color{codecomment}\itshape,
+	extendedchars=true,
+	frame=single,
+	frameround=ffff,
+	framesep=6pt,
+	framexleftmargin=0.45cm,
+	identifierstyle=\color{codeidentifier},
+	inputencoding=utf8,
+	keepspaces=true,
+	keywordstyle=\color{codekeyword}\bfseries,
+	numbers=left,
+	numberstyle=\scriptsize\color{codenumbers},
+	numbersep=8pt,
+	rulecolor=\color{codeframe},
+	showstringspaces=false,
+	showspaces=false,
+	showtabs=false,
+	stepnumber=1,
+	stringstyle=\color{codestring},
+	tabsize=4,
+	upquote=true,
+	xleftmargin=0.6cm,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+	{<-}{{$\leftarrow$}}2
+}
+
+%--------------------------------------------------------
+% UPSAM
+%--------------------------------------------------------
+\lstdefinelanguage{UPSAM}{
+	alsoletter={.},
+	commentstyle=\color{upsamComment}\itshape,
+	keywordstyle=[2]\color{upsamType}\bfseries,
+	keywordstyle=[3]\color{upsamOp}\bfseries,
+	morecomment=[s]{\{}{\}},
+	morekeywords=[1]{
+		Algoritmo,Programa,Var,Inicio,Fin,InicioAlgoritmo,FinAlgoritmo,
+		Si,si,Entonces,entonces,sino,Sino,SiNo,FinSi,Fin_Si,
+		Mientras,Haga,FinMientras,Fin_Mientras,
+		Para,Hasta,Con,Paso,FinPara,Fin_Para,
+		Repetir,HastaQue,Hasta_Que,
+		Funcion,Function,Retornar,Devolver,retornar,devolver,
+		FinFuncion,Fin_Funcion,FinFunction,Fin_Function
+	},
+	morekeywords=[2]{
+		entero,ENTERO,real,REAL,cadena,CADENA,
+		logico,LOGICO,LÓGICO,verdadero,VERDADERO,falso,FALSO
+	},
+	morekeywords=[3]{MOD,DIV,AND,OR,NOT},
+	morestring=[b]",
+	sensitive=true,
+	stringstyle=\color{upsamString},
+		keywordstyle=[1]\color{upsamKeyword}\bfseries,
+	literate=
+	{0.0}{{\textcolor{upsamReal}{0.0}}}3
+	{0.1}{{\textcolor{upsamReal}{0.1}}}3
+	{0.2}{{\textcolor{upsamReal}{0.2}}}3
+	{0.3}{{\textcolor{upsamReal}{0.3}}}3
+	{0.4}{{\textcolor{upsamReal}{0.4}}}3
+	{0.5}{{\textcolor{upsamReal}{0.5}}}3
+	{0.6}{{\textcolor{upsamReal}{0.6}}}3
+	{0.7}{{\textcolor{upsamReal}{0.7}}}3
+	{0.8}{{\textcolor{upsamReal}{0.8}}}3
+	{0.9}{{\textcolor{upsamReal}{0.9}}}3
+	{<-}{{\textcolor{upsamOp}{$\leftarrow$}}}2
+	{<=}{{\textcolor{upsamOp}{$\leq$}}}2
+	{>=}{{\textcolor{upsamOp}{$\geq$}}}2
+	{<>}{{\textcolor{upsamOp}{$\neq$}}}2
+	{:=}{{\textcolor{upsamOp}{:=}}}2
+	{||}{{\textcolor{upsamOp}{\textbar\textbar}}}2
+	{|}{{\textcolor{upsamOp}{\textbar}}}1
+	{&}{{\textcolor{upsamOp}{\&}}}1
+	{^}{{\textcolor{upsamOp}{\textasciicircum}}}1
+	{<<}{{\textcolor{upsamOp}{\textless\textless}}}2
+	{>>}{{\textcolor{upsamOp}{\textgreater\textgreater}}}2
+}
+
+\lstdefinestyle{upsam}{
+	backgroundcolor=\color{upsamBg},
+	identifierstyle=\color{upsamId},
+	language=UPSAM,
+	numbers=left,
+	rulecolor=\color{upsamFrame},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Java
+%--------------------------------------------------------
+\lstdefinestyle{javaStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords=[2]{String,Integer,Double,Boolean,Character,Long,Short,Float,Byte,Void},
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	style=basecode,
+	literate=
+	{0}{{\textcolor{codenumberliteral}{0}}}1
+	{1}{{\textcolor{codenumberliteral}{1}}}1
+	{2}{{\textcolor{codenumberliteral}{2}}}1
+	{3}{{\textcolor{codenumberliteral}{3}}}1
+	{4}{{\textcolor{codenumberliteral}{4}}}1
+	{5}{{\textcolor{codenumberliteral}{5}}}1
+	{6}{{\textcolor{codenumberliteral}{6}}}1
+	{7}{{\textcolor{codenumberliteral}{7}}}1
+	{8}{{\textcolor{codenumberliteral}{8}}}1
+	{9}{{\textcolor{codenumberliteral}{9}}}1
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+}
+
+%--------------------------------------------------------
+% C
+%--------------------------------------------------------
+\lstdefinestyle{cStyle}{
+	commentstyle=[2]\color{codepreproc}\bfseries,
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C,
+	morekeywords=[2]{size_t,int,char,float,double,void,long,short,unsigned,signed,struct,enum,union},
+	morecomment=[l]{\#},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% C++
+%--------------------------------------------------------
+\lstdefinestyle{cppStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C++,
+	morekeywords=[2]{string,vector,map,set,list,queue,stack,pair,auto,bool},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% Python
+%--------------------------------------------------------
+\lstdefinestyle{pythonStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Python,
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	morekeywords=[2]{self,True,False,None,int,float,str,list,dict,set,tuple},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% JavaScript
+%--------------------------------------------------------
+\lstdefinestyle{jsStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords={
+		break,case,catch,class,const,continue,debugger,default,delete,do,else,
+		export,extends,finally,for,function,if,import,in,instanceof,let,new,
+		of,return,super,switch,this,throw,try,typeof,var,void,while,with,yield
+	},
+	morekeywords=[2]{true,false,null,undefined,Number,String,Boolean,Array,Object,Promise,Map,Set},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% SQL
+%--------------------------------------------------------
+\lstdefinestyle{sqlStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=SQL,
+	morekeywords=[2]{INT,VARCHAR,CHAR,DATE,DATETIME,DECIMAL,FLOAT,DOUBLE,BOOLEAN,TEXT,INTEGER,PRIMARY,KEY,NOT,NULL,VARCHAR,AND,CREATE,NUMERIC,INSERT INTO,},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Pascal
+%--------------------------------------------------------
+\lstdefinestyle{pascalStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Pascal,
+	morekeywords=[2]{integer,real,string,boolean,char,array,record,set,file},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Go
+%--------------------------------------------------------
+\lstdefinelanguage{Go}{
+	morekeywords={
+		break,default,func,interface,select,case,defer,go,map,struct,chan,
+		else,goto,package,switch,const,fallthrough,if,range,type,continue,
+		for,import,return,var
+	},
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]`,
+	sensitive=true
+}
+
+\lstdefinestyle{goStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Go,
+	morekeywords=[2]{int,int8,int16,int32,int64,uint,float32,float64,string,bool,byte,rune,error},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Haskell
+%--------------------------------------------------------
+\lstdefinelanguage{HaskellCustom}{
+	morecomment=[l]{--},
+	morecomment=[n]{\{-}{-\}},
+	morekeywords={
+		case,of,class,data,default,deriving,do,else,if,import,in,infix,infixl,
+		infixr,instance,let,module,newtype,then,type,where
+	},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{haskellStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=HaskellCustom,
+	morekeywords=[2]{Int,Integer,Float,Double,Bool,String,Char,Maybe,Either,IO},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Prolog
+%--------------------------------------------------------
+\lstdefinelanguage{PrologCustom}{
+	morekeywords={is,not,fail,true,false},
+	morecomment=[l]{\%},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{prologStyle}{
+	language=PrologCustom,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Ensamblador x86 básico
+%--------------------------------------------------------
+\lstdefinelanguage{ASMx86}{
+	morecomment=[l]{;},
+	morekeywords={
+		mov,add,sub,mul,div,inc,dec,cmp,jmp,je,jne,jg,jl,jge,jle,
+		push,pop,call,ret,int,xor,and,or,not,section,global
+	},
+	morestring=[b]",
+	sensitive=false
+}
+
+\lstdefinestyle{asmStyle}{
+	language=ASMx86,
+	morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,esp,ebp,ax,bx,cx,dx,al,ah,bl,bh},
+	keywordstyle=[2]\color{codetype}\bfseries,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Alias de estilos para mantener compatibilidad
+%--------------------------------------------------------
+\lstdefinestyle{bashStyle}{
+	style=basecode,
+	language=bash,
+	morekeywords={git,cd},
+	morecomment=[l]{\#},
+}
+
+%\lstdefinestyle{Java}{style=javaStyle}
+%\lstdefinestyle{C}{style=cStyle}
+
+%--------------------------------------------------------
+% Estilo por defecto global
+%--------------------------------------------------------
+% Interlineado del código algo menor que el del texto (≈15 pt frente a ≈18 pt)
+\AtBeginEnvironment{lstlisting}{\par\setstretch{1.1}}
+\lstset{
+	style=basecode,
+	breaklines=true,
+	breakautoindent=true,
+	postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+	columns=fullflexible
+}
+% Evita que el borde superior del marco de un listado quede solo al pie de una página (activo en los capítulos 2 y 3)
+\makeatletter
+\newif\ifmarcounido
+\lst@AddToHook{Init}{\ifmarcounido\ifvmode\nobreak\fi\fi}
+\makeatother
+% Rótulo de \paragraph inmediatamente después de un listado: no añade más espacio que el que separa
+% el rótulo del listado de un párrafo normal
+\makeatletter
+\newif\if@traslistado
+\AfterEndEnvironment{lstlisting}{\global\@traslistadotrue}
+\AddToHook{para/begin}{\global\@traslistadofalse}
+\renewcommand\paragraph{\if@traslistado\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+	{\@startsection{paragraph}{4}{\z@}{1sp}{-1em}{\normalfont\normalsize\bfseries}}%
+	{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}}
+\makeatother
+
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+
+% Fuente monoespaciada con caracteres de dibujo de cajas (═ ─ │ └) usados en los listados
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+% Fuente auxiliar para símbolos Unicode amplios
+\newfontfamily\unicodesymbols{FreeSerif}
+
+% Fuente para emoji (ajusta según tu sistema)
+\newfontfamily\emojiFont{Segoe UI Emoji}[
+UprightFont = {*},
+BoldFont = {*},
+ItalicFont = {*},
+BoldItalicFont = {*}
+]
+
+% Fuente para emojis
+\setemojifont{Segoe UI Emoji} % Windows
+% \setemojifont{Noto Color Emoji} % Linux
+% \setemojifont{Apple Color Emoji} % Mac
+
+\newtcolorbox{importantbox}{
+	colback=gray!5,
+	colframe=gray!70,
+	boxrule=0.8pt,
+	arc=4pt,
+	left=8pt,
+	right=8pt,
+	top=6pt,
+	bottom=6pt,
+	enhanced,
+	breakable
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\unisym}[1]{{\unicodesymbols #1}}
+\newcommand{\emojisym}[1]{{\emojiFont #1}}
+\newcommand{\AcadBubble}[2]{%
+	\begin{center}
+		\begin{tikzpicture}
+			
+			% Caja principal (texto)
+			\node[
+			draw=libroAzul!45,
+			fill=libroCeleste!35,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=10pt,
+			inner ysep=10pt,
+			text width=0.90\linewidth,
+			align=justify
+			] (B) {\ignorespaces #2\unskip};
+			
+			% Pestaña de título (FUERA de la caja, arriba)
+			\node[
+			draw=libroAzul,
+			fill=libroAzul,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=12pt,
+			inner ysep=6pt,
+			anchor=south west
+			] (T) at ([xshift=10pt,yshift=2pt]B.north west)
+			{\fuenteTitulos\bfseries\color{white}#1};
+			
+			% Ícono (círculo) a la izquierda de la pestaña, sin tapar texto
+			\node[
+			circle,
+			draw=libroAcento,
+			fill=libroAcento,
+			line width=0.8pt,
+			minimum size=7mm
+			] at ([xshift=-6mm]T.west)
+			{\scriptsize\bfseries\color{white}i};
+			
+		\end{tikzpicture}
+	\end{center}%
+}
+
+%=========================================================
+% DISEÑO EDITORIAL: paleta, títulos, encabezados, partes, capítulos y carátula
+%=========================================================
+\definecolor{libroAzul}{RGB}{0,51,102}
+\definecolor{libroAzulMedio}{RGB}{0,76,153}
+\definecolor{libroAcento}{RGB}{242,140,40}
+\definecolor{libroCeleste}{RGB}{214,228,244}
+\definecolor{libroGris}{RGB}{105,105,105}
+% Estilos de los diagramas UML del caso de mantenimiento (capítulo 1)
+\tikzset{
+	umlact/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=5pt, align=center, font=\footnotesize\singuiones, text width=#1, minimum height=0.8cm, inner sep=3pt},
+	umlact/.default=2.7cm,
+	umldec/.style={diamond, aspect=1.7, draw=libroAcento, line width=0.7pt, fill=libroAcento!12, align=center, font=\footnotesize, inner sep=0.5pt},
+	umlini/.style={circle, fill=libroAzul, minimum size=0.32cm, inner sep=0pt},
+	umlfin/.style={circle, draw=libroAzul, line width=0.7pt, fill=white, minimum size=0.42cm, inner sep=0pt, path picture={\fill[libroAzul] (path picture bounding box.center) circle (0.11cm);}},
+	umlflujo/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=libroAzul},
+	umlguarda/.style={font=\scriptsize\itshape\singuiones, text=libroGris, inner sep=1.5pt},
+	umlestado/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=8pt, minimum width=2.4cm, minimum height=0.9cm, font=\footnotesize\bfseries, text=libroAzul},
+	umlclase/.style={rectangle split, rectangle split parts=3, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,white,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlenum/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzulMedio,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlmodulo/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,libroCeleste!35}, font=\scriptsize\singuiones, align=left, inner sep=4pt, text width=#1},
+	umldep/.style={-{Stealth[open, length=2.4mm]}, dashed, line width=0.6pt, draw=libroGris}
+}
+% Caja con encabezado azul para las figuras explicativas: x, y superior, ancho, alto, encabezado, cuerpo
+\newcommand{\cajafig}[6]{%
+	\pgfmathsetmacro\anchocaja{#3-0.3}%
+	\fill[white, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\fill[libroAzul, rounded corners=3pt] (#1,#2) rectangle ++(#3,-0.42);
+	\fill[libroAzul] (#1,#2-0.25) rectangle ++(#3,-0.17);
+	\draw[libroAzul, line width=0.6pt, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\node[text=white, font=\scriptsize\bfseries\singuiones] at (#1+#3/2,#2-0.21) {#5};
+	\node[text width=\anchocaja cm, align=center, anchor=north, inner sep=0pt] at (#1+#3/2,#2-0.55) {#6};}
+\newfontfamily\fuenteTitulos{Latin Modern Sans}
+\newcommand{\motivobinario}{10100010 00011000 10000100 00110010\\00100001 11111100 00111110 01010110\\01111100 11001111 10110010 01001110\\01110111 11000000 00101100 11100111\\11011000 01001000 00100010 11110011\\11100011 10001001 01101010 00100110\\01110111 10000101 01011001 01011011\\10000001 01100000 01000101 01110011\\10001000 00100110 00010010 01101110\\10101011 10010010 01010100 11000111\\10110101 11011100 00011001 01110110\\10010100 10001010 11100000 10001101\\10110100 00101011 11001001 10000110\\00110101 00110111 10010100 11011000}
+
+\makeatletter
+% Títulos de sección: sans serif azul, número en color de acento
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\fuenteTitulos\color{libroAzulMedio}\raggedright}}
+\renewcommand\@seccntformat[1]{{\color{libroAcento}\csname the#1\endcsname}\hspace{0.7em}}
+
+% Pestaña lateral con el número de capítulo, en el borde exterior de la página
+\newcommand{\pestanacapitulo}{%
+	\if@mainmatter\ifnum\c@chapter>\z@
+	\begin{tikzpicture}[remember picture,overlay]
+		\pgfmathsetmacro{\posPestana}{mod(\c@chapter-1,10)}
+		\ifodd\c@page
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north east);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-1.0cm,0)$) rectangle ($(P)+(0.4cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(-0.5cm,-0.8cm)$) {\thechapter};
+		\else
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north west);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-0.4cm,0)$) rectangle ($(P)+(1.0cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(0.5cm,-0.8cm)$) {\thechapter};
+		\fi
+	\end{tikzpicture}%
+	\fi\fi}
+
+% Encabezado y pie: título en gris, línea de acento, número de página en el pie
+\fancyhf{}
+\fancyhead[RE]{\fuenteTitulos\small\color{libroGris}\nouppercase{\leftmark}\pestanacapitulo}
+\fancyhead[LO]{\fuenteTitulos\small\color{libroGris}\nouppercase{\rightmark}\pestanacapitulo}
+\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{libroAcento}\hrule\@height\headrulewidth\@width\headwidth}\vskip-\headrulewidth}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Apertura de capítulo: banda azul a sangre en la parte superior con número y título
+\newcommand{\singuiones}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\renewcommand{\@makechapterhead}[1]{%
+	\thispagestyle{plain}%
+	{\parindent\z@\noindent\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+		\fill[libroAcento] ([yshift=-8.4cm]current page.north west) rectangle ([yshift=-8.62cm]current page.north east);
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.08,font=\ttfamily\scriptsize] at ([xshift=-0.8cm,yshift=-8.0cm]current page.north east) {\motivobinario};
+		\node[anchor=north east,inner sep=0pt,text=libroAcento,font=\fontsize{120}{120}\selectfont\fuenteTitulos\bfseries] at ([xshift=-2.3cm,yshift=-2.0cm]current page.north east) {\thechapter};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (L) at ([xshift=3cm,yshift=-2.4cm]current page.north west) {\MakeUppercase{\@chapapp}};
+		\fill[libroAcento] ([yshift=-0.35cm]L.south west) rectangle ++(2.3cm,-0.1cm);
+		\node[anchor=north west,inner sep=0pt,text width=11.2cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{26}{32}\selectfont\singuiones] at ([yshift=-0.9cm]L.south west) {#1};
+	\end{tikzpicture}\par}%
+	\vspace*{5.6cm}\par}
+\renewcommand{\@makeschapterhead}[1]{%
+	{\parindent\z@\raggedright\normalfont
+	\noindent\begin{tikzpicture}
+		\node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left,font=\fuenteTitulos\bfseries\fontsize{26}{31}\selectfont\singuiones,text=libroAzul] (T) at (0,0) {#1};
+		\fill[libroAcento] ([yshift=-0.35cm]T.south west) rectangle ++(2.3cm,-0.09cm);
+		\draw[libroAzul!35,line width=0.6pt] ([xshift=2.5cm,yshift=-0.395cm]T.south west) -- ++(\textwidth-2.5cm,0);
+	\end{tikzpicture}\par
+	\vskip 24\p@}}
+
+% Página de parte: fondo azul a página completa, numeral grande, título y ruta de capítulos con su página
+\renewcommand\part{%
+	\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{empty}%
+	\null
+	\secdef\@part\@spart}
+\newcommand{\rutacapitulos}{%
+	\begingroup
+	\offinterlineskip\color{white}%
+	\etocsetnexttocdepth{chapter}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{}{}%
+	\etocsetstyle{chapter}{}{}{%
+		\noindent\begin{tikzpicture}
+			\useasboundingbox (-0.7,-0.9) rectangle (\textwidth-0.7cm,0.9);
+			\draw[libroAcento!80,line width=1.6pt] (0,0.9) -- (0,-0.9);
+			\node[circle,fill=libroAcento,draw=libroAzul,line width=2pt,text=white,minimum size=1.3cm,inner sep=0pt,font=\fuenteTitulos\bfseries\Large] at (0,0) {\etocnumber};
+			\node[anchor=west,inner sep=0pt,text width=\textwidth-4.6cm,align=left,text=white,font=\fuenteTitulos\large\singuiones] at (1.05,0) {\etocname};
+			\node[anchor=east,fill=white,rounded corners=7pt,text=libroAzul,minimum width=1.7cm,inner sep=4.5pt,font=\fuenteTitulos\bfseries\normalsize] at (\textwidth-0.7cm,0) {p.\,\etocpage};
+		\end{tikzpicture}\par}{}%
+	\localtableofcontents
+	\endgroup}
+\def\@part[#1]#2{%
+	\ifnum \c@secnumdepth >-2\relax
+		\refstepcounter{part}%
+		\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+	\else
+		\addcontentsline{toc}{part}{#1}%
+	\fi
+	\markboth{}{}%
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+		\fill[libroAcento] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+		\node[anchor=north east,inner sep=0pt,text=white,opacity=0.09,font=\fontsize{240}{240}\selectfont\fuenteTitulos\bfseries] at ([xshift=-1.2cm,yshift=-1.2cm]current page.north east) {\thepart};
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.06,font=\ttfamily\tiny] at ([xshift=-1.2cm,yshift=1.0cm]current page.south east) {\motivobinario};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\LARGE] (PL) at ([xshift=3cm,yshift=-4.2cm]current page.north west) {PARTE \thepart};
+		\fill[libroAcento] ([yshift=-0.5cm]PL.south west) rectangle ++(3cm,-0.15cm);
+		\node[anchor=north west,inner sep=0pt,text width=14.5cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{30}{36}\selectfont\singuiones] at ([yshift=-1.3cm]PL.south west) {#2};
+		\node[anchor=north west,inner sep=0pt,text=libroCeleste,font=\fuenteTitulos\bfseries\small] (CL) at ([xshift=3cm,yshift=-11.6cm]current page.north west) {CAPÍTULOS DE ESTA PARTE};
+		\draw[libroCeleste,opacity=0.5,line width=0.5pt] ([yshift=-0.25cm]CL.south west) -- ++(\textwidth,0);
+	\end{tikzpicture}%
+	\par\vspace*{8.6cm}%
+	\rutacapitulos
+	\@endpart}
+\makeatother
+
+\raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
+
+%---------------------------------------------------------
+% Inicio del documento
+%---------------------------------------------------------
+%---------------------------------------------------------
+% Nombres de listados, fuente de figuras y apertura de capítulos
+%---------------------------------------------------------
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% Fuente de una figura (se escribe debajo del caption)
+\newcommand{\fuente}[1]{%
+	\par\vspace{0.4ex}{\centering\footnotesize\textit{Fuente:} #1\par}}
+
+\usepackage{etoc}
+\usepackage{multicol}
+\definecolor{aperturaAzul}{RGB}{0,51,102}
+\definecolor{aperturaFondo}{RGB}{240,245,251}
+
+\newtcolorbox{cajaobjetivos}{
+	enhanced, breakable=false,
+	colback=aperturaFondo, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Objetivos del capítulo}
+}
+
+\newtcolorbox{cajaconceptos}{
+	enhanced, breakable=false,
+	colback=white, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Conceptos clave}
+}
+
+% Encabezado de capítulo más compacto para que la página de apertura quepa completa
+\makeatletter
+\makeatother
+
+% \aperturacapitulo{presentación}{objetivos como \item}{conceptos como \item}
+\newcommand{\aperturacapitulo}[3]{%
+	\begingroup
+	\singlespacing\small
+	\setlength{\parskip}{0pt}%
+	{\itshape #1\par}
+	\vfill
+	\begin{cajaobjetivos}
+		Al finalizar este capítulo, el lector será capaz de:
+		\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+			#2
+		\end{itemize}
+	\end{cajaobjetivos}
+	\vfill
+	{\large\bfseries\color{aperturaAzul}Contenido del capítulo\par}
+	\vspace{0.6ex}
+	{\color{aperturaAzul}\hrule height 0.6pt}
+	\vspace{0.8ex}
+	\begingroup
+	\etocsetnexttocdepth{section}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{\noindent\makebox[2.2em][l]{\etocnumber}\etocname\leaders\hbox to 0.8em{\hss.\hss}\hfill\etocpage\par\vspace{2pt}}{}%
+	\localtableofcontents
+	\endgroup
+	\vfill
+	\begin{cajaconceptos}
+		\begin{multicols}{3}
+			\begin{itemize}[leftmargin=1.2em, itemsep=0pt, topsep=0pt]
+				#3
+			\end{itemize}
+		\end{multicols}
+	\end{cajaconceptos}
+	\endgroup
+	\clearpage}
+
+% Páginas en orientación horizontal: márgenes reducidos para que las tablas extensas ocupen menos páginas
+\newcommand{\iniciohorizontal}{\newgeometry{a4paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm}\setlength{\headwidth}{\textwidth}\begin{landscape}\small}
+\newcommand{\finhorizontal}{\end{landscape}\restoregeometry\setlength{\headwidth}{\textwidth}}
+% Ancho de la etiqueta más larga de cada cuestionario (para que los números romanos no invadan el margen)
+\newlength{\anchoetiqueta}
+% Sangría: solo lleva sangría el párrafo que sigue a otro párrafo; no la llevan el primero tras un título
+% (opción es-noindentfirst de babel) ni el que sigue a un listado, figura, tabla o lista
+\usepackage{noindentafter}
+\NoIndentAfterEnv{lstlisting}
+\NoIndentAfterEnv{figure}
+\NoIndentAfterEnv{table}
+\NoIndentAfterEnv{longtable}
+\NoIndentAfterEnv{itemize}
+\NoIndentAfterEnv{enumerate}
+\NoIndentAfterEnv{description}
+\NoIndentAfterEnv{center}
+\NoIndentAfterEnv{verbatim}
+\NoIndentAfterEnv{tcolorbox}
+\makeatletter
+\newcommand{\sinsangriatras}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
+\makeatother
+\AfterEndEnvironment{table}{\sinsangriatras}
+\AfterEndEnvironment{figure}{\sinsangriatras}
+
+\begin{document}
+	
+	\frontmatter
+	
+	\title{Programación básica:\\
+		de los sistemas de información al código}
+	\author{Gleiston Guerrero Ulloa}
+	\date{}
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+			\fill[libroAzulMedio] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.35cm]current page.north east);
+			\node[anchor=north east,align=right,inner sep=0pt,text=white,opacity=0.12,font=\ttfamily\small] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {\motivobinario};
+			% Ventana de editor de código decorativa
+			\begin{scope}[shift={([xshift=-8.8cm,yshift=-27.3cm]current page.north east)}]
+				\fill[white,opacity=0.08,rounded corners=6pt] (0,0) rectangle (7.6cm,4.6cm);
+				\foreach \c [count=\k] in {libroAcento,libroCeleste,white} \fill[\c,opacity=0.6] (0.35cm+\k*0.4cm-0.4cm,4.2cm) circle (0.1cm);
+				\node[anchor=north west,inner sep=0pt,align=left,font=\ttfamily\footnotesize,text=libroCeleste] at (0.35cm,3.75cm) {%
+					{\color{libroAcento}public class} Lector \{\\
+					\hspace*{1.2em}{\color{libroAcento}public static void} main(String[] args) \{\\
+					\hspace*{2.4em}System.out.println({\color{white}"Hola, mundo"});\\
+					\hspace*{1.2em}\}\\
+					\}};
+			\end{scope}
+			\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (S) at ([xshift=2.5cm,yshift=-10.6cm]current page.north west) {FUNDAMENTOS DE PROGRAMACIÓN CON JAVA};
+			\node[anchor=north west,inner sep=0pt,text width=16cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{54}{60}\selectfont] (T) at ([yshift=-0.9cm]S.south west) {Programación\\básica};
+			\fill[libroAcento] ([yshift=-0.8cm]T.south west) rectangle ++(4cm,-0.22cm);
+			\node[anchor=north west,inner sep=0pt,text width=15cm,align=left,text=libroCeleste,font=\fuenteTitulos\fontsize{22}{28}\selectfont] at ([yshift=-1.6cm]T.south west) {De los sistemas de información al código};
+			\node[anchor=north west,inner sep=0pt,text=white,font=\fuenteTitulos\bfseries\LARGE] (A) at ([xshift=2.5cm,yshift=-22.3cm]current page.north west) {Gleiston Guerrero Ulloa};
+			\draw[libroAcento,line width=0.8pt] ([yshift=0.5cm]A.north west) -- ++(5cm,0);
+		\end{tikzpicture}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\chapter*{Prefacio}
+	% Propósito del libro, público objetivo,
+	% enfoque hacia los sistemas de información,
+	% qué logrará el lector al terminar el libro,
+	% recomendaciones de lectura y uso del material.
+	
+	\mainmatter
+\setcounter{chapter}{8}
+\setcounter{page}{605}
+		\chapter{Fundamentos del control de flujo en aplicaciones informacionales \label{ch:chapter09}}
+		\aperturacapitulo
+			{Un programa no siempre ejecuta sus instrucciones en línea recta. Este capítulo explica por qué es necesario controlar el flujo de ejecución, cómo pensar un problema antes de programarlo y cómo seguir paso a paso la lógica de un programa.}
+			{
+				\item Explicar por qué un programa necesita decisiones y repeticiones para resolver problemas reales.
+				\item Descomponer un problema en entradas, proceso y salidas antes de escribir código.
+				\item Seguir la ejecución de un programa paso a paso y registrar el cambio de sus variables.
+				\item Aplicar buenas prácticas iniciales para escribir condiciones claras y evitar errores lógicos.
+			}
+			{
+				\item Flujo de control
+				\item Secuencia
+				\item Decisión
+				\item Repetición
+				\item Estado del programa
+				\item Traza de ejecución
+				\item Condición
+				\item Error lógico
+			}
+		%---------------------------------------------------------
+			Como se analizó en las secciones anteriores, los datos solo adquieren utilidad real cuando se integran en procesos capaces de interpretarlos, transformarlos y convertirlos en acciones con sentido dentro de un sistema. Esa observación tiene una consecuencia inmediata para quien empieza a programar: un programa no puede limitarse a ejecutar instrucciones una detrás de otra sin atender a lo que ocurre en su entorno. En una aplicación informacional, el software debe recibir entradas, verificar si son válidas, distinguir entre situaciones diferentes, reaccionar ante errores y continuar únicamente cuando las condiciones apropiadas se han cumplido. Dicho de otro modo, un programa necesita controlar su ejecución para responder con orden a la diversidad de situaciones que surgen al trabajar con información~\cite{Laudon2020Management,Kendall2014Systems,Sommerville2015Software}.
+			
+			Esta idea es decisiva en la formación inicial porque modifica la manera en que el lector se aproxima al código. En lugar de ver la programación como una colección de instrucciones aisladas, comienza a reconocerla como una actividad de organización: se decide qué debe hacerse primero, qué debe comprobarse, cuándo conviene continuar y en qué momento una situación exige una respuesta distinta. La literatura sobre enseñanza de la programación ha mostrado que buena parte de las dificultades iniciales no proviene únicamente de la sintaxis, sino de la comprensión insuficiente del comportamiento del programa, del seguimiento de estados y de la anticipación de casos posibles~\cite{Robins2003Learning,Lahtinen2005Study,Qian2018Students}. Por ello, este capítulo no introduce todavía las estructuras concretas que se estudiarán después, sino que construye la base conceptual que permitirá comprenderlas con naturalidad y seguridad.
+				
+			%---------------------------------------------------------
+			\section{Por qué un programa necesita controlar su ejecución}
+				Un programa útil no se limita a ejecutar instrucciones una tras otra: debe decidir qué hacer según los datos que recibe y repetir tareas cuando el problema lo exige. Esta sección muestra por qué esa capacidad de control es indispensable, partiendo de cómo los datos se convierten en acciones y de situaciones cotidianas en las que el flujo de ejecución cambia.
+
+			%---------------------------------------------------------
+				\subsection{Del dato a la acción}
+					En una aplicación informacional, los datos no se almacenan por simple acumulación. Cada valor que entra en el sistema participa en una secuencia de acciones: se registra, se valida, se compara, se transforma y, finalmente, contribuye a una decisión o a un resultado. Un identificador de estudiante puede habilitar el acceso a un expediente; una calificación puede modificar el estado académico; una cantidad disponible puede determinar si una venta continúa o si debe advertirse falta de stock. Esto significa que el dato, por sí solo, no resuelve nada. Lo que produce un efecto útil es la relación entre ese dato y el conjunto de pasos que el programa ejecuta para tratarlo correctamente~\cite{Laudon2020Management,Ribas2021Information,Bernstein2009Data}.
+					
+					Para un lector principiante, esta observación es muy valiosa porque ayuda a superar una idea engañosa: pensar que programar consiste solamente en escribir instrucciones que “hacen cosas”. En realidad, lo importante es comprender qué debe ocurrir con la información en cada momento. Un programa que recibe un valor y lo imprime sin analizarlo apenas está comenzando a trabajar con la información; un programa que revisa si ese valor es aceptable, decide qué camino seguir y produce una respuesta coherente ya está mostrando un comportamiento más cercano al de un sistema real. Aprender a programar exige, por tanto, pasar del dato aislado a la acción justificada. Esa transición es una de las primeras habilidades que el lector debe consolidar si desea construir soluciones útiles y no solo fragmentos de código que funcionan de forma mecánica, según documentan \textcite{Farrell2018Programming,Gaddis2022Starting,Pressman2019Software}.
+					
+					Además, cuando se entiende que todo programa transforma datos en acciones, el lector empieza a percibir la programación como una actividad significativa. La entrada deja de ser un número cualquiera; pasa a ser una nota, una edad, un monto, una cantidad de productos o un valor de sensor. La salida deja de ser un mensaje genérico; pasa a representar una aceptación, un rechazo, una alerta o una confirmación. Esa cercanía con el contexto favorece la comprensión y fortalece la motivación, porque el lector advierte que incluso los programas más sencillos ya participan en situaciones auténticas de gestión de información~\cite{Kendall2014Systems,Laudon2020Management,Dietrich2020Teaching}. Comprender su lógica es, por tanto, comprender una parte del proceso organizacional.
+					
+					El control de la ejecución se comprende mejor cuando se observa en situaciones habituales. Una persona que llena un formulario en línea no siempre sigue un camino único: si olvida un campo obligatorio, el sistema le pide corregirlo; si escribe un correo en formato inválido, aparece una advertencia; si todos los datos están correctos, la operación continúa. Del mismo modo, una plataforma de biblioteca puede revisar si un libro está disponible antes de confirmar el préstamo, y un sistema escolar puede determinar si una calificación permite aprobar o si exige recuperación. Estos ejemplos muestran que el programa necesita adaptarse a lo que sucede, y esa adaptación solo es posible cuando la ejecución está organizada con criterio~\cite{Laudon2020Management,Ribas2021Information,Kendall2014Systems}. Sin esa organización, el programa solo podría seguir un camino fijo.
+					
+				\subsection{Qué significa que un programa tome decisiones}
+					A menudo se dice que un programa “decide”, aunque en realidad no posee voluntad propia. Lo que ocurre es que el programador establece, de antemano, las reglas que permiten distinguir entre situaciones diferentes. Cuando el sistema compara un promedio con un valor mínimo, revisa si una contraseña coincide con la registrada o verifica si un formulario está completo, no está pensando por sí mismo en sentido humano; está ejecutando criterios definidos con precisión. Sin embargo, para el principiante resulta útil entender que programar implica anticipar esos criterios y convertirlos en pasos claros. El programa actúa como un ejecutor disciplinado de decisiones previamente diseñadas, tal como describen \textcite{Sebesta2018Concepts,Scott2025Programming,Manzano2017Programacion}.
+					
+					Esta capacidad de actuar de manera distinta según el caso es lo que vuelve útil al software en entornos reales. Si un sistema reaccionara siempre del mismo modo, no podría distinguir entre una operación válida y una inválida, ni entre una situación normal y una excepcional. En el ámbito informacional, esta limitación sería grave. Un sistema académico no podría impedir una matrícula incompleta; un sistema financiero no podría advertir un valor negativo donde no corresponde; un sistema administrativo no sabría diferenciar entre un trámite aceptable y uno que requiere corrección. La toma de decisiones no es, entonces, un adorno del programa, sino una necesidad funcional, según documentan \textcite{Laudon2020Management,Kendall2014Systems,Bitkowska2022Importance}.
+					
+					Desde la perspectiva del aprendizaje, conviene insistir en que decidir en programación no equivale a memorizar una palabra reservada. Antes de estudiar la forma concreta que tendrán esas decisiones en el código, el lector debe entender que toda decisión surge de una pregunta bien planteada. ¿El dato está completo? ¿El valor se encuentra en el rango esperado? ¿El usuario cumple un requisito? ¿Todavía quedan elementos por revisar? Formular correctamente estas preguntas es una habilidad intelectual que antecede al código y que influye directamente en la claridad del algoritmo. Las investigaciones recientes sobre educación en programación insisten en que el principiante progresa mejor cuando comprende la lógica de la tarea y no solo la sintaxis que la representa~\cite{Sentance2019PRIMM,Ahn2024LearnerCentered,LopezGarcia2025Improving}.
+				
+
+			\section{Cómo pensar un problema antes de programarlo}
+				Antes de elegir una estructura de control conviene analizar el problema con calma. Esta sección propone tres pasos sencillos para hacerlo: identificar entradas, procesos y salidas; reconocer las decisiones que aparecen en la situación, y distinguir los casos normales de los casos especiales que el programa también debe atender.
+
+			%---------------------------------------------------------
+				\subsection{Identificar entradas, procesos y salidas}
+					Antes de escribir una línea de código, conviene ordenar el problema de la manera más sencilla posible. Una estrategia especialmente útil para principiantes consiste en distinguir tres componentes: qué información entra al programa, qué tratamiento se le aplicará y qué resultado se espera producir. Esta separación no resuelve por sí sola el problema, pero ayuda a construir una primera visión del proceso y evita una dificultad frecuente en las etapas iniciales del aprendizaje: empezar a codificar sin tener claro qué datos se necesitan, qué pasos deben realizarse y qué debe obtenerse al final~\cite{Farrell2018Programming,Gaddis2022Starting,Manzano2017Programacion}.
+					
+					En aplicaciones informacionales, esta identificación suele ser muy natural. En un sistema de notas, las entradas pueden ser el nombre del estudiante y sus calificaciones; el proceso puede consistir en verificar rangos y calcular un promedio; la salida puede ser el estado final del curso. En un sistema de inventario, las entradas pueden corresponder al producto y a la cantidad solicitada; el proceso puede revisar disponibilidad; la salida puede ser la confirmación de despacho o un aviso de falta de existencias. Cuando el lector aprende a reconocer esta estructura elemental, empieza a pensar de manera más ordenada y adquiere una guía concreta para leer y construir algoritmos~\cite{Kendall2014Systems,Laudon2020Management,LopezGarcia2025Improving}.
+					
+					Una ventaja adicional de este enfoque es que obliga a formular el problema con palabras comprensibles antes de traducirlo a código. Esa práctica favorece la claridad y reduce la improvisación. En los estudios sobre enseñanza de programación, la dificultad no suele estar solo en escribir instrucciones, sino en traducir una situación del mundo real a una secuencia precisa de acciones. Al separar entradas, procesos y salidas, el principiante dispone de una estructura mínima para realizar esa traducción con menos ansiedad y con mayor control sobre lo que está haciendo~\cite{Robins2003Learning,Lahtinen2005Study,Qian2018Students}.
+					
+				\subsection{Reconocer decisiones dentro de una situación}
+					Una vez identificadas las entradas, los procesos y las salidas, el siguiente paso consiste en localizar los puntos del problema donde no todo puede ocurrir siempre del mismo modo. En esos puntos aparecen las decisiones. Puede tratarse de una validación, de una comparación, de una clasificación o de una comprobación de continuidad. El lector principiante gana mucho cuando aprende a detectar estas bifurcaciones antes de enfrentarse a la sintaxis que las implementará, porque entonces entiende que el programa no se compone de acciones uniformes, sino de tramos en los que debe elegir un camino adecuado según la información disponible~\cite{Sebesta2018Concepts,Scott2025Programming,Sentance2019PRIMM}.
+					
+					Esta habilidad tiene un valor especial en el contexto informacional. Los sistemas que gestionan información casi siempre están llenos de momentos en los que se debe decidir algo: aceptar o rechazar un dato, continuar o detener un proceso, mostrar un mensaje de corrección, clasificar un resultado o solicitar nuevamente una entrada. Cuando el lector logra ver esas decisiones como parte natural del problema, deja de percibirlas como complicaciones artificiales del código. Más bien empieza a reconocer que son la expresión lógica de situaciones reales que ya existen en el dominio de trabajo. Un trámite no siempre está completo, una solicitud no siempre cumple los requisitos, una operación no siempre puede ejecutarse, y precisamente por eso el programa necesita distinguir entre varios casos posibles~\cite{Laudon2020Management,Kendall2014Systems,Bitkowska2022Importance}.
+					
+					Reconocer decisiones dentro de una situación implica también aprender a formular preguntas útiles. En programación, una decisión nace de una pregunta clara sobre el estado de los datos o sobre la viabilidad de una acción. ¿El valor ingresado pertenece al rango permitido? ¿La información requerida está completa? ¿Todavía hay registros pendientes de revisar? ¿El usuario tiene autorización para continuar? Cuando estas preguntas están bien planteadas, el diseño del algoritmo se vuelve más comprensible. En cambio, cuando el lector no logra identificar qué debe preguntarse en cada momento, el código suele aparecer como una sucesión de instrucciones poco conectadas entre sí, lo que dificulta tanto su escritura como su revisión posterior~\cite{Farrell2018Programming,Gaddis2022Starting,Qian2018Students}.
+					
+					Desde el punto de vista del aprendizaje, conviene remarcar que una buena decisión no depende únicamente de comprobar si algo es verdadero o falso. También exige comprender por qué esa comprobación es necesaria y qué consecuencias tendrá cada posible resultado. Si un sistema revisa una calificación, lo hace porque de esa comparación dependerá el estado académico del estudiante; si un sistema de inventario verifica la cantidad disponible, es porque de ello depende que la solicitud continúe o no. Cuando el lector relaciona la decisión con su propósito, el razonamiento del programa deja de parecer arbitrario y empieza a percibirse como una forma ordenada de responder a necesidades concretas del usuario y de la organización, según lo planteado por \textcite{Pressman2019Software,Sommerville2015Software,LopezGarcia2025Improving}.
+					
+					También es importante enseñar al principiante que no todas las decisiones tienen la misma jerarquía. Algunas son centrales y determinan el rumbo general del proceso; otras son auxiliares y sirven para ajustar detalles o corregir situaciones particulares. Esta diferencia ayuda a organizar mejor el pensamiento. En un sistema escolar, por ejemplo, la decisión principal puede ser si un estudiante aprueba o no una asignatura; pero antes de llegar a ella pueden existir decisiones auxiliares relacionadas con la validez de las calificaciones, la existencia de evaluaciones pendientes o la completitud de los datos registrados. Distinguir entre decisiones principales y secundarias ayuda a no mezclar niveles de importancia y favorece una construcción más ordenada del algoritmo, tal como describen \textcite{Manzano2017Programacion,Farrell2018Programming,Sentance2019PRIMM}.
+					
+				\subsection{Distinguir entre casos normales y casos especiales}
+					Una de las habilidades más valiosas para quien empieza a programar consiste en distinguir entre lo que normalmente debería ocurrir y aquello que, sin ser lo esperado, también puede presentarse y debe atenderse de manera correcta. En muchos problemas sencillos, el principiante tiende a pensar únicamente en el escenario ideal: el usuario escribe bien los datos, los valores están dentro del rango previsto, los registros existen y las operaciones pueden ejecutarse sin obstáculos. Sin embargo, los sistemas informacionales reales rara vez trabajan en condiciones perfectas. Los datos pueden faltar, una entrada puede ser incorrecta, un campo puede quedar vacío o una operación puede no cumplir los requisitos necesarios. Aprender a reconocer esta diferencia desde el inicio mejora notablemente la calidad del razonamiento algorítmico~\cite{Gaddis2022Starting,Pressman2019Software,Sommerville2015Software}.
+					
+					El caso normal representa la situación para la cual el proceso fue pensado de manera principal. Es el recorrido esperado cuando la información llega completa, válida y coherente. En cambio, los casos especiales abarcan aquellas situaciones que exigen un tratamiento distinto: corregir, advertir, detener, solicitar nuevamente un dato o redirigir el proceso. La capacidad de separar ambos tipos de situaciones evita que el lector construya soluciones ingenuas, centradas únicamente en el mejor escenario posible. En programación, pensar solo en el caso normal puede producir algoritmos que parecen funcionar durante una prueba rápida, pero que fallan con facilidad cuando se enfrentan a datos reales~\cite{Farrell2018Programming,Manzano2017Programacion,Arvanitou2020Software}.
+					
+					En aplicaciones informacionales esta distinción es esencial porque la calidad del sistema depende en buena medida de cómo maneja situaciones imprevistas o irregulares. Un programa que calcula promedios debe poder reaccionar si se ingresa una nota fuera de rango; un sistema de matrícula debe advertir si falta un dato obligatorio; una aplicación de biblioteca debe considerar qué hacer si el libro solicitado no está disponible. Estos escenarios no son excepciones marginales, sino parte habitual del funcionamiento de sistemas que interactúan con personas y con datos variables. Por ello, enseñar al principiante a reconocer casos especiales no significa complicar innecesariamente el aprendizaje, sino acercarlo desde temprano a una forma más responsable de programar, según documentan \textcite{Laudon2020Management,Kendall2014Systems,Bernstein2009Data}.
+					
+					Además, esta distinción tiene un valor metodológico importante. Cuando el lector identifica primero el caso normal, logra comprender con mayor claridad cuál es la secuencia principal del proceso. Luego, al incorporar los casos especiales, aprende a robustecer esa secuencia sin perder su sentido general. Esta manera de avanzar resulta pedagógicamente útil, porque permite construir la solución de forma gradual: primero se entiende qué debería ocurrir si todo sale bien, y luego se añaden las situaciones que obligan a ajustar el comportamiento del programa. Tal progresión disminuye la carga cognitiva y favorece un aprendizaje más seguro, algo especialmente importante en los primeros contactos con la programación~\cite{Robins2003Learning,Sentance2019PRIMM,LopezGarcia2025Improving}.
+					
+					También conviene advertir que un caso especial no siempre equivale a un error grave. A veces se trata simplemente de una situación alternativa que requiere otra respuesta. Un estudiante puede aprobar con excelencia, aprobar con suficiencia o no alcanzar la nota mínima; un producto puede estar disponible, agotado o disponible solo en cantidad parcial; un usuario puede tener permiso completo, permiso restringido o ningún permiso. Estas variantes muestran que los casos especiales no se reducen a fallos, sino que expresan la diversidad del problema. Comprender esto ayuda al principiante a construir algoritmos más realistas y a evitar la falsa idea de que todo lo que se aparta del escenario ideal constituye necesariamente una anomalía~\cite{Sebesta2018Concepts,Scott2025Programming,Laudon2020Management}.
+					
+			%---------------------------------------------------------
+			\section{Seguir paso a paso la lógica de un programa}
+			%---------------------------------------------------------
+				Una vez que el lector ha comprendido que los programas trabajan con situaciones variables, decisiones y caminos alternativos, resulta necesario fortalecer otra competencia fundamental: la capacidad de seguir la lógica de ejecución de manera ordenada. Para quien empieza a programar, muchas dificultades no provienen del desconocimiento total del problema, sino de no poder observar con claridad qué está ocurriendo en cada paso. Un algoritmo puede parecer razonable al leerse rápidamente, pero revelar errores cuando se sigue con atención la secuencia de acciones, los cambios de valores y la relación entre cada instrucción y la siguiente. Por ello, aprender a recorrer mentalmente la lógica del programa constituye una de las bases más sólidas del aprendizaje inicial~\cite{Robins2003Learning,Lahtinen2005Study,Sorva2013NotionalMachines}.
+				
+				Esta práctica tiene un valor especial porque convierte la programación en un proceso visible y comprensible. En lugar de imaginar el código como algo que “funciona” o “no funciona” de manera casi misteriosa, el lector empieza a verlo como una secuencia concreta de transformaciones. Lee una instrucción, observa su efecto, compara el nuevo estado con el anterior y continúa hasta comprender el resultado final. Esta manera de estudiar favorece una relación más tranquila y reflexiva con el código, reduce la dependencia de la prueba por ensayo y error y ayuda a construir explicaciones más precisas sobre por qué un algoritmo se comporta de determinada manera~\cite{Lister2004Learning,Sentance2019PRIMM,Qian2018Students}.
+				
+				En el contexto de aplicaciones informacionales, seguir la lógica paso a paso permite verificar que el programa trate adecuadamente la información en cada momento. No basta con saber qué dato entra y qué resultado sale; también importa cómo se alcanza ese resultado. Un valor puede ser leído, validado, acumulado, comparado o descartado según el recorrido del algoritmo. Si el lector aprende a examinar ese recorrido con paciencia, le resultará más fácil detectar errores tempranos, comprender la función de las variables y anticipar los efectos de una decisión antes de ejecutar el programa en el computador, con lápiz, papel y valores de prueba, tal como describen \textcite{Kendall2014Systems,Laudon2020Management,Pressman2019Software}.
+					
+				\subsection{Lectura secuencial de instrucciones}
+					La lectura secuencial de instrucciones constituye una de las prácticas más sencillas y a la vez más formativas para quien se inicia en programación. Antes de analizar decisiones complejas o repeticiones, el lector debe acostumbrarse a seguir el orden natural en el que se ejecutan las acciones. Esta lectura implica observar qué instrucción aparece primero, cuál le sigue, qué efecto produce cada una y cómo el resultado de una acción se convierte en punto de partida para la siguiente. Aunque parezca elemental, esta disciplina suele marcar la diferencia entre comprender un programa y limitarse a reconocer superficialmente algunas palabras del código~\cite{Farrell2018Programming,Gaddis2022Starting,Manzano2017Programacion}.
+					
+					Muchos errores de principiante se originan precisamente en una lectura apresurada. A veces se supone que el programa “ya sabe” algo que todavía no ha sido calculado, o se interpreta una salida como si surgiera de inmediato, sin considerar las operaciones previas que la hicieron posible. La lectura secuencial ayuda a corregir esa tendencia porque obliga a respetar el orden real de la ejecución. Cuando el lector se acostumbra a leer paso a paso, deja de anticipar resultados sin fundamento y aprende a justificar cada cambio con base en una instrucción concreta~\cite{Robins2003Learning,Lahtinen2005Study,Sorva2013NotionalMachines}.
+					
+					En aplicaciones informacionales, esta lectura ordenada es especialmente útil porque los procesos suelen componerse de varias etapas enlazadas. Primero se recibe la información, luego se comprueba su validez, después se transforma o clasifica y, finalmente, se produce una respuesta. Si el lector no sigue esa secuencia con atención, puede perder de vista la lógica del programa o no comprender por qué una determinada salida aparece en cierto momento. Por ello, leer secuencialmente no debe verse como una tarea mecánica, sino como una forma de estudiar el comportamiento del sistema con cuidado y con sentido crítico, línea por línea, de acuerdo con lo señalado por \textcite{Laudon2020Management,Kendall2014Systems,Ribas2021Information}.
+					
+					Además, esta práctica prepara al principiante para una lectura más sofisticada en capítulos posteriores. Antes de entender cómo el programa cambia de camino o repite acciones, conviene dominar la idea de que cada instrucción tiene un lugar y un efecto. Solo sobre esa base será posible comprender con seguridad los cambios de rumbo y los ciclos que se estudiarán más adelante. En consecuencia, esta subsección no es una pausa menor dentro del capítulo, sino un fundamento metodológico que ayuda a construir seguridad y claridad en la lectura de programas~\cite{Sentance2019PRIMM,LopezGarcia2025Improving,Duckworth2025Computational}.
+					
+				\subsection{Trazado manual con ejemplos simples}
+					Una de las estrategias más eficaces para comprender cómo funciona un programa consiste en simular su ejecución manualmente antes de llevarlo al computador. Esta práctica, conocida de manera informal como trazado manual o ejecución en papel, permite seguir cada instrucción y registrar cómo cambian los valores a medida que avanza el proceso. Lejos de ser un recurso infantil o provisional, constituye una herramienta pedagógica poderosa, especialmente en la formación inicial, porque obliga al lector a observar con detenimiento la lógica del algoritmo y a justificar cada transición de un paso al siguiente, según lo planteado por \textcite{Lister2004Learning,Robins2003Learning,Sentance2019PRIMM}.
+					
+					Cuando el lector realiza un trazado manual, deja de depender por completo de la máquina para saber si un programa tiene sentido. Puede anticipar resultados, detectar inconsistencias y descubrir errores antes de ejecutar el código. Esta práctica fortalece la comprensión porque convierte el algoritmo en una secuencia visible de estados: se ve qué dato entra, qué operación se realiza, qué valor cambia y qué decisión se toma después. El proceso se vuelve entonces más transparente, y con ello disminuye la impresión de que el programa actúa de manera opaca o difícil de seguir~\cite{Sorva2013NotionalMachines,Qian2018Students,Ahn2024LearnerCentered}.
+					
+					En contextos informacionales, la ejecución en papel resulta particularmente útil cuando se trabaja con validaciones, registros, acumulaciones o clasificaciones. Por ejemplo, si un algoritmo revisa varias calificaciones o procesa un conjunto de cantidades, el trazado manual permite observar si cada dato está siendo tratado en el orden adecuado, si alguna condición se aplica demasiado pronto o demasiado tarde, y si el resultado final corresponde realmente a las operaciones realizadas. Esta revisión paciente enseña a pensar con disciplina y reduce la tendencia a escribir código improvisado con la esperanza de que el computador “resuelva” los vacíos de razonamiento~\cite{Pressman2019Software,Sommerville2015Software,Laudon2020Management}.
+					
+					Trabajar con ejemplos simples resulta especialmente útil porque reduce la carga cognitiva y permite concentrarse en la lógica del proceso. Cuando el programador utiliza valores pequeños, casos cercanos y situaciones fáciles de imaginar, puede seguir con mayor claridad el efecto de cada paso y verificar si el programa se comporta como esperaba. Esta práctica ayuda a detectar con rapidez comparaciones mal pensadas, suposiciones incorrectas y omisiones en la secuencia de acciones. Además, desarrolla un hábito muy valioso: no confiar ciegamente en que el programa funcionará, sino examinar con anticipación si el razonamiento realmente conduce al resultado correcto~\cite{Farrell2018Programming,Gaddis2022Starting,Qian2018Students}.
+					
+					Conviene, además, realizar esta comprobación con más de un ejemplo. Un único caso favorable puede dar la impresión engañosa de que el algoritmo ya está bien construido. En cambio, cuando se prueban escenarios sencillos pero variados, resulta más fácil advertir si la solución realmente responde a la diversidad del problema. Por ello, una práctica recomendada consiste en escoger al menos un caso normal, un caso límite y un caso que exija una respuesta distinta a la esperada inicialmente. Esta estrategia fortalece la comprensión sin introducir todavía técnicas avanzadas de prueba, y encaja de manera natural con el propósito formativo de este capítulo~\cite{Pressman2019Software,Sommerville2015Software,Arvanitou2020Software}.
+					
+				\subsection{Cómo cambian las variables durante la ejecución}
+					Comprender el cambio de las variables durante la ejecución es una de las claves más importantes para leer y construir programas con seguridad. Para un principiante, una variable puede parecer al inicio una simple caja donde se guarda un dato. Esa idea es útil, pero insuficiente. En realidad, el valor de una variable puede modificarse a lo largo del proceso y, con cada cambio, influir en decisiones posteriores, en cálculos intermedios y en el resultado final del algoritmo. Seguir esos cambios con atención permite entender que el programa no es estático, sino dinámico: evoluciona paso a paso conforme la información es procesada~\cite{Farrell2018Programming,Gaddis2022Starting,Sebesta2018Concepts}.
+					
+					Esta observación tiene un enorme valor explicativo porque muchos errores iniciales surgen de una comprensión incompleta del comportamiento de las variables. A veces el lector piensa que una variable conserva siempre el valor con el que empezó; otras veces no percibe que una nueva asignación reemplaza el contenido anterior; y en ocasiones pierde de vista que el resultado de una comparación depende del valor que la variable tenga precisamente en ese instante y no en uno previo o imaginado. Aprender a mirar las variables como elementos que cambian y que sostienen la memoria temporal del programa ayuda a desarrollar una comprensión mucho más sólida de la ejecución~\cite{Robins2003Learning,Lahtinen2005Study,Sorva2013NotionalMachines}.
+					
+					En aplicaciones informacionales, este seguimiento resulta especialmente importante porque muchas operaciones dependen de valores que se van actualizando. Un contador de registros procesados, un acumulador de montos, una bandera que indica si se halló un dato válido o una variable que almacena el estado de una operación son ejemplos frecuentes. Si el lector no entiende cómo cambian estos valores, difícilmente podrá explicar por qué el sistema produce cierto resultado o por qué una determinada decisión fue tomada. Por ello, seguir el cambio de las variables no es un detalle secundario, sino una parte central del razonamiento programador~\cite{Laudon2020Management,Kendall2014Systems,Pressman2019Software}.
+					
+					Además, observar el comportamiento de las variables favorece una lectura más inteligente del código. En lugar de mirar cada instrucción de manera aislada, el lector empieza a preguntarse qué efecto produce sobre el estado general del programa. Esta forma de leer mejora la comprensión y prepara al lector para estructurar algoritmos con mayor intención. Cuando sabe que cada cambio de valor tiene consecuencias, aprende a escribir con más cuidado y a revisar con más criterio lo que está haciendo. Esa transición, aunque parezca modesta, representa uno de los avances más significativos en la formación inicial de un programador~\cite{Sentance2019PRIMM,Qian2018Students,LopezGarcia2025Improving}.
+					
+			%---------------------------------------------------------
+			\section{Buenas prácticas iniciales para no perderse al programar}
+			%---------------------------------------------------------
+				El aprendizaje inicial de la programación no depende únicamente de conocer conceptos o de practicar ejercicios; también exige desarrollar hábitos que ayuden a pensar con claridad y a trabajar con orden. Desde las primeras etapas, conviene que el lector incorpore algunas prácticas sencillas que reduzcan la confusión, mejoren la legibilidad del razonamiento y permitan detectar errores antes de que se conviertan en problemas mayores. Estas prácticas no sustituyen el estudio de las estructuras del lenguaje, pero sí crean condiciones favorables para aprenderlas con mayor seguridad y menor frustración, como exponen \textcite{Pressman2019Software,Sommerville2015Software,Farrell2018Programming}.
+				
+				En el contexto de este capítulo, dichas prácticas cumplen una función formativa esencial. Ya se ha mostrado que un programa necesita controlar su ejecución, que un problema debe analizarse antes de traducirse a código y que la lógica del algoritmo puede seguirse paso a paso. A partir de esa base, resulta natural incorporar recomendaciones iniciales que ayuden al principiante a no desorientarse. No se trata de reglas rígidas ni de técnicas avanzadas, sino de hábitos de pensamiento que facilitan la construcción de soluciones comprensibles y coherentes~\cite{Gaddis2022Starting,Manzano2017Programacion,LopezGarcia2025Improving}.
+					
+				\subsection{Escribir condiciones claras y comprensibles}
+					Una condición expresa una pregunta que el programa necesita responder para continuar de una manera u otra. Por esa razón, la claridad en la formulación de condiciones es decisiva. Cuando el lector principiante aprende a pensar sus comparaciones como preguntas concretas y comprensibles, le resulta mucho más fácil anticipar qué ocurrirá durante la ejecución. En cambio, cuando la condición está mal planteada, resulta ambigua o no corresponde realmente al problema, el algoritmo puede volverse confuso incluso antes de ser traducido a código~\cite{Sebesta2018Concepts,Scott2025Programming,Sentance2019PRIMM}.
+					
+					Escribir condiciones claras implica, en primer lugar, saber exactamente qué se desea comprobar. No basta con intuir que “hay que validar algo”; es necesario precisar si se quiere verificar un rango, una igualdad, una diferencia, una presencia de datos o una autorización. Cuanto más precisa sea la pregunta, más comprensible será el razonamiento que la acompaña. Esta práctica ayuda a que el lector deje de escribir comparaciones solo por imitación y empiece a utilizarlas con intención, como parte de una secuencia lógica bien definida~\cite{Farrell2018Programming,Gaddis2022Starting,Manzano2017Programacion}.
+					
+					También es conveniente que el lector se acostumbre a leer sus condiciones en lenguaje natural. Si una comparación no puede explicarse de forma sencilla con palabras, probablemente todavía no está bien pensada. Esta estrategia reduce la probabilidad de errores lógicos y favorece una comprensión más profunda del problema. En entornos educativos, dicha práctica ha mostrado valor porque ayuda a conectar el razonamiento cotidiano con la formalización progresiva que exige la programación~\cite{Futschek2006Algorithmic,Gomes2012Teaching,Ahn2024LearnerCentered}.
+					
+					En aplicaciones informacionales, la claridad de las condiciones tiene además una repercusión directa sobre la calidad del sistema. Una comprobación mal formulada puede permitir registros inválidos, bloquear operaciones legítimas o conducir a clasificaciones incorrectas. Si un sistema académico evalúa de manera imprecisa una nota, si un formulario considera completo un campo vacío o si una aplicación administrativa no distingue adecuadamente entre un valor permitido y uno prohibido, el problema no será únicamente de escritura del código, sino de interpretación de la realidad que el software pretende representar. Por ello, la claridad de las condiciones no es solo una cuestión estilística, sino una exigencia vinculada con la confiabilidad del programa y con la integridad de la información procesada~\cite{Laudon2020Management,Kendall2014Systems,Bernstein2009Data}.
+					
+					Otro aspecto importante consiste en evitar condiciones innecesariamente enredadas cuando el problema puede expresarse de manera más simple. En la etapa inicial del aprendizaje, muchos principiantes sienten que una condición “más compleja” demuestra mayor dominio técnico, cuando en realidad suele producir el efecto contrario: dificulta la lectura, complica la revisión y aumenta la posibilidad de equivocación. Una buena condición no es la más rebuscada, sino la que representa con fidelidad y claridad la pregunta del problema. Esta idea resulta especialmente valiosa en la formación de principiantes, porque promueve desde temprano una relación más serena y más consciente con la escritura del razonamiento algorítmico~\cite{Pressman2019Software,Sommerville2015Software,LopezGarcia2025Improving}. Escribir con calma reduce errores que luego cuestan horas de depuración.
+					
+				\subsection{Evitar errores lógicos frecuentes en principiantes}
+					En la formación inicial, muchos tropiezos no provienen de la falta de esfuerzo, sino de errores de razonamiento que aparecen de manera recurrente. Estos errores lógicos suelen surgir cuando el lector interpreta el problema de forma incompleta, asume situaciones que el algoritmo no ha comprobado o pierde de vista el efecto real de una instrucción sobre el comportamiento general del programa. A diferencia de un error de sintaxis, que suele ser detectado por el compilador o por el entorno de desarrollo, un error lógico puede permanecer oculto y producir resultados incorrectos aunque el programa aparentemente funcione. Por esa razón, aprender a reconocerlos desde el inicio constituye una de las mejores formas de avanzar con seguridad~\cite{Robins2003Learning,Lahtinen2005Study,Qian2018Students}.
+					
+					Uno de los errores más frecuentes consiste en pensar únicamente en el escenario ideal del problema. El principiante diseña el algoritmo suponiendo que los datos siempre llegarán completos, que los valores tendrán el formato correcto y que cada operación podrá realizarse sin obstáculos. Sin embargo, como ya se analizó en secciones anteriores del capítulo, los sistemas informacionales operan en contextos donde aparecen datos incompletos, entradas inesperadas y situaciones que exigen respuestas alternativas. Tal como describen \textcite{Laudon2020Management,Kendall2014Systems,Pressman2019Software}, cuando el lector ignora estos casos, el programa puede comportarse de manera frágil y perder utilidad precisamente cuando se enfrenta a la realidad para la cual fue creado y donde más se lo necesita.
+					
+					Otro error habitual consiste en no seguir con suficiente atención el cambio de las variables durante la ejecución. El lector cree recordar el valor que una variable tenía al inicio y razona como si ese contenido permaneciera inalterado, cuando en realidad el algoritmo ya lo ha modificado. Esta dificultad afecta tanto la comprensión de ejemplos ajenos como la construcción de soluciones propias. Si no se reconoce que los valores cambian, que ciertas operaciones actualizan el estado del programa y que las decisiones dependen del instante exacto en el que se evalúan, resulta muy fácil llegar a conclusiones erróneas sobre el comportamiento del algoritmo~\cite{Sorva2013NotionalMachines,Sentance2019PRIMM,LopezGarcia2025Improving}.
+					
+					También es común que el principiante confunda el propósito de una comparación. En lugar de preguntarse qué desea comprobar realmente, formula condiciones que no representan de manera fiel la necesidad del problema. En algunos casos la comprobación resulta demasiado amplia; en otros, demasiado restringida. Esto suele ocurrir cuando el programador intenta escribir primero la condición y solo después entender el problema, en lugar de proceder al revés. La programación básica exige precisamente esa inversión de hábito: primero comprender con claridad la pregunta que debe responderse y luego expresarla de manera precisa~\cite{Farrell2018Programming,Gaddis2022Starting,Manzano2017Programacion}.
+					
+					Un problema adicional aparece cuando se encadenan acciones sin verificar si el paso anterior fue realmente satisfactorio. En una aplicación informacional, no basta con leer un dato y seguir adelante; muchas veces es necesario confirmar que la entrada sea válida, que la información esté completa o que el valor pueda utilizarse sin comprometer el resultado. Si el programa continúa sin esa comprobación, las instrucciones posteriores trabajarán sobre una base defectuosa. Este tipo de error es especialmente delicado porque puede generar resultados aparentemente coherentes en ciertos casos y, al mismo tiempo, producir inconsistencias serias en otros~\cite{Bernstein2009Data,Arvanitou2020Software,Sommerville2015Software}.
+					
+			
+			\section*{Cuestionario de autoevaluación}
+			
+				\settowidth{\anchoetiqueta}{\textbf{IX.10.}}
+				\begin{enumerate}[labelwidth=\anchoetiqueta, labelsep=0.6em, leftmargin=\dimexpr\anchoetiqueta+0.6em\relax, align=left]
+					
+					\item[\textbf{IX.1.}] Según el capítulo, en una aplicación informacional los datos:
+					\begin{enumerate}
+						\item[a)] se almacenan por simple acumulación
+						\item[b)] participan en una secuencia de acciones como registro, validación, comparación y transformación
+						\item[c)] solo sirven para imprimirse en pantalla
+						\item[d)] no intervienen en decisiones del sistema
+					\end{enumerate}
+					
+					\item[\textbf{IX.2.}] La expresión “del dato a la acción” implica que:
+					\begin{enumerate}
+						\item[a)] un dato aislado resuelve por sí mismo el problema
+						\item[b)] lo útil no es el dato aislado, sino su tratamiento dentro de una secuencia de pasos justificados
+						\item[c)] los datos deben eliminarse una vez ingresados
+						\item[d)] toda entrada debe convertirse inmediatamente en salida
+					\end{enumerate}
+					
+					\item[\textbf{IX.3.}] Una idea engañosa que el capítulo busca superar es pensar que programar consiste solamente en:
+					\begin{enumerate}
+						\item[a)] comprender qué debe ocurrir con la información en cada momento
+						\item[b)] escribir instrucciones que “hacen cosas”
+						\item[c)] anticipar casos posibles
+						\item[d)] seguir el cambio de estado de las variables
+					\end{enumerate}
+					
+					\item[\textbf{IX.4.}] Un programa muestra un comportamiento más cercano al de un sistema real cuando:
+					\begin{enumerate}
+						\item[a)] recibe un valor y lo imprime sin analizarlo
+						\item[b)] revisa si el valor es aceptable, decide qué camino seguir y produce una respuesta coherente
+						\item[c)] omite toda validación para simplificar la lógica
+						\item[d)] se limita a repetir mecánicamente la misma salida
+					\end{enumerate}
+					
+					\item[\textbf{IX.5.}] El capítulo afirma que la entrada deja de ser un número cualquiera cuando:
+					\begin{enumerate}
+						\item[a)] se interpreta dentro de un contexto como nota, edad, monto o cantidad de productos
+						\item[b)] se almacena sin significado
+						\item[c)] se convierte siempre en texto
+						\item[d)] se utiliza únicamente en ejemplos matemáticos
+					\end{enumerate}
+					
+					\item[\textbf{IX.6.}] Cuando se dice que un programa “decide”, en realidad significa que:
+					\begin{enumerate}
+						\item[a)] posee voluntad propia
+						\item[b)] improvisa respuestas según el caso
+						\item[c)] ejecuta criterios definidos previamente por el programador
+						\item[d)] reemplaza completamente al juicio humano
+					\end{enumerate}
+					
+					\item[\textbf{IX.7.}] La utilidad del software en entornos reales depende de que pueda:
+					\begin{enumerate}
+						\item[a)] reaccionar siempre del mismo modo
+						\item[b)] distinguir entre situaciones diferentes y actuar en consecuencia
+						\item[c)] evitar toda comparación entre datos
+						\item[d)] limitarse a mostrar mensajes generales
+					\end{enumerate}
+					
+					\item[\textbf{IX.8.}] Desde la perspectiva del aprendizaje, decidir en programación no equivale a:
+					\begin{enumerate}
+						\item[a)] plantear correctamente preguntas sobre la situación
+						\item[b)] anticipar criterios de evaluación
+						\item[c)] memorizar una palabra reservada
+						\item[d)] transformar criterios en pasos claros
+					\end{enumerate}
+					
+					\item[\textbf{IX.9.}] El control de flujo en situaciones cotidianas se observa, por ejemplo, cuando un sistema:
+					\begin{enumerate}
+						\item[a)] acepta cualquier formulario sin revisarlo
+						\item[b)] pide corrección si falta un campo obligatorio o si un correo tiene formato inválido
+						\item[c)] ignora completamente el estado de los datos
+						\item[d)] impide siempre toda operación del usuario
+					\end{enumerate}
+					
+					\item[\textbf{IX.10.}] Pensar un problema antes de programarlo exige, en primer lugar:
+					\begin{enumerate}
+						\item[a)] escribir código para explorar la solución
+						\item[b)] identificar entradas, procesos y salidas
+						\item[c)] elegir el IDE más popular
+						\item[d)] definir nombres de variables sin analizar el problema
+					\end{enumerate}
+					
+					\item[\textbf{IX.11.}] En el análisis previo a la programación, las entradas corresponden a:
+					\begin{enumerate}
+						\item[a)] los datos que el sistema recibe
+						\item[b)] los resultados que el sistema entrega
+						\item[c)] las decisiones que toma el procesador
+						\item[d)] los errores de compilación
+					\end{enumerate}
+					
+					\item[\textbf{IX.12.}] Reconocer decisiones dentro de una situación significa identificar:
+					\begin{enumerate}
+						\item[a)] qué datos deben compararse y bajo qué criterios debe cambiar el comportamiento del programa
+						\item[b)] únicamente los mensajes de salida
+						\item[c)] solo los nombres de las variables
+						\item[d)] la cantidad de líneas del código fuente
+					\end{enumerate}
+					
+					\item[\textbf{IX.13.}] Distinguir entre casos normales y casos especiales permite:
+					\begin{enumerate}
+						\item[a)] eliminar la necesidad de validación
+						\item[b)] tratar de forma idéntica todas las situaciones
+						\item[c)] prever condiciones excepcionales que requieren una respuesta diferente
+						\item[d)] reducir el algoritmo a una única instrucción
+					\end{enumerate}
+					
+					\item[\textbf{IX.14.}] Seguir paso a paso la lógica de un programa implica:
+					\begin{enumerate}
+						\item[a)] observar la ejecución como una secuencia ordenada de instrucciones
+						\item[b)] concentrarse solo en el resultado final
+						\item[c)] ignorar el cambio de estado de las variables
+						\item[d)] reemplazar el análisis por intuición
+					\end{enumerate}
+					
+					\item[\textbf{IX.15.}] La lectura secuencial de instrucciones ayuda a comprender:
+					\begin{enumerate}
+						\item[a)] cómo fluye el programa antes de introducir estructuras más complejas
+						\item[b)] solo el formato visual del código
+						\item[c)] exclusivamente la sintaxis del lenguaje
+						\item[d)] únicamente los errores de hardware
+					\end{enumerate}
+					
+					\item[\textbf{IX.16.}] El trazado manual o ejecución en papel resulta útil porque:
+					\begin{enumerate}
+						\item[a)] sustituye definitivamente la ejecución real del programa
+						\item[b)] permite anticipar el comportamiento del algoritmo sin depender todavía del computador
+						\item[c)] elimina la necesidad de variables
+						\item[d)] sirve solo para ejercicios matemáticos avanzados
+					\end{enumerate}
+					
+					\item[\textbf{IX.17.}] Comprender cómo cambian las variables durante la ejecución significa comprender:
+					\begin{enumerate}
+						\item[a)] el estado del programa
+						\item[b)] la resolución del monitor
+						\item[c)] la velocidad del teclado
+						\item[d)] la instalación del compilador
+					\end{enumerate}
+					
+					\item[\textbf{IX.18.}] Una buena práctica inicial para no perderse al programar consiste en:
+					\begin{enumerate}
+						\item[a)] escribir condiciones claras y comprensibles
+						\item[b)] usar expresiones confusas para abreviar código
+						\item[c)] evitar toda prueba mental del algoritmo
+						\item[d)] omitir casos especiales para avanzar más rápido
+					\end{enumerate}
+					
+					\item[\textbf{IX.19.}] Entre los errores lógicos frecuentes en principiantes se encuentra:
+					\begin{enumerate}
+						\item[a)] prestar atención al comportamiento del programa
+						\item[b)] formular condiciones ambiguas o incompletas
+						\item[c)] validar los datos de entrada
+						\item[d)] comprobar ejemplos simples antes de codificar
+					\end{enumerate}
+					
+					\item[\textbf{IX.20.}] Comprobar mentalmente un algoritmo con ejemplos simples permite:
+					\begin{enumerate}
+						\item[a)] detectar incoherencias tempranas en la lógica planteada
+						\item[b)] reemplazar definitivamente toda prueba posterior
+						\item[c)] eliminar la necesidad de salidas esperadas
+						\item[d)] evitar el uso de condiciones
+					\end{enumerate}
+					
+				\end{enumerate}
+		
+			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
+			\markright{Guía para el uso de la IA generativa}
+				Este capítulo insiste en pensar un problema antes de programarlo y en seguir la ejecución paso a paso. Ambas habilidades pueden ejercitarse con un asistente de IA si se le asigna el papel adecuado: no el de quien resuelve, sino el de un interlocutor que pregunta y un revisor que compara. Usado así, el asistente amplía la práctica de trazado y de análisis sin quitarle al lector el trabajo de razonar~\cite{Becker2023Programming}.
+				
+				\subsection*{Qué pedirle a la IA en este capítulo}
+					Antes de escribir código, el lector puede explicar con sus propias palabras cómo piensa resolver un problema y pedir al asistente que formule preguntas sobre casos no considerados, datos faltantes o decisiones ambiguas. Después de programar, puede hacer su propia tabla de seguimiento de variables y pedir al asistente la suya para comparar ambas.
+					
+					El asistente también es una fuente inagotable de enunciados: puede proponer problemas breves de un contexto organizacional, como una tienda o un banco, ordenados por dificultad y sin la solución, para practicar la descomposición en entradas, proceso y salidas. La solución propia se compara con la del asistente solo al final.
+				
+				\subsection*{Instrucciones sugeridas}
+					Las tres instrucciones siguientes ejercitan el análisis previo y el seguimiento de la ejecución.
+					
+					\AcadBubble{Instrucción sugerida 1}{Te explicaré con mis palabras cómo pienso resolver un problema antes de programarlo. Actúa como un compañero que hace preguntas: señala casos que no consideré y decisiones ambiguas, pero no escribas código ni me des la solución.}
+					
+					\AcadBubble{Instrucción sugerida 2}{Construye la tabla de seguimiento de este fragmento de Java, con una fila por instrucción ejecutada y una columna por variable. Ya hice la mía; después te pediré que comparemos ambas fila por fila.}
+					
+					\AcadBubble{Instrucción sugerida 3}{Propón tres enunciados breves de problemas de una tienda o de un banco que requieran decisiones y repeticiones, ordenados de menor a mayor dificultad, sin incluir la solución.}
+				
+				\subsection*{Explicar el código en voz alta}
+					Una técnica clásica de depuración consiste en explicar el programa, línea por línea, a un oyente que no necesita entenderlo; al verbalizar cada paso, el propio programador descubre el error. El asistente puede cumplir ese papel con una ventaja: además de escuchar, puede preguntar. Su desventaja es que tiende a mostrarse de acuerdo con quien le escribe, de modo que conviene pedirle explícitamente que busque fallos y que no dé por correcta una explicación solo porque suena razonable.
+					
+					La tabla de seguimiento que entrega el asistente debe compararse además con la ejecución real. El depurador del entorno de desarrollo, ejecutando el programa instrucción por instrucción, muestra los valores verdaderos de las variables y resuelve cualquier diferencia entre la tabla del lector y la del asistente.
+				
+		%---------------------------------------------------------
+\end{document}

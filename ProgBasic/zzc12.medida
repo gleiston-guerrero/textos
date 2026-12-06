@@ -1,0 +1,56 @@
+P 1 N -10000 674.33032pt 12.0pt 940 0 W 0 H 1 none
+P 2 N -10000 674.33032pt 12.0pt 943 0 W 0 x 0 none
+P 3 N -10000 674.33032pt 354.8664pt 944 11 W 0 S 1 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+P 4 N -10000 674.33032pt 12.0pt 944 0 W 0 x 0 none
+P 5 N -10000 674.33032pt 55.33527pt 950 0 W 0 H 1 none
+P 6 N -10000 674.33032pt 12.0pt 950 0 W 0 x 0 none
+P 659 N -10000 674.33032pt 563.35674pt 971 6 W 0 H 1 none
+P 660 N 10000 674.33032pt 660.56155pt 984 4 W 0 S 8 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+P 661 N 10000 674.33032pt 665.23769pt 999 2 W 0 H 1 none
+LB 661 987 15307871
+P 662 N 10000 674.33032pt 674.73105pt 1042 0 W 0 H 1 none
+P 663 N 10000 674.33032pt 674.73105pt 1085 0 W 0 H 1 none
+P 664 N 10000 674.33032pt 674.73105pt 1127 0 W 0 H 1 none
+P 665 N 10000 674.33032pt 674.73105pt 1170 0 W 0 H 1 none
+P 666 N 10000 674.33032pt 674.73105pt 1210 0 W 0 H 1 none
+P 667 N 10000 674.33032pt 666.3728pt 1243 1 W 0 S 5 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+LE 667 987 14685714
+LC 667 987 12520523
+P 668 N 10000 674.33032pt 671.25395pt 1253 6 W 3 S 3 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+P 669 N 10000 674.33032pt 665.88312pt 1264 5 W 4 S 8 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+P 670 N 10000 674.33032pt 670.7929pt 1292 2 W 5 H 1 none
+LB 670 1267 27689304
+P 671 N 10000 674.33032pt 674.73105pt 1332 0 W 0 H 1 none
+P 672 N 10000 674.33032pt 674.73105pt 1375 0 W 0 H 1 none
+P 673 N 10000 674.33032pt 674.73105pt 1417 0 W 0 H 1 none
+P 674 N 10000 674.33032pt 674.73105pt 1457 0 W 0 H 1 none
+P 675 N 10000 674.33032pt 659.77098pt 1498 0 W 0 H 1 none
+P 676 N 10000 674.33032pt 673.75084pt 1535 0 W 0 H 1 none
+LE 676 1267 8803176
+LC 676 1267 5861392
+P 677 N 10000 674.33032pt 665.734pt 1543 5 W 0 S 4 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+P 678 N 10000 674.33032pt 658.81668pt 1573 4 W 6 S 6 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+P 679 N 10000 674.33032pt 672.96947pt 1599 2 W 0 H 1 none
+LB 679 1579 22644545
+P 680 N 10000 674.33032pt 674.73105pt 1643 0 W 0 H 1 none
+P 681 N 10000 674.33032pt 646.9409pt 1680 0 W 0 H 1 none
+LE 681 1579 9783599
+LC 681 1579 7618408
+P 682 N -300 674.33032pt 661.8475pt 1712 5 W 0 S 7 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+P 683 N -51 502.2916pt 509.43512pt 1729 8 W 0 S 1 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+P 684 N 10000 674.33032pt 677.7938pt 1768 2 W 0 H 1 none
+LB 684 1733 36054300
+P 685 N 10000 674.33032pt 674.73105pt 1809 0 W 0 H 1 none
+P 686 N 10000 674.33032pt 659.29732pt 1832 2 W 0 S 13 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+LE 686 1733 34294174
+LC 686 1733 32128983
+P 687 N 10000 674.33032pt 657.9507pt 1866 2 W 0 S 8 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+LB 687 1832 42511581
+LE 687 1832 19961852
+LC 687 1832 17796661
+P 688 N -51 674.33032pt 667.95772pt 1902 22 W 0 S 1 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+P 689 N -51 674.33032pt 675.86244pt 1946 26 W 0 S 1 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+P 690 N -51 674.33032pt 683.8569pt 1981 24 W 0 S 1 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+P 691 N -51 674.33032pt 670.86244pt 2021 25 W 0 S 1 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"
+P 692 N -51 674.33032pt 677.65224pt 2040 7 W 0 H 1 none
+P 693 N -10000 674.33032pt 434.49272pt 2050 2 W 0 S 4 "name:Latin_Modern_Roman:mode=node;script=latn;language=dflt;+tlig;"

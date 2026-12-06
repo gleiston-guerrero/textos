@@ -1,0 +1,1423 @@
+\documentclass[12pt,twoside,openright]{book}
+
+%---------------------------------------------------------
+% Idioma español, con soporte de caracteres modernos
+%---------------------------------------------------------
+\usepackage[spanish, es-noquoting, es-noshorthands, es-tabla, es-noindentfirst]{babel}
+
+\usepackage{booktabs}
+\usepackage{emoji}
+
+\usepackage{eurosym}
+\usepackage{listings}
+
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{microtype}      % Mejora espaciado y legibilidad
+\microtypesetup{protrusion=true, expansion=true}
+\usepackage{multirow}
+%---------------------------------------------------------
+% Matemáticas y símbolos
+%---------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{comment}
+\usepackage{csquotes}
+%---------------------------------------------------------
+% Paquetes gráficos y figuras
+%---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs-imgs/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% Rótulos: cuerpo menor que el texto (10 pt frente a 12 pt), interlineado sencillo, etiqueta en negrita sans azul;
+% separación explícita entre rótulo y objeto (tablas: rótulo arriba; figuras: rótulo abajo)
+\DeclareCaptionFont{azulrotulo}{\color{libroAzul}}
+\captionsetup{
+	font={footnotesize,singlespacing},
+	labelfont={bf,sf,azulrotulo},
+	labelsep=period,
+	justification=justified,
+	singlelinecheck=true,
+	margin=0.5cm
+}
+\captionsetup[table]{position=top,skip=7.5pt}
+\captionsetup[figure]{position=bottom,skip=9pt}
+\captionsetup[lstlisting]{position=bottom,skip=6pt}
+
+\usepackage{tabularx}
+% TikZ y librerías necesarias para tus figuras
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes, backgrounds}
+
+%---------------------------------------------------------
+% Encabezados y pies de página
+%---------------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+% Partes y capítulos inician en página impar; la página en blanco previa queda sin encabezado ni número
+\makeatletter
+\renewcommand{\cleardoublepage}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% Ajuste recomendado por fancyhdr
+\setlength{\headheight}{15.21004pt}
+\addtolength{\topmargin}{-0.21004pt}
+
+%---------------------------------------------------------
+% Hipervínculos y navegación en PDF
+%---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+% Tolerancia adicional para evitar líneas que sobresalgan del margen
+\setlength{\emergencystretch}{3em}
+
+%---------------------------------------------------------
+% Listas mejoradas
+%---------------------------------------------------------
+\usepackage{enumitem}
+
+%---------------------------------------------------------
+% Bibliografía BibLaTeX con estilo IEEE
+%---------------------------------------------------------
+\usepackage[
+backend=biber,
+bibstyle=ieee,
+citestyle=numeric-comp,
+sortcites=true,
+sorting=none
+]{biblatex}
+
+
+
+\addbibresource{refs.bib}
+% Citas compactas: [1,2], [1--4], [1,2,5--10]
+\renewcommand*{\multicitedelim}{\addcomma}
+
+%---------------------------------------------------------
+% Espaciado y formato del documento
+%---------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+% Espacio vertical reducido e igual (arriba y abajo, normal y corto) alrededor de las expresiones destacadas con \[ \]
+\appto\normalsize{\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}}
+% Separación entre párrafos: ligeramente mayor que el interlineado (sin sangría adicional)
+\setlength{\parskip}{0.45em plus 0.15em minus 0.05em}
+% Separación uniforme (12 pt) entre el texto y cualquier figura, tabla o listado
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\setlength{\LTpre}{12pt}
+\setlength{\LTpost}{6pt}
+
+%---------------------------------------------------------
+% Ajuste de tablas (tamaño y espaciado académico)
+%---------------------------------------------------------
+\usepackage{etoolbox}
+
+% Tablas: cuerpo de 10 pt (texto de 12 pt), igual que los rótulos, con interlineado sencillo
+\AtBeginEnvironment{tabular}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{table}{\footnotesize\setstretch{1}\setlength{\parskip}{0pt}}
+% Tablas largas y tablas de ancho fijo con el mismo cuerpo e interlineado que las demás tablas
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{figure}{\setlength{\parskip}{0pt}}
+% Tras un rótulo o el borde de una tabla, la separación con el elemento siguiente es cerca de 1,5 veces la separación entre párrafos:
+% en las figuras y tablas fijas [H] se descuenta del \intextsep inferior el \parskip que añade el párrafo siguiente;
+% en las flotantes arriba o abajo de la página rige \textfloatsep
+% Encabezado de las páginas siguientes de una tabla larga: sin número, con un rótulo reducido
+\newcommand{\continuaciontabla}[1]{\caption*{\textit{Viene de la página anterior.} #1}}
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep
+	\if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+	\box\@currbox\vskip\dimexpr\intextsep-7pt\relax}
+\makeatother
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	left=3cm,
+	right=2.5cm,
+	top=3cm,
+	bottom=3cm
+}
+% El pie se baja 0.25 cm respecto del valor por defecto para separar el número de página del texto
+\addtolength{\footskip}{0.25cm}
+% El encabezado (texto y línea) ocupa exactamente el ancho entre los márgenes izquierdo y derecho
+\setlength{\headwidth}{\textwidth}
+\fancyheadoffset{0pt}
+% Las páginas que solo contienen figuras o tablas se llenan desde arriba (sin centrado vertical)
+\makeatletter
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{fontspec}
+
+%========================================================
+% Listados UPSAM 2.0 con colores (lstlisting)
+%========================================================
+% Requiere en el preámbulo:
+\usepackage[table]{xcolor}
+% \usepackage{listings}
+%
+% (Opcional pero recomendable para acentos en comentarios/strings)
+% \usepackage[T1]{fontenc}
+% \usepackage[utf8]{inputenc} % si NO compila con LuaLaTeX/XeLaTeX
+%========================================================
+
+%========================================================
+% LISTADOS DE CÓDIGO CON ESTILO EDITORIAL Y COLORES
+%========================================================
+\usepackage{listings}
+\usepackage[table]{xcolor}
+
+%--------------------------------------------------------
+% Paleta de colores general
+%--------------------------------------------------------
+\definecolor{codebg}{RGB}{250,250,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codekeyword}{RGB}{0,76,153}
+\definecolor{codetype}{RGB}{128,0,128}
+\definecolor{codecomment}{RGB}{100,100,100}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codechar}{RGB}{180,60,20}
+\definecolor{codenumberliteral}{RGB}{156,101,0}
+\definecolor{codeidentifier}{RGB}{0,70,0}
+\definecolor{codeoperator}{RGB}{0,0,0}
+\definecolor{codeannotation}{RGB}{43,145,175}
+\definecolor{codepreproc}{RGB}{128,64,0}
+
+% Paleta específica UPSAM ya compatible con tu texto
+\definecolor{upsamKeyword}{RGB}{0,76,153}
+\definecolor{upsamType}{RGB}{128,0,128}
+\definecolor{upsamId}{RGB}{0,70,0}
+\definecolor{upsamInt}{RGB}{153,76,0}
+\definecolor{upsamReal}{RGB}{153,0,76}
+\definecolor{upsamString}{RGB}{163,21,21}
+\definecolor{upsamComment}{RGB}{120,120,120}
+\definecolor{upsamOp}{RGB}{0,0,0}
+\definecolor{upsamBg}{RGB}{250,250,250}
+\definecolor{upsamFrame}{RGB}{220,220,220}
+
+% Colores para tablas ya existentes
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisencabezado}{RGB}{220,230,242}
+% Encabezados de tabla: recuadro negro (arriba, abajo y a los lados) alrededor del fondo
+% del encabezado, sin franjas blancas, y primera fila de datos sombreada.
+% Los filetes se dibujan solo sobre las columnas de la tabla; las alturas
+% coinciden con las de \toprule, \cmidrule y \midrule de booktabs.
+\makeatletter
+\newdimen\cabw \cabw=0pt
+% Margen superior e inferior de cada fila del encabezado de las tablas (pedido del autor: unos 6 pt).
+\newdimen\cabmargen \cabmargen=6pt
+\newif\ifcabfila
+\protected\def\cabizq{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\protected\def\cabder{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\def\cabL{\vrule\@width\cabw}
+\def\@cabregla#1#2{\multispan{#1}{\CT@arc@\leaders\hrule\@height#2\hfill}\cr}
+\def\@cabfranja#1#2{\multispan{#1}\cabL{\color{grisencabezado}\leaders\hrule\@height#2\hfill}\cabL\cr}
+\def\@cabgris#1#2{\multispan{#1}\hskip\cabw{\color{grisclaro}\leaders\hrule\@height#2\hfill}\hskip\cabw\cr}
+\def\cabsegm#1#2#3{\multispan{#1}#2{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}{\CT@arc@\leaders\hrule\@height\cmidrulewidth\hfill}{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}#3}
+\def\cabsegb#1#2#3{\multispan{#1}#2{\color{grisencabezado}\leaders\hrule\@height\cmidrulewidth\hfill}#3}
+\newcommand{\iniciocab}[1]{\noalign{\vskip\abovetopsep}\@cabregla{#1}{\heavyrulewidth}\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\cabcmid}[2]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}#2\cr\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\fincab}[1]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}\@cabregla{#1}{\heavyrulewidth}%
+  \@cabgris{#1}{\ifdim\belowrulesep>\dimexpr\heavyrulewidth-\lightrulewidth\relax\dimexpr\belowrulesep-\heavyrulewidth+\lightrulewidth\relax\else\z@\fi}%
+  \noalign{\global\rownum=\ifx\@currenvir\@cabLT\z@\else\@ne\fi}\showrowcolors}
+\def\@cabLT{longtable}
+\newcommand{\iniciodatos}{\noalign{\global\rownum=\@ne}\showrowcolors}
+% Fondo de celda solapado 0.3pt con la celda vecina: evita la franja blanca vertical que algunos visores muestran entre celdas coloreadas (el ancho de la tabla no cambia).
+\def\CT@@do@color{\global\let\CT@do@color\relax\advance\@tempdimc.3\p@\@tempdima\wd\z@\advance\@tempdima\@tempdimb\advance\@tempdima\@tempdimc\kern-\@tempdimb\leaders\vrule\hskip\@tempdima\@plus1fill\kern-\@tempdimc\hskip-\wd\z@\@plus-1fill}
+\makeatother
+
+%--------------------------------------------------------
+% Estilo base común para todos los lenguajes
+%--------------------------------------------------------
+\lstdefinestyle{basecode}{
+	aboveskip=14pt,
+	backgroundcolor=\color{codebg},
+	basicstyle=\ttfamily\small,
+	belowskip=3.5pt,
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	columns=fullflexible,
+	commentstyle=\color{codecomment}\itshape,
+	extendedchars=true,
+	frame=single,
+	frameround=ffff,
+	framesep=6pt,
+	framexleftmargin=0.45cm,
+	identifierstyle=\color{codeidentifier},
+	inputencoding=utf8,
+	keepspaces=true,
+	keywordstyle=\color{codekeyword}\bfseries,
+	numbers=left,
+	numberstyle=\scriptsize\color{codenumbers},
+	numbersep=8pt,
+	rulecolor=\color{codeframe},
+	showstringspaces=false,
+	showspaces=false,
+	showtabs=false,
+	stepnumber=1,
+	stringstyle=\color{codestring},
+	tabsize=4,
+	upquote=true,
+	xleftmargin=0.6cm,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+	{<-}{{$\leftarrow$}}2
+}
+
+%--------------------------------------------------------
+% UPSAM
+%--------------------------------------------------------
+\lstdefinelanguage{UPSAM}{
+	alsoletter={.},
+	commentstyle=\color{upsamComment}\itshape,
+	keywordstyle=[2]\color{upsamType}\bfseries,
+	keywordstyle=[3]\color{upsamOp}\bfseries,
+	morecomment=[s]{\{}{\}},
+	morekeywords=[1]{
+		Algoritmo,Programa,Var,Inicio,Fin,InicioAlgoritmo,FinAlgoritmo,
+		Si,si,Entonces,entonces,sino,Sino,SiNo,FinSi,Fin_Si,
+		Mientras,Haga,FinMientras,Fin_Mientras,
+		Para,Hasta,Con,Paso,FinPara,Fin_Para,
+		Repetir,HastaQue,Hasta_Que,
+		Funcion,Function,Retornar,Devolver,retornar,devolver,
+		FinFuncion,Fin_Funcion,FinFunction,Fin_Function
+	},
+	morekeywords=[2]{
+		entero,ENTERO,real,REAL,cadena,CADENA,
+		logico,LOGICO,LÓGICO,verdadero,VERDADERO,falso,FALSO
+	},
+	morekeywords=[3]{MOD,DIV,AND,OR,NOT},
+	morestring=[b]",
+	sensitive=true,
+	stringstyle=\color{upsamString},
+		keywordstyle=[1]\color{upsamKeyword}\bfseries,
+	literate=
+	{0.0}{{\textcolor{upsamReal}{0.0}}}3
+	{0.1}{{\textcolor{upsamReal}{0.1}}}3
+	{0.2}{{\textcolor{upsamReal}{0.2}}}3
+	{0.3}{{\textcolor{upsamReal}{0.3}}}3
+	{0.4}{{\textcolor{upsamReal}{0.4}}}3
+	{0.5}{{\textcolor{upsamReal}{0.5}}}3
+	{0.6}{{\textcolor{upsamReal}{0.6}}}3
+	{0.7}{{\textcolor{upsamReal}{0.7}}}3
+	{0.8}{{\textcolor{upsamReal}{0.8}}}3
+	{0.9}{{\textcolor{upsamReal}{0.9}}}3
+	{<-}{{\textcolor{upsamOp}{$\leftarrow$}}}2
+	{<=}{{\textcolor{upsamOp}{$\leq$}}}2
+	{>=}{{\textcolor{upsamOp}{$\geq$}}}2
+	{<>}{{\textcolor{upsamOp}{$\neq$}}}2
+	{:=}{{\textcolor{upsamOp}{:=}}}2
+	{||}{{\textcolor{upsamOp}{\textbar\textbar}}}2
+	{|}{{\textcolor{upsamOp}{\textbar}}}1
+	{&}{{\textcolor{upsamOp}{\&}}}1
+	{^}{{\textcolor{upsamOp}{\textasciicircum}}}1
+	{<<}{{\textcolor{upsamOp}{\textless\textless}}}2
+	{>>}{{\textcolor{upsamOp}{\textgreater\textgreater}}}2
+}
+
+\lstdefinestyle{upsam}{
+	backgroundcolor=\color{upsamBg},
+	identifierstyle=\color{upsamId},
+	language=UPSAM,
+	numbers=left,
+	rulecolor=\color{upsamFrame},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Java
+%--------------------------------------------------------
+\lstdefinestyle{javaStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords=[2]{String,Integer,Double,Boolean,Character,Long,Short,Float,Byte,Void},
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	style=basecode,
+	literate=
+	{0}{{\textcolor{codenumberliteral}{0}}}1
+	{1}{{\textcolor{codenumberliteral}{1}}}1
+	{2}{{\textcolor{codenumberliteral}{2}}}1
+	{3}{{\textcolor{codenumberliteral}{3}}}1
+	{4}{{\textcolor{codenumberliteral}{4}}}1
+	{5}{{\textcolor{codenumberliteral}{5}}}1
+	{6}{{\textcolor{codenumberliteral}{6}}}1
+	{7}{{\textcolor{codenumberliteral}{7}}}1
+	{8}{{\textcolor{codenumberliteral}{8}}}1
+	{9}{{\textcolor{codenumberliteral}{9}}}1
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+}
+
+%--------------------------------------------------------
+% C
+%--------------------------------------------------------
+\lstdefinestyle{cStyle}{
+	commentstyle=[2]\color{codepreproc}\bfseries,
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C,
+	morekeywords=[2]{size_t,int,char,float,double,void,long,short,unsigned,signed,struct,enum,union},
+	morecomment=[l]{\#},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% C++
+%--------------------------------------------------------
+\lstdefinestyle{cppStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C++,
+	morekeywords=[2]{string,vector,map,set,list,queue,stack,pair,auto,bool},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% Python
+%--------------------------------------------------------
+\lstdefinestyle{pythonStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Python,
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	morekeywords=[2]{self,True,False,None,int,float,str,list,dict,set,tuple},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% JavaScript
+%--------------------------------------------------------
+\lstdefinestyle{jsStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords={
+		break,case,catch,class,const,continue,debugger,default,delete,do,else,
+		export,extends,finally,for,function,if,import,in,instanceof,let,new,
+		of,return,super,switch,this,throw,try,typeof,var,void,while,with,yield
+	},
+	morekeywords=[2]{true,false,null,undefined,Number,String,Boolean,Array,Object,Promise,Map,Set},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% SQL
+%--------------------------------------------------------
+\lstdefinestyle{sqlStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=SQL,
+	morekeywords=[2]{INT,VARCHAR,CHAR,DATE,DATETIME,DECIMAL,FLOAT,DOUBLE,BOOLEAN,TEXT,INTEGER,PRIMARY,KEY,NOT,NULL,VARCHAR,AND,CREATE,NUMERIC,INSERT INTO,},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Pascal
+%--------------------------------------------------------
+\lstdefinestyle{pascalStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Pascal,
+	morekeywords=[2]{integer,real,string,boolean,char,array,record,set,file},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Go
+%--------------------------------------------------------
+\lstdefinelanguage{Go}{
+	morekeywords={
+		break,default,func,interface,select,case,defer,go,map,struct,chan,
+		else,goto,package,switch,const,fallthrough,if,range,type,continue,
+		for,import,return,var
+	},
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]`,
+	sensitive=true
+}
+
+\lstdefinestyle{goStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Go,
+	morekeywords=[2]{int,int8,int16,int32,int64,uint,float32,float64,string,bool,byte,rune,error},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Haskell
+%--------------------------------------------------------
+\lstdefinelanguage{HaskellCustom}{
+	morecomment=[l]{--},
+	morecomment=[n]{\{-}{-\}},
+	morekeywords={
+		case,of,class,data,default,deriving,do,else,if,import,in,infix,infixl,
+		infixr,instance,let,module,newtype,then,type,where
+	},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{haskellStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=HaskellCustom,
+	morekeywords=[2]{Int,Integer,Float,Double,Bool,String,Char,Maybe,Either,IO},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Prolog
+%--------------------------------------------------------
+\lstdefinelanguage{PrologCustom}{
+	morekeywords={is,not,fail,true,false},
+	morecomment=[l]{\%},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{prologStyle}{
+	language=PrologCustom,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Ensamblador x86 básico
+%--------------------------------------------------------
+\lstdefinelanguage{ASMx86}{
+	morecomment=[l]{;},
+	morekeywords={
+		mov,add,sub,mul,div,inc,dec,cmp,jmp,je,jne,jg,jl,jge,jle,
+		push,pop,call,ret,int,xor,and,or,not,section,global
+	},
+	morestring=[b]",
+	sensitive=false
+}
+
+\lstdefinestyle{asmStyle}{
+	language=ASMx86,
+	morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,esp,ebp,ax,bx,cx,dx,al,ah,bl,bh},
+	keywordstyle=[2]\color{codetype}\bfseries,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Alias de estilos para mantener compatibilidad
+%--------------------------------------------------------
+\lstdefinestyle{bashStyle}{
+	style=basecode,
+	language=bash,
+	morekeywords={git,cd},
+	morecomment=[l]{\#},
+}
+
+%\lstdefinestyle{Java}{style=javaStyle}
+%\lstdefinestyle{C}{style=cStyle}
+
+%--------------------------------------------------------
+% Estilo por defecto global
+%--------------------------------------------------------
+% Interlineado del código algo menor que el del texto (≈15 pt frente a ≈18 pt)
+\AtBeginEnvironment{lstlisting}{\par\setstretch{1.1}}
+\lstset{
+	style=basecode,
+	breaklines=true,
+	breakautoindent=true,
+	postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+	columns=fullflexible
+}
+% Evita que el borde superior del marco de un listado quede solo al pie de una página (activo en los capítulos 2 y 3)
+\makeatletter
+\newif\ifmarcounido
+\lst@AddToHook{Init}{\ifmarcounido\ifvmode\nobreak\fi\fi}
+\makeatother
+% Rótulo de \paragraph inmediatamente después de un listado: no añade más espacio que el que separa
+% el rótulo del listado de un párrafo normal
+\makeatletter
+\newif\if@traslistado
+\AfterEndEnvironment{lstlisting}{\global\@traslistadotrue}
+\AddToHook{para/begin}{\global\@traslistadofalse}
+\renewcommand\paragraph{\if@traslistado\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+	{\@startsection{paragraph}{4}{\z@}{1sp}{-1em}{\normalfont\normalsize\bfseries}}%
+	{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}}
+\makeatother
+
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+
+% Fuente monoespaciada con caracteres de dibujo de cajas (═ ─ │ └) usados en los listados
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+% Fuente auxiliar para símbolos Unicode amplios
+\newfontfamily\unicodesymbols{FreeSerif}
+
+% Fuente para emoji (ajusta según tu sistema)
+\newfontfamily\emojiFont{Segoe UI Emoji}[
+UprightFont = {*},
+BoldFont = {*},
+ItalicFont = {*},
+BoldItalicFont = {*}
+]
+
+% Fuente para emojis
+\setemojifont{Segoe UI Emoji} % Windows
+% \setemojifont{Noto Color Emoji} % Linux
+% \setemojifont{Apple Color Emoji} % Mac
+
+\newtcolorbox{importantbox}{
+	colback=gray!5,
+	colframe=gray!70,
+	boxrule=0.8pt,
+	arc=4pt,
+	left=8pt,
+	right=8pt,
+	top=6pt,
+	bottom=6pt,
+	enhanced,
+	breakable
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\unisym}[1]{{\unicodesymbols #1}}
+\newcommand{\emojisym}[1]{{\emojiFont #1}}
+\newcommand{\AcadBubble}[2]{%
+	\begin{center}
+		\begin{tikzpicture}
+			
+			% Caja principal (texto)
+			\node[
+			draw=libroAzul!45,
+			fill=libroCeleste!35,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=10pt,
+			inner ysep=10pt,
+			text width=0.90\linewidth,
+			align=justify
+			] (B) {\ignorespaces #2\unskip};
+			
+			% Pestaña de título (FUERA de la caja, arriba)
+			\node[
+			draw=libroAzul,
+			fill=libroAzul,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=12pt,
+			inner ysep=6pt,
+			anchor=south west
+			] (T) at ([xshift=10pt,yshift=2pt]B.north west)
+			{\fuenteTitulos\bfseries\color{white}#1};
+			
+			% Ícono (círculo) a la izquierda de la pestaña, sin tapar texto
+			\node[
+			circle,
+			draw=libroAcento,
+			fill=libroAcento,
+			line width=0.8pt,
+			minimum size=7mm
+			] at ([xshift=-6mm]T.west)
+			{\scriptsize\bfseries\color{white}i};
+			
+		\end{tikzpicture}
+	\end{center}%
+}
+
+%=========================================================
+% DISEÑO EDITORIAL: paleta, títulos, encabezados, partes, capítulos y carátula
+%=========================================================
+\definecolor{libroAzul}{RGB}{0,51,102}
+\definecolor{libroAzulMedio}{RGB}{0,76,153}
+\definecolor{libroAcento}{RGB}{242,140,40}
+\definecolor{libroCeleste}{RGB}{214,228,244}
+\definecolor{libroGris}{RGB}{105,105,105}
+% Estilos de los diagramas UML del caso de mantenimiento (capítulo 1)
+\tikzset{
+	umlact/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=5pt, align=center, font=\footnotesize\singuiones, text width=#1, minimum height=0.8cm, inner sep=3pt},
+	umlact/.default=2.7cm,
+	umldec/.style={diamond, aspect=1.7, draw=libroAcento, line width=0.7pt, fill=libroAcento!12, align=center, font=\footnotesize, inner sep=0.5pt},
+	umlini/.style={circle, fill=libroAzul, minimum size=0.32cm, inner sep=0pt},
+	umlfin/.style={circle, draw=libroAzul, line width=0.7pt, fill=white, minimum size=0.42cm, inner sep=0pt, path picture={\fill[libroAzul] (path picture bounding box.center) circle (0.11cm);}},
+	umlflujo/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=libroAzul},
+	umlguarda/.style={font=\scriptsize\itshape\singuiones, text=libroGris, inner sep=1.5pt},
+	umlestado/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=8pt, minimum width=2.4cm, minimum height=0.9cm, font=\footnotesize\bfseries, text=libroAzul},
+	umlclase/.style={rectangle split, rectangle split parts=3, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,white,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlenum/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzulMedio,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlmodulo/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,libroCeleste!35}, font=\scriptsize\singuiones, align=left, inner sep=4pt, text width=#1},
+	umldep/.style={-{Stealth[open, length=2.4mm]}, dashed, line width=0.6pt, draw=libroGris}
+}
+% Caja con encabezado azul para las figuras explicativas: x, y superior, ancho, alto, encabezado, cuerpo
+\newcommand{\cajafig}[6]{%
+	\pgfmathsetmacro\anchocaja{#3-0.3}%
+	\fill[white, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\fill[libroAzul, rounded corners=3pt] (#1,#2) rectangle ++(#3,-0.42);
+	\fill[libroAzul] (#1,#2-0.25) rectangle ++(#3,-0.17);
+	\draw[libroAzul, line width=0.6pt, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\node[text=white, font=\scriptsize\bfseries\singuiones] at (#1+#3/2,#2-0.21) {#5};
+	\node[text width=\anchocaja cm, align=center, anchor=north, inner sep=0pt] at (#1+#3/2,#2-0.55) {#6};}
+\newfontfamily\fuenteTitulos{Latin Modern Sans}
+\newcommand{\motivobinario}{10100010 00011000 10000100 00110010\\00100001 11111100 00111110 01010110\\01111100 11001111 10110010 01001110\\01110111 11000000 00101100 11100111\\11011000 01001000 00100010 11110011\\11100011 10001001 01101010 00100110\\01110111 10000101 01011001 01011011\\10000001 01100000 01000101 01110011\\10001000 00100110 00010010 01101110\\10101011 10010010 01010100 11000111\\10110101 11011100 00011001 01110110\\10010100 10001010 11100000 10001101\\10110100 00101011 11001001 10000110\\00110101 00110111 10010100 11011000}
+
+\makeatletter
+% Títulos de sección: sans serif azul, número en color de acento
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\fuenteTitulos\color{libroAzulMedio}\raggedright}}
+\renewcommand\@seccntformat[1]{{\color{libroAcento}\csname the#1\endcsname}\hspace{0.7em}}
+
+% Pestaña lateral con el número de capítulo, en el borde exterior de la página
+\newcommand{\pestanacapitulo}{%
+	\if@mainmatter\ifnum\c@chapter>\z@
+	\begin{tikzpicture}[remember picture,overlay]
+		\pgfmathsetmacro{\posPestana}{mod(\c@chapter-1,10)}
+		\ifodd\c@page
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north east);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-1.0cm,0)$) rectangle ($(P)+(0.4cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(-0.5cm,-0.8cm)$) {\thechapter};
+		\else
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north west);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-0.4cm,0)$) rectangle ($(P)+(1.0cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(0.5cm,-0.8cm)$) {\thechapter};
+		\fi
+	\end{tikzpicture}%
+	\fi\fi}
+
+% Encabezado y pie: título en gris, línea de acento, número de página en el pie
+\fancyhf{}
+\fancyhead[RE]{\fuenteTitulos\small\color{libroGris}\nouppercase{\leftmark}\pestanacapitulo}
+\fancyhead[LO]{\fuenteTitulos\small\color{libroGris}\nouppercase{\rightmark}\pestanacapitulo}
+\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{libroAcento}\hrule\@height\headrulewidth\@width\headwidth}\vskip-\headrulewidth}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Apertura de capítulo: banda azul a sangre en la parte superior con número y título
+\newcommand{\singuiones}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\renewcommand{\@makechapterhead}[1]{%
+	\thispagestyle{plain}%
+	{\parindent\z@\noindent\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+		\fill[libroAcento] ([yshift=-8.4cm]current page.north west) rectangle ([yshift=-8.62cm]current page.north east);
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.08,font=\ttfamily\scriptsize] at ([xshift=-0.8cm,yshift=-8.0cm]current page.north east) {\motivobinario};
+		\node[anchor=north east,inner sep=0pt,text=libroAcento,font=\fontsize{120}{120}\selectfont\fuenteTitulos\bfseries] at ([xshift=-2.3cm,yshift=-2.0cm]current page.north east) {\thechapter};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (L) at ([xshift=3cm,yshift=-2.4cm]current page.north west) {\MakeUppercase{\@chapapp}};
+		\fill[libroAcento] ([yshift=-0.35cm]L.south west) rectangle ++(2.3cm,-0.1cm);
+		\node[anchor=north west,inner sep=0pt,text width=11.2cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{26}{32}\selectfont\singuiones] at ([yshift=-0.9cm]L.south west) {#1};
+	\end{tikzpicture}\par}%
+	\vspace*{5.6cm}\par}
+\renewcommand{\@makeschapterhead}[1]{%
+	{\parindent\z@\raggedright\normalfont
+	\noindent\begin{tikzpicture}
+		\node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left,font=\fuenteTitulos\bfseries\fontsize{26}{31}\selectfont\singuiones,text=libroAzul] (T) at (0,0) {#1};
+		\fill[libroAcento] ([yshift=-0.35cm]T.south west) rectangle ++(2.3cm,-0.09cm);
+		\draw[libroAzul!35,line width=0.6pt] ([xshift=2.5cm,yshift=-0.395cm]T.south west) -- ++(\textwidth-2.5cm,0);
+	\end{tikzpicture}\par
+	\vskip 24\p@}}
+
+% Página de parte: fondo azul a página completa, numeral grande, título y ruta de capítulos con su página
+\renewcommand\part{%
+	\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{empty}%
+	\null
+	\secdef\@part\@spart}
+\newcommand{\rutacapitulos}{%
+	\begingroup
+	\offinterlineskip\color{white}%
+	\etocsetnexttocdepth{chapter}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{}{}%
+	\etocsetstyle{chapter}{}{}{%
+		\noindent\begin{tikzpicture}
+			\useasboundingbox (-0.7,-0.9) rectangle (\textwidth-0.7cm,0.9);
+			\draw[libroAcento!80,line width=1.6pt] (0,0.9) -- (0,-0.9);
+			\node[circle,fill=libroAcento,draw=libroAzul,line width=2pt,text=white,minimum size=1.3cm,inner sep=0pt,font=\fuenteTitulos\bfseries\Large] at (0,0) {\etocnumber};
+			\node[anchor=west,inner sep=0pt,text width=\textwidth-4.6cm,align=left,text=white,font=\fuenteTitulos\large\singuiones] at (1.05,0) {\etocname};
+			\node[anchor=east,fill=white,rounded corners=7pt,text=libroAzul,minimum width=1.7cm,inner sep=4.5pt,font=\fuenteTitulos\bfseries\normalsize] at (\textwidth-0.7cm,0) {p.\,\etocpage};
+		\end{tikzpicture}\par}{}%
+	\localtableofcontents
+	\endgroup}
+\def\@part[#1]#2{%
+	\ifnum \c@secnumdepth >-2\relax
+		\refstepcounter{part}%
+		\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+	\else
+		\addcontentsline{toc}{part}{#1}%
+	\fi
+	\markboth{}{}%
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+		\fill[libroAcento] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+		\node[anchor=north east,inner sep=0pt,text=white,opacity=0.09,font=\fontsize{240}{240}\selectfont\fuenteTitulos\bfseries] at ([xshift=-1.2cm,yshift=-1.2cm]current page.north east) {\thepart};
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.06,font=\ttfamily\tiny] at ([xshift=-1.2cm,yshift=1.0cm]current page.south east) {\motivobinario};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\LARGE] (PL) at ([xshift=3cm,yshift=-4.2cm]current page.north west) {PARTE \thepart};
+		\fill[libroAcento] ([yshift=-0.5cm]PL.south west) rectangle ++(3cm,-0.15cm);
+		\node[anchor=north west,inner sep=0pt,text width=14.5cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{30}{36}\selectfont\singuiones] at ([yshift=-1.3cm]PL.south west) {#2};
+		\node[anchor=north west,inner sep=0pt,text=libroCeleste,font=\fuenteTitulos\bfseries\small] (CL) at ([xshift=3cm,yshift=-11.6cm]current page.north west) {CAPÍTULOS DE ESTA PARTE};
+		\draw[libroCeleste,opacity=0.5,line width=0.5pt] ([yshift=-0.25cm]CL.south west) -- ++(\textwidth,0);
+	\end{tikzpicture}%
+	\par\vspace*{8.6cm}%
+	\rutacapitulos
+	\@endpart}
+\makeatother
+
+\raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
+
+%---------------------------------------------------------
+% Inicio del documento
+%---------------------------------------------------------
+%---------------------------------------------------------
+% Nombres de listados, fuente de figuras y apertura de capítulos
+%---------------------------------------------------------
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% Fuente de una figura (se escribe debajo del caption)
+\newcommand{\fuente}[1]{%
+	\par\vspace{0.4ex}{\centering\footnotesize\textit{Fuente:} #1\par}}
+
+\usepackage{etoc}
+\usepackage{multicol}
+\definecolor{aperturaAzul}{RGB}{0,51,102}
+\definecolor{aperturaFondo}{RGB}{240,245,251}
+
+\newtcolorbox{cajaobjetivos}{
+	enhanced, breakable=false,
+	colback=aperturaFondo, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Objetivos del capítulo}
+}
+
+\newtcolorbox{cajaconceptos}{
+	enhanced, breakable=false,
+	colback=white, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Conceptos clave}
+}
+
+% Encabezado de capítulo más compacto para que la página de apertura quepa completa
+\makeatletter
+\makeatother
+
+% \aperturacapitulo{presentación}{objetivos como \item}{conceptos como \item}
+\newcommand{\aperturacapitulo}[3]{%
+	\begingroup
+	\singlespacing\small
+	\setlength{\parskip}{0pt}%
+	{\itshape #1\par}
+	\vfill
+	\begin{cajaobjetivos}
+		Al finalizar este capítulo, el lector será capaz de:
+		\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+			#2
+		\end{itemize}
+	\end{cajaobjetivos}
+	\vfill
+	{\large\bfseries\color{aperturaAzul}Contenido del capítulo\par}
+	\vspace{0.6ex}
+	{\color{aperturaAzul}\hrule height 0.6pt}
+	\vspace{0.8ex}
+	\begingroup
+	\etocsetnexttocdepth{section}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{\noindent\makebox[2.2em][l]{\etocnumber}\etocname\leaders\hbox to 0.8em{\hss.\hss}\hfill\etocpage\par\vspace{2pt}}{}%
+	\localtableofcontents
+	\endgroup
+	\vfill
+	\begin{cajaconceptos}
+		\begin{multicols}{3}
+			\begin{itemize}[leftmargin=1.2em, itemsep=0pt, topsep=0pt]
+				#3
+			\end{itemize}
+		\end{multicols}
+	\end{cajaconceptos}
+	\endgroup
+	\clearpage}
+
+% Páginas en orientación horizontal: márgenes reducidos para que las tablas extensas ocupen menos páginas
+\newcommand{\iniciohorizontal}{\newgeometry{a4paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm}\setlength{\headwidth}{\textwidth}\begin{landscape}\small}
+\newcommand{\finhorizontal}{\end{landscape}\restoregeometry\setlength{\headwidth}{\textwidth}}
+% Ancho de la etiqueta más larga de cada cuestionario (para que los números romanos no invadan el margen)
+\newlength{\anchoetiqueta}
+% Sangría: solo lleva sangría el párrafo que sigue a otro párrafo; no la llevan el primero tras un título
+% (opción es-noindentfirst de babel) ni el que sigue a un listado, figura, tabla o lista
+\usepackage{noindentafter}
+\NoIndentAfterEnv{lstlisting}
+\NoIndentAfterEnv{figure}
+\NoIndentAfterEnv{table}
+\NoIndentAfterEnv{longtable}
+\NoIndentAfterEnv{itemize}
+\NoIndentAfterEnv{enumerate}
+\NoIndentAfterEnv{description}
+\NoIndentAfterEnv{center}
+\NoIndentAfterEnv{verbatim}
+\NoIndentAfterEnv{tcolorbox}
+\makeatletter
+\newcommand{\sinsangriatras}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
+\makeatother
+\AfterEndEnvironment{table}{\sinsangriatras}
+\AfterEndEnvironment{figure}{\sinsangriatras}
+
+\begin{document}
+	
+	\frontmatter
+	
+	\title{Programación básica:\\
+		de los sistemas de información al código}
+	\author{Gleiston Guerrero Ulloa}
+	\date{}
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+			\fill[libroAzulMedio] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.35cm]current page.north east);
+			\node[anchor=north east,align=right,inner sep=0pt,text=white,opacity=0.12,font=\ttfamily\small] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {\motivobinario};
+			% Ventana de editor de código decorativa
+			\begin{scope}[shift={([xshift=-8.8cm,yshift=-27.3cm]current page.north east)}]
+				\fill[white,opacity=0.08,rounded corners=6pt] (0,0) rectangle (7.6cm,4.6cm);
+				\foreach \c [count=\k] in {libroAcento,libroCeleste,white} \fill[\c,opacity=0.6] (0.35cm+\k*0.4cm-0.4cm,4.2cm) circle (0.1cm);
+				\node[anchor=north west,inner sep=0pt,align=left,font=\ttfamily\footnotesize,text=libroCeleste] at (0.35cm,3.75cm) {%
+					{\color{libroAcento}public class} Lector \{\\
+					\hspace*{1.2em}{\color{libroAcento}public static void} main(String[] args) \{\\
+					\hspace*{2.4em}System.out.println({\color{white}"Hola, mundo"});\\
+					\hspace*{1.2em}\}\\
+					\}};
+			\end{scope}
+			\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (S) at ([xshift=2.5cm,yshift=-10.6cm]current page.north west) {FUNDAMENTOS DE PROGRAMACIÓN CON JAVA};
+			\node[anchor=north west,inner sep=0pt,text width=16cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{54}{60}\selectfont] (T) at ([yshift=-0.9cm]S.south west) {Programación\\básica};
+			\fill[libroAcento] ([yshift=-0.8cm]T.south west) rectangle ++(4cm,-0.22cm);
+			\node[anchor=north west,inner sep=0pt,text width=15cm,align=left,text=libroCeleste,font=\fuenteTitulos\fontsize{22}{28}\selectfont] at ([yshift=-1.6cm]T.south west) {De los sistemas de información al código};
+			\node[anchor=north west,inner sep=0pt,text=white,font=\fuenteTitulos\bfseries\LARGE] (A) at ([xshift=2.5cm,yshift=-22.3cm]current page.north west) {Gleiston Guerrero Ulloa};
+			\draw[libroAcento,line width=0.8pt] ([yshift=0.5cm]A.north west) -- ++(5cm,0);
+		\end{tikzpicture}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\chapter*{Prefacio}
+	% Propósito del libro, público objetivo,
+	% enfoque hacia los sistemas de información,
+	% qué logrará el lector al terminar el libro,
+	% recomendaciones de lectura y uso del material.
+	
+	\mainmatter
+\setcounter{chapter}{15}
+\setcounter{page}{793}
+		\chapter{Verificación, depuración y mejoramiento del código \label{ch:chapter16}}
+		\aperturacapitulo
+			{Un programa que se ejecuta no siempre es un programa correcto. Este capítulo presenta la comprobación sistemática del comportamiento, la depuración y localización de fallos, y el refinamiento progresivo del código.}
+			{
+				\item Diseñar casos de prueba que comprueben de forma sistemática el comportamiento de un programa.
+				\item Localizar y corregir fallos con técnicas de depuración y con el depurador del entorno de desarrollo.
+				\item Refactorizar el código para mejorar su estructura sin alterar su comportamiento.
+				\item Reconocer y eliminar duplicaciones y otros defectos frecuentes de calidad.
+			}
+			{
+				\item Prueba de caja negra
+				\item Cobertura
+				\item Depuración
+				\item Punto de interrupción
+				\item Traza
+				\item Refactorización
+				\item Duplicación de código
+				\item Calidad interna
+			}
+		%===========================================================
+			La construcción de programas correctos no concluye cuando el código compila ni cuando produce una salida aparentemente razonable en un ejemplo aislado. Un programa adquiere valor técnico cuando su comportamiento ha sido examinado de manera deliberada, cuando sus fallos pueden localizarse con criterios claros y cuando su estructura interna puede mejorarse sin comprometer la corrección ya alcanzada. En consecuencia, la verificación, la depuración y el refinamiento del código no deben entenderse como actividades accesorias o posteriores al desarrollo, sino como dimensiones constitutivas de una práctica de programación responsable y técnicamente madura~\cite{Pressman2019Software,Sommerville2015Software,Leidig2021Competency}.
+			
+			En el contexto de aplicaciones para SI, esta necesidad se vuelve todavía más exigente. Tales aplicaciones no solo realizan cálculos, sino que transforman datos, validan reglas del dominio, procesan entradas heterogéneas y producen salidas que pueden influir en decisiones organizacionales o académicas. Un error pequeño en la lógica, una validación incompleta o una duplicación mal gestionada puede propagarse hacia reportes, clasificaciones o registros persistentes. Por ese motivo, este capítulo organiza el estudio en tres ejes complementarios: la comprobación sistemática del comportamiento, el diagnóstico preciso de fallos y el refinamiento progresivo de la solución~\cite{Leidig2021Competency,Pressman2019Software,Bitkowska2022Importance}.
+		
+			\section{Comprobación sistemática del comportamiento}
+				Comprobar sistemáticamente el comportamiento de un programa implica examinarlo mediante criterios planificados y no únicamente a través de ejecuciones ocasionales. El propósito no es “probar por probar”, sino construir evidencia de que la solución responde al problema bajo condiciones ordinarias, fronterizas y potencialmente conflictivas. Esta actitud metodológica transforma la verificación en una actividad racional: cada prueba se diseña para observar un aspecto del comportamiento y para contrastar una expectativa concreta con el resultado efectivamente producido por el código~\cite{Pressman2019Software,Sommerville2015Software,Lima2023Software}.
+				
+				Además, la comprobación sistemática favorece la disciplina intelectual necesaria para el desarrollo de software de calidad. Al planificar pruebas, se explicitan supuestos, se delimitan entradas válidas y se clarifican resultados esperados. De esta forma, la verificación no solo detecta errores; también ayuda a comprender mejor el problema y a precisar el contrato operativo de cada módulo. En aplicaciones de información, donde múltiples componentes cooperan para transformar datos en resultados significativos, esa claridad aporta trazabilidad y reduce ambigüedades en la interpretación del sistema, según documentan \textcite{Leidig2021Competency,Pressman2019Software}. Un nombre de prueba como \texttt{rechazaNotaNegativa} ya describe lo que se verifica.
+				
+				\subsection{Diseño de evidencias de corrección}
+					Toda verificación necesita evidencias. En programación, esas evidencias no consisten en intuiciones ni en impresiones favorables sobre el código, sino en datos observables que permitan sostener que una operación se comporta como se espera. Diseñar evidencias de corrección implica seleccionar entradas, formular expectativas y establecer criterios de comparación suficientemente precisos para distinguir entre un resultado correcto, uno parcialmente correcto y uno claramente defectuoso. Esta tarea constituye una prolongación natural del análisis del problema y del diseño del algoritmo~\cite{Cormen2022Introduction,Pressman2019Software,Sommerville2015Software}.
+					
+					La calidad de las evidencias depende de su pertinencia respecto del comportamiento que se desea examinar. No basta con ejecutar el programa una vez con datos favorables. Es necesario elegir situaciones que revelen si el módulo maneja adecuadamente las condiciones normales, los límites del dominio y las posibles desviaciones del flujo esperado. Por ello, el diseño de evidencias obliga a mirar el programa desde fuera, como un sistema que recibe entradas y produce salidas susceptibles de ser contrastadas con un referente lógico o semántico~\cite{Halterman2018Fundamentals,Lima2023Software,LopezGarcia2025Improving}.
+					
+					En Java, esta forma de trabajo puede iniciarse incluso antes de emplear bibliotecas formales de pruebas. Basta con estructurar el código en métodos bien delimitados, construir datos de entrada significativos y comparar los resultados producidos con valores que el lector puede justificar. Así, el acto de verificar se integra con la modularidad y con el diseño contractual estudiados en el capítulo anterior: cuanto más claro sea el propósito del método, más clara será también la evidencia que permita sostener su corrección, tal como describen \textcite{Sebesta2018Concepts,Martin2008Clean,Pressman2019Software}.
+					
+				\subsection{Pruebas de caja negra}
+					
+					Las pruebas de caja negra examinan el comportamiento externo del programa sin depender del conocimiento detallado de su implementación interna. Lo que interesa es la relación entre entrada y salida: dados ciertos datos, el sistema debe responder con determinados resultados observables. Esta perspectiva es especialmente útil en programación básica porque enseña a pensar primero en la especificación del comportamiento antes que en los detalles del algoritmo. El programador aprende a formular preguntas como: “si ingreso estas notas, ¿cuál debería ser el promedio?”, o “si el identificador es inválido, ¿qué respuesta debería producir el sistema?”~\cite{Pressman2019Software,Sommerville2015Software,Gaddis2022Starting}.
+					
+					En aplicaciones orientadas a SI, las pruebas de caja negra resultan particularmente valiosas porque muchos comportamientos relevantes pueden describirse en términos del dominio: validar matrícula, clasificar asistencia, calcular totales, registrar estados o generar mensajes coherentes para el usuario. Esto facilita que el lector conecte la programación con situaciones funcionales reconocibles y comprenda que la calidad del software también depende de su adecuación externa a reglas explícitas del contexto de uso, según lo planteado por \textcite{Bitkowska2022Importance,Leidig2021Competency}. El Listado de código~\ref{lst:cajaNegraClasificacion} presenta una prueba básica de caja negra para un método que clasifica un promedio en la escala de 0 a 10; los cuatro casos cubren cada categoría, y una prueba más completa añadiría los valores frontera 9,0, 8,99, 7,0, 6,99, 0, 10 y $-0{,}1$, porque los errores tienden a concentrarse en los límites de cada intervalo~\cite{Pressman2019Software,Sommerville2015Software}.
+
+					\begin{lstlisting}[style=javaStyle,caption={Prueba básica de caja negra para un método de clasificación (Java)},label={lst:cajaNegraClasificacion}]
+public class ClasificacionRendimiento {
+	
+	public static String clasificarPromedio(double promedio) {
+		if (promedio < 0 || promedio > 10) {
+			return "Dato invalido";
+		} else if (promedio >= 9) {
+			return "Sobresaliente";
+		} else if (promedio >= 7) {
+			return "Aprobado";
+		} else {
+			return "Requiere refuerzo";
+		}
+	}
+	
+	public static void main(String[] args) {
+		System.out.println("Caso 1 -> Esperado: Sobresaliente | Obtenido: "
+		+ clasificarPromedio(9.4));
+		System.out.println("Caso 2 -> Esperado: Aprobado | Obtenido: "
+		+ clasificarPromedio(7.2));
+		System.out.println("Caso 3 -> Esperado: Requiere refuerzo | Obtenido: "
+		+ clasificarPromedio(5.8));
+		System.out.println("Caso 4 -> Esperado: Dato invalido | Obtenido: "
+		+ clasificarPromedio(12.0));
+	}
+} \end{lstlisting}
+					
+					En comparación con Python, donde suele ser común probar rápidamente desde un intérprete interactivo, Java promueve un estilo algo más explícito al organizar las pruebas dentro de métodos y clases. Esa diferencia sintáctica no altera el principio esencial: la prueba de caja negra se orienta al contrato visible del módulo, no a la manera exacta en que el algoritmo fue implementado. Frente a C, Java también ofrece un entorno que reduce ciertas fuentes de error de bajo nivel, lo que permite concentrar la atención del principiante en la corrección funcional del comportamiento~\cite{Sebesta2018Concepts,Gaddis2022Starting,Halterman2018Fundamentals}.
+				
+				\subsection{Comparación entre resultado esperado y resultado obtenido}
+					La verificación alcanza un punto decisivo cuando el resultado producido por el programa se compara explícitamente con el resultado que debería haberse obtenido según el problema. Esta comparación transforma la prueba en un juicio verificable y evita que el lector dependa de impresiones vagas como “parece que funciona”. Para ello, el resultado esperado debe formularse de manera precisa y el resultado obtenido debe observarse sin ambigüedad. Solo entonces puede sostenerse con fundamento que el comportamiento del módulo es correcto o incorrecto~\cite{Pressman2019Software,Sommerville2015Software,Halterman2018Fundamentals}.
+					
+					En SI, la importancia de esta práctica es aún mayor, porque muchos resultados influyen en decisiones posteriores: clasificaciones, reportes, estados, alertas o resúmenes estadísticos. Comparar lo esperado con lo obtenido permite controlar que la transformación de datos conserve significado y coherencia con las reglas organizacionales o académicas del contexto. Por ello, esta comparación no debe verse como una rutina mecánica, sino como parte de la responsabilidad técnica de quien desarrolla software para trabajar con información~\cite{Bitkowska2022Importance,Leidig2021Competency}.
+					
+			\section{Depuración y localización de fallos}
+				La depuración es el proceso mediante el cual se identifican, analizan y corrigen las causas de un comportamiento defectuoso. Su objetivo no es simplemente “hacer desaparecer el error”, sino comprender por qué se produjo y qué cambio específico permite restaurar la corrección del programa. Esta diferencia es fundamental, porque una corrección apresurada puede ocultar el síntoma sin resolver la causa real, o incluso introducir nuevas fallas en otras partes del sistema~\cite{Pressman2019Software,Sommerville2015Software,Lima2023Software}.
+				
+				Localizar fallos exige una actitud analítica. Cuando un programa falla, conviene distinguir si el problema se encuentra en la escritura del código, en la ejecución bajo ciertas condiciones o en la lógica que gobierna las decisiones del algoritmo. Esta clasificación permite intervenir con mayor precisión y evita que la depuración se convierta en una secuencia desordenada de cambios sin criterio. En el aprendizaje de Java, este aspecto resulta esencial, porque ayuda a interpretar mejor los mensajes del compilador, del entorno y de la propia ejecución~\cite{Aho2007Compilers,Halterman2018Fundamentals,Gaddis2022Starting}.
+				
+				Además, la localización de fallos se relaciona estrechamente con la calidad estructural del programa. Un código modular, con nombres expresivos y responsabilidades bien delimitadas, facilita enormemente la búsqueda de errores. En cambio, cuando todo está mezclado en bloques extensos y acoplados, incluso fallas simples pueden volverse difíciles de rastrear. Por ello, depuración y diseño no constituyen temas independientes: la posibilidad de localizar un problema depende en gran medida de cómo fue construida la solución desde el inicio~\cite{Martin2008Clean,Pressman2019Software,Sommerville2015Software}.
+				
+				\subsection{Diagnóstico de errores}
+					
+					Diagnosticar un error significa determinar su naturaleza y su origen más probable antes de intervenir sobre el código. Este paso es crucial, porque distintos tipos de problemas exigen estrategias distintas. Un error de compilación requiere atención a la sintaxis, los tipos o la estructura formal del lenguaje; un error de ejecución obliga a revisar condiciones dinámicas del programa; y un error lógico demanda comparar el algoritmo con el problema que se quería resolver. Sin diagnóstico, la corrección se vuelve ensayo ciego~\cite{Aho2007Compilers,Pressman2019Software,Sommerville2015Software}.
+					
+					El diagnóstico también favorece una práctica más económica y rigurosa de modificación del código. Antes de cambiar sentencias al azar, conviene acotar el problema, aislar un caso de falla, revisar variables clave y reconstruir el flujo de ejecución. Esta estrategia disminuye la probabilidad de introducir nuevos defectos y prepara el terreno para una mejora más estable del programa. En aplicaciones de información, donde una corrección puede afectar múltiples resultados derivados, esta prudencia técnica resulta indispensable antes de publicar cualquier cambio, según documentan \textcite{Pressman2019Software,Sommerville2015Software,Lima2023Software}.
+						
+				\subsection{Seguimiento del flujo interno}
+					
+					Aunque la observación externa es indispensable, no siempre basta para entender por qué un programa falla. En muchas ocasiones, el resultado obtenido es incorrecto no porque la especificación sea imprecisa, sino porque el flujo interno del algoritmo se desvía en algún punto: una condición no se cumple como se esperaba, una variable cambia antes de tiempo o un ciclo se ejecuta más veces de las necesarias. El seguimiento del flujo interno permite reconstruir esa trayectoria de ejecución para identificar con precisión dónde surge la desviación~\cite{Halterman2018Fundamentals,Pressman2019Software,Gaddis2022Starting}.
+					
+					En programas básicos, el seguimiento puede realizarse mediante trazas impresas temporalmente, tablas de valores o uso elemental del depurador del entorno de desarrollo. Lo importante no es la sofisticación de la herramienta, sino la calidad del razonamiento que acompaña la observación. Cada valor mostrado debe ayudar a responder preguntas precisas: qué condición tomó determinado camino, por qué un contador alcanzó cierto valor o en qué momento una variable dejó de ser coherente con el problema. Así, la depuración posterior se apoya sobre una comprensión más rica del comportamiento interno del módulo~\cite{Pressman2019Software,Sommerville2015Software,Lima2023Software}. El Listado de código~\ref{lst:seguimientoFlujoInterno} presenta un ejemplo de seguimiento del flujo interno mediante trazas temporales.
+
+					\begin{lstlisting}[style=javaStyle,caption={Seguimiento del flujo interno mediante trazas temporales (Java)},label={lst:seguimientoFlujoInterno}]
+public class ConteoAprobados {
+	
+	public static int contarAprobados(double[] notas) {
+		int contador = 0;
+		
+		for (int i = 0; i < notas.length; i++) {
+			System.out.println("Iteracion " + i + " | nota = " + notas[i]
+			+ " | contador antes = " + contador);
+			
+			if (notas[i] >= 7.0) {
+				contador++;
+				System.out.println("  Se incrementa contador.");
+			}
+			
+			System.out.println("contador despues = " + contador);
+		}
+		
+		return contador;
+	}
+	
+	public static void main(String[] args) {
+		double[] notas = {8.0, 5.5, 9.1, 6.8, 7.0};
+		int total = contarAprobados(notas);
+		System.out.println("Total de aprobados: " + total);
+	}
+} \end{lstlisting}
+				
+			\section{Clases de errores y su tratamiento}
+				Para localizar un fallo conviene reconocer primero a qué clase pertenece, porque cada clase se manifiesta de forma distinta y exige una estrategia diferente. Los errores de compilación y los de ejecución son señalados por las herramientas; los errores lógicos, en cambio, solo se descubren al comparar los resultados del programa con los esperados~\cite{Sommerville2015Software,McConnell2004Code}.
+				
+				\subsection{Errores señalados por el compilador y la máquina virtual}
+					Los errores de compilación y los de ejecución tienen en común que una herramienta los señala: el compilador rechaza el programa e indica la línea donde detectó el problema, y la máquina virtual interrumpe la ejecución lanzando una excepción con su tipo y la secuencia de llamadas que condujo a ella~\cite{Gosling2014JavaLanguageSpec,Deitel2025Java}. El Capítulo~\ref{ch:chapter06} presentó ejemplos de ambas clases; aquí interesa cómo aprovechar esa información para localizar el fallo.
+					
+					\subsubsection{Errores de compilación}
+						
+						Los errores de compilación aparecen cuando el código no satisface las reglas formales del lenguaje o del sistema de tipos, de modo que el compilador impide generar un programa ejecutable. Entre las causas más comunes se encuentran palabras reservadas mal escritas, delimitadores ausentes, incompatibilidades de tipos, identificadores no declarados o estructuras sintácticas incompletas. Aunque suelen ser los primeros errores que encuentra un principiante, no deben interpretarse como meras molestias superficiales, pues revelan una discrepancia precisa entre la forma del código y la gramática del lenguaje, tal como describen \textcite{Aho2007Compilers,Sebesta2018Concepts,Gaddis2022Starting}. Por eso conviene corregir primero el primer error que se informa.
+						
+						El compilador de Java detecta estos errores antes de la ejecución porque el lenguaje exige declarar tipos y respetar la coherencia de las operaciones~\cite{Sebesta2018Concepts,Gosling2014JavaLanguageSpec}. Cada mensaje indica el archivo, la línea y la regla violada; al compilar el Listado de código~\ref{lst:errorCompilacionTipos}, \texttt{javac} informa \texttt{error: incompatible types: String cannot be converted to int} en la línea 3, y la corrección consiste en asignar el número \texttt{15} sin comillas o, si el dato llega como texto, convertirlo con \texttt{Integer.parseInt("15")}. El mensaje del compilador indica el tipo esperado y el recibido.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Ejemplo de error de compilación por incompatibilidad de tipos (Java)},label={lst:errorCompilacionTipos}]
+public class ErrorCompilacion {
+	public static void main(String[] args) {
+		int cantidad = "15"; // Error: no se puede asignar una cadena a un entero
+		System.out.println(cantidad);
+	}
+} \end{lstlisting}
+							
+					\subsubsection{Errores de ejecución}
+						Los errores de ejecución aparecen cuando el programa ha superado la compilación, pero durante su funcionamiento encuentra una situación que impide continuar normalmente. Entre los casos más frecuentes se hallan accesos fuera de rango, referencias nulas, conversiones inválidas, divisiones problemáticas o entradas inesperadas por parte del usuario. Estos errores muestran que la corrección formal del código no garantiza por sí sola un comportamiento seguro frente a todas las condiciones dinámicas de uso, según lo planteado por \textcite{Pressman2019Software,Sommerville2015Software,Halterman2018Fundamentals}.
+						
+						Estos errores muestran que los datos reales pueden apartarse de los supuestos del programador, por lo que la robustez de un programa depende de sus validaciones y precondiciones. En Java, la máquina virtual los hace visibles mediante excepciones: al ejecutar el Listado de código~\ref{lst:errorEjecucionRango}, el programa se detiene con \texttt{java.lang.ArrayIndexOutOfBoundsException: Index 3 out of bounds for length 3}, porque un arreglo de tres elementos solo admite los índices 0, 1 y 2~\cite{Gosling2014JavaLanguageSpec,Deitel2025Java}.
+						
+						En SI, la gestión correcta de errores de ejecución tiene un valor particular porque los datos suelen provenir de usuarios, archivos, formularios o fuentes externas cuya consistencia no siempre está garantizada. La posibilidad de que una entrada vacía, un formato incorrecto o una referencia inexistente interrumpa el flujo de trabajo exige que el diseño anticipe tales escenarios. Así, la prevención y el diagnóstico de errores de ejecución se convierten en parte de la calidad funcional del sistema~\cite{Bitkowska2022Importance,Leidig2021Competency}.
+
+						\begin{lstlisting}[style=javaStyle,caption={Ejemplo de error de ejecución por acceso fuera de rango (Java)},label={lst:errorEjecucionRango}]
+public class ErrorEjecucion {
+	public static void main(String[] args) {
+		int[] valores = {10, 20, 30};
+		System.out.println(valores[3]); // Error en ejecucion: indice fuera de rango
+	}
+} \end{lstlisting}
+							
+				\subsection{Errores lógicos}
+					Los errores lógicos son particularmente delicados porque el programa puede compilar y ejecutarse sin interrupciones visibles, pero aun así producir resultados incorrectos. El defecto no radica en la forma del código ni en una excepción dinámica, sino en la relación entre el algoritmo implementado y el problema que debía resolver. Esta clase de error exige un análisis más profundo, ya que solo puede detectarse mediante comparación entre comportamiento esperado, flujo interno y significado del resultado obtenido con datos de prueba conocidos, según documentan \textcite{Cormen2022Introduction,Pressman2019Software,Sommerville2015Software}.
+					
+					Los errores lógicos suelen aparecer en condiciones mal formuladas, acumulaciones equivocadas, límites incorrectos de ciclos o fórmulas incompletas. Su detección requiere que el programador piense tanto en el algoritmo como en el dominio. No basta con que el código “parezca razonable”; es necesario verificar si expresa realmente la regla que se pretendía modelar. Esta exigencia fortalece la capacidad de razonar sobre la solución y de conectar la programación con el problema concreto que se estudia, tal como describen \textcite{Halterman2018Fundamentals,Gaddis2022Starting,LopezGarcia2025Improving}.
+					
+					En aplicaciones para SI, un error lógico puede ser especialmente grave, porque sus resultados pueden parecer verosímiles a primera vista y, sin embargo, alterar clasificaciones, indicadores o decisiones. Por ello, su diagnóstico exige pruebas bien escogidas, observación de variables internas y revisión del razonamiento que dio origen al algoritmo. Esta clase de análisis consolida una comprensión más madura del software: la corrección no se identifica con la mera ausencia de mensajes de error, sino con la fidelidad del comportamiento respecto del problema original~\cite{Leidig2021Competency,Bitkowska2022Importance,Pressman2019Software}. El Listado de código~\ref{lst:errorLogicoPromedio} presenta un ejemplo de error lógico en el cálculo de un promedio.
+
+					\begin{lstlisting}[style=javaStyle,caption={Ejemplo de error lógico en el cálculo de un promedio (Java)},label={lst:errorLogicoPromedio}]
+public class ErrorLogico {
+	public static void main(String[] args) {
+		double n1 = 8.0;
+		double n2 = 6.0;
+		double n3 = 10.0;
+		
+		double promedio = n1 + n2 + n3 / 3.0; // Error logico por precedencia
+		System.out.println("Promedio calculado: " + promedio);
+	}
+} \end{lstlisting}
+					En este caso, el programa compila y se ejecuta, pero imprime \texttt{17.333333333333332} en lugar de \texttt{8.0}, porque la división tiene mayor precedencia que la suma y solo afecta a la tercera nota. La corrección exige revisar la lógica de la expresión y no simplemente la sintaxis. Un ajuste adecuado consistiría en agrupar la suma completa antes de dividir, de manera que la operación refleje fielmente la definición matemática del promedio~\cite{Cormen2022Introduction,Halterman2018Fundamentals,Gaddis2022Starting}.
+						
+			\section{Refinamiento progresivo de la solución}
+				Una vez comprobado el comportamiento del programa y localizados sus fallos principales, comienza una etapa igualmente importante: el refinamiento progresivo de la solución. Refinar no significa reescribir por completo el programa ni perseguir cambios ornamentales, sino mejorar la estructura del código para que sea más claro, más coherente y más fácil de mantener sin perder la corrección ya verificada. Esta tarea prolonga el diseño y la depuración hacia una forma de calidad más interna y duradera~\cite{Martin2008Clean,Pressman2019Software,Sommerville2015Software}.
+				
+				El refinamiento enseña que la primera versión funcional rara vez constituye la mejor versión posible. Programar con madurez implica revisar nombres, detectar duplicaciones, simplificar métodos y reorganizar responsabilidades cuando la lectura del código revela oportunidades de mejora. Esta disposición a revisar la propia solución fortalece el juicio técnico del programador y evita que la programación se reduzca a una búsqueda apresurada de resultados inmediatos~\cite{Halterman2018Fundamentals,Lima2023Software,Abid2020Years}.
+				
+				Además, el refinamiento progresivo resulta esencial en el desarrollo de aplicaciones de información, donde los programas suelen evolucionar para incorporar nuevas validaciones, nuevas salidas o nuevas reglas del dominio. Si el código permanece rígido, redundante o excesivamente extenso, cada cambio incrementa el riesgo de introducir regresiones. En cambio, una mejora estructural continua preserva la adaptabilidad del sistema y facilita su integración con componentes adicionales en etapas posteriores del desarrollo~\cite{Leidig2021Competency,Pressman2019Software}.
+				
+				\subsection{Refactorización sin alterar el comportamiento}
+					La refactorización es la mejora de la estructura interna del código sin alterar su comportamiento observable: el programa mantiene las mismas respuestas ante las mismas entradas, pero con una organización más comprensible, menos duplicada y mejor alineada con sus responsabilidades~\cite{Martin2008Clean,Pressman2019Software,Sommerville2015Software}. En los SI esta práctica tiene consecuencias económicas, porque tales sistemas se amplían con nuevas reglas de negocio, reportes y formas de interacción, y una estructura interna deficiente encarece cada modificación posterior~\cite{Leidig2021Competency,Bitkowska2022Importance}.
+					
+					La posibilidad de refactorizar con seguridad depende de la existencia de evidencias previas sobre el comportamiento esperado del programa. Solo cuando se dispone de pruebas suficientemente claras es posible reorganizar el código con confianza razonable en que la funcionalidad no ha sido alterada. Por esta razón, verificación y refactorización no deben considerarse tareas independientes: la primera establece el marco de seguridad que hace viable la segunda. Estudios recientes sobre calidad del código han mostrado, además, que revisar y refinar soluciones cuyo comportamiento ya ha sido comprobado favorece una comprensión más profunda de la calidad interna del software y contribuye a consolidar mejores prácticas en el desarrollo~\cite{Menolli2024TeachingRefactoring,Rajapakse2024CodeRefactoring,Rectackova2025CodeQualityDefects}. Practicarla con ejemplos pequeños prepara para hacerlo en sistemas grandes.  
+					
+					El Listado de código~\ref{lst:refactorizacionSinAlterar} muestra el resultado de una refactorización simple: la validación del monto, el cálculo del descuento y el cálculo del total, que en una primera versión suelen escribirse juntos dentro de \texttt{main}, se separan en métodos con una sola responsabilidad, y las dos llamadas finales producen los mismos valores que producía la versión original. Comprobar esa equivalencia es la condición mínima de toda refactorización: la estructura cambia, pero el comportamiento observable debe permanecer idéntico para cualquier entrada.
+
+					\begin{lstlisting}[style=javaStyle,caption={Refactorización sin alterar el comportamiento observable (Java)},label={lst:refactorizacionSinAlterar}]
+public class RefactorizacionEjemplo {
+	
+	public static boolean esValido(double monto) {
+		return monto >= 0.0;
+	}
+	
+	public static double calcularDescuento(double monto) {
+		if (monto >= 100.0) {
+			return monto * 0.10;
+		}
+		return 0.0;
+	}
+	
+	public static double calcularTotal(double monto) {
+		if (!esValido(monto)) {
+			throw new IllegalArgumentException("Monto invalido.");
+		}
+		
+		double descuento = calcularDescuento(monto);
+		return monto - descuento;
+	}
+	
+	public static void main(String[] args) {
+		System.out.println(calcularTotal(150.0)); // 135.0
+		System.out.println(calcularTotal(80.0));  // 80.0
+	}
+} \end{lstlisting}
+		
+				\subsection{Eliminación de duplicación}
+					La duplicación aparece cuando la misma lógica, o una lógica muy semejante, se repite en varios lugares del programa. Aunque a primera vista esta repetición puede parecer inofensiva, en realidad introduce un riesgo importante: cualquier cambio futuro deberá aplicarse en múltiples puntos, con alta probabilidad de inconsistencias u omisiones. Por ello, eliminar duplicación es una de las formas más directas de mejorar la mantenibilidad del código sin alterar su comportamiento, de acuerdo con lo señalado por \textcite{Martin2008Clean,McConnell2004Code,Pressman2019Software}.
+					
+					La duplicación suele surgir cuando se copian bloques de validación, de impresión o de cálculo porque “ya funcionan”. Si un programa repite la condición \texttt{nota >= 0.0 \&\& nota <= 10.0} en cada lugar donde valida una nota y la escala cambia de 0--10 a 0--20, cada copia debe modificarse, y basta olvidar una para introducir un defecto. La modularidad ofrece el remedio natural: extraer la operación repetida a un método con responsabilidad clara y reutilizable~\cite{Halterman2018Fundamentals,Sommerville2015Software,Martin2008Clean}. En el Listado de código~\ref{lst:eliminacionDuplicacion}, la regla queda escrita una sola vez en \texttt{esNotaValida} y la presentación del resultado en \texttt{informar}, de modo que \texttt{main} solo expresa los casos que se desean comprobar.
+
+					\begin{lstlisting}[style=javaStyle,caption={Eliminación de duplicación mediante extracción de método (Java)},label={lst:eliminacionDuplicacion}]
+public class ValidacionNotas {
+	
+	// La regla de validación se escribe una sola vez
+	public static boolean esNotaValida(double nota) {
+		return nota >= 0.0 && nota <= 10.0;
+	}
+	
+	public static void informar(int numero, double nota) {
+		String estado = esNotaValida(nota) ? "valida" : "invalida";
+		System.out.println("Nota " + numero + " " + estado);
+	}
+	
+	public static void main(String[] args) {
+		informar(1, 8.5);   // Nota 1 valida
+		informar(2, 11.0);  // Nota 2 invalida
+	}
+} \end{lstlisting}
+					Eliminar duplicación no significa fragmentar arbitrariamente el código, sino identificar regularidades reales y encapsularlas de forma significativa. Esta práctica, además de mejorar la legibilidad, reduce el riesgo de regresión cuando la lógica evoluciona. Si la regla de validación cambia, bastará con modificar un solo método y volver a comprobar los casos relevantes~\cite{Rajapakse2024CodeRefactoring,Menolli2024TeachingRefactoring,Martin2008Clean}.
+				
+				\subsection{Simplificación de métodos extensos}
+					Los métodos excesivamente largos suelen concentrar demasiadas decisiones, demasiados datos intermedios y demasiadas responsabilidades simultáneas. Como consecuencia, su lectura se vuelve más pesada, la depuración resulta más difícil y las pruebas se complican porque el módulo deja de ser una unidad conceptual clara. Simplificar un método extenso no implica mutilar arbitrariamente el código, sino reorganizarlo de manera que cada parte conserve una finalidad reconocible~\cite{Martin2008Clean,McConnell2004Code,Pressman2019Software}.
+					
+					Para quien aprende Java, esta mejora es especialmente relevante porque una gran parte de los problemas iniciales se concentra en métodos \texttt{main} saturados de lectura, cálculo, validación y presentación. Esa acumulación puede ser comprensible en una primera aproximación al problema, pero debe refinarse una vez que el comportamiento básico ha sido comprobado. Dividir el método en operaciones auxiliares con nombres expresivos no solo mejora la estructura, sino que también vuelve más visible el razonamiento del algoritmo para quien lee el código, según lo planteado por \textcite{Halterman2018Fundamentals,Gaddis2022Starting,Rectackova2025CodeQualityDefects}.
+					
+					En comparación con Python, donde la sintaxis breve puede ocultar la longitud lógica de una función, Java tiende a hacer más evidente la necesidad de estructurar bien el método. Esa explicitud puede aprovecharse pedagógicamente para enseñar que el tamaño de un módulo debe guardar relación con la claridad de su propósito y no solo con la cantidad de líneas escritas~\cite{Sebesta2018Concepts,Halterman2018Fundamentals,Martin2008Clean}.
+				
+			\section*{Cuestionario de autoevaluación}
+				
+				\settowidth{\anchoetiqueta}{\textbf{XVI.10.}}
+				\begin{enumerate}[labelwidth=\anchoetiqueta, labelsep=0.6em, leftmargin=\dimexpr\anchoetiqueta+0.6em\relax, align=left]
+					
+					\item[\textbf{XVI.1.}] Según el capítulo, comprobar sistemáticamente el comportamiento de un programa implica:
+					\begin{enumerate}
+						\item[a)] ejecutarlo una vez con datos favorables
+						\item[b)] examinarlo mediante criterios planificados y no solo por ejecuciones ocasionales
+						\item[c)] concentrarse únicamente en si compila
+						\item[d)] sustituir la validación por intuición
+					\end{enumerate}
+					
+					\item[\textbf{XVI.2.}] El propósito de una prueba sistemática no es “probar por probar”, sino:
+					\begin{enumerate}
+						\item[a)] construir evidencia de que la solución responde al problema en distintos tipos de condiciones
+						\item[b)] generar más líneas de salida en consola
+						\item[c)] evitar el uso de estructuras de datos
+						\item[d)] reemplazar el análisis del problema
+					\end{enumerate}
+					
+					\item[\textbf{XVI.3.}] La comprobación sistemática desplaza la atención del programador desde “qué escribir” hacia:
+					\begin{enumerate}
+						\item[a)] qué color tendrá la interfaz
+						\item[b)] qué debe ocurrir y cómo demostrar que realmente ocurre
+						\item[c)] cuántos archivos tendrá el proyecto
+						\item[d)] qué variables deben ser globales
+					\end{enumerate}
+					
+					\item[\textbf{XVI.4.}] Una consecuencia importante de planificar pruebas es que:
+					\begin{enumerate}
+						\item[a)] se eliminan automáticamente los defectos
+						\item[b)] se hacen explícitos supuestos, entradas válidas y resultados esperados
+						\item[c)] se reemplaza el contrato operativo de cada módulo
+						\item[d)] se evita toda comparación entre resultados
+					\end{enumerate}
+					
+					\item[\textbf{XVI.5.}] En aplicaciones de información, la verificación aporta trazabilidad porque:
+					\begin{enumerate}
+						\item[a)] reduce ambigüedades en la interpretación del sistema
+						\item[b)] obliga a usar un único tipo de dato
+						\item[c)] impide integrar varios componentes
+						\item[d)] convierte todo error en error sintáctico
+					\end{enumerate}
+					
+					\item[\textbf{XVI.6.}] Toda verificación necesita evidencias, y en programación dichas evidencias consisten en:
+					\begin{enumerate}
+						\item[a)] intuiciones del desarrollador
+						\item[b)] datos observables que permitan sostener si una operación se comporta como se espera
+						\item[c)] comentarios largos dentro del código
+						\item[d)] solo mensajes del compilador
+					\end{enumerate}
+					
+					\item[\textbf{XVI.7.}] Diseñar evidencias de corrección implica:
+					\begin{enumerate}
+						\item[a)] elegir entradas, formular expectativas y fijar criterios de comparación precisos
+						\item[b)] probar únicamente el caso más sencillo
+						\item[c)] ejecutar el programa muchas veces con los mismos datos
+						\item[d)] evitar condiciones de frontera
+					\end{enumerate}
+					
+					\item[\textbf{XVI.8.}] La calidad de las evidencias depende principalmente de:
+					\begin{enumerate}
+						\item[a)] la cantidad de líneas del programa
+						\item[b)] la velocidad de ejecución
+						\item[c)] su pertinencia respecto del comportamiento que se desea examinar
+						\item[d)] el tipo de IDE utilizado
+					\end{enumerate}
+					
+					\item[\textbf{XVI.9.}] El capítulo advierte que no basta con ejecutar el programa una sola vez con datos favorables porque:
+					\begin{enumerate}
+						\item[a)] también deben probarse condiciones normales, límites y desviaciones del flujo esperado
+						\item[b)] toda ejecución única es inválida
+						\item[c)] el compilador no acepta pruebas simples
+						\item[d)] los datos favorables nunca producen salidas correctas
+					\end{enumerate}
+					
+					\item[\textbf{XVI.10.}] La comparación entre resultado esperado y resultado obtenido es decisiva porque:
+					\begin{enumerate}
+						\item[a)] transforma la prueba en un juicio verificable
+						\item[b)] reemplaza la necesidad de algoritmos
+						\item[c)] evita definir entradas
+						\item[d)] obliga a usar solo salidas numéricas
+					\end{enumerate}
+					
+					\item[\textbf{XVI.11.}] Formular con precisión el resultado esperado permite:
+					\begin{enumerate}
+						\item[a)] aceptar cualquier salida plausible
+						\item[b)] distinguir entre un resultado correcto, uno parcialmente correcto y uno defectuoso
+						\item[c)] evitar el uso de módulos
+						\item[d)] sustituir la depuración por comentarios
+					\end{enumerate}
+					
+					\item[\textbf{XVI.12.}] En la programación inicial, anticipar el resultado que debería producirse fortalece:
+					\begin{enumerate}
+						\item[a)] el vínculo entre algoritmo y dominio del problema
+						\item[b)] la dependencia del entorno de desarrollo
+						\item[c)] la improvisación durante la prueba
+						\item[d)] la sustitución del análisis por ensayo y error
+					\end{enumerate}
+					
+					\item[\textbf{XVI.13.}] La depuración se define en el capítulo como:
+					\begin{enumerate}
+						\item[a)] un proceso de impresión de trazas sin análisis
+						\item[b)] el proceso de identificar, analizar y corregir las causas de un comportamiento defectuoso
+						\item[c)] una técnica exclusiva para errores sintácticos
+						\item[d)] una fase posterior independiente del diseño
+					\end{enumerate}
+					
+					\item[\textbf{XVI.14.}] El objetivo de la depuración no es simplemente “hacer desaparecer el error”, sino:
+					\begin{enumerate}
+						\item[a)] cambiar muchas líneas hasta que el síntoma no reaparezca
+						\item[b)] comprender por qué se produjo y qué cambio específico restaura la corrección
+						\item[c)] ocultar la salida defectuosa
+						\item[d)] volver a compilar con otro nombre de archivo
+					\end{enumerate}
+					
+					\item[\textbf{XVI.15.}] Según lo estudiado en el capítulo, una corrección apresurada puede ser problemática porque:
+					\begin{enumerate}
+						\item[a)] siempre vuelve más lento el programa
+						\item[b)] puede ocultar el síntoma sin resolver la causa real o incluso introducir nuevas fallas
+						\item[c)] impide toda reutilización de código
+						\item[d)] elimina las trazas temporales
+					\end{enumerate}
+					
+					\item[\textbf{XVI.16.}] Para localizar fallos con mayor precisión conviene distinguir si el problema está en:
+					\begin{enumerate}
+						\item[a)] la escritura del código, la ejecución bajo ciertas condiciones o la lógica del algoritmo
+						\item[b)] la longitud de los nombres de variables
+						\item[c)] la cantidad de módulos del sistema
+						\item[d)] el número de comentarios presentes
+					\end{enumerate}
+					
+					\item[\textbf{XVI.17.}] El capítulo subraya que la posibilidad de localizar errores depende en gran medida de:
+					\begin{enumerate}
+						\item[a)] cómo fue construida la solución desde el inicio
+						\item[b)] cuántas veces se ejecutó el programa
+						\item[c)] si el usuario final conoce Java
+						\item[d)] la cantidad de salidas por consola
+					\end{enumerate}
+					
+					\item[\textbf{XVI.18.}] Un código modular, con nombres expresivos y responsabilidades bien delimitadas:
+					\begin{enumerate}
+						\item[a)] dificulta la depuración porque fragmenta el programa
+						\item[b)] facilita enormemente la búsqueda de errores
+						\item[c)] impide comparar resultados esperados y obtenidos
+						\item[d)] elimina toda necesidad de pruebas
+					\end{enumerate}
+					
+					\item[\textbf{XVI.19.}] El refinamiento progresivo de la solución implica:
+					\begin{enumerate}
+						\item[a)] reemplazar todo el programa en cada versión
+						\item[b)] mejorar la solución paso a paso a partir de lo observado en pruebas y diagnósticos
+						\item[c)] evitar cambios para no alterar el comportamiento
+						\item[d)] concentrarse solo en la salida final
+					\end{enumerate}
+					
+					\item[\textbf{XVI.20.}] La mejora de calidad interna se relaciona con:
+					\begin{enumerate}
+						\item[a)] la legibilidad, estructura, claridad y mantenibilidad del código
+						\item[b)] la decoración visual del IDE
+						\item[c)] la eliminación de todos los parámetros
+						\item[d)] el aumento arbitrario de la complejidad
+					\end{enumerate}
+					
+				\end{enumerate}
+		
+			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
+			\markright{Guía para el uso de la IA generativa}
+				La verificación y la depuración son, quizás, el terreno en el que la IA generativa resulta más útil para quien aprende: explica trazas de error, propone casos de prueba y sugiere refactorizaciones. También es el terreno en el que su uso exige más disciplina, porque una corrección propuesta por el asistente puede eliminar el síntoma sin resolver la causa. La regla de este capítulo se mantiene: ningún cambio se acepta sin una prueba que lo justifique~\cite{Prather2023Robots}.
+				
+				\subsection*{Qué pedirle a la IA en este capítulo}
+					Ante una excepción, el asistente puede explicar la traza de la pila (\textit{stack trace}), indicar qué línea la produjo y qué secuencia de llamadas condujo hasta ella. Para diseñar pruebas, puede proponer particiones de equivalencia y valores límite que el lector debe revisar y completar con los resultados esperados.
+					
+					En la refactorización, el asistente puede señalar duplicaciones y proponer mejoras, indicando para cada una qué pruebas deben ejecutarse antes y después del cambio para comprobar que el comportamiento no varió.
+				
+				\subsection*{Instrucciones sugeridas}
+					Las tres instrucciones siguientes acompañan la prueba, la depuración y la refactorización. Ninguna pide al asistente que escriba la corrección por el lector.
+					
+					\AcadBubble{Instrucción sugerida 1}{Mi programa termina con esta traza de error: [pegar aquí la traza completa]. Explícame qué excepción ocurrió, en qué línea de mi código se originó y qué secuencia de llamadas llevó hasta ella. No corrijas el código.}
+					
+					\AcadBubble{Instrucción sugerida 2}{Propón particiones de equivalencia y valores límite para probar un método que calcula la nota final a partir de tres calificaciones parciales entre 0 y 10.}
+					
+					\AcadBubble{Instrucción sugerida 3}{Sugiere refactorizaciones para eliminar el código duplicado de esta clase. Para cada una, explica qué mejora y qué prueba debo ejecutar antes y después para comprobar que el comportamiento no cambió.}
+				
+				\subsection*{Errores al consultar una API}
+					Un programa que consulta una API de IA, como el del Listado de código~\ref{lst:cap07ConsultaIA}, puede fallar por causas ajenas a su lógica: la conexión no está disponible, la clave de API es inválida, se superó el límite de solicitudes o el servicio tiene un problema temporal. El Listado de código~\ref{lst:cap16ErroresIA} distingue esos casos mediante el código de estado HTTP de la respuesta y las excepciones de entrada y salida, y devuelve un mensaje comprensible para cada uno.
+					
+\begin{lstlisting}[style=javaStyle,caption={Tratamiento de los errores de una consulta a una API de IA (Java)},label={lst:cap16ErroresIA}]
+static String consultar(HttpClient cliente, HttpRequest solicitud) {
+	try {
+		HttpResponse<String> respuesta =
+			cliente.send(solicitud, HttpResponse.BodyHandlers.ofString());
+		int codigo = respuesta.statusCode();
+		if (codigo == 200) {
+			return respuesta.body();
+		} else if (codigo == 401) {
+			return "Error: la clave de API no es válida.";
+		} else if (codigo == 429) {
+			return "Error: se superó el límite de solicitudes; intente más tarde.";
+		} else if (codigo >= 500) {
+			return "Error del servicio (" + codigo + "); intente más tarde.";
+		} else {
+			return "Error inesperado (" + codigo + "): " + respuesta.body();
+		}
+	} catch (IOException e) {
+		return "Error de conexión: " + e.getMessage();
+	} catch (InterruptedException e) {
+		Thread.currentThread().interrupt();
+		return "La consulta fue interrumpida.";
+	}
+}
+\end{lstlisting}
+					
+					Los códigos empleados son convenciones del protocolo HTTP que comparten los distintos proveedores: 401 indica un problema de autenticación; 429, que se superó el límite de solicitudes, y los códigos desde 500, un error del servicio. Ante los dos últimos, la estrategia habitual es esperar unos segundos y reintentar un número limitado de veces. Probar este método exige provocar cada error a propósito, por ejemplo con una clave inválida o con el servicio local detenido, lo que constituye un buen ejercicio de las pruebas sistemáticas estudiadas en este capítulo.
+				
+		%---------------------------------------------------------
+\end{document}

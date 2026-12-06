@@ -1,0 +1,1813 @@
+\documentclass[12pt,twoside,openright]{book}
+
+%---------------------------------------------------------
+% Idioma español, con soporte de caracteres modernos
+%---------------------------------------------------------
+\usepackage[spanish, es-noquoting, es-noshorthands, es-tabla, es-noindentfirst]{babel}
+
+\usepackage{booktabs}
+\usepackage{emoji}
+
+\usepackage{eurosym}
+\usepackage{listings}
+
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{microtype}      % Mejora espaciado y legibilidad
+\microtypesetup{protrusion=true, expansion=true}
+\usepackage{multirow}
+%---------------------------------------------------------
+% Matemáticas y símbolos
+%---------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{comment}
+\usepackage{csquotes}
+%---------------------------------------------------------
+% Paquetes gráficos y figuras
+%---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs-imgs/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% Rótulos: cuerpo menor que el texto (10 pt frente a 12 pt), interlineado sencillo, etiqueta en negrita sans azul;
+% separación explícita entre rótulo y objeto (tablas: rótulo arriba; figuras: rótulo abajo)
+\DeclareCaptionFont{azulrotulo}{\color{libroAzul}}
+\captionsetup{
+	font={footnotesize,singlespacing},
+	labelfont={bf,sf,azulrotulo},
+	labelsep=period,
+	justification=justified,
+	singlelinecheck=true,
+	margin=0.5cm
+}
+\captionsetup[table]{position=top,skip=7.5pt}
+\captionsetup[figure]{position=bottom,skip=9pt}
+\captionsetup[lstlisting]{position=bottom,skip=6pt}
+
+\usepackage{tabularx}
+% TikZ y librerías necesarias para tus figuras
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes, backgrounds}
+
+%---------------------------------------------------------
+% Encabezados y pies de página
+%---------------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+% Partes y capítulos inician en página impar; la página en blanco previa queda sin encabezado ni número
+\makeatletter
+\renewcommand{\cleardoublepage}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% Ajuste recomendado por fancyhdr
+\setlength{\headheight}{15.21004pt}
+\addtolength{\topmargin}{-0.21004pt}
+
+%---------------------------------------------------------
+% Hipervínculos y navegación en PDF
+%---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+% Tolerancia adicional para evitar líneas que sobresalgan del margen
+\setlength{\emergencystretch}{3em}
+
+%---------------------------------------------------------
+% Listas mejoradas
+%---------------------------------------------------------
+\usepackage{enumitem}
+
+%---------------------------------------------------------
+% Bibliografía BibLaTeX con estilo IEEE
+%---------------------------------------------------------
+\usepackage[
+backend=biber,
+bibstyle=ieee,
+citestyle=numeric-comp,
+sortcites=true,
+sorting=none
+]{biblatex}
+
+
+
+\addbibresource{refs.bib}
+% Citas compactas: [1,2], [1--4], [1,2,5--10]
+\renewcommand*{\multicitedelim}{\addcomma}
+
+%---------------------------------------------------------
+% Espaciado y formato del documento
+%---------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+% Espacio vertical reducido e igual (arriba y abajo, normal y corto) alrededor de las expresiones destacadas con \[ \]
+\appto\normalsize{\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}}
+% Separación entre párrafos: ligeramente mayor que el interlineado (sin sangría adicional)
+\setlength{\parskip}{0.45em plus 0.15em minus 0.05em}
+% Separación uniforme (12 pt) entre el texto y cualquier figura, tabla o listado
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\setlength{\LTpre}{12pt}
+\setlength{\LTpost}{6pt}
+
+%---------------------------------------------------------
+% Ajuste de tablas (tamaño y espaciado académico)
+%---------------------------------------------------------
+\usepackage{etoolbox}
+
+% Tablas: cuerpo de 10 pt (texto de 12 pt), igual que los rótulos, con interlineado sencillo
+\AtBeginEnvironment{tabular}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{table}{\footnotesize\setstretch{1}\setlength{\parskip}{0pt}}
+% Tablas largas y tablas de ancho fijo con el mismo cuerpo e interlineado que las demás tablas
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{figure}{\setlength{\parskip}{0pt}}
+% Tras un rótulo o el borde de una tabla, la separación con el elemento siguiente es cerca de 1,5 veces la separación entre párrafos:
+% en las figuras y tablas fijas [H] se descuenta del \intextsep inferior el \parskip que añade el párrafo siguiente;
+% en las flotantes arriba o abajo de la página rige \textfloatsep
+% Encabezado de las páginas siguientes de una tabla larga: sin número, con un rótulo reducido
+\newcommand{\continuaciontabla}[1]{\caption*{\textit{Viene de la página anterior.} #1}}
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep
+	\if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+	\box\@currbox\vskip\dimexpr\intextsep-7pt\relax}
+\makeatother
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	left=3cm,
+	right=2.5cm,
+	top=3cm,
+	bottom=3cm
+}
+% El pie se baja 0.25 cm respecto del valor por defecto para separar el número de página del texto
+\addtolength{\footskip}{0.25cm}
+% El encabezado (texto y línea) ocupa exactamente el ancho entre los márgenes izquierdo y derecho
+\setlength{\headwidth}{\textwidth}
+\fancyheadoffset{0pt}
+% Las páginas que solo contienen figuras o tablas se llenan desde arriba (sin centrado vertical)
+\makeatletter
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{fontspec}
+
+%========================================================
+% Listados UPSAM 2.0 con colores (lstlisting)
+%========================================================
+% Requiere en el preámbulo:
+\usepackage[table]{xcolor}
+% \usepackage{listings}
+%
+% (Opcional pero recomendable para acentos en comentarios/strings)
+% \usepackage[T1]{fontenc}
+% \usepackage[utf8]{inputenc} % si NO compila con LuaLaTeX/XeLaTeX
+%========================================================
+
+%========================================================
+% LISTADOS DE CÓDIGO CON ESTILO EDITORIAL Y COLORES
+%========================================================
+\usepackage{listings}
+\usepackage[table]{xcolor}
+
+%--------------------------------------------------------
+% Paleta de colores general
+%--------------------------------------------------------
+\definecolor{codebg}{RGB}{250,250,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codekeyword}{RGB}{0,76,153}
+\definecolor{codetype}{RGB}{128,0,128}
+\definecolor{codecomment}{RGB}{100,100,100}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codechar}{RGB}{180,60,20}
+\definecolor{codenumberliteral}{RGB}{156,101,0}
+\definecolor{codeidentifier}{RGB}{0,70,0}
+\definecolor{codeoperator}{RGB}{0,0,0}
+\definecolor{codeannotation}{RGB}{43,145,175}
+\definecolor{codepreproc}{RGB}{128,64,0}
+
+% Paleta específica UPSAM ya compatible con tu texto
+\definecolor{upsamKeyword}{RGB}{0,76,153}
+\definecolor{upsamType}{RGB}{128,0,128}
+\definecolor{upsamId}{RGB}{0,70,0}
+\definecolor{upsamInt}{RGB}{153,76,0}
+\definecolor{upsamReal}{RGB}{153,0,76}
+\definecolor{upsamString}{RGB}{163,21,21}
+\definecolor{upsamComment}{RGB}{120,120,120}
+\definecolor{upsamOp}{RGB}{0,0,0}
+\definecolor{upsamBg}{RGB}{250,250,250}
+\definecolor{upsamFrame}{RGB}{220,220,220}
+
+% Colores para tablas ya existentes
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisencabezado}{RGB}{220,230,242}
+% Encabezados de tabla: recuadro negro (arriba, abajo y a los lados) alrededor del fondo
+% del encabezado, sin franjas blancas, y primera fila de datos sombreada.
+% Los filetes se dibujan solo sobre las columnas de la tabla; las alturas
+% coinciden con las de \toprule, \cmidrule y \midrule de booktabs.
+\makeatletter
+\newdimen\cabw \cabw=0pt
+% Margen superior e inferior de cada fila del encabezado de las tablas (pedido del autor: unos 6 pt).
+\newdimen\cabmargen \cabmargen=6pt
+\newif\ifcabfila
+\protected\def\cabizq{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\protected\def\cabder{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\def\cabL{\vrule\@width\cabw}
+\def\@cabregla#1#2{\multispan{#1}{\CT@arc@\leaders\hrule\@height#2\hfill}\cr}
+\def\@cabfranja#1#2{\multispan{#1}\cabL{\color{grisencabezado}\leaders\hrule\@height#2\hfill}\cabL\cr}
+\def\@cabgris#1#2{\multispan{#1}\hskip\cabw{\color{grisclaro}\leaders\hrule\@height#2\hfill}\hskip\cabw\cr}
+\def\cabsegm#1#2#3{\multispan{#1}#2{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}{\CT@arc@\leaders\hrule\@height\cmidrulewidth\hfill}{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}#3}
+\def\cabsegb#1#2#3{\multispan{#1}#2{\color{grisencabezado}\leaders\hrule\@height\cmidrulewidth\hfill}#3}
+\newcommand{\iniciocab}[1]{\noalign{\vskip\abovetopsep}\@cabregla{#1}{\heavyrulewidth}\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\cabcmid}[2]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}#2\cr\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\fincab}[1]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}\@cabregla{#1}{\heavyrulewidth}%
+  \@cabgris{#1}{\ifdim\belowrulesep>\dimexpr\heavyrulewidth-\lightrulewidth\relax\dimexpr\belowrulesep-\heavyrulewidth+\lightrulewidth\relax\else\z@\fi}%
+  \noalign{\global\rownum=\ifx\@currenvir\@cabLT\z@\else\@ne\fi}\showrowcolors}
+\def\@cabLT{longtable}
+\newcommand{\iniciodatos}{\noalign{\global\rownum=\@ne}\showrowcolors}
+% Fondo de celda solapado 0.3pt con la celda vecina: evita la franja blanca vertical que algunos visores muestran entre celdas coloreadas (el ancho de la tabla no cambia).
+\def\CT@@do@color{\global\let\CT@do@color\relax\advance\@tempdimc.3\p@\@tempdima\wd\z@\advance\@tempdima\@tempdimb\advance\@tempdima\@tempdimc\kern-\@tempdimb\leaders\vrule\hskip\@tempdima\@plus1fill\kern-\@tempdimc\hskip-\wd\z@\@plus-1fill}
+\makeatother
+
+%--------------------------------------------------------
+% Estilo base común para todos los lenguajes
+%--------------------------------------------------------
+\lstdefinestyle{basecode}{
+	aboveskip=14pt,
+	backgroundcolor=\color{codebg},
+	basicstyle=\ttfamily\small,
+	belowskip=3.5pt,
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	columns=fullflexible,
+	commentstyle=\color{codecomment}\itshape,
+	extendedchars=true,
+	frame=single,
+	frameround=ffff,
+	framesep=6pt,
+	framexleftmargin=0.45cm,
+	identifierstyle=\color{codeidentifier},
+	inputencoding=utf8,
+	keepspaces=true,
+	keywordstyle=\color{codekeyword}\bfseries,
+	numbers=left,
+	numberstyle=\scriptsize\color{codenumbers},
+	numbersep=8pt,
+	rulecolor=\color{codeframe},
+	showstringspaces=false,
+	showspaces=false,
+	showtabs=false,
+	stepnumber=1,
+	stringstyle=\color{codestring},
+	tabsize=4,
+	upquote=true,
+	xleftmargin=0.6cm,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+	{<-}{{$\leftarrow$}}2
+}
+
+%--------------------------------------------------------
+% UPSAM
+%--------------------------------------------------------
+\lstdefinelanguage{UPSAM}{
+	alsoletter={.},
+	commentstyle=\color{upsamComment}\itshape,
+	keywordstyle=[2]\color{upsamType}\bfseries,
+	keywordstyle=[3]\color{upsamOp}\bfseries,
+	morecomment=[s]{\{}{\}},
+	morekeywords=[1]{
+		Algoritmo,Programa,Var,Inicio,Fin,InicioAlgoritmo,FinAlgoritmo,
+		Si,si,Entonces,entonces,sino,Sino,SiNo,FinSi,Fin_Si,
+		Mientras,Haga,FinMientras,Fin_Mientras,
+		Para,Hasta,Con,Paso,FinPara,Fin_Para,
+		Repetir,HastaQue,Hasta_Que,
+		Funcion,Function,Retornar,Devolver,retornar,devolver,
+		FinFuncion,Fin_Funcion,FinFunction,Fin_Function
+	},
+	morekeywords=[2]{
+		entero,ENTERO,real,REAL,cadena,CADENA,
+		logico,LOGICO,LÓGICO,verdadero,VERDADERO,falso,FALSO
+	},
+	morekeywords=[3]{MOD,DIV,AND,OR,NOT},
+	morestring=[b]",
+	sensitive=true,
+	stringstyle=\color{upsamString},
+		keywordstyle=[1]\color{upsamKeyword}\bfseries,
+	literate=
+	{0.0}{{\textcolor{upsamReal}{0.0}}}3
+	{0.1}{{\textcolor{upsamReal}{0.1}}}3
+	{0.2}{{\textcolor{upsamReal}{0.2}}}3
+	{0.3}{{\textcolor{upsamReal}{0.3}}}3
+	{0.4}{{\textcolor{upsamReal}{0.4}}}3
+	{0.5}{{\textcolor{upsamReal}{0.5}}}3
+	{0.6}{{\textcolor{upsamReal}{0.6}}}3
+	{0.7}{{\textcolor{upsamReal}{0.7}}}3
+	{0.8}{{\textcolor{upsamReal}{0.8}}}3
+	{0.9}{{\textcolor{upsamReal}{0.9}}}3
+	{<-}{{\textcolor{upsamOp}{$\leftarrow$}}}2
+	{<=}{{\textcolor{upsamOp}{$\leq$}}}2
+	{>=}{{\textcolor{upsamOp}{$\geq$}}}2
+	{<>}{{\textcolor{upsamOp}{$\neq$}}}2
+	{:=}{{\textcolor{upsamOp}{:=}}}2
+	{||}{{\textcolor{upsamOp}{\textbar\textbar}}}2
+	{|}{{\textcolor{upsamOp}{\textbar}}}1
+	{&}{{\textcolor{upsamOp}{\&}}}1
+	{^}{{\textcolor{upsamOp}{\textasciicircum}}}1
+	{<<}{{\textcolor{upsamOp}{\textless\textless}}}2
+	{>>}{{\textcolor{upsamOp}{\textgreater\textgreater}}}2
+}
+
+\lstdefinestyle{upsam}{
+	backgroundcolor=\color{upsamBg},
+	identifierstyle=\color{upsamId},
+	language=UPSAM,
+	numbers=left,
+	rulecolor=\color{upsamFrame},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Java
+%--------------------------------------------------------
+\lstdefinestyle{javaStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords=[2]{String,Integer,Double,Boolean,Character,Long,Short,Float,Byte,Void},
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	style=basecode,
+	literate=
+	{0}{{\textcolor{codenumberliteral}{0}}}1
+	{1}{{\textcolor{codenumberliteral}{1}}}1
+	{2}{{\textcolor{codenumberliteral}{2}}}1
+	{3}{{\textcolor{codenumberliteral}{3}}}1
+	{4}{{\textcolor{codenumberliteral}{4}}}1
+	{5}{{\textcolor{codenumberliteral}{5}}}1
+	{6}{{\textcolor{codenumberliteral}{6}}}1
+	{7}{{\textcolor{codenumberliteral}{7}}}1
+	{8}{{\textcolor{codenumberliteral}{8}}}1
+	{9}{{\textcolor{codenumberliteral}{9}}}1
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+}
+
+%--------------------------------------------------------
+% C
+%--------------------------------------------------------
+\lstdefinestyle{cStyle}{
+	commentstyle=[2]\color{codepreproc}\bfseries,
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C,
+	morekeywords=[2]{size_t,int,char,float,double,void,long,short,unsigned,signed,struct,enum,union},
+	morecomment=[l]{\#},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% C++
+%--------------------------------------------------------
+\lstdefinestyle{cppStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C++,
+	morekeywords=[2]{string,vector,map,set,list,queue,stack,pair,auto,bool},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% Python
+%--------------------------------------------------------
+\lstdefinestyle{pythonStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Python,
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	morekeywords=[2]{self,True,False,None,int,float,str,list,dict,set,tuple},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% JavaScript
+%--------------------------------------------------------
+\lstdefinestyle{jsStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords={
+		break,case,catch,class,const,continue,debugger,default,delete,do,else,
+		export,extends,finally,for,function,if,import,in,instanceof,let,new,
+		of,return,super,switch,this,throw,try,typeof,var,void,while,with,yield
+	},
+	morekeywords=[2]{true,false,null,undefined,Number,String,Boolean,Array,Object,Promise,Map,Set},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% SQL
+%--------------------------------------------------------
+\lstdefinestyle{sqlStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=SQL,
+	morekeywords=[2]{INT,VARCHAR,CHAR,DATE,DATETIME,DECIMAL,FLOAT,DOUBLE,BOOLEAN,TEXT,INTEGER,PRIMARY,KEY,NOT,NULL,VARCHAR,AND,CREATE,NUMERIC,INSERT INTO,},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Pascal
+%--------------------------------------------------------
+\lstdefinestyle{pascalStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Pascal,
+	morekeywords=[2]{integer,real,string,boolean,char,array,record,set,file},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Go
+%--------------------------------------------------------
+\lstdefinelanguage{Go}{
+	morekeywords={
+		break,default,func,interface,select,case,defer,go,map,struct,chan,
+		else,goto,package,switch,const,fallthrough,if,range,type,continue,
+		for,import,return,var
+	},
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]`,
+	sensitive=true
+}
+
+\lstdefinestyle{goStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Go,
+	morekeywords=[2]{int,int8,int16,int32,int64,uint,float32,float64,string,bool,byte,rune,error},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Haskell
+%--------------------------------------------------------
+\lstdefinelanguage{HaskellCustom}{
+	morecomment=[l]{--},
+	morecomment=[n]{\{-}{-\}},
+	morekeywords={
+		case,of,class,data,default,deriving,do,else,if,import,in,infix,infixl,
+		infixr,instance,let,module,newtype,then,type,where
+	},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{haskellStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=HaskellCustom,
+	morekeywords=[2]{Int,Integer,Float,Double,Bool,String,Char,Maybe,Either,IO},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Prolog
+%--------------------------------------------------------
+\lstdefinelanguage{PrologCustom}{
+	morekeywords={is,not,fail,true,false},
+	morecomment=[l]{\%},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{prologStyle}{
+	language=PrologCustom,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Ensamblador x86 básico
+%--------------------------------------------------------
+\lstdefinelanguage{ASMx86}{
+	morecomment=[l]{;},
+	morekeywords={
+		mov,add,sub,mul,div,inc,dec,cmp,jmp,je,jne,jg,jl,jge,jle,
+		push,pop,call,ret,int,xor,and,or,not,section,global
+	},
+	morestring=[b]",
+	sensitive=false
+}
+
+\lstdefinestyle{asmStyle}{
+	language=ASMx86,
+	morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,esp,ebp,ax,bx,cx,dx,al,ah,bl,bh},
+	keywordstyle=[2]\color{codetype}\bfseries,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Alias de estilos para mantener compatibilidad
+%--------------------------------------------------------
+\lstdefinestyle{bashStyle}{
+	style=basecode,
+	language=bash,
+	morekeywords={git,cd},
+	morecomment=[l]{\#},
+}
+
+%\lstdefinestyle{Java}{style=javaStyle}
+%\lstdefinestyle{C}{style=cStyle}
+
+%--------------------------------------------------------
+% Estilo por defecto global
+%--------------------------------------------------------
+% Interlineado del código algo menor que el del texto (≈15 pt frente a ≈18 pt)
+\AtBeginEnvironment{lstlisting}{\par\setstretch{1.1}}
+\lstset{
+	style=basecode,
+	breaklines=true,
+	breakautoindent=true,
+	postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+	columns=fullflexible
+}
+% Evita que el borde superior del marco de un listado quede solo al pie de una página (activo en los capítulos 2 y 3)
+\makeatletter
+\newif\ifmarcounido
+\lst@AddToHook{Init}{\ifmarcounido\ifvmode\nobreak\fi\fi}
+\makeatother
+% Rótulo de \paragraph inmediatamente después de un listado: no añade más espacio que el que separa
+% el rótulo del listado de un párrafo normal
+\makeatletter
+\newif\if@traslistado
+\AfterEndEnvironment{lstlisting}{\global\@traslistadotrue}
+\AddToHook{para/begin}{\global\@traslistadofalse}
+\renewcommand\paragraph{\if@traslistado\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+	{\@startsection{paragraph}{4}{\z@}{1sp}{-1em}{\normalfont\normalsize\bfseries}}%
+	{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}}
+\makeatother
+
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+
+% Fuente monoespaciada con caracteres de dibujo de cajas (═ ─ │ └) usados en los listados
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+% Fuente auxiliar para símbolos Unicode amplios
+\newfontfamily\unicodesymbols{FreeSerif}
+
+% Fuente para emoji (ajusta según tu sistema)
+\newfontfamily\emojiFont{Segoe UI Emoji}[
+UprightFont = {*},
+BoldFont = {*},
+ItalicFont = {*},
+BoldItalicFont = {*}
+]
+
+% Fuente para emojis
+\setemojifont{Segoe UI Emoji} % Windows
+% \setemojifont{Noto Color Emoji} % Linux
+% \setemojifont{Apple Color Emoji} % Mac
+
+\newtcolorbox{importantbox}{
+	colback=gray!5,
+	colframe=gray!70,
+	boxrule=0.8pt,
+	arc=4pt,
+	left=8pt,
+	right=8pt,
+	top=6pt,
+	bottom=6pt,
+	enhanced,
+	breakable
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\unisym}[1]{{\unicodesymbols #1}}
+\newcommand{\emojisym}[1]{{\emojiFont #1}}
+\newcommand{\AcadBubble}[2]{%
+	\begin{center}
+		\begin{tikzpicture}
+			
+			% Caja principal (texto)
+			\node[
+			draw=libroAzul!45,
+			fill=libroCeleste!35,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=10pt,
+			inner ysep=10pt,
+			text width=0.90\linewidth,
+			align=justify
+			] (B) {\ignorespaces #2\unskip};
+			
+			% Pestaña de título (FUERA de la caja, arriba)
+			\node[
+			draw=libroAzul,
+			fill=libroAzul,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=12pt,
+			inner ysep=6pt,
+			anchor=south west
+			] (T) at ([xshift=10pt,yshift=2pt]B.north west)
+			{\fuenteTitulos\bfseries\color{white}#1};
+			
+			% Ícono (círculo) a la izquierda de la pestaña, sin tapar texto
+			\node[
+			circle,
+			draw=libroAcento,
+			fill=libroAcento,
+			line width=0.8pt,
+			minimum size=7mm
+			] at ([xshift=-6mm]T.west)
+			{\scriptsize\bfseries\color{white}i};
+			
+		\end{tikzpicture}
+	\end{center}%
+}
+
+%=========================================================
+% DISEÑO EDITORIAL: paleta, títulos, encabezados, partes, capítulos y carátula
+%=========================================================
+\definecolor{libroAzul}{RGB}{0,51,102}
+\definecolor{libroAzulMedio}{RGB}{0,76,153}
+\definecolor{libroAcento}{RGB}{242,140,40}
+\definecolor{libroCeleste}{RGB}{214,228,244}
+\definecolor{libroGris}{RGB}{105,105,105}
+% Estilos de los diagramas UML del caso de mantenimiento (capítulo 1)
+\tikzset{
+	umlact/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=5pt, align=center, font=\footnotesize\singuiones, text width=#1, minimum height=0.8cm, inner sep=3pt},
+	umlact/.default=2.7cm,
+	umldec/.style={diamond, aspect=1.7, draw=libroAcento, line width=0.7pt, fill=libroAcento!12, align=center, font=\footnotesize, inner sep=0.5pt},
+	umlini/.style={circle, fill=libroAzul, minimum size=0.32cm, inner sep=0pt},
+	umlfin/.style={circle, draw=libroAzul, line width=0.7pt, fill=white, minimum size=0.42cm, inner sep=0pt, path picture={\fill[libroAzul] (path picture bounding box.center) circle (0.11cm);}},
+	umlflujo/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=libroAzul},
+	umlguarda/.style={font=\scriptsize\itshape\singuiones, text=libroGris, inner sep=1.5pt},
+	umlestado/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=8pt, minimum width=2.4cm, minimum height=0.9cm, font=\footnotesize\bfseries, text=libroAzul},
+	umlclase/.style={rectangle split, rectangle split parts=3, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,white,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlenum/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzulMedio,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlmodulo/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,libroCeleste!35}, font=\scriptsize\singuiones, align=left, inner sep=4pt, text width=#1},
+	umldep/.style={-{Stealth[open, length=2.4mm]}, dashed, line width=0.6pt, draw=libroGris}
+}
+% Caja con encabezado azul para las figuras explicativas: x, y superior, ancho, alto, encabezado, cuerpo
+\newcommand{\cajafig}[6]{%
+	\pgfmathsetmacro\anchocaja{#3-0.3}%
+	\fill[white, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\fill[libroAzul, rounded corners=3pt] (#1,#2) rectangle ++(#3,-0.42);
+	\fill[libroAzul] (#1,#2-0.25) rectangle ++(#3,-0.17);
+	\draw[libroAzul, line width=0.6pt, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\node[text=white, font=\scriptsize\bfseries\singuiones] at (#1+#3/2,#2-0.21) {#5};
+	\node[text width=\anchocaja cm, align=center, anchor=north, inner sep=0pt] at (#1+#3/2,#2-0.55) {#6};}
+\newfontfamily\fuenteTitulos{Latin Modern Sans}
+\newcommand{\motivobinario}{10100010 00011000 10000100 00110010\\00100001 11111100 00111110 01010110\\01111100 11001111 10110010 01001110\\01110111 11000000 00101100 11100111\\11011000 01001000 00100010 11110011\\11100011 10001001 01101010 00100110\\01110111 10000101 01011001 01011011\\10000001 01100000 01000101 01110011\\10001000 00100110 00010010 01101110\\10101011 10010010 01010100 11000111\\10110101 11011100 00011001 01110110\\10010100 10001010 11100000 10001101\\10110100 00101011 11001001 10000110\\00110101 00110111 10010100 11011000}
+
+\makeatletter
+% Títulos de sección: sans serif azul, número en color de acento
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\fuenteTitulos\color{libroAzulMedio}\raggedright}}
+\renewcommand\@seccntformat[1]{{\color{libroAcento}\csname the#1\endcsname}\hspace{0.7em}}
+
+% Pestaña lateral con el número de capítulo, en el borde exterior de la página
+\newcommand{\pestanacapitulo}{%
+	\if@mainmatter\ifnum\c@chapter>\z@
+	\begin{tikzpicture}[remember picture,overlay]
+		\pgfmathsetmacro{\posPestana}{mod(\c@chapter-1,10)}
+		\ifodd\c@page
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north east);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-1.0cm,0)$) rectangle ($(P)+(0.4cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(-0.5cm,-0.8cm)$) {\thechapter};
+		\else
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north west);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-0.4cm,0)$) rectangle ($(P)+(1.0cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(0.5cm,-0.8cm)$) {\thechapter};
+		\fi
+	\end{tikzpicture}%
+	\fi\fi}
+
+% Encabezado y pie: título en gris, línea de acento, número de página en el pie
+\fancyhf{}
+\fancyhead[RE]{\fuenteTitulos\small\color{libroGris}\nouppercase{\leftmark}\pestanacapitulo}
+\fancyhead[LO]{\fuenteTitulos\small\color{libroGris}\nouppercase{\rightmark}\pestanacapitulo}
+\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{libroAcento}\hrule\@height\headrulewidth\@width\headwidth}\vskip-\headrulewidth}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Apertura de capítulo: banda azul a sangre en la parte superior con número y título
+\newcommand{\singuiones}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\renewcommand{\@makechapterhead}[1]{%
+	\thispagestyle{plain}%
+	{\parindent\z@\noindent\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+		\fill[libroAcento] ([yshift=-8.4cm]current page.north west) rectangle ([yshift=-8.62cm]current page.north east);
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.08,font=\ttfamily\scriptsize] at ([xshift=-0.8cm,yshift=-8.0cm]current page.north east) {\motivobinario};
+		\node[anchor=north east,inner sep=0pt,text=libroAcento,font=\fontsize{120}{120}\selectfont\fuenteTitulos\bfseries] at ([xshift=-2.3cm,yshift=-2.0cm]current page.north east) {\thechapter};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (L) at ([xshift=3cm,yshift=-2.4cm]current page.north west) {\MakeUppercase{\@chapapp}};
+		\fill[libroAcento] ([yshift=-0.35cm]L.south west) rectangle ++(2.3cm,-0.1cm);
+		\node[anchor=north west,inner sep=0pt,text width=11.2cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{26}{32}\selectfont\singuiones] at ([yshift=-0.9cm]L.south west) {#1};
+	\end{tikzpicture}\par}%
+	\vspace*{5.6cm}\par}
+\renewcommand{\@makeschapterhead}[1]{%
+	{\parindent\z@\raggedright\normalfont
+	\noindent\begin{tikzpicture}
+		\node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left,font=\fuenteTitulos\bfseries\fontsize{26}{31}\selectfont\singuiones,text=libroAzul] (T) at (0,0) {#1};
+		\fill[libroAcento] ([yshift=-0.35cm]T.south west) rectangle ++(2.3cm,-0.09cm);
+		\draw[libroAzul!35,line width=0.6pt] ([xshift=2.5cm,yshift=-0.395cm]T.south west) -- ++(\textwidth-2.5cm,0);
+	\end{tikzpicture}\par
+	\vskip 24\p@}}
+
+% Página de parte: fondo azul a página completa, numeral grande, título y ruta de capítulos con su página
+\renewcommand\part{%
+	\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{empty}%
+	\null
+	\secdef\@part\@spart}
+\newcommand{\rutacapitulos}{%
+	\begingroup
+	\offinterlineskip\color{white}%
+	\etocsetnexttocdepth{chapter}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{}{}%
+	\etocsetstyle{chapter}{}{}{%
+		\noindent\begin{tikzpicture}
+			\useasboundingbox (-0.7,-0.9) rectangle (\textwidth-0.7cm,0.9);
+			\draw[libroAcento!80,line width=1.6pt] (0,0.9) -- (0,-0.9);
+			\node[circle,fill=libroAcento,draw=libroAzul,line width=2pt,text=white,minimum size=1.3cm,inner sep=0pt,font=\fuenteTitulos\bfseries\Large] at (0,0) {\etocnumber};
+			\node[anchor=west,inner sep=0pt,text width=\textwidth-4.6cm,align=left,text=white,font=\fuenteTitulos\large\singuiones] at (1.05,0) {\etocname};
+			\node[anchor=east,fill=white,rounded corners=7pt,text=libroAzul,minimum width=1.7cm,inner sep=4.5pt,font=\fuenteTitulos\bfseries\normalsize] at (\textwidth-0.7cm,0) {p.\,\etocpage};
+		\end{tikzpicture}\par}{}%
+	\localtableofcontents
+	\endgroup}
+\def\@part[#1]#2{%
+	\ifnum \c@secnumdepth >-2\relax
+		\refstepcounter{part}%
+		\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+	\else
+		\addcontentsline{toc}{part}{#1}%
+	\fi
+	\markboth{}{}%
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+		\fill[libroAcento] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+		\node[anchor=north east,inner sep=0pt,text=white,opacity=0.09,font=\fontsize{240}{240}\selectfont\fuenteTitulos\bfseries] at ([xshift=-1.2cm,yshift=-1.2cm]current page.north east) {\thepart};
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.06,font=\ttfamily\tiny] at ([xshift=-1.2cm,yshift=1.0cm]current page.south east) {\motivobinario};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\LARGE] (PL) at ([xshift=3cm,yshift=-4.2cm]current page.north west) {PARTE \thepart};
+		\fill[libroAcento] ([yshift=-0.5cm]PL.south west) rectangle ++(3cm,-0.15cm);
+		\node[anchor=north west,inner sep=0pt,text width=14.5cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{30}{36}\selectfont\singuiones] at ([yshift=-1.3cm]PL.south west) {#2};
+		\node[anchor=north west,inner sep=0pt,text=libroCeleste,font=\fuenteTitulos\bfseries\small] (CL) at ([xshift=3cm,yshift=-11.6cm]current page.north west) {CAPÍTULOS DE ESTA PARTE};
+		\draw[libroCeleste,opacity=0.5,line width=0.5pt] ([yshift=-0.25cm]CL.south west) -- ++(\textwidth,0);
+	\end{tikzpicture}%
+	\par\vspace*{8.6cm}%
+	\rutacapitulos
+	\@endpart}
+\makeatother
+
+\raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
+
+%---------------------------------------------------------
+% Inicio del documento
+%---------------------------------------------------------
+%---------------------------------------------------------
+% Nombres de listados, fuente de figuras y apertura de capítulos
+%---------------------------------------------------------
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% Fuente de una figura (se escribe debajo del caption)
+\newcommand{\fuente}[1]{%
+	\par\vspace{0.4ex}{\centering\footnotesize\textit{Fuente:} #1\par}}
+
+\usepackage{etoc}
+\usepackage{multicol}
+\definecolor{aperturaAzul}{RGB}{0,51,102}
+\definecolor{aperturaFondo}{RGB}{240,245,251}
+
+\newtcolorbox{cajaobjetivos}{
+	enhanced, breakable=false,
+	colback=aperturaFondo, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Objetivos del capítulo}
+}
+
+\newtcolorbox{cajaconceptos}{
+	enhanced, breakable=false,
+	colback=white, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Conceptos clave}
+}
+
+% Encabezado de capítulo más compacto para que la página de apertura quepa completa
+\makeatletter
+\makeatother
+
+% \aperturacapitulo{presentación}{objetivos como \item}{conceptos como \item}
+\newcommand{\aperturacapitulo}[3]{%
+	\begingroup
+	\singlespacing\small
+	\setlength{\parskip}{0pt}%
+	{\itshape #1\par}
+	\vfill
+	\begin{cajaobjetivos}
+		Al finalizar este capítulo, el lector será capaz de:
+		\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+			#2
+		\end{itemize}
+	\end{cajaobjetivos}
+	\vfill
+	{\large\bfseries\color{aperturaAzul}Contenido del capítulo\par}
+	\vspace{0.6ex}
+	{\color{aperturaAzul}\hrule height 0.6pt}
+	\vspace{0.8ex}
+	\begingroup
+	\etocsetnexttocdepth{section}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{\noindent\makebox[2.2em][l]{\etocnumber}\etocname\leaders\hbox to 0.8em{\hss.\hss}\hfill\etocpage\par\vspace{2pt}}{}%
+	\localtableofcontents
+	\endgroup
+	\vfill
+	\begin{cajaconceptos}
+		\begin{multicols}{3}
+			\begin{itemize}[leftmargin=1.2em, itemsep=0pt, topsep=0pt]
+				#3
+			\end{itemize}
+		\end{multicols}
+	\end{cajaconceptos}
+	\endgroup
+	\clearpage}
+
+% Páginas en orientación horizontal: márgenes reducidos para que las tablas extensas ocupen menos páginas
+\newcommand{\iniciohorizontal}{\newgeometry{a4paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm}\setlength{\headwidth}{\textwidth}\begin{landscape}\small}
+\newcommand{\finhorizontal}{\end{landscape}\restoregeometry\setlength{\headwidth}{\textwidth}}
+% Ancho de la etiqueta más larga de cada cuestionario (para que los números romanos no invadan el margen)
+\newlength{\anchoetiqueta}
+% Sangría: solo lleva sangría el párrafo que sigue a otro párrafo; no la llevan el primero tras un título
+% (opción es-noindentfirst de babel) ni el que sigue a un listado, figura, tabla o lista
+\usepackage{noindentafter}
+\NoIndentAfterEnv{lstlisting}
+\NoIndentAfterEnv{figure}
+\NoIndentAfterEnv{table}
+\NoIndentAfterEnv{longtable}
+\NoIndentAfterEnv{itemize}
+\NoIndentAfterEnv{enumerate}
+\NoIndentAfterEnv{description}
+\NoIndentAfterEnv{center}
+\NoIndentAfterEnv{verbatim}
+\NoIndentAfterEnv{tcolorbox}
+\makeatletter
+\newcommand{\sinsangriatras}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
+\makeatother
+\AfterEndEnvironment{table}{\sinsangriatras}
+\AfterEndEnvironment{figure}{\sinsangriatras}
+
+\begin{document}
+	
+	\frontmatter
+	
+	\title{Programación básica:\\
+		de los sistemas de información al código}
+	\author{Gleiston Guerrero Ulloa}
+	\date{}
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+			\fill[libroAzulMedio] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.35cm]current page.north east);
+			\node[anchor=north east,align=right,inner sep=0pt,text=white,opacity=0.12,font=\ttfamily\small] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {\motivobinario};
+			% Ventana de editor de código decorativa
+			\begin{scope}[shift={([xshift=-8.8cm,yshift=-27.3cm]current page.north east)}]
+				\fill[white,opacity=0.08,rounded corners=6pt] (0,0) rectangle (7.6cm,4.6cm);
+				\foreach \c [count=\k] in {libroAcento,libroCeleste,white} \fill[\c,opacity=0.6] (0.35cm+\k*0.4cm-0.4cm,4.2cm) circle (0.1cm);
+				\node[anchor=north west,inner sep=0pt,align=left,font=\ttfamily\footnotesize,text=libroCeleste] at (0.35cm,3.75cm) {%
+					{\color{libroAcento}public class} Lector \{\\
+					\hspace*{1.2em}{\color{libroAcento}public static void} main(String[] args) \{\\
+					\hspace*{2.4em}System.out.println({\color{white}"Hola, mundo"});\\
+					\hspace*{1.2em}\}\\
+					\}};
+			\end{scope}
+			\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (S) at ([xshift=2.5cm,yshift=-10.6cm]current page.north west) {FUNDAMENTOS DE PROGRAMACIÓN CON JAVA};
+			\node[anchor=north west,inner sep=0pt,text width=16cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{54}{60}\selectfont] (T) at ([yshift=-0.9cm]S.south west) {Programación\\básica};
+			\fill[libroAcento] ([yshift=-0.8cm]T.south west) rectangle ++(4cm,-0.22cm);
+			\node[anchor=north west,inner sep=0pt,text width=15cm,align=left,text=libroCeleste,font=\fuenteTitulos\fontsize{22}{28}\selectfont] at ([yshift=-1.6cm]T.south west) {De los sistemas de información al código};
+			\node[anchor=north west,inner sep=0pt,text=white,font=\fuenteTitulos\bfseries\LARGE] (A) at ([xshift=2.5cm,yshift=-22.3cm]current page.north west) {Gleiston Guerrero Ulloa};
+			\draw[libroAcento,line width=0.8pt] ([yshift=0.5cm]A.north west) -- ++(5cm,0);
+		\end{tikzpicture}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\chapter*{Prefacio}
+	% Propósito del libro, público objetivo,
+	% enfoque hacia los sistemas de información,
+	% qué logrará el lector al terminar el libro,
+	% recomendaciones de lectura y uso del material.
+	
+	\mainmatter
+\setcounter{chapter}{16}
+\setcounter{page}{815}
+		\chapter{Integración de componentes en aplicaciones de SI \label{ch:chapter17}}
+		\aperturacapitulo
+			{Las aplicaciones reales se construyen integrando componentes que colaboran entre sí. Este capítulo muestra la construcción incremental de aplicaciones, el manejo de datos compartidos entre componentes y el desarrollo de miniaplicaciones completas en Java.}
+			{
+				\item Construir una aplicación de forma incremental, verificando cada incremento.
+				\item Coordinar varios componentes que comparten datos sin mezclar sus responsabilidades.
+				\item Integrar entrada, procesamiento, almacenamiento y presentación en una misma aplicación.
+				\item Desarrollar miniaplicaciones en Java que resuelvan problemas completos.
+			}
+			{
+				\item Integración
+				\item Desarrollo incremental
+				\item Componente
+				\item Datos compartidos
+				\item Colección
+				\item Secuencia de operaciones
+				\item Miniaplicación
+				\item Mantenibilidad
+			}
+		%---------------------------------------------------------
+			La integración de componentes constituye el momento en que las piezas desarrolladas de manera separada comienzan a operar como una aplicación coherente. Hasta ese punto, métodos, clases, estructuras y validaciones pueden haberse comprendido y probado de forma individual; sin embargo, el valor real del software emerge cuando esas partes colaboran para resolver un problema completo. En aplicaciones de SI, dicha colaboración resulta esencial, porque la utilidad del programa depende menos de una operación aislada que de la continuidad entre captura, transformación, almacenamiento, consulta y presentación de datos~\cite{Leidig2021Competency,Pressman2019Software,Sommerville2015Software}.
+			
+			Integrar no equivale a unir fragmentos de código de manera mecánica. Implica definir cómo se comunican los módulos, qué datos intercambian, en qué secuencia se ejecutan y de qué forma se conserva la coherencia general de la solución. Esa visión exige pasar del razonamiento centrado en instrucciones individuales al razonamiento centrado en flujos de operación. En este nivel, el programador ya no solo debe preguntar si un método calcula correctamente, sino también si el conjunto conserva consistencia cuando una salida parcial se transforma en entrada de otra operación y cuando varias decisiones coordinadas producen un resultado final único~\cite{Leidig2021Competency,Martin2008Clean,Bitkowska2022Importance}.
+			
+			En Java, esta transición se aprecia con claridad porque el lenguaje facilita la organización explícita del programa en métodos, clases y objetos, lo que permite observar con precisión dónde inicia una responsabilidad y dónde termina. Esa característica es especialmente valiosa al construir aplicaciones informacionales, donde el diseño modular debe desembocar en integración estable. La literatura curricular y técnica coincide en señalar que el desarrollo de aplicaciones no puede reducirse a la programación de piezas aisladas, sino que debe culminar en soluciones capaces de articular almacenamiento, procesamiento, pruebas e interacción de manera comprensible y mantenible~\cite{Leidig2021Competency,Leidig2020Updating,Pressman2019Software}.
+						
+			\section{Construcción incremental de aplicaciones}
+				La construcción incremental de aplicaciones consiste en desarrollar la solución por etapas funcionales sucesivas, de modo que cada avance añada una capacidad verificable al sistema sin exigir que todo el programa esté completo desde el inicio. Este enfoque reduce la complejidad aparente del problema, facilita la detección temprana de defectos y permite que el diseño evolucione con una base operativa más estable. En lugar de intentar producir de una sola vez un sistema amplio, se construyen componentes manejables que se ensamblan de manera progresiva~\cite{Pressman2019Software,Sommerville2015Software,Leidig2021Competency}.
+				
+				La idea de incremento no debe confundirse con improvisación fragmentaria. Cada etapa debe tener un propósito funcional reconocible y una relación clara con el objetivo general del sistema. En una aplicación de registro académico, por ejemplo, puede integrarse primero la captura de datos, luego la validación, después el cálculo de indicadores y finalmente la consulta o la persistencia. Esta secuencia permite comprobar cada parte antes de aumentar el nivel de complejidad y disminuye el riesgo de propagar errores estructurales a todo el sistema~\cite{Leidig2021Competency,Bitkowska2022Importance,Pressman2019Software}.
+				
+				En el contexto de los SI, el desarrollo incremental resulta especialmente apropiado porque estos sistemas suelen crecer por ampliación funcional. Con frecuencia se inicia con un caso de uso básico y luego se incorporan filtros, reportes, reglas adicionales, almacenamiento persistente o nuevos mecanismos de interacción. Diseñar el software para soportar esa evolución desde etapas tempranas mejora la mantenibilidad y hace más realista la transición desde ejercicios individuales hacia aplicaciones con valor operativo, tal como describen \textcite{Leidig2020Updating,Sommerville2015Software,Martin2008Clean}.
+				
+				\subsection{De funciones aisladas a soluciones completas}
+					El paso de funciones aisladas a soluciones completas marca una diferencia decisiva en la calidad del desarrollo. Mientras una función individual puede resolverse con relativa facilidad dentro de un problema delimitado, una aplicación completa exige encadenar múltiples operaciones bajo una lógica común. Esa integración no solo incrementa el tamaño del programa, sino que transforma la naturaleza del razonamiento requerido: la atención deja de concentrarse exclusivamente en lo que hace cada módulo y pasa a considerar también cómo las partes se coordinan para producir una respuesta global, de acuerdo con lo señalado por \textcite{Pressman2019Software,Sommerville2015Software,Martin2008Clean}.
+					
+					En esta transición adquiere relevancia la noción de flujo de información. Una función puede devolver un dato correcto y, sin embargo, seguir siendo inadecuada para la aplicación si su formato, su momento de ejecución o sus supuestos no armonizan con el resto del sistema. Por ello, integrar exige revisar contratos, secuencias y dependencias. No basta con disponer de varios métodos útiles; es necesario que esos métodos colaboren sin ambigüedad y que cada uno contribuya de manera discernible al comportamiento conjunto, según lo planteado por \textcite{Leidig2021Competency,Bitkowska2022Importance}.
+					
+					Java ofrece una ventaja pedagógica y técnica importante para este paso porque permite agrupar comportamiento y datos en clases, distribuir responsabilidades entre métodos y utilizar objetos para representar entidades del dominio. Así, una solución puede dejar de ser una colección dispersa de funciones y convertirse en una estructura donde lectura, validación, cálculo y presentación ocupan lugares reconocibles. En Python también es posible lograr una integración análoga, pero su sintaxis más concisa puede ocultar ciertas fronteras estructurales si no se diseña con disciplina. En C++, por su parte, la orientación a objetos y el uso de contenedores como \texttt{std::vector} permiten una integración potente, aunque con un control más explícito sobre varios detalles de implementación, como exponen \textcite{Sebesta2018Concepts,Halterman2018Fundamentals,Booch2007Object}.
+					
+					Además, una solución completa no solo resuelve el caso principal; también debe responder con consistencia a escenarios de error, entradas vacías, secuencias de uso repetidas y combinaciones de operaciones. Esta exigencia diferencia claramente la integración de la simple suma de funciones. El propósito final ya no es demostrar que cada pieza puede ejecutarse, sino que el programa, entendido como sistema, conserva unidad de comportamiento, trazabilidad de datos y posibilidad de crecimiento~\cite{Pressman2019Software,Sommerville2015Software,Leidig2021Competency}.
+						
+				\subsection{Secuencia de integración}
+					La secuencia de integración define el orden en que los componentes se incorporan al sistema. Esta decisión tiene consecuencias prácticas importantes, porque un orden inadecuado puede dificultar la prueba, ocultar errores o forzar dependencias prematuras. Una integración recomendable comienza por un núcleo funcional pequeño pero estable y luego añade capacidades complementarias. Así, cada nuevo componente se apoya en una base ya comprobada y su comportamiento puede evaluarse con mayor precisión, como exponen \textcite{Pressman2019Software,Sommerville2015Software,Leidig2021Competency}.
+					
+					En aplicaciones sencillas de gestión de datos, una secuencia razonable suele seguir el recorrido natural de la información: primero captura, luego validación, después procesamiento y finalmente salida o persistencia. Esta estrategia no es arbitraria. Refleja el hecho de que los errores en etapas tempranas contaminan las siguientes. Si se integra primero el cálculo sin garantizar que los datos de entrada sean coherentes, el problema se traslada a una fase posterior y se vuelve más difícil de diagnosticar~\cite{Bitkowska2022Importance,Martin2008Clean,Pressman2019Software}.
+					
+					El Listado de código~\ref{lst:secuenciaIntegracionJava} muestra una integración elemental por etapas en una aplicación académica: cada método representa una capacidad distinta, y \texttt{main} establece una secuencia explícita de colaboración entre ellas. Si se ingresan las notas 8,5 y 9,0, el programa muestra \texttt{Promedio final: 8.75}; si una de ellas es 11, el cálculo no llega a ejecutarse y se informa que existen notas fuera del rango, lo que confirma que la validación quedó integrada antes del procesamiento. Durante la construcción incremental, cada método puede comprobarse por separado antes de conectarlo: primero la lectura y la salida, luego \texttt{esNotaValida} con valores frontera como 0, 10 y 10,1, y por último \texttt{calcularPromedio}, de modo que un fallo en una etapa se localiza en el incremento que acaba de añadirse~\cite{Sommerville2015Software,Pressman2019Software}.
+
+					\begin{lstlisting}[style=javaStyle,caption={Secuencia básica de integración en una aplicación académica (Java)},label={lst:secuenciaIntegracionJava}]
+import java.util.Scanner;
+
+public class IntegracionNotas {
+	
+	public static double leerNota(Scanner sc, String nombreEvaluacion) {
+		System.out.print("Ingrese la nota de " + nombreEvaluacion + ": ");
+		return sc.nextDouble();
+	}
+	
+	public static boolean esNotaValida(double nota) {
+		return nota >= 0.0 && nota <= 10.0;
+	}
+	
+	public static double calcularPromedio(double n1, double n2) {
+		return (n1 + n2) / 2.0;
+	}
+	
+	public static void mostrarResultado(double promedio) {
+		System.out.println("Promedio final: " + promedio);
+	}
+	
+	public static void main(String[] args) {
+		Scanner sc = new Scanner(System.in);
+		
+		double notaUno = leerNota(sc, "Primer Parcial");
+		double notaDos = leerNota(sc, "Segundo Parcial");
+		
+		if (esNotaValida(notaUno) && esNotaValida(notaDos)) {
+			double promedio = calcularPromedio(notaUno, notaDos);
+			mostrarResultado(promedio);
+		} else {
+			System.out.println("Existen notas fuera del rango permitido.");
+		}
+		
+		sc.close();
+	}
+} \end{lstlisting}
+					
+					En este programa, \texttt{main} no calcula ni valida por sí mismo: se limita a invocar los métodos en el orden correcto y a decidir qué hacer con los resultados que estos devuelven. Esta separación facilita leer y probar cada parte por separado.
+					
+				\subsection{Coordinación entre módulos}
+					La coordinación entre módulos se refiere a la manera en que distintos componentes colaboran sin invadir las responsabilidades de los demás: cada uno recibe la información adecuada en el momento oportuno y devuelve un resultado interpretable por el siguiente, lo que sostiene el bajo acoplamiento y la claridad del flujo~\cite{Martin2008Clean,Pressman2019Software}.
+					
+					Una coordinación deficiente produce dos defectos frecuentes: la duplicación de decisiones, cuando varios módulos validan lo mismo o recomputan información ya disponible, y la dependencia excesiva, cuando un componente necesita conocer demasiados detalles de otro para funcionar~\cite{McConnell2004Code,Martin2008Clean}.
+					
+					En el Listado de código~\ref{lst:coordinacionModulosJava}, el registro \texttt{Estudiante}, declarado con \texttt{record} como en el Capítulo~\ref{ch:chapter13}, concentra los datos, y tres métodos colaboran sobre ella sin mezclar tareas: \texttt{calcularPromedio} procesa, \texttt{determinarEstado} aplica la regla de aprobación y \texttt{mostrarReporte} presenta; para las notas 8,5 y 6,8 el reporte indica un promedio de 7.65 y el estado \texttt{Aprobado}.
+
+					\begin{lstlisting}[style=javaStyle,caption={Coordinación entre módulos mediante una entidad compartida (Java)},label={lst:coordinacionModulosJava}]
+// Entidad compartida: solo datos, sin lógica de cálculo
+record Estudiante(String nombre, double notaUno, double notaDos) {}
+
+public class CoordinacionModulos {
+	
+	public static double calcularPromedio(Estudiante e) {
+		return (e.notaUno() + e.notaDos()) / 2.0;
+	}
+	
+	public static String determinarEstado(double promedio) {
+		return promedio >= 7.0 ? "Aprobado" : "Reprobado";
+	}
+	public static void mostrarReporte(Estudiante e) {
+		double promedio = calcularPromedio(e);
+		String estado = determinarEstado(promedio);
+		System.out.println("Estudiante: " + e.nombre());
+		System.out.println("Promedio: " + promedio);
+		System.out.println("Estado: " + estado);
+	}
+	public static void main(String[] args) {
+		Estudiante estudiante = new Estudiante("Lucia", 8.5, 6.8);
+		mostrarReporte(estudiante);
+	}
+} \end{lstlisting}
+					En C++ la coordinación con objetos y vectores es igualmente natural, como se aprecia en los ejemplos de cuentas y colecciones presentados por Halterman, donde una estructura de datos representa entidades y funciones específicas las procesan~\cite{Halterman2018Fundamentals}. En Python, la coordinación puede apoyarse en diccionarios, clases o \texttt{dataclass}, pero Java y C\# suelen ofrecer una frontera más visible entre entidad, cálculo y presentación, lo que favorece la organización de aplicaciones que irán creciendo con nuevos módulos~\cite{Sebesta2018Concepts,Booch2007Object,Halterman2018Fundamentals}.
+					
+				\subsection{Validación del comportamiento conjunto}
+					La validación del comportamiento conjunto consiste en comprobar que la aplicación integrada produce resultados coherentes cuando sus componentes actúan como un sistema único. No basta con que cada método pase sus propias pruebas unitarias; la aplicación completa debe demostrar que las interacciones entre módulos no introducen contradicciones, pérdidas de información ni secuencias inválidas. Tal como describen \textcite{Pressman2019Software,Sommerville2015Software,Leidig2021Competency}, esta idea enlaza directamente con las estrategias de prueba de integración y con la necesidad de verificar que el flujo completo de la información conserve sentido desde la entrada hasta la salida final, sin pérdidas ni alteraciones.
+					
+					En una aplicación de SI, este tipo de validación resulta indispensable porque muchos defectos no aparecen en la lógica aislada de los módulos, sino en la manera en que se enlazan. Un componente puede devolver datos correctos en términos locales y, sin embargo, producir una falla sistémica si otro módulo interpreta esos datos bajo un formato diferente, en una secuencia equivocada o con supuestos incompatibles. Por ello, la validación del comportamiento conjunto debe examinar tanto los resultados visibles como la continuidad semántica del proceso completo~\cite{Bitkowska2022Importance,Leidig2021Competency,Pressman2019Software}.
+					
+					Esta verificación se vuelve especialmente importante cuando la aplicación combina captura, validación, procesamiento y reporte. Si cada etapa funciona por separado pero el sistema integrado no conserva consistencia, entonces el problema no reside en una sola función, sino en la estructura de colaboración. En ese escenario, de acuerdo con lo señalado por \textcite{Martin2008Clean,Sommerville2015Software,Leidig2021Competency}, la validación conjunta permite detectar desajustes de contrato, duplicación de reglas, dependencias mal resueltas o rutas de ejecución que no habían sido consideradas al probar cada pieza por separado en las pruebas unitarias.
+					
+					La integración funcional del sistema puede apreciarse en el Listado de código~\ref{lst:validacionComportamientoConjunto}, donde una miniaplicación registra una venta, calcula el descuento correspondiente, determina el impuesto aplicable y presenta una salida final consolidada. El valor de este ejemplo no reside únicamente en el resultado numérico obtenido, sino en la posibilidad de verificar que cada operación intermedia conserve coherencia con las demás y que el comportamiento global de la aplicación responda de manera consistente al flujo completo de procesamiento.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Validación del comportamiento conjunto en una aplicación integrada (Java)},label={lst:validacionComportamientoConjunto}]
+public class VentaIntegrada {
+	
+	public static boolean montoValido(double monto) {
+		return monto >= 0.0;
+	}
+	
+	public static double calcularDescuento(double monto) {
+		return monto >= 100.0 ? monto * 0.10 : 0.0;
+	}
+	
+	public static double calcularImpuesto(double subtotal) {
+		return subtotal * 0.12;
+	}
+	
+	public static void mostrarResumen(double montoOriginal) {
+		if (!montoValido(montoOriginal)) {
+			System.out.println("Monto inválido.");
+			return;
+		}
+		
+		double descuento = calcularDescuento(montoOriginal);
+		double subtotal = montoOriginal - descuento;
+		double impuesto = calcularImpuesto(subtotal);
+		double total = subtotal + impuesto;
+		
+		System.out.println("Monto original: " + montoOriginal);
+		System.out.println("Descuento: " + descuento);
+		System.out.println("Subtotal: " + subtotal);
+		System.out.println("Impuesto: " + impuesto);
+		System.out.println("Total: " + total);
+	}
+	
+	public static void main(String[] args) {
+		mostrarResumen(150.0);
+	}
+} \end{lstlisting}
+					
+						\section{Manejo de datos compartidos entre componentes}
+						Cuando una aplicación deja de ser un conjunto de ejercicios aislados y empieza a comportarse como un sistema, surge una cuestión decisiva: cómo compartir los datos entre componentes sin deteriorar la claridad del diseño. Esta necesidad aparece porque distintos módulos requieren acceder a una misma información, aunque no todos deban conocerla del mismo modo ni con el mismo nivel de detalle. Diseñar adecuadamente ese intercambio evita duplicaciones, reduce inconsistencias y mejora la estabilidad del programa cuando crece o se modifica~\cite{Pressman2019Software,Sommerville2015Software,Leidig2021Competency}.
+						
+						La dificultad principal no reside solamente en mover datos de una parte a otra, sino en conservar su significado mientras atraviesan lectura, validación, transformación, almacenamiento y consulta. Si un módulo interpreta una estructura de una forma y otro módulo la asume bajo una semántica distinta, la aplicación puede seguir ejecutándose y, sin embargo, producir resultados engañosos. Por ello, el manejo de datos compartidos no debe resolverse como un detalle secundario de implementación, sino como un aspecto central del diseño integrado de la solución~\cite{Martin2008Clean,Bitkowska2022Importance,Leidig2021Competency}.
+						
+						En Java, la circulación de la información se expresa mediante clases, objetos, arreglos y colecciones genéricas, lo que facilita distinguir entre los datos que representan entidades del problema y los métodos que operan sobre ellos~\cite{Sebesta2018Concepts,Booch2007Object}.
+						
+						\subsection{Diseño orientado al problema}
+						Un diseño orientado al problema organiza los datos según las entidades, relaciones y operaciones que realmente forman parte del dominio que se desea resolver. Esta orientación evita que la estructura del programa se determine únicamente por conveniencia sintáctica o por la costumbre de acumular variables dispersas. Cuando los datos se modelan conforme al problema, la aplicación gana claridad semántica: cada componente recibe información significativa y la transforma de acuerdo con reglas que pueden comprenderse dentro de una lógica común~\cite{Pressman2019Software,Sommerville2015Software,Leidig2021Competency}.
+						
+						En aplicaciones de SI, esta correspondencia entre problema y representación resulta determinante. Una solución que maneja estudiantes, productos, préstamos, matrículas o ventas debe reflejar esas entidades de manera explícita, porque el software no solo calcula valores; también organiza y preserva información que será utilizada por varios procesos. Si esa representación se fragmenta en variables aisladas o en listas sin significado claro, la integración se vuelve frágil y la evolución del sistema se encarece~\cite{Bitkowska2022Importance,Leidig2021Competency,Martin2008Clean}.
+						
+						La ventaja práctica de este enfoque aparece con especial claridad cuando la aplicación se amplía. Si una entidad incorpora un nuevo atributo o una nueva regla de negocio, el ajuste puede concentrarse en puntos estructuralmente previsibles. En cambio, cuando la información se encuentra repartida sin criterio uniforme, cualquier cambio obliga a rastrear múltiples zonas del programa. Diseñar orientado al problema, por tanto, no solo mejora la expresión del dominio, sino que fortalece la mantenibilidad y la continuidad del desarrollo cuando cambia el equipo de trabajo, según lo planteado por \textcite{Martin2008Clean,Leidig2021Competency,Leidig2020Updating}.
+						
+						\subsubsection{Separación entre lógica y datos}
+						La separación entre lógica y datos consiste en distinguir con claridad la información que representa el estado del problema de las operaciones que actúan sobre ella. Esta distinción evita que las entidades se conviertan en simples depósitos desordenados de valores o que la lógica del programa quede mezclada con detalles de captura y presentación. Cuando ambas dimensiones se mantienen diferenciadas, el código resulta más comprensible y cada cambio puede localizarse con mayor precisión~\cite{Martin2008Clean,Pressman2019Software,Sommerville2015Software}.
+						
+						En Java, esta separación suele expresarse mediante clases que representan entidades y métodos que realizan operaciones específicas sobre esas entidades. Así, una clase \texttt{Producto} puede concentrar atributos como código, nombre y precio, mientras que otros métodos se encargan de validar, calcular descuentos o construir reportes. En Python puede lograrse una organización semejante con clases o \texttt{dataclass}, y en C\# el patrón es prácticamente equivalente. La idea central es la misma en todos los casos: los datos deben conservar una forma estable y las operaciones deben manipularlos sin desdibujar su significado~\cite{Sebesta2018Concepts,Booch2007Object,Halterman2018Fundamentals}.
+						
+						La distinción entre la representación de los datos y las operaciones que actúan sobre ellos puede observarse en el Listado de código~\ref{lst:separacionLogicaDatos}, donde la entidad se define de manera independiente respecto de los métodos encargados de procesarla. Para el teclado de 25 dólares, el programa imprime \texttt{Precio con IVA: 28.749999999999996}, lo que recuerda que los montos de tipo \texttt{double} deben redondearse antes de presentarse, como se explicó en el Capítulo~\ref{ch:chapter07}. Esta organización favorece una estructura más clara, reduce el acoplamiento entre componentes y permite que la lógica de la aplicación evolucione sin comprometer la estabilidad de la información que modela.
+						
+						En C++ esta separación también es habitual mediante \texttt{struct} o clases acompañadas de funciones o métodos que procesan el objeto; en Python, la misma idea puede escribirse con menos sintaxis, pero no por ello pierde importancia estructural. La calidad de la integración depende de que la información mantenga una representación consistente y de que la lógica no se disperse en operaciones inconexas~\cite{Halterman2018Fundamentals,Sebesta2018Concepts,McConnell2004Code}.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Separación entre datos de una entidad y lógica de procesamiento (Java)},label={lst:separacionLogicaDatos}]
+class Producto {
+	String codigo;
+	String nombre;
+	double precio;
+	
+	Producto(String codigo, String nombre, double precio) {
+		this.codigo = codigo;
+		this.nombre = nombre;
+		this.precio = precio;
+	}
+}
+
+public class GestionProductos {
+	
+	public static boolean precioValido(Producto producto) {
+		return producto.precio >= 0.0;
+	}
+	
+	public static double calcularPrecioConIVA(Producto producto) {
+		return producto.precio * 1.15; // IVA del 15 %
+	}
+	
+	public static void mostrarProducto(Producto producto) {
+		System.out.println("Código: " + producto.codigo);
+		System.out.println("Nombre: " + producto.nombre);
+		System.out.println("Precio base: " + producto.precio);
+		System.out.println("Precio con IVA: " + calcularPrecioConIVA(producto));
+	}
+	
+	public static void main(String[] args) {
+		Producto p = new Producto("P001", "Teclado", 25.0);
+		
+		if (precioValido(p)) {
+			mostrarProducto(p);
+		} else {
+			System.out.println("El producto contiene un precio inválido.");
+		}
+	}
+} \end{lstlisting}
+						
+						\subsubsection{Paso de estructuras y colecciones}
+						A medida que la aplicación crece, el intercambio de valores simples deja de ser suficiente. Los módulos necesitan recibir arreglos, listas, mapas u otras estructuras que contengan conjuntos de datos relacionados. El paso de estructuras y colecciones permite precisamente eso: transferir unidades más ricas de información sin descomponerlas artificialmente en una larga secuencia de parámetros elementales. Como exponen \textcite{Pressman2019Software,Sommerville2015Software,Leidig2021Competency}, esta práctica mejora la expresividad del programa y reduce el riesgo de inconsistencias entre argumentos relacionados que deben viajar juntos.
+						
+						En Java, el uso de arreglos y colecciones genéricas como \texttt{ArrayList} ofrece un medio claro para compartir conjuntos de datos entre componentes. Un módulo puede registrar elementos en la colección, otro puede procesarlos y un tercero generar una salida consolidada. En Python, estructuras como listas y diccionarios permiten una comunicación muy flexible; en C++, contenedores como \texttt{std::vector} cumplen un papel semejante; y en C\# \texttt{List<T>} proporciona un mecanismo muy próximo al de Java. Lo importante no es la biblioteca concreta, sino mantener la coherencia entre la estructura elegida y el tipo de operación que se realizará sobre ella~\cite{Sebesta2018Concepts,Halterman2018Fundamentals,Booch2007Object}.
+						
+						La circulación de información entre componentes puede apreciarse en el Listado de código~\ref{lst:pasoColeccionesJava}, donde una misma colección es utilizada como medio de intercambio entre módulos encargados del registro, del cálculo y de la consulta. Esta organización permite que las operaciones colaboren sobre una estructura compartida sin confundir sus responsabilidades, lo que favorece tanto la coherencia del flujo de datos como la claridad funcional de la aplicación.
+						
+						Conviene recordar que en Java el método \texttt{agregarEstudiante} no recibe una copia de la lista, sino una referencia al mismo objeto, de modo que los elementos que añade quedan disponibles para el resto del programa sin necesidad de devolverlos. Esa es la ventaja del intercambio mediante colecciones, pero también su riesgo: cualquier módulo que reciba la lista puede alterarla. Cuando un módulo solo debe consultar los datos, es preferible entregarle una vista no modificable, como la que produce \texttt{Collections.unmodifiableList}, para que un intento de modificación se detecte de inmediato en lugar de propagarse en silencio~\cite{Bloch2018EffectiveJava}.
+
+						Cuando las colecciones se utilizan sin disciplina, aparecen duplicación de datos, dependencia de posiciones ambiguas y modificaciones sin control; por ello, el paso de estructuras debe acompañarse de contratos claros sobre qué componente puede leer, agregar, eliminar o transformar elementos~\cite{Martin2008Clean,McConnell2004Code}.
+
+						\begin{lstlisting}[style=javaStyle,caption={Paso de colecciones entre módulos de una aplicación (Java)},label={lst:pasoColeccionesJava}]
+import java.util.ArrayList;
+
+class EstudianteRegistro {
+	String nombre;
+	double promedio;
+	EstudianteRegistro(String nombre, double promedio) {
+		this.nombre = nombre;
+		this.promedio = promedio;
+	}
+}
+public class RegistroCurso {
+	public static void agregarEstudiante(ArrayList<EstudianteRegistro> lista,
+	String nombre,
+	double promedio) {
+		lista.add(new EstudianteRegistro(nombre, promedio));
+	}
+	
+	public static double calcularPromedioGeneral(ArrayList<EstudianteRegistro> lista) {
+		double suma = 0.0;
+		for (EstudianteRegistro e : lista) {
+			suma += e.promedio;
+		}
+		
+		return lista.isEmpty() ? 0.0 : suma / lista.size();
+	}
+	public static void mostrarEstudiantes(ArrayList<EstudianteRegistro> lista) {
+		for (EstudianteRegistro e : lista) {
+			System.out.println(e.nombre + " -> " + e.promedio);
+		}
+	}
+	public static void main(String[] args) {
+		ArrayList<EstudianteRegistro> estudiantes = new ArrayList<>();
+		
+		agregarEstudiante(estudiantes, "Ana", 8.7);
+		agregarEstudiante(estudiantes, "Luis", 7.9);
+		agregarEstudiante(estudiantes, "Marta", 9.1);
+		mostrarEstudiantes(estudiantes);
+		System.out.println("Promedio general: " +
+		calcularPromedioGeneral(estudiantes));
+	}
+} \end{lstlisting}
+					\subsubsection{Persistencia básica y continuidad de la información}
+						La persistencia distingue un programa transitorio de una aplicación con continuidad operativa: las variables en memoria desaparecen al terminar la ejecución, mientras que los datos persistidos se recuperan en sesiones sucesivas~\cite{Pressman2019Software,Sommerville2015Software}.
+						
+						Antes de usar un gestor de bases de datos, conviene comprender la persistencia con archivos de texto; en Java, el paquete \texttt{java.io} ofrece las clases necesarias~\cite{Deitel2025Java,Sebesta2018Concepts}.
+						
+						El Listado de código~\ref{lst:persistenciaBasicaJava} escribe cada producto como una línea del archivo \texttt{productos.txt}, con los campos separados por punto y coma, por ejemplo \texttt{P001;Mouse;18.5}; como el archivo se abre en modo de anexión, cada ejecución añade registros sin borrar los anteriores, y la sentencia \texttt{try} con recursos cierra el archivo aunque ocurra un error de escritura.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Persistencia básica de registros en un archivo de texto (Java)},label={lst:persistenciaBasicaJava}]
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+public class GuardadoProductos {
+	public static void guardarProducto(String codigo, String nombre, double precio)
+	throws IOException {
+		// true: abre el archivo en modo de anexión
+		try (PrintWriter salida = new PrintWriter(new FileWriter("productos.txt", true))) {
+			salida.println(codigo + ";" + nombre + ";" + precio);
+		}
+	}
+	public static void main(String[] args) {
+		try {
+			guardarProducto("P001", "Mouse", 18.50);
+			guardarProducto("P002", "Monitor", 145.00);
+			System.out.println("Productos guardados correctamente.");
+		} catch (IOException e) {
+			System.out.println("Error al guardar la información: " + e.getMessage());
+		}
+	}
+} \end{lstlisting}
+						La continuidad de la información no depende solo de guardar datos, sino también de mantener una estructura consistente para recuperarlos e interpretarlos más adelante. Si un archivo almacena registros sin formato claro o con convenciones ambiguas, la persistencia existe, pero la reutilización del dato se vuelve insegura. Por ello, incluso en formas básicas de almacenamiento, conviene definir separadores, orden de campos y reglas mínimas de lectura. Según documentan \textcite{Pressman2019Software,Sommerville2015Software,Leidig2021Competency}, esa disciplina prepara el camino hacia modelos de persistencia más robustos.
+						
+		
+				\subsection{Consistencia y acceso coordinado a la información}
+					Compartir datos entre componentes no implica únicamente poner una estructura a disposición de varios métodos. También exige preservar su consistencia cuando distintas operaciones leen, validan, transforman o almacenan esa misma información. Si cada componente modifica los datos bajo reglas distintas o sin un criterio de integridad común, la aplicación puede seguir ejecutándose y, sin embargo, deteriorar progresivamente la calidad de sus resultados. Por ello, el acceso coordinado a la información debe entenderse como una condición del diseño y no como una consecuencia automática del uso de objetos o colecciones~\cite{Pressman2019Software,Sommerville2015Software,Martin2008Clean}.
+					
+					Un caso típico se presenta cuando un módulo registra un dato, otro lo verifica y un tercero produce un reporte a partir de él: si el dato cambia entre esas operaciones sin una regla clara de actualización, el reporte contradice la verificación. En Java, esta necesidad se resuelve combinando encapsulación, métodos con responsabilidad clara y validaciones centralizadas~\cite{Leidig2021Competency,Booch2007Object}.
+					
+					\subsubsection{Mutabilidad controlada}
+						Uno de los problemas más delicados en el intercambio de información aparece cuando una estructura compartida puede modificarse desde demasiados lugares: la trazabilidad se debilita y la depuración se encarece. Controlar la mutabilidad significa decidir qué componentes pueden cambiar los datos, en qué condiciones y mediante qué operaciones explícitas~\cite{Martin2008Clean,McConnell2004Code,Pressman2019Software}.
+						
+						En Java, este principio se aplica declarando los atributos como \texttt{private} y canalizando las modificaciones a través de métodos que validen la operación, de modo que el objeto no quede expuesto a cambios arbitrarios desde cualquier parte del programa~\cite{Sebesta2018Concepts,Booch2007Object}.
+						
+						En el Listado de código~\ref{lst:mutabilidadControladaJava}, el saldo de una cuenta académica no puede modificarse directamente, sino solo mediante \texttt{registrarPago}, que valida el valor antes de alterarlo: un pago de 50 deja el saldo en 200.0, mientras que un pago negativo o mayor que el saldo se rechaza sin modificar el estado de la cuenta.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Mutabilidad controlada en una entidad compartida (Java)},label={lst:mutabilidadControladaJava}]
+class CuentaAcademica {
+	private String estudiante;
+	private double saldo;
+	
+	public CuentaAcademica(String estudiante, double saldoInicial) {
+		this.estudiante = estudiante;
+		this.saldo = saldoInicial;
+	}
+	public String getEstudiante() { return estudiante; }
+	
+	public double getSaldo() { return saldo; }
+	public boolean registrarPago(double valor) {
+		if (valor <= 0 || valor > saldo) {
+			return false; // el estado no cambia
+		}
+		saldo -= valor;
+		return true;
+	}
+}
+
+public class GestionCuentaAcademica {
+	public static void main(String[] args) {
+		CuentaAcademica cuenta = new CuentaAcademica("Elena", 250.0);
+		if (cuenta.registrarPago(50.0)) {
+			System.out.println("Nuevo saldo: " + cuenta.getSaldo());
+		} else {
+			System.out.println("No fue posible registrar el pago.");
+		}
+	}
+} \end{lstlisting}
+						
+					\subsubsection{Validación de integridad compartida}
+						La integridad compartida exige que las reglas esenciales sobre los datos, como el rango de una nota, el formato de un identificador o la prohibición de montos negativos, se mantengan estables sin importar qué componente los utilice; por ello, la validación principal debe concentrarse en lugares previsibles y reutilizables~\cite{Pressman2019Software,Sommerville2015Software}.
+						
+						Cuando la validación se dispersa, un módulo puede aceptar lo que otro rechaza, y un cambio de regla obliga a actualizar todas sus copias con el riesgo de olvidar alguna; centralizar la integridad reduce ambos problemas, algo fundamental en los SI, donde la misma entidad participa en varios procesos de negocio~\cite{Martin2008Clean,McConnell2004Code}.
+						
+						En el Listado de código~\ref{lst:integridadCompartidaJava}, toda nota pasa por \texttt{agregarNota}, que aplica la regla centralizada en \texttt{notaValida}: la nota 8,5 de Luis se almacena y la nota 12,0 de Carla se rechaza con un mensaje, sin importar desde qué punto del programa se intente agregarla. La regla vive en un único lugar: si la escala cambiara de 0 a 10 a una de 0 a 20, bastaría con modificar \texttt{notaValida} para que todo el programa respetara la nueva regla, sin buscar comprobaciones dispersas por el código. La misma idea vale para cualquier regla de negocio: el lugar natural para validarla es el método que modifica los datos, no cada punto del programa que los utiliza.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Validación de integridad sobre datos compartidos (Java)},label={lst:integridadCompartidaJava}]
+import java.util.ArrayList;
+
+record NotaCurso(String estudiante, double nota) {}
+public class IntegridadNotas {
+	
+	// Regla única de integridad para todas las notas
+	public static boolean notaValida(double nota) {
+		return nota >= 0.0 && nota <= 10.0;
+	}
+	
+	public static void agregarNota(ArrayList<NotaCurso> lista, String estudiante, double nota) {
+		if (notaValida(nota)) {
+			lista.add(new NotaCurso(estudiante, nota));
+		} else {
+			System.out.println("Nota de " + estudiante + " fuera de rango: " + nota);
+		}
+	}
+	public static void main(String[] args) {
+		ArrayList<NotaCurso> notas = new ArrayList<>();
+		agregarNota(notas, "Luis", 8.5);
+		agregarNota(notas, "Carla", 12.0);  // se rechaza
+		for (NotaCurso registro : notas) {
+			System.out.println(registro.estudiante() + ": " + registro.nota());
+		}
+	}
+} \end{lstlisting}
+						
+			\section{Miniaplicaciones integradas en Java}
+				Las miniaplicaciones integradas constituyen un puente natural entre los ejercicios centrados en una sola función y las aplicaciones que articulan múltiples responsabilidades dentro de un mismo flujo operativo. Su importancia radica en que permiten observar cómo lectura, validación, procesamiento, almacenamiento simple y salida final pueden colaborar para resolver un problema reconocible sin exigir todavía la escala de un sistema de gran tamaño~\cite{Pressman2019Software,Sommerville2015Software,Leidig2021Competency}.
+				
+				En este tipo de aplicación, el interés principal ya no se concentra en una estructura aislada, sino en la coordinación entre partes que cumplen papeles diferenciados. Por esa razón, las miniaplicaciones resultan especialmente útiles para consolidar la comprensión de la integración: muestran cómo los datos se desplazan entre componentes y cómo el comportamiento final depende de la coherencia del conjunto. En Java, esta organización se expresa con claridad mediante clases, métodos y colecciones, lo que favorece una arquitectura visible y progresiva~\cite{Leidig2021Competency,Leidig2020Updating,Martin2008Clean}.
+				
+				También ofrecen una ventaja metodológica importante: permiten ampliar el sistema de manera incremental. Una miniaplicación que primero registra datos puede más tarde agregar búsqueda, clasificación, persistencia o reportes sin destruir la lógica construida previamente. En Python la misma estrategia puede desarrollarse con scripts modulares o clases; en C\# el patrón de organización suele ser muy próximo al de Java; y en C++ los objetos y contenedores permiten una integración equivalente con una gestión más explícita de ciertos detalles del lenguaje. La comparación revela que la clave no está en el tamaño del sistema, sino en la solidez con que se articulan sus componentes, según lo planteado por \textcite{Sebesta2018Concepts,Booch2007Object,Halterman2018Fundamentals}.
+						
+				\subsection{Casos de uso introductorios}
+					Los casos de uso introductorios permiten modelar operaciones completas que, aun siendo manejables, ya contienen los rasgos esenciales de una aplicación informacional. Un caso de uso no se limita a una operación técnica; representa una secuencia con propósito, por ejemplo registrar un estudiante, consultar un producto, consolidar notas o emitir un resumen de ventas. Trabajar con estos casos ayuda a que la integración de componentes deje de parecer una yuxtaposición de métodos y se perciba como una solución orientada a una necesidad concreta~\cite{Pressman2019Software,Sommerville2015Software,Leidig2021Competency}.
+					
+					La utilidad de estos casos también reside en que revelan con claridad los límites de cada componente. Un módulo puede encargarse del ingreso de datos, otro de la verificación, otro del cálculo y otro de la salida. Gracias a esa distinción, la aplicación conserva orden estructural y sus partes pueden evolucionar con menor interferencia mutua. Cuando esta separación no existe, el programa tiende a crecer mediante acumulación desordenada, lo que dificulta la prueba y la ampliación posterior~\cite{Martin2008Clean,McConnell2004Code,Leidig2021Competency}.
+					
+					En Java, un caso de uso introductorio puede implementarse con pocas clases y algunos métodos bien delimitados. Esa escala basta para mostrar entidades del dominio, operaciones sobre colecciones y salida consolidada, porque la integración depende de la calidad del diseño y no de la cantidad de líneas del programa~\cite{Sebesta2018Concepts,Booch2007Object,Halterman2018Fundamentals}.
+					
+					Además, un caso introductorio bien elegido prepara el tránsito hacia sistemas más completos. Cuando el lector comprende cómo registrar, consultar, procesar y consolidar información dentro de una miniaplicación, se encuentra en mejores condiciones para abordar luego persistencia más robusta, separación por capas o interacción con interfaces más complejas. Por ello, estos casos no deben considerarse ejercicios menores, sino formas condensadas de arquitectura aplicada~\cite{Leidig2020Updating,Leidig2021Competency,Pressman2019Software}.
+					
+					\subsubsection{Registro y consulta de datos}
+						El registro y la consulta de datos constituyen uno de los núcleos más frecuentes en las aplicaciones de SI. Registrar implica capturar y almacenar una entidad con una estructura válida; consultar implica recuperar esa información de acuerdo con un criterio significativo para el problema. Aunque ambas operaciones parezcan sencillas, su correcta integración exige diseño adecuado de entidades, colecciones y mecanismos de búsqueda, según documentan \textcite{Sommerville2015Software,Pressman2019Software,Bitkowska2022Importance}.
+						
+						En Java, una implementación introductoria de este caso de uso suele apoyarse en una clase que represente la entidad y en una colección que almacene los registros. Sobre esa base, puede diseñarse un método para agregar elementos y otro para localizarlos. En Python se podría usar una lista de diccionarios o una clase ligera; en C\# el patrón sería muy semejante a Java mediante \texttt{List<T>}; y en C++ un \texttt{std::vector} de objetos permitiría una estrategia análoga. El principio estructural permanece: una representación estable del dato facilita su consulta posterior~\cite{Sebesta2018Concepts,Halterman2018Fundamentals,Booch2007Object}.
+						
+						La articulación entre almacenamiento y recuperación de información puede apreciarse en el Listado de código~\ref{lst:registroConsultaJava}, en el que se define una estructura básica para representar estudiantes, se incorporan nuevos registros a una colección y, posteriormente, se realiza una búsqueda por cédula para recuperar un elemento específico. Esta secuencia muestra cómo una miniaplicación puede integrar, dentro de un mismo flujo, operaciones de incorporación y consulta sin perder claridad en la distribución de responsabilidades.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Registro y consulta de datos en una miniaplicación Java},label={lst:registroConsultaJava}]
+import java.util.ArrayList;
+
+class EstudianteApp {
+	String cedula;
+	String nombre;
+	EstudianteApp(String cedula, String nombre) {
+		this.cedula = cedula;
+		this.nombre = nombre;
+	}
+}
+public class ConsultaEstudiantes {
+	
+	public static void registrar(ArrayList<EstudianteApp> lista,
+	String cedula,
+	String nombre) {
+		lista.add(new EstudianteApp(cedula, nombre));
+	}
+	
+	public static EstudianteApp buscarPorCedula(ArrayList<EstudianteApp> lista,
+	String cedula) {
+		for (EstudianteApp e : lista) {
+			if (e.cedula.equals(cedula)) {
+				return e;
+			}
+		}
+		return null;
+	}
+	
+	public static void main(String[] args) {
+		ArrayList<EstudianteApp> estudiantes = new ArrayList<>();
+		registrar(estudiantes, "0101", "Mónica");
+		registrar(estudiantes, "0102", "David");
+		EstudianteApp encontrado = buscarPorCedula(estudiantes, "0102");
+		
+		if (encontrado != null) {
+			System.out.println("Estudiante encontrado: " + encontrado.nombre);
+		} else {
+			System.out.println("No existe un estudiante con esa cédula.");
+		}
+	}
+} \end{lstlisting}
+						
+						La relevancia de este patrón no se limita a la búsqueda puntual. El registro y la consulta introducen la lógica básica de repositorio interno sobre la cual luego pueden agregarse filtros, actualizaciones, persistencia y reportes. De ese modo, una miniaplicación sencilla ya contiene la semilla arquitectónica de sistemas más amplios~\cite{Leidig2021Competency,Pressman2019Software}.
+						
+					\subsubsection{Procesamiento modular de información}
+						Una vez que los datos han sido registrados, la aplicación suele requerir operaciones de procesamiento que produzcan nueva información a partir de ellos. Este procesamiento puede consistir en calcular promedios, determinar estados, clasificar elementos, resumir cantidades o detectar condiciones específicas del dominio. Tal como describen \textcite{Martin2008Clean,Pressman2019Software,Sommerville2015Software}, la clave reside en que dichas operaciones no se mezclen con el registro ni con la salida, sino que se expresen como módulos especializados y fáciles de probar.
+						
+						La modularidad del procesamiento mejora la claridad del sistema porque hace visible qué parte transforma la información y bajo qué reglas lo hace. Si el programa mezcla captura, cálculo y presentación dentro del mismo bloque, el lector debe reconstruir mentalmente varias responsabilidades a la vez. En cambio, cuando el procesamiento se aísla en métodos con propósito preciso, la lógica resulta más trazable y las pruebas se vuelven más directas~\cite{McConnell2004Code,Martin2008Clean,Pressman2019Software}.
+						
+						El procesamiento modular de la información puede observarse con claridad en el Listado de código~\ref{lst:procesamientoModularJava}, donde una colección de registros académicos es recorrida mediante métodos diferenciados para calcular el promedio general y determinar la cantidad de estudiantes aprobados. Con las notas 8,4, 6,2 y 9,0, el programa informa un promedio general de 7.866666666666667 y dos aprobados; además, \texttt{promedioGeneral} devuelve 0 cuando la lista está vacía, lo que evita una división entre cero. La organización de estas operaciones en módulos independientes permite distinguir con precisión la responsabilidad de cada cálculo, facilita la verificación de los resultados y evita mezclar la lógica de procesamiento con otras tareas de la aplicación.
+						
+						En Python, un procesamiento similar podría escribirse con funciones breves y comprensiones de listas; en C\#, la solución sería muy cercana a Java y podría enriquecerse incluso con LINQ; en C++, el uso de \texttt{std::vector} y algoritmos estándar permite también un procesamiento bien estructurado. La comparación muestra que, aunque cambien la sintaxis y las bibliotecas, la idea esencial sigue siendo separar el cálculo significativo del resto del flujo de la aplicación~\cite{Sebesta2018Concepts,Halterman2018Fundamentals,Booch2007Object}. Separar ese cálculo en métodos propios permite además probarlo con datos conocidos antes de integrarlo en la aplicación completa.
+
+						\begin{lstlisting}[style=javaStyle,caption={Procesamiento modular de información en una colección (Java)},label={lst:procesamientoModularJava}]
+import java.util.ArrayList;
+
+class RegistroNota {
+	String nombre;
+	double nota;
+	RegistroNota(String nombre, double nota) {
+		this.nombre = nombre;
+		this.nota = nota;
+	}
+}
+
+public class ProcesamientoNotas {
+	public static double promedioGeneral(ArrayList<RegistroNota> lista) {
+		double suma = 0.0;
+		for (RegistroNota r : lista) {
+			suma += r.nota;
+		}
+		return lista.isEmpty() ? 0.0 : suma / lista.size();
+	}
+	
+	public static int contarAprobados(ArrayList<RegistroNota> lista) {
+		int contador = 0;
+		for (RegistroNota r : lista) {
+			if (r.nota >= 7.0) {
+				contador++;
+			}
+		}
+		return contador;
+	}
+	public static void main(String[] args) {
+		ArrayList<RegistroNota> registros = new ArrayList<>();
+		registros.add(new RegistroNota("Sara", 8.4));
+		registros.add(new RegistroNota("Joel", 6.2));
+		registros.add(new RegistroNota("Nina", 9.0));
+		
+		System.out.println("Promedio general: " + promedioGeneral(registros));
+		System.out.println("Aprobados: " + contarAprobados(registros));
+	}
+} \end{lstlisting}
+						
+					\subsubsection{Consolidación de resultados y salida final}
+						La consolidación de resultados corresponde al momento en que la aplicación reúne los efectos parciales del registro, la consulta y el procesamiento para construir una salida interpretable como resultado final del caso de uso. Esta fase no debe entenderse como una simple impresión de valores. Consolidar significa organizar la información de manera que preserve coherencia con las reglas del problema y con las decisiones tomadas en etapas anteriores del procesamiento de los datos, de acuerdo con lo señalado por \textcite{Pressman2019Software,Sommerville2015Software,Bitkowska2022Importance}.
+						
+						En muchas aplicaciones, los datos útiles no provienen de una sola operación, sino de la combinación de varias. Un reporte académico puede requerir la lista de estudiantes, el promedio general y la cantidad de aprobados; un resumen de ventas puede requerir subtotales, impuestos y total final; una consulta de inventario puede combinar disponibilidad, precio y categoría. La salida final debe, por tanto, expresar el comportamiento conjunto del sistema y no una suma arbitraria de impresiones parciales~\cite{Leidig2021Competency,Martin2008Clean}.
+						
+						En el Listado de código \ref{lst:consolidacionResultadosJava} se muestra un ejemplo que consolida información procesada previamente y la presenta como una salida final unificada:
+						
+						\begin{lstlisting}[style=javaStyle,caption={Consolidación de resultados en una miniaplicación integrada (Java)},label={lst:consolidacionResultadosJava}]
+import java.util.ArrayList;
+
+class ResultadoEstudiante {
+	String nombre;
+	double nota;
+	
+	ResultadoEstudiante(String nombre, double nota) {
+		this.nombre = nombre;
+		this.nota = nota;
+	}
+}
+
+public class ReporteCurso {
+	
+	public static double promedioGeneral(ArrayList<ResultadoEstudiante> lista) {
+		double suma = 0.0;
+		for (ResultadoEstudiante e : lista) {
+			suma += e.nota;
+		}
+		return lista.isEmpty() ? 0.0 : suma / lista.size();
+	}
+	
+	public static int contarAprobados(ArrayList<ResultadoEstudiante> lista) {
+		int total = 0;
+		for (ResultadoEstudiante e : lista) {
+			if (e.nota >= 7.0) {
+				total++;
+			}
+		}
+		return total;
+	}
+	
+	public static void mostrarReporte(ArrayList<ResultadoEstudiante> lista) {
+		System.out.println("=== REPORTE DEL CURSO ===");
+		for (ResultadoEstudiante e : lista) {
+			System.out.println(e.nombre + " -> " + e.nota);
+		}
+		System.out.println("Promedio general: " + promedioGeneral(lista));
+		System.out.println("Total de aprobados: " + contarAprobados(lista));
+	}
+	
+	public static void main(String[] args) {
+		ArrayList<ResultadoEstudiante> curso = new ArrayList<>();
+		curso.add(new ResultadoEstudiante("Ana", 8.5));
+		curso.add(new ResultadoEstudiante("Luis", 6.8));
+		curso.add(new ResultadoEstudiante("Marta", 9.3));
+		
+		mostrarReporte(curso);
+	}
+} \end{lstlisting}
+						
+						La consolidación muestra con claridad el sentido de la integración: los módulos dejan de percibirse como piezas aisladas y pasan a manifestarse como partes de una respuesta única. En Python la misma salida podría obtenerse con menos sintaxis ceremonial; en C\# el enfoque sería prácticamente idéntico; y en C++ la combinación de objetos, funciones y contenedores permitiría un resultado equivalente. Sin embargo, en todos los casos la calidad de la salida final dependerá de la claridad con que el sistema haya organizado previamente sus datos y sus responsabilidades~\cite{Sebesta2018Concepts,Booch2007Object,Halterman2018Fundamentals}.
+						
+				\subsection{Ampliación gradual de la miniaplicación}
+					Una vez construida una miniaplicación funcional, la ampliación gradual permite incorporar nuevas capacidades sin destruir la organización lograda. Esta ampliación puede incluir persistencia más robusta, filtros de búsqueda, edición de registros, validaciones más complejas o separación en capas más definidas. La conveniencia de esta estrategia radica en que cada nuevo rasgo se apoya sobre componentes ya comprendidos, lo que reduce el riesgo de crecimiento caótico~\cite{Pressman2019Software,Sommerville2015Software,Leidig2020Updating}.
+					
+					La posibilidad de ampliar con seguridad depende de que la miniaplicación haya sido diseñada con responsabilidades delimitadas. Si el registro, el procesamiento y la salida final están mezclados en un mismo bloque, cualquier extensión exige reescribir demasiado código. En cambio, cuando las partes se encuentran bien integradas, el sistema puede crecer por sustitución o adición localizada de módulos. Según lo planteado por \textcite{Martin2008Clean,McConnell2004Code,Leidig2021Competency}, esa propiedad convierte a la miniaplicación en una plataforma real de evolución y no solo en un ejercicio resuelto que se archiva al terminar.
+					
+					Java favorece particularmente esta ampliación porque las clases, las interfaces simples y las colecciones tipadas permiten reorganizar o enriquecer el sistema con relativa estabilidad. En Python, la flexibilidad acelera la incorporación de nuevas funciones, aunque exige mantener disciplina estructural para no degradar el diseño; en C\# el patrón de extensión es muy cercano al de Java; y en C++ la ampliación puede ser muy potente, aunque con mayor atención a detalles de implementación. En todos los casos, el criterio decisivo sigue siendo el mismo: un sistema pequeño bien integrado se convierte con mayor facilidad en un sistema más amplio y confiable~\cite{Sebesta2018Concepts,Halterman2018Fundamentals,Booch2007Object}.
+	
+			\section{Persistencia en bases de datos y patrón MVC \label{sec:persistenciaMVC}}
+				Las miniaplicaciones de este capítulo conservan sus datos solo mientras se ejecutan. El Listado de código~\ref{lst:javaPostgreSQLCalificaciones} mostró cómo un programa Java se conecta a PostgreSQL mediante JDBC y recupera registros con una consulta. Esta sección retoma esa base y añade lo necesario para construir aplicaciones que también registran y modifican datos de forma segura, consultas parametrizadas y transacciones, junto con una organización del código que separa la presentación, la lógica del negocio y el acceso a los datos. El proyecto integrador del Capítulo~\ref{ch:chapter19} aplica estos tres elementos en un sistema completo.
+
+				\subsection{Consultas parametrizadas con JDBC}
+					JDBC es la interfaz estándar de Java para trabajar con bases de datos relacionales: la clase \texttt{DriverManager} establece la conexión, representada por un objeto \texttt{Connection}; las sentencias SQL se ejecutan mediante objetos \texttt{Statement} o \texttt{PreparedStatement}; y los resultados de una consulta se recorren con un \texttt{ResultSet}~\cite{OracleJDBCBasics}. Las cuatro operaciones básicas sobre los datos, crear, leer, actualizar y eliminar, conocidas por sus iniciales en inglés como CRUD, corresponden a las sentencias \texttt{INSERT}, \texttt{SELECT}, \texttt{UPDATE} y \texttt{DELETE} de SQL~\cite{Silberschatz2020Database,Elmasri2016Database}.
+
+					Cuando una sentencia incluye datos ingresados por el usuario, nunca debe construirse concatenando texto. Si un programa arma la consulta como \texttt{"... WHERE codigo = '" + codigo + "'"}, un usuario malintencionado puede escribir un valor que contenga comillas y fragmentos de SQL, y alterar así el significado de la sentencia; este ataque se conoce como inyección de SQL~\cite{Silberschatz2020Database,Sommerville2015Software}. Un \texttt{PreparedStatement} evita el problema: la sentencia se escribe con signos de interrogación en el lugar de cada dato y los valores se asignan después con métodos como \texttt{setString} o \texttt{setInt}, de modo que el gestor los trata siempre como datos y nunca como parte del código SQL~\cite{OracleJDBCBasics}. El Listado de código~\ref{lst:jdbcParametrizada} compara ambas formas.
+
+					\begin{lstlisting}[style=javaStyle,caption={Consulta concatenada frente a consulta parametrizada (Java)},label={lst:jdbcParametrizada}]
+// Incorrecto: el texto del usuario pasa a formar parte del código SQL
+String sql = "SELECT nombre FROM producto WHERE codigo = '" + codigo + "'";
+
+// Correcto: el valor se envía por separado y nunca se interpreta como SQL
+String consulta = "SELECT nombre FROM producto WHERE codigo = ?";
+try (PreparedStatement ps = conexion.prepareStatement(consulta)) {
+	ps.setString(1, codigo);
+	try (ResultSet rs = ps.executeQuery()) {
+		if (rs.next()) {
+			System.out.println(rs.getString("nombre"));
+		}
+	}
+} \end{lstlisting}
+
+					El ejemplo declara el \texttt{PreparedStatement} y el \texttt{ResultSet} en un \texttt{try} con recursos, que los cierra automáticamente al terminar el bloque, incluso si ocurre una excepción; es la forma recomendada de manejar cualquier recurso que deba liberarse, como conexiones, sentencias o archivos~\cite{Bloch2018EffectiveJava}.
+
+				\subsection{Transacciones}
+					Muchas operaciones de un SI requieren varias sentencias que deben ejecutarse como una unidad. Una venta, por ejemplo, descuenta existencias en una tabla y registra la venta en otra; si el programa fallara entre ambas sentencias, la base de datos quedaría inconsistente. Una transacción es una unidad de trabajo que cumple las propiedades conocidas como ACID: atomicidad, porque se ejecutan todas sus operaciones o ninguna; consistencia, porque lleva la base de datos de un estado válido a otro; aislamiento, porque las transacciones simultáneas no interfieren entre sí; y durabilidad, porque los cambios confirmados persisten aunque el sistema falle después~\cite{Silberschatz2020Database,Elmasri2016Database}. Si ocurre un error, la transacción se revierte por completo.
+
+					Por omisión, JDBC confirma cada sentencia de forma automática en cuanto se ejecuta. Para agrupar varias en una transacción, el programa desactiva ese comportamiento con \texttt{setAutoCommit(false)}, ejecuta las sentencias, confirma el conjunto con \texttt{commit()} y, si alguna falla, deshace todos los cambios pendientes con \texttt{rollback()}~\cite{OracleJDBCBasics}. El proyecto integrador aplica este esquema exactamente a la operación de venta descrita en el párrafo anterior, y una prueba con la tabla de ventas no disponible muestra que las existencias permanecen intactas cuando la transacción se deshace.
+
+				\subsection{El patrón Modelo-Vista-Controlador}
+					A medida que una aplicación crece, mezclar en una misma clase la lectura del teclado, las reglas del negocio y las sentencias SQL produce código difícil de comprender, de probar y de modificar. El patrón Modelo-Vista-Controlador (MVC) separa estas responsabilidades en tres papeles: el modelo representa la información y las reglas del dominio; la vista presenta esa información al usuario; y el controlador recibe las acciones del usuario, solicita al modelo las operaciones correspondientes y elige qué debe mostrar la vista~\cite{Fowler2002Patterns}. El modelo no depende de la vista ni del controlador, lo que permite cambiar la forma de presentación, por ejemplo de la consola a una página web, sin reescribir las reglas del negocio.
+
+					En las aplicaciones con base de datos, el modelo suele delegar a su vez el acceso a los datos en objetos especializados que encapsulan las sentencias SQL de una tabla y ofrecen al resto del programa métodos como \texttt{buscar}, \texttt{listar} o \texttt{insertar}; Fowler describe esta idea como pasarela de datos de tabla (\textit{table data gateway}), y en Java se la conoce habitualmente como objeto de acceso a datos o DAO (\textit{data access object})~\cite{Fowler2002Patterns}. Si el DAO se define como una interfaz, el modelo depende solo de ese contrato y no de una implementación concreta, lo que permite sustituir PostgreSQL por otro gestor o por una implementación en memoria para las pruebas~\cite{Bloch2018EffectiveJava}. Esa sustitución permite ejecutar las pruebas sin un servidor de base de datos, lo que las hace más rápidas y repetibles y separa los errores de lógica de los errores de conexión. La Figura~\ref{fig:capasMVC} resume esta organización.
+
+					\begin{figure}[htbp]
+						\centering
+						\begin{tikzpicture}[
+							font=\sffamily\small,
+							capa/.style={draw=libroAzul, fill=libroCeleste, rounded corners=3pt, minimum width=3.4cm, minimum height=1.0cm, align=center, text width=3.2cm},
+							bd/.style={draw=libroAcento, fill=libroAcento!20, rounded corners=3pt, minimum width=3.4cm, minimum height=1.0cm, align=center, text width=3.2cm},
+							flecha/.style={-{Stealth[length=2.5mm]}, thick, color=libroAzul}
+							]
+							\node[capa] (vista) at (-0.9,0) {Vista\\{\footnotesize entrada y salida}};
+							\node[capa] (ctrl) at (5,0) {Controlador\\{\footnotesize coordina acciones}};
+							\node[capa] (modelo) at (5,-2) {Modelo\\{\footnotesize reglas del negocio}};
+							\node[capa] (dao) at (5,-4) {Interfaz DAO\\{\footnotesize contrato de datos}};
+							\node[bd] (pg) at (2.4,-6) {DAO PostgreSQL\\{\footnotesize JDBC y SQL}};
+							\node[bd] (mem) at (7.6,-6) {DAO en memoria\\{\footnotesize pruebas}};
+							\draw[flecha] (ctrl) -- node[above, yshift=2pt]{solicita datos} (vista);
+							\draw[flecha] (ctrl) -- node[right]{invoca operaciones} (modelo);
+							\draw[flecha] (modelo) -- node[right]{usa} (dao);
+							\draw[flecha, dashed] (pg) -- node[left, xshift=-2pt]{implementa} (dao);
+							\draw[flecha, dashed] (mem) -- (dao);
+						\end{tikzpicture}
+						\caption{Organización de una aplicación en capas según el patrón Modelo-Vista-Controlador, con el acceso a datos definido mediante una interfaz}
+						\fuente{Elaboración propia a partir de~\cite{Fowler2002Patterns}.}
+						\label{fig:capasMVC}
+					\end{figure}
+			
+			\section*{Cuestionario de autoevaluación}
+				\settowidth{\anchoetiqueta}{\textbf{XVII.10.}}
+				\begin{enumerate}[labelwidth=\anchoetiqueta, labelsep=0.6em, leftmargin=\dimexpr\anchoetiqueta+0.6em\relax, align=left]
+					
+					\item[\textbf{XVII.1.}] Según el capítulo, la integración de componentes en una aplicación de SI consiste en:
+					\begin{enumerate}
+						\item[a)] reunir instrucciones aisladas sin relaciones definidas
+						\item[b)] coordinar módulos que colaboran para resolver un flujo operativo completo
+						\item[c)] reemplazar la lógica por interfaces visuales
+						\item[d)] eliminar la necesidad de estructuras de datos
+					\end{enumerate}
+					
+					\item[\textbf{XVII.2.}] La construcción incremental de aplicaciones resulta valiosa porque:
+					\begin{enumerate}
+						\item[a)] obliga a rediseñar todo el sistema en cada cambio
+						\item[b)] impide reutilizar soluciones previas
+						\item[c)] permite pasar de funciones aisladas a soluciones completas mediante ampliaciones sucesivas
+						\item[d)] reemplaza la validación por acumulación de código
+					\end{enumerate}
+					
+					\item[\textbf{XVII.3.}] En el tránsito desde funciones aisladas hacia soluciones completas, el lector debe comprender que:
+					\begin{enumerate}
+						\item[a)] el valor del sistema depende también de la coordinación entre sus partes
+						\item[b)] una función individual siempre basta para resolver procesos organizacionales completos
+						\item[c)] la integración impide la modularidad
+						\item[d)] el diseño deja de ser importante cuando el código compila
+					\end{enumerate}
+					
+					\item[\textbf{XVII.4.}] El capítulo subraya que una aplicación completa no surge por simple acumulación de métodos, sino por:
+					\begin{enumerate}
+						\item[a)] la longitud total del código
+						\item[b)] la cooperación ordenada entre componentes con papeles diferenciados
+						\item[c)] la repetición de estructuras de control
+						\item[d)] el uso exclusivo de variables globales
+					\end{enumerate}
+					
+					\item[\textbf{XVII.5.}] En una aplicación integrada, validar el comportamiento conjunto significa comprobar:
+					\begin{enumerate}
+						\item[a)] solo el valor numérico final
+						\item[b)] únicamente la sintaxis de cada método
+						\item[c)] tanto el resultado final como la coherencia entre las decisiones que conducen a él
+						\item[d)] exclusivamente la salida en consola
+					\end{enumerate}
+					
+					\item[\textbf{XVII.6.}] Cuando una aplicación deja de ser un conjunto de ejercicios aislados y empieza a comportarse como un sistema, surge una cuestión decisiva relacionada con:
+					\begin{enumerate}
+						\item[a)] el tamaño tipográfico del código
+						\item[b)] la forma de compartir datos entre componentes sin deteriorar la claridad del diseño
+						\item[c)] la eliminación de todos los parámetros
+						\item[d)] la sustitución de colecciones por constantes
+					\end{enumerate}
+					
+					\item[\textbf{XVII.7.}] Diseñar adecuadamente el intercambio de datos entre componentes ayuda a:
+					\begin{enumerate}
+						\item[a)] duplicar información para mayor seguridad
+						\item[b)] reducir inconsistencias y mejorar la estabilidad del programa
+						\item[c)] evitar la representación de entidades del dominio
+						\item[d)] impedir la evolución del sistema
+					\end{enumerate}
+					
+					\item[\textbf{XVII.8.}] La dificultad principal del manejo de datos compartidos no reside solo en mover datos, sino en:
+					\begin{enumerate}
+						\item[a)] conservar su significado a través de lectura, validación, transformación, almacenamiento y consulta
+						\item[b)] declararlos con nombres cortos
+						\item[c)] imprimirlos en diferentes formatos
+						\item[d)] convertirlos todos a texto
+					\end{enumerate}
+					
+					\item[\textbf{XVII.9.}] Si un módulo interpreta una estructura de una forma y otro la asume con una semántica distinta, el sistema puede:
+					\begin{enumerate}
+						\item[a)] mejorar automáticamente su flexibilidad
+						\item[b)] seguir ejecutándose pero producir resultados engañosos
+						\item[c)] eliminar por sí solo la inconsistencia
+						\item[d)] impedir toda compilación
+					\end{enumerate}
+					
+					\item[\textbf{XVII.10.}] En Java, la circulación de información entre componentes se hace especialmente visible mediante:
+					\begin{enumerate}
+						\item[a)] clases, objetos, arreglos, listas y colecciones genéricas
+						\item[b)] solo bloques \texttt{if}
+						\item[c)] exclusivamente \texttt{switch}
+						\item[d)] comentarios y cadenas literales
+					\end{enumerate}
+					
+					\item[\textbf{XVII.11.}] Según lo estudiado en el capítulo, un diseño orientado al problema organiza los datos según:
+					\begin{enumerate}
+						\item[a)] el orden en que serán impresos
+						\item[b)] las entidades, relaciones y operaciones reales del dominio
+						\item[c)] la cantidad de líneas del programa
+						\item[d)] la estructura del IDE
+					\end{enumerate}
+					
+					\item[\textbf{XVII.12.}] Modelar correctamente una entidad compartida entre varios módulos favorece:
+					\begin{enumerate}
+						\item[a)] la claridad semántica de la aplicación
+						\item[b)] la eliminación de toda validación
+						\item[c)] la sustitución de colecciones por variables simples
+						\item[d)] que cada módulo interprete los datos de forma distinta
+					\end{enumerate}
+					
+					\item[\textbf{XVII.13.}] La consistencia y el acceso coordinado a la información implican que:
+					\begin{enumerate}
+						\item[a)] cada módulo puede aplicar reglas distintas sobre la misma entidad
+						\item[b)] las restricciones de integridad deben concentrarse o coordinarse en lugares previsibles y reutilizables
+						\item[c)] toda validación debe distribuirse aleatoriamente
+						\item[d)] los datos compartidos no requieren reglas comunes
+					\end{enumerate}
+					
+					\item[\textbf{XVII.14.}] Cuando la validación se dispersa sin estrategia uniforme, uno de los riesgos es:
+					\begin{enumerate}
+						\item[a)] aceptar en un módulo lo que otro rechaza
+						\item[b)] mejorar automáticamente la mantenibilidad
+						\item[c)] eliminar la duplicación de reglas
+						\item[d)] impedir el uso de listas
+					\end{enumerate}
+					
+					\item[\textbf{XVII.15.}] La validación centralizada de datos compartidos, como en el ejemplo de notas de curso, busca:
+					\begin{enumerate}
+						\item[a)] que el punto específico desde el cual se agregan registros decida qué es válido
+						\item[b)] reforzar la integridad de la información mediante una regla uniforme
+						\item[c)] evitar el uso de métodos auxiliares
+						\item[d)] reemplazar las colecciones por arreglos fijos
+					\end{enumerate}
+					
+					\item[\textbf{XVII.16.}] Las miniaplicaciones integradas constituyen un puente natural entre:
+					\begin{enumerate}
+						\item[a)] los algoritmos puramente matemáticos y el hardware
+						\item[b)] los ejercicios centrados en una sola función y las aplicaciones con múltiples responsabilidades
+						\item[c)] la sintaxis y los compiladores
+						\item[d)] los datos binarios y las interfaces gráficas
+					\end{enumerate}
+					
+					\item[\textbf{XVII.17.}] La importancia de las miniaplicaciones integradas radica en que permiten observar:
+					\begin{enumerate}
+						\item[a)] cómo lectura, validación, procesamiento, almacenamiento simple y salida final colaboran dentro de un mismo flujo
+						\item[b)] únicamente la sintaxis de las clases
+						\item[c)] solo el uso de colecciones genéricas
+						\item[d)] exclusivamente la salida textual
+					\end{enumerate}
+					
+					\item[\textbf{XVII.18.}] Un caso de uso introductorio, según el capítulo, representa:
+					\begin{enumerate}
+						\item[a)] una operación técnica sin propósito funcional
+						\item[b)] una secuencia con propósito, como registrar un estudiante o emitir un resumen de ventas
+						\item[c)] únicamente un bloque de validación
+						\item[d)] una estructura de repetición aislada
+					\end{enumerate}
+					
+					\item[\textbf{XVII.19.}] La ampliación gradual de una miniaplicación permite, por ejemplo:
+					\begin{enumerate}
+						\item[a)] destruir la lógica previa para empezar desde cero
+						\item[b)] agregar búsqueda, clasificación, persistencia o reportes sobre una base ya funcional
+						\item[c)] impedir la evolución del sistema
+						\item[d)] evitar cualquier refactorización
+					\end{enumerate}
+					
+					\item[\textbf{XVII.20.}] En conjunto, el capítulo 17 enfatiza que la integración de componentes en SI depende sobre todo de:
+					\begin{enumerate}
+						\item[a)] la cantidad total de métodos del programa
+						\item[b)] la velocidad de compilación
+						\item[c)] la solidez con que se articulan los componentes y la coherencia con que comparten información
+						\item[d)] el uso exclusivo de un paradigma específico
+					\end{enumerate}
+					
+				\end{enumerate}
+		
+			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
+			\markright{Guía para el uso de la IA generativa}
+				Construir una aplicación por incrementos, con componentes que comparten datos sin mezclar responsabilidades, es la síntesis de todo el libro. En esta etapa, la IA generativa puede apoyar la planificación de los incrementos, la revisión de la arquitectura y la generación de datos de prueba; además, puede convertirse en un componente más de la aplicación. Ambos usos exigen el mismo criterio desarrollado en los capítulos anteriores: comprender lo que se integra y verificar lo que se recibe~\cite{Denny2024Computing}.
+				
+				\subsection*{Qué pedirle a la IA en este capítulo}
+					El asistente puede proponer una secuencia de incrementos ejecutables y verificables para una aplicación, indicando qué se prueba al terminar cada uno. También puede revisar si la aplicación respeta la separación de responsabilidades del patrón MVC presentado en la sección~\ref{sec:persistenciaMVC}, por ejemplo detectando clases de la vista que acceden directamente a la base de datos.
+					
+					Para la persistencia, puede generar registros de prueba en forma de sentencias SQL que incluyan casos especiales, como préstamos vencidos o fechas inválidas, para comprobar la aplicación con datos variados.
+				
+				\subsection*{Instrucciones sugeridas}
+					Las tres instrucciones siguientes acompañan la construcción incremental.
+					
+					\AcadBubble{Instrucción sugerida 1}{Quiero construir por incrementos una aplicación que registre préstamos de libros en una biblioteca. Propón cinco incrementos, cada uno ejecutable y verificable, e indica qué se prueba al terminar cada uno.}
+					
+					\AcadBubble{Instrucción sugerida 2}{Revisa si en mi aplicación las clases de la vista acceden directamente a la base de datos. Si es así, explícame cómo separar esa responsabilidad siguiendo el patrón MVC, sin reescribir todo el código.}
+					
+					\AcadBubble{Instrucción sugerida 3}{Genera diez registros de prueba en forma de sentencias SQL INSERT para una tabla de préstamos con las columnas id, libro, socio, fecha\_prestamo y fecha\_devolucion, incluidos préstamos vencidos y uno con fechas incoherentes.}
+				
+				\subsection*{Un servicio de IA como componente de la aplicación}
+					Cuando una aplicación incorpora un servicio de IA, conviene tratarlo como cualquier otro componente externo: detrás de una interfaz que oculte qué proveedor se usa. En el Listado de código~\ref{lst:cap17ServicioIA}, la clase \texttt{ClasificadorReclamos} depende solo de la interfaz \texttt{ServicioIA}; una implementación puede consultar un modelo local, como en el Listado de código~\ref{lst:cap07ConsultaIA}, y otra, un proveedor en la nube, sin que el clasificador cambie. Cada tipo se escribe en su propio archivo.
+					
+\begin{lstlisting}[style=javaStyle,caption={Servicio de IA como componente intercambiable (Java)},label={lst:cap17ServicioIA}]
+public interface ServicioIA {
+	String consultar(String instruccion) throws Exception;
+}
+
+public class ServicioIAFalso implements ServicioIA {
+	@Override
+	public String consultar(String instruccion) {
+		return "facturación";
+	}
+}
+
+public class ClasificadorReclamos {
+	private final ServicioIA servicio;
+	public ClasificadorReclamos(ServicioIA servicio) {
+		this.servicio = servicio;
+	}
+	public String clasificar(String reclamo) throws Exception {
+		String instruccion = "Clasifica el siguiente reclamo como facturación, "
+			+ "servicio técnico o atención al cliente. Responde solo "
+			+ "con la categoría: " + reclamo;
+		return servicio.consultar(instruccion).trim().toLowerCase();
+	}
+}
+\end{lstlisting}
+					
+					La clase \texttt{ServicioIAFalso} muestra una ventaja adicional de este diseño: permite probar el clasificador sin conexión, sin costo y con resultados predecibles, algo imposible con un modelo real, cuyas respuestas pueden variar de una consulta a otra. Por esa misma variabilidad, la aplicación debe validar lo que recibe: si la respuesta no es una de las tres categorías esperadas, debe tratarse como un error. Finalmente, una aplicación que usa IA debe informar a sus usuarios cuando una respuesta proviene de un modelo y no enviar al servicio datos personales sin la autorización correspondiente.
+				
+\end{document}

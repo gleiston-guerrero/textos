@@ -1,0 +1,2395 @@
+\documentclass[12pt,twoside,openright]{book}
+
+%---------------------------------------------------------
+% Idioma español, con soporte de caracteres modernos
+%---------------------------------------------------------
+\usepackage[spanish, es-noquoting, es-noshorthands, es-tabla, es-noindentfirst]{babel}
+
+\usepackage{booktabs}
+\usepackage{emoji}
+
+\usepackage{eurosym}
+\usepackage{listings}
+
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{microtype}      % Mejora espaciado y legibilidad
+\microtypesetup{protrusion=true, expansion=true}
+\usepackage{multirow}
+%---------------------------------------------------------
+% Matemáticas y símbolos
+%---------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{comment}
+\usepackage{csquotes}
+%---------------------------------------------------------
+% Paquetes gráficos y figuras
+%---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs-imgs/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% Rótulos: cuerpo menor que el texto (10 pt frente a 12 pt), interlineado sencillo, etiqueta en negrita sans azul;
+% separación explícita entre rótulo y objeto (tablas: rótulo arriba; figuras: rótulo abajo)
+\DeclareCaptionFont{azulrotulo}{\color{libroAzul}}
+\captionsetup{
+	font={footnotesize,singlespacing},
+	labelfont={bf,sf,azulrotulo},
+	labelsep=period,
+	justification=justified,
+	singlelinecheck=true,
+	margin=0.5cm
+}
+\captionsetup[table]{position=top,skip=7.5pt}
+\captionsetup[figure]{position=bottom,skip=9pt}
+\captionsetup[lstlisting]{position=bottom,skip=6pt}
+
+\usepackage{tabularx}
+% TikZ y librerías necesarias para tus figuras
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes, backgrounds}
+
+%---------------------------------------------------------
+% Encabezados y pies de página
+%---------------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+% Partes y capítulos inician en página impar; la página en blanco previa queda sin encabezado ni número
+\makeatletter
+\renewcommand{\cleardoublepage}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% Ajuste recomendado por fancyhdr
+\setlength{\headheight}{15.21004pt}
+\addtolength{\topmargin}{-0.21004pt}
+
+%---------------------------------------------------------
+% Hipervínculos y navegación en PDF
+%---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+% Tolerancia adicional para evitar líneas que sobresalgan del margen
+\setlength{\emergencystretch}{3em}
+
+%---------------------------------------------------------
+% Listas mejoradas
+%---------------------------------------------------------
+\usepackage{enumitem}
+
+%---------------------------------------------------------
+% Bibliografía BibLaTeX con estilo IEEE
+%---------------------------------------------------------
+\usepackage[
+backend=biber,
+bibstyle=ieee,
+citestyle=numeric-comp,
+sortcites=true,
+sorting=none
+]{biblatex}
+
+
+
+\addbibresource{refs.bib}
+% Citas compactas: [1,2], [1--4], [1,2,5--10]
+\renewcommand*{\multicitedelim}{\addcomma}
+
+%---------------------------------------------------------
+% Espaciado y formato del documento
+%---------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+% Espacio vertical reducido e igual (arriba y abajo, normal y corto) alrededor de las expresiones destacadas con \[ \]
+\appto\normalsize{\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}}
+% Separación entre párrafos: ligeramente mayor que el interlineado (sin sangría adicional)
+\setlength{\parskip}{0.45em plus 0.15em minus 0.05em}
+% Separación uniforme (12 pt) entre el texto y cualquier figura, tabla o listado
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\setlength{\LTpre}{12pt}
+\setlength{\LTpost}{6pt}
+
+%---------------------------------------------------------
+% Ajuste de tablas (tamaño y espaciado académico)
+%---------------------------------------------------------
+\usepackage{etoolbox}
+
+% Tablas: cuerpo de 10 pt (texto de 12 pt), igual que los rótulos, con interlineado sencillo
+\AtBeginEnvironment{tabular}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{table}{\footnotesize\setstretch{1}\setlength{\parskip}{0pt}}
+% Tablas largas y tablas de ancho fijo con el mismo cuerpo e interlineado que las demás tablas
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{figure}{\setlength{\parskip}{0pt}}
+% Tras un rótulo o el borde de una tabla, la separación con el elemento siguiente es cerca de 1,5 veces la separación entre párrafos:
+% en las figuras y tablas fijas [H] se descuenta del \intextsep inferior el \parskip que añade el párrafo siguiente;
+% en las flotantes arriba o abajo de la página rige \textfloatsep
+% Encabezado de las páginas siguientes de una tabla larga: sin número, con un rótulo reducido
+\newcommand{\continuaciontabla}[1]{\caption*{\textit{Viene de la página anterior.} #1}}
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep
+	\if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+	\box\@currbox\vskip\dimexpr\intextsep-7pt\relax}
+\makeatother
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	left=3cm,
+	right=2.5cm,
+	top=3cm,
+	bottom=3cm
+}
+% El pie se baja 0.25 cm respecto del valor por defecto para separar el número de página del texto
+\addtolength{\footskip}{0.25cm}
+% El encabezado (texto y línea) ocupa exactamente el ancho entre los márgenes izquierdo y derecho
+\setlength{\headwidth}{\textwidth}
+\fancyheadoffset{0pt}
+% Las páginas que solo contienen figuras o tablas se llenan desde arriba (sin centrado vertical)
+\makeatletter
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{fontspec}
+
+%========================================================
+% Listados UPSAM 2.0 con colores (lstlisting)
+%========================================================
+% Requiere en el preámbulo:
+\usepackage[table]{xcolor}
+% \usepackage{listings}
+%
+% (Opcional pero recomendable para acentos en comentarios/strings)
+% \usepackage[T1]{fontenc}
+% \usepackage[utf8]{inputenc} % si NO compila con LuaLaTeX/XeLaTeX
+%========================================================
+
+%========================================================
+% LISTADOS DE CÓDIGO CON ESTILO EDITORIAL Y COLORES
+%========================================================
+\usepackage{listings}
+\usepackage[table]{xcolor}
+
+%--------------------------------------------------------
+% Paleta de colores general
+%--------------------------------------------------------
+\definecolor{codebg}{RGB}{250,250,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codekeyword}{RGB}{0,76,153}
+\definecolor{codetype}{RGB}{128,0,128}
+\definecolor{codecomment}{RGB}{100,100,100}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codechar}{RGB}{180,60,20}
+\definecolor{codenumberliteral}{RGB}{156,101,0}
+\definecolor{codeidentifier}{RGB}{0,70,0}
+\definecolor{codeoperator}{RGB}{0,0,0}
+\definecolor{codeannotation}{RGB}{43,145,175}
+\definecolor{codepreproc}{RGB}{128,64,0}
+
+% Paleta específica UPSAM ya compatible con tu texto
+\definecolor{upsamKeyword}{RGB}{0,76,153}
+\definecolor{upsamType}{RGB}{128,0,128}
+\definecolor{upsamId}{RGB}{0,70,0}
+\definecolor{upsamInt}{RGB}{153,76,0}
+\definecolor{upsamReal}{RGB}{153,0,76}
+\definecolor{upsamString}{RGB}{163,21,21}
+\definecolor{upsamComment}{RGB}{120,120,120}
+\definecolor{upsamOp}{RGB}{0,0,0}
+\definecolor{upsamBg}{RGB}{250,250,250}
+\definecolor{upsamFrame}{RGB}{220,220,220}
+
+% Colores para tablas ya existentes
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisencabezado}{RGB}{220,230,242}
+% Encabezados de tabla: recuadro negro (arriba, abajo y a los lados) alrededor del fondo
+% del encabezado, sin franjas blancas, y primera fila de datos sombreada.
+% Los filetes se dibujan solo sobre las columnas de la tabla; las alturas
+% coinciden con las de \toprule, \cmidrule y \midrule de booktabs.
+\makeatletter
+\newdimen\cabw \cabw=0pt
+% Margen superior e inferior de cada fila del encabezado de las tablas (pedido del autor: unos 6 pt).
+\newdimen\cabmargen \cabmargen=6pt
+\newif\ifcabfila
+\protected\def\cabizq{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\protected\def\cabder{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\def\cabL{\vrule\@width\cabw}
+\def\@cabregla#1#2{\multispan{#1}{\CT@arc@\leaders\hrule\@height#2\hfill}\cr}
+\def\@cabfranja#1#2{\multispan{#1}\cabL{\color{grisencabezado}\leaders\hrule\@height#2\hfill}\cabL\cr}
+\def\@cabgris#1#2{\multispan{#1}\hskip\cabw{\color{grisclaro}\leaders\hrule\@height#2\hfill}\hskip\cabw\cr}
+\def\cabsegm#1#2#3{\multispan{#1}#2{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}{\CT@arc@\leaders\hrule\@height\cmidrulewidth\hfill}{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}#3}
+\def\cabsegb#1#2#3{\multispan{#1}#2{\color{grisencabezado}\leaders\hrule\@height\cmidrulewidth\hfill}#3}
+\newcommand{\iniciocab}[1]{\noalign{\vskip\abovetopsep}\@cabregla{#1}{\heavyrulewidth}\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\cabcmid}[2]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}#2\cr\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\fincab}[1]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}\@cabregla{#1}{\heavyrulewidth}%
+  \@cabgris{#1}{\ifdim\belowrulesep>\dimexpr\heavyrulewidth-\lightrulewidth\relax\dimexpr\belowrulesep-\heavyrulewidth+\lightrulewidth\relax\else\z@\fi}%
+  \noalign{\global\rownum=\ifx\@currenvir\@cabLT\z@\else\@ne\fi}\showrowcolors}
+\def\@cabLT{longtable}
+\newcommand{\iniciodatos}{\noalign{\global\rownum=\@ne}\showrowcolors}
+% Fondo de celda solapado 0.3pt con la celda vecina: evita la franja blanca vertical que algunos visores muestran entre celdas coloreadas (el ancho de la tabla no cambia).
+\def\CT@@do@color{\global\let\CT@do@color\relax\advance\@tempdimc.3\p@\@tempdima\wd\z@\advance\@tempdima\@tempdimb\advance\@tempdima\@tempdimc\kern-\@tempdimb\leaders\vrule\hskip\@tempdima\@plus1fill\kern-\@tempdimc\hskip-\wd\z@\@plus-1fill}
+\makeatother
+
+%--------------------------------------------------------
+% Estilo base común para todos los lenguajes
+%--------------------------------------------------------
+\lstdefinestyle{basecode}{
+	aboveskip=14pt,
+	backgroundcolor=\color{codebg},
+	basicstyle=\ttfamily\small,
+	belowskip=3.5pt,
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	columns=fullflexible,
+	commentstyle=\color{codecomment}\itshape,
+	extendedchars=true,
+	frame=single,
+	frameround=ffff,
+	framesep=6pt,
+	framexleftmargin=0.45cm,
+	identifierstyle=\color{codeidentifier},
+	inputencoding=utf8,
+	keepspaces=true,
+	keywordstyle=\color{codekeyword}\bfseries,
+	numbers=left,
+	numberstyle=\scriptsize\color{codenumbers},
+	numbersep=8pt,
+	rulecolor=\color{codeframe},
+	showstringspaces=false,
+	showspaces=false,
+	showtabs=false,
+	stepnumber=1,
+	stringstyle=\color{codestring},
+	tabsize=4,
+	upquote=true,
+	xleftmargin=0.6cm,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+	{<-}{{$\leftarrow$}}2
+}
+
+%--------------------------------------------------------
+% UPSAM
+%--------------------------------------------------------
+\lstdefinelanguage{UPSAM}{
+	alsoletter={.},
+	commentstyle=\color{upsamComment}\itshape,
+	keywordstyle=[2]\color{upsamType}\bfseries,
+	keywordstyle=[3]\color{upsamOp}\bfseries,
+	morecomment=[s]{\{}{\}},
+	morekeywords=[1]{
+		Algoritmo,Programa,Var,Inicio,Fin,InicioAlgoritmo,FinAlgoritmo,
+		Si,si,Entonces,entonces,sino,Sino,SiNo,FinSi,Fin_Si,
+		Mientras,Haga,FinMientras,Fin_Mientras,
+		Para,Hasta,Con,Paso,FinPara,Fin_Para,
+		Repetir,HastaQue,Hasta_Que,
+		Funcion,Function,Retornar,Devolver,retornar,devolver,
+		FinFuncion,Fin_Funcion,FinFunction,Fin_Function
+	},
+	morekeywords=[2]{
+		entero,ENTERO,real,REAL,cadena,CADENA,
+		logico,LOGICO,LÓGICO,verdadero,VERDADERO,falso,FALSO
+	},
+	morekeywords=[3]{MOD,DIV,AND,OR,NOT},
+	morestring=[b]",
+	sensitive=true,
+	stringstyle=\color{upsamString},
+		keywordstyle=[1]\color{upsamKeyword}\bfseries,
+	literate=
+	{0.0}{{\textcolor{upsamReal}{0.0}}}3
+	{0.1}{{\textcolor{upsamReal}{0.1}}}3
+	{0.2}{{\textcolor{upsamReal}{0.2}}}3
+	{0.3}{{\textcolor{upsamReal}{0.3}}}3
+	{0.4}{{\textcolor{upsamReal}{0.4}}}3
+	{0.5}{{\textcolor{upsamReal}{0.5}}}3
+	{0.6}{{\textcolor{upsamReal}{0.6}}}3
+	{0.7}{{\textcolor{upsamReal}{0.7}}}3
+	{0.8}{{\textcolor{upsamReal}{0.8}}}3
+	{0.9}{{\textcolor{upsamReal}{0.9}}}3
+	{<-}{{\textcolor{upsamOp}{$\leftarrow$}}}2
+	{<=}{{\textcolor{upsamOp}{$\leq$}}}2
+	{>=}{{\textcolor{upsamOp}{$\geq$}}}2
+	{<>}{{\textcolor{upsamOp}{$\neq$}}}2
+	{:=}{{\textcolor{upsamOp}{:=}}}2
+	{||}{{\textcolor{upsamOp}{\textbar\textbar}}}2
+	{|}{{\textcolor{upsamOp}{\textbar}}}1
+	{&}{{\textcolor{upsamOp}{\&}}}1
+	{^}{{\textcolor{upsamOp}{\textasciicircum}}}1
+	{<<}{{\textcolor{upsamOp}{\textless\textless}}}2
+	{>>}{{\textcolor{upsamOp}{\textgreater\textgreater}}}2
+}
+
+\lstdefinestyle{upsam}{
+	backgroundcolor=\color{upsamBg},
+	identifierstyle=\color{upsamId},
+	language=UPSAM,
+	numbers=left,
+	rulecolor=\color{upsamFrame},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Java
+%--------------------------------------------------------
+\lstdefinestyle{javaStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords=[2]{String,Integer,Double,Boolean,Character,Long,Short,Float,Byte,Void},
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	style=basecode,
+	literate=
+	{0}{{\textcolor{codenumberliteral}{0}}}1
+	{1}{{\textcolor{codenumberliteral}{1}}}1
+	{2}{{\textcolor{codenumberliteral}{2}}}1
+	{3}{{\textcolor{codenumberliteral}{3}}}1
+	{4}{{\textcolor{codenumberliteral}{4}}}1
+	{5}{{\textcolor{codenumberliteral}{5}}}1
+	{6}{{\textcolor{codenumberliteral}{6}}}1
+	{7}{{\textcolor{codenumberliteral}{7}}}1
+	{8}{{\textcolor{codenumberliteral}{8}}}1
+	{9}{{\textcolor{codenumberliteral}{9}}}1
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+}
+
+%--------------------------------------------------------
+% C
+%--------------------------------------------------------
+\lstdefinestyle{cStyle}{
+	commentstyle=[2]\color{codepreproc}\bfseries,
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C,
+	morekeywords=[2]{size_t,int,char,float,double,void,long,short,unsigned,signed,struct,enum,union},
+	morecomment=[l]{\#},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% C++
+%--------------------------------------------------------
+\lstdefinestyle{cppStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C++,
+	morekeywords=[2]{string,vector,map,set,list,queue,stack,pair,auto,bool},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% Python
+%--------------------------------------------------------
+\lstdefinestyle{pythonStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Python,
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	morekeywords=[2]{self,True,False,None,int,float,str,list,dict,set,tuple},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% JavaScript
+%--------------------------------------------------------
+\lstdefinestyle{jsStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords={
+		break,case,catch,class,const,continue,debugger,default,delete,do,else,
+		export,extends,finally,for,function,if,import,in,instanceof,let,new,
+		of,return,super,switch,this,throw,try,typeof,var,void,while,with,yield
+	},
+	morekeywords=[2]{true,false,null,undefined,Number,String,Boolean,Array,Object,Promise,Map,Set},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% SQL
+%--------------------------------------------------------
+\lstdefinestyle{sqlStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=SQL,
+	morekeywords=[2]{INT,VARCHAR,CHAR,DATE,DATETIME,DECIMAL,FLOAT,DOUBLE,BOOLEAN,TEXT,INTEGER,PRIMARY,KEY,NOT,NULL,VARCHAR,AND,CREATE,NUMERIC,INSERT INTO,},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Pascal
+%--------------------------------------------------------
+\lstdefinestyle{pascalStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Pascal,
+	morekeywords=[2]{integer,real,string,boolean,char,array,record,set,file},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Go
+%--------------------------------------------------------
+\lstdefinelanguage{Go}{
+	morekeywords={
+		break,default,func,interface,select,case,defer,go,map,struct,chan,
+		else,goto,package,switch,const,fallthrough,if,range,type,continue,
+		for,import,return,var
+	},
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]`,
+	sensitive=true
+}
+
+\lstdefinestyle{goStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Go,
+	morekeywords=[2]{int,int8,int16,int32,int64,uint,float32,float64,string,bool,byte,rune,error},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Haskell
+%--------------------------------------------------------
+\lstdefinelanguage{HaskellCustom}{
+	morecomment=[l]{--},
+	morecomment=[n]{\{-}{-\}},
+	morekeywords={
+		case,of,class,data,default,deriving,do,else,if,import,in,infix,infixl,
+		infixr,instance,let,module,newtype,then,type,where
+	},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{haskellStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=HaskellCustom,
+	morekeywords=[2]{Int,Integer,Float,Double,Bool,String,Char,Maybe,Either,IO},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Prolog
+%--------------------------------------------------------
+\lstdefinelanguage{PrologCustom}{
+	morekeywords={is,not,fail,true,false},
+	morecomment=[l]{\%},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{prologStyle}{
+	language=PrologCustom,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Ensamblador x86 básico
+%--------------------------------------------------------
+\lstdefinelanguage{ASMx86}{
+	morecomment=[l]{;},
+	morekeywords={
+		mov,add,sub,mul,div,inc,dec,cmp,jmp,je,jne,jg,jl,jge,jle,
+		push,pop,call,ret,int,xor,and,or,not,section,global
+	},
+	morestring=[b]",
+	sensitive=false
+}
+
+\lstdefinestyle{asmStyle}{
+	language=ASMx86,
+	morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,esp,ebp,ax,bx,cx,dx,al,ah,bl,bh},
+	keywordstyle=[2]\color{codetype}\bfseries,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Alias de estilos para mantener compatibilidad
+%--------------------------------------------------------
+\lstdefinestyle{bashStyle}{
+	style=basecode,
+	language=bash,
+	morekeywords={git,cd},
+	morecomment=[l]{\#},
+}
+
+%\lstdefinestyle{Java}{style=javaStyle}
+%\lstdefinestyle{C}{style=cStyle}
+
+%--------------------------------------------------------
+% Estilo por defecto global
+%--------------------------------------------------------
+% Interlineado del código algo menor que el del texto (≈15 pt frente a ≈18 pt)
+\AtBeginEnvironment{lstlisting}{\par\setstretch{1.1}}
+\lstset{
+	style=basecode,
+	breaklines=true,
+	breakautoindent=true,
+	postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+	columns=fullflexible
+}
+% Evita que el borde superior del marco de un listado quede solo al pie de una página (activo en los capítulos 2 y 3)
+\makeatletter
+\newif\ifmarcounido
+\lst@AddToHook{Init}{\ifmarcounido\ifvmode\nobreak\fi\fi}
+\makeatother
+% Rótulo de \paragraph inmediatamente después de un listado: no añade más espacio que el que separa
+% el rótulo del listado de un párrafo normal
+\makeatletter
+\newif\if@traslistado
+\AfterEndEnvironment{lstlisting}{\global\@traslistadotrue}
+\AddToHook{para/begin}{\global\@traslistadofalse}
+\renewcommand\paragraph{\if@traslistado\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+	{\@startsection{paragraph}{4}{\z@}{1sp}{-1em}{\normalfont\normalsize\bfseries}}%
+	{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}}
+\makeatother
+
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+
+% Fuente monoespaciada con caracteres de dibujo de cajas (═ ─ │ └) usados en los listados
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+% Fuente auxiliar para símbolos Unicode amplios
+\newfontfamily\unicodesymbols{FreeSerif}
+
+% Fuente para emoji (ajusta según tu sistema)
+\newfontfamily\emojiFont{Segoe UI Emoji}[
+UprightFont = {*},
+BoldFont = {*},
+ItalicFont = {*},
+BoldItalicFont = {*}
+]
+
+% Fuente para emojis
+\setemojifont{Segoe UI Emoji} % Windows
+% \setemojifont{Noto Color Emoji} % Linux
+% \setemojifont{Apple Color Emoji} % Mac
+
+\newtcolorbox{importantbox}{
+	colback=gray!5,
+	colframe=gray!70,
+	boxrule=0.8pt,
+	arc=4pt,
+	left=8pt,
+	right=8pt,
+	top=6pt,
+	bottom=6pt,
+	enhanced,
+	breakable
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\unisym}[1]{{\unicodesymbols #1}}
+\newcommand{\emojisym}[1]{{\emojiFont #1}}
+\newcommand{\AcadBubble}[2]{%
+	\begin{center}
+		\begin{tikzpicture}
+			
+			% Caja principal (texto)
+			\node[
+			draw=libroAzul!45,
+			fill=libroCeleste!35,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=10pt,
+			inner ysep=10pt,
+			text width=0.90\linewidth,
+			align=justify
+			] (B) {\ignorespaces #2\unskip};
+			
+			% Pestaña de título (FUERA de la caja, arriba)
+			\node[
+			draw=libroAzul,
+			fill=libroAzul,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=12pt,
+			inner ysep=6pt,
+			anchor=south west
+			] (T) at ([xshift=10pt,yshift=2pt]B.north west)
+			{\fuenteTitulos\bfseries\color{white}#1};
+			
+			% Ícono (círculo) a la izquierda de la pestaña, sin tapar texto
+			\node[
+			circle,
+			draw=libroAcento,
+			fill=libroAcento,
+			line width=0.8pt,
+			minimum size=7mm
+			] at ([xshift=-6mm]T.west)
+			{\scriptsize\bfseries\color{white}i};
+			
+		\end{tikzpicture}
+	\end{center}%
+}
+
+%=========================================================
+% DISEÑO EDITORIAL: paleta, títulos, encabezados, partes, capítulos y carátula
+%=========================================================
+\definecolor{libroAzul}{RGB}{0,51,102}
+\definecolor{libroAzulMedio}{RGB}{0,76,153}
+\definecolor{libroAcento}{RGB}{242,140,40}
+\definecolor{libroCeleste}{RGB}{214,228,244}
+\definecolor{libroGris}{RGB}{105,105,105}
+% Estilos de los diagramas UML del caso de mantenimiento (capítulo 1)
+\tikzset{
+	umlact/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=5pt, align=center, font=\footnotesize\singuiones, text width=#1, minimum height=0.8cm, inner sep=3pt},
+	umlact/.default=2.7cm,
+	umldec/.style={diamond, aspect=1.7, draw=libroAcento, line width=0.7pt, fill=libroAcento!12, align=center, font=\footnotesize, inner sep=0.5pt},
+	umlini/.style={circle, fill=libroAzul, minimum size=0.32cm, inner sep=0pt},
+	umlfin/.style={circle, draw=libroAzul, line width=0.7pt, fill=white, minimum size=0.42cm, inner sep=0pt, path picture={\fill[libroAzul] (path picture bounding box.center) circle (0.11cm);}},
+	umlflujo/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=libroAzul},
+	umlguarda/.style={font=\scriptsize\itshape\singuiones, text=libroGris, inner sep=1.5pt},
+	umlestado/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=8pt, minimum width=2.4cm, minimum height=0.9cm, font=\footnotesize\bfseries, text=libroAzul},
+	umlclase/.style={rectangle split, rectangle split parts=3, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,white,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlenum/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzulMedio,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlmodulo/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,libroCeleste!35}, font=\scriptsize\singuiones, align=left, inner sep=4pt, text width=#1},
+	umldep/.style={-{Stealth[open, length=2.4mm]}, dashed, line width=0.6pt, draw=libroGris}
+}
+% Caja con encabezado azul para las figuras explicativas: x, y superior, ancho, alto, encabezado, cuerpo
+\newcommand{\cajafig}[6]{%
+	\pgfmathsetmacro\anchocaja{#3-0.3}%
+	\fill[white, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\fill[libroAzul, rounded corners=3pt] (#1,#2) rectangle ++(#3,-0.42);
+	\fill[libroAzul] (#1,#2-0.25) rectangle ++(#3,-0.17);
+	\draw[libroAzul, line width=0.6pt, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\node[text=white, font=\scriptsize\bfseries\singuiones] at (#1+#3/2,#2-0.21) {#5};
+	\node[text width=\anchocaja cm, align=center, anchor=north, inner sep=0pt] at (#1+#3/2,#2-0.55) {#6};}
+\newfontfamily\fuenteTitulos{Latin Modern Sans}
+\newcommand{\motivobinario}{10100010 00011000 10000100 00110010\\00100001 11111100 00111110 01010110\\01111100 11001111 10110010 01001110\\01110111 11000000 00101100 11100111\\11011000 01001000 00100010 11110011\\11100011 10001001 01101010 00100110\\01110111 10000101 01011001 01011011\\10000001 01100000 01000101 01110011\\10001000 00100110 00010010 01101110\\10101011 10010010 01010100 11000111\\10110101 11011100 00011001 01110110\\10010100 10001010 11100000 10001101\\10110100 00101011 11001001 10000110\\00110101 00110111 10010100 11011000}
+
+\makeatletter
+% Títulos de sección: sans serif azul, número en color de acento
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\fuenteTitulos\color{libroAzulMedio}\raggedright}}
+\renewcommand\@seccntformat[1]{{\color{libroAcento}\csname the#1\endcsname}\hspace{0.7em}}
+
+% Pestaña lateral con el número de capítulo, en el borde exterior de la página
+\newcommand{\pestanacapitulo}{%
+	\if@mainmatter\ifnum\c@chapter>\z@
+	\begin{tikzpicture}[remember picture,overlay]
+		\pgfmathsetmacro{\posPestana}{mod(\c@chapter-1,10)}
+		\ifodd\c@page
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north east);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-1.0cm,0)$) rectangle ($(P)+(0.4cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(-0.5cm,-0.8cm)$) {\thechapter};
+		\else
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north west);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-0.4cm,0)$) rectangle ($(P)+(1.0cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(0.5cm,-0.8cm)$) {\thechapter};
+		\fi
+	\end{tikzpicture}%
+	\fi\fi}
+
+% Encabezado y pie: título en gris, línea de acento, número de página en el pie
+\fancyhf{}
+\fancyhead[RE]{\fuenteTitulos\small\color{libroGris}\nouppercase{\leftmark}\pestanacapitulo}
+\fancyhead[LO]{\fuenteTitulos\small\color{libroGris}\nouppercase{\rightmark}\pestanacapitulo}
+\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{libroAcento}\hrule\@height\headrulewidth\@width\headwidth}\vskip-\headrulewidth}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Apertura de capítulo: banda azul a sangre en la parte superior con número y título
+\newcommand{\singuiones}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\renewcommand{\@makechapterhead}[1]{%
+	\thispagestyle{plain}%
+	{\parindent\z@\noindent\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+		\fill[libroAcento] ([yshift=-8.4cm]current page.north west) rectangle ([yshift=-8.62cm]current page.north east);
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.08,font=\ttfamily\scriptsize] at ([xshift=-0.8cm,yshift=-8.0cm]current page.north east) {\motivobinario};
+		\node[anchor=north east,inner sep=0pt,text=libroAcento,font=\fontsize{120}{120}\selectfont\fuenteTitulos\bfseries] at ([xshift=-2.3cm,yshift=-2.0cm]current page.north east) {\thechapter};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (L) at ([xshift=3cm,yshift=-2.4cm]current page.north west) {\MakeUppercase{\@chapapp}};
+		\fill[libroAcento] ([yshift=-0.35cm]L.south west) rectangle ++(2.3cm,-0.1cm);
+		\node[anchor=north west,inner sep=0pt,text width=11.2cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{26}{32}\selectfont\singuiones] at ([yshift=-0.9cm]L.south west) {#1};
+	\end{tikzpicture}\par}%
+	\vspace*{5.6cm}\par}
+\renewcommand{\@makeschapterhead}[1]{%
+	{\parindent\z@\raggedright\normalfont
+	\noindent\begin{tikzpicture}
+		\node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left,font=\fuenteTitulos\bfseries\fontsize{26}{31}\selectfont\singuiones,text=libroAzul] (T) at (0,0) {#1};
+		\fill[libroAcento] ([yshift=-0.35cm]T.south west) rectangle ++(2.3cm,-0.09cm);
+		\draw[libroAzul!35,line width=0.6pt] ([xshift=2.5cm,yshift=-0.395cm]T.south west) -- ++(\textwidth-2.5cm,0);
+	\end{tikzpicture}\par
+	\vskip 24\p@}}
+
+% Página de parte: fondo azul a página completa, numeral grande, título y ruta de capítulos con su página
+\renewcommand\part{%
+	\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{empty}%
+	\null
+	\secdef\@part\@spart}
+\newcommand{\rutacapitulos}{%
+	\begingroup
+	\offinterlineskip\color{white}%
+	\etocsetnexttocdepth{chapter}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{}{}%
+	\etocsetstyle{chapter}{}{}{%
+		\noindent\begin{tikzpicture}
+			\useasboundingbox (-0.7,-0.9) rectangle (\textwidth-0.7cm,0.9);
+			\draw[libroAcento!80,line width=1.6pt] (0,0.9) -- (0,-0.9);
+			\node[circle,fill=libroAcento,draw=libroAzul,line width=2pt,text=white,minimum size=1.3cm,inner sep=0pt,font=\fuenteTitulos\bfseries\Large] at (0,0) {\etocnumber};
+			\node[anchor=west,inner sep=0pt,text width=\textwidth-4.6cm,align=left,text=white,font=\fuenteTitulos\large\singuiones] at (1.05,0) {\etocname};
+			\node[anchor=east,fill=white,rounded corners=7pt,text=libroAzul,minimum width=1.7cm,inner sep=4.5pt,font=\fuenteTitulos\bfseries\normalsize] at (\textwidth-0.7cm,0) {p.\,\etocpage};
+		\end{tikzpicture}\par}{}%
+	\localtableofcontents
+	\endgroup}
+\def\@part[#1]#2{%
+	\ifnum \c@secnumdepth >-2\relax
+		\refstepcounter{part}%
+		\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+	\else
+		\addcontentsline{toc}{part}{#1}%
+	\fi
+	\markboth{}{}%
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+		\fill[libroAcento] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+		\node[anchor=north east,inner sep=0pt,text=white,opacity=0.09,font=\fontsize{240}{240}\selectfont\fuenteTitulos\bfseries] at ([xshift=-1.2cm,yshift=-1.2cm]current page.north east) {\thepart};
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.06,font=\ttfamily\tiny] at ([xshift=-1.2cm,yshift=1.0cm]current page.south east) {\motivobinario};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\LARGE] (PL) at ([xshift=3cm,yshift=-4.2cm]current page.north west) {PARTE \thepart};
+		\fill[libroAcento] ([yshift=-0.5cm]PL.south west) rectangle ++(3cm,-0.15cm);
+		\node[anchor=north west,inner sep=0pt,text width=14.5cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{30}{36}\selectfont\singuiones] at ([yshift=-1.3cm]PL.south west) {#2};
+		\node[anchor=north west,inner sep=0pt,text=libroCeleste,font=\fuenteTitulos\bfseries\small] (CL) at ([xshift=3cm,yshift=-11.6cm]current page.north west) {CAPÍTULOS DE ESTA PARTE};
+		\draw[libroCeleste,opacity=0.5,line width=0.5pt] ([yshift=-0.25cm]CL.south west) -- ++(\textwidth,0);
+	\end{tikzpicture}%
+	\par\vspace*{8.6cm}%
+	\rutacapitulos
+	\@endpart}
+\makeatother
+
+\raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
+
+%---------------------------------------------------------
+% Inicio del documento
+%---------------------------------------------------------
+%---------------------------------------------------------
+% Nombres de listados, fuente de figuras y apertura de capítulos
+%---------------------------------------------------------
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% Fuente de una figura (se escribe debajo del caption)
+\newcommand{\fuente}[1]{%
+	\par\vspace{0.4ex}{\centering\footnotesize\textit{Fuente:} #1\par}}
+
+\usepackage{etoc}
+\usepackage{multicol}
+\definecolor{aperturaAzul}{RGB}{0,51,102}
+\definecolor{aperturaFondo}{RGB}{240,245,251}
+
+\newtcolorbox{cajaobjetivos}{
+	enhanced, breakable=false,
+	colback=aperturaFondo, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Objetivos del capítulo}
+}
+
+\newtcolorbox{cajaconceptos}{
+	enhanced, breakable=false,
+	colback=white, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Conceptos clave}
+}
+
+% Encabezado de capítulo más compacto para que la página de apertura quepa completa
+\makeatletter
+\makeatother
+
+% \aperturacapitulo{presentación}{objetivos como \item}{conceptos como \item}
+\newcommand{\aperturacapitulo}[3]{%
+	\begingroup
+	\singlespacing\small
+	\setlength{\parskip}{0pt}%
+	{\itshape #1\par}
+	\vfill
+	\begin{cajaobjetivos}
+		Al finalizar este capítulo, el lector será capaz de:
+		\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+			#2
+		\end{itemize}
+	\end{cajaobjetivos}
+	\vfill
+	{\large\bfseries\color{aperturaAzul}Contenido del capítulo\par}
+	\vspace{0.6ex}
+	{\color{aperturaAzul}\hrule height 0.6pt}
+	\vspace{0.8ex}
+	\begingroup
+	\etocsetnexttocdepth{section}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{\noindent\makebox[2.2em][l]{\etocnumber}\etocname\leaders\hbox to 0.8em{\hss.\hss}\hfill\etocpage\par\vspace{2pt}}{}%
+	\localtableofcontents
+	\endgroup
+	\vfill
+	\begin{cajaconceptos}
+		\begin{multicols}{3}
+			\begin{itemize}[leftmargin=1.2em, itemsep=0pt, topsep=0pt]
+				#3
+			\end{itemize}
+		\end{multicols}
+	\end{cajaconceptos}
+	\endgroup
+	\clearpage}
+
+% Páginas en orientación horizontal: márgenes reducidos para que las tablas extensas ocupen menos páginas
+\newcommand{\iniciohorizontal}{\newgeometry{a4paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm}\setlength{\headwidth}{\textwidth}\begin{landscape}\small}
+\newcommand{\finhorizontal}{\end{landscape}\restoregeometry\setlength{\headwidth}{\textwidth}}
+% Ancho de la etiqueta más larga de cada cuestionario (para que los números romanos no invadan el margen)
+\newlength{\anchoetiqueta}
+% Sangría: solo lleva sangría el párrafo que sigue a otro párrafo; no la llevan el primero tras un título
+% (opción es-noindentfirst de babel) ni el que sigue a un listado, figura, tabla o lista
+\usepackage{noindentafter}
+\NoIndentAfterEnv{lstlisting}
+\NoIndentAfterEnv{figure}
+\NoIndentAfterEnv{table}
+\NoIndentAfterEnv{longtable}
+\NoIndentAfterEnv{itemize}
+\NoIndentAfterEnv{enumerate}
+\NoIndentAfterEnv{description}
+\NoIndentAfterEnv{center}
+\NoIndentAfterEnv{verbatim}
+\NoIndentAfterEnv{tcolorbox}
+\makeatletter
+\newcommand{\sinsangriatras}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
+\makeatother
+\AfterEndEnvironment{table}{\sinsangriatras}
+\AfterEndEnvironment{figure}{\sinsangriatras}
+
+\begin{document}
+	
+	\frontmatter
+	
+	\title{Programación básica:\\
+		de los sistemas de información al código}
+	\author{Gleiston Guerrero Ulloa}
+	\date{}
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+			\fill[libroAzulMedio] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.35cm]current page.north east);
+			\node[anchor=north east,align=right,inner sep=0pt,text=white,opacity=0.12,font=\ttfamily\small] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {\motivobinario};
+			% Ventana de editor de código decorativa
+			\begin{scope}[shift={([xshift=-8.8cm,yshift=-27.3cm]current page.north east)}]
+				\fill[white,opacity=0.08,rounded corners=6pt] (0,0) rectangle (7.6cm,4.6cm);
+				\foreach \c [count=\k] in {libroAcento,libroCeleste,white} \fill[\c,opacity=0.6] (0.35cm+\k*0.4cm-0.4cm,4.2cm) circle (0.1cm);
+				\node[anchor=north west,inner sep=0pt,align=left,font=\ttfamily\footnotesize,text=libroCeleste] at (0.35cm,3.75cm) {%
+					{\color{libroAcento}public class} Lector \{\\
+					\hspace*{1.2em}{\color{libroAcento}public static void} main(String[] args) \{\\
+					\hspace*{2.4em}System.out.println({\color{white}"Hola, mundo"});\\
+					\hspace*{1.2em}\}\\
+					\}};
+			\end{scope}
+			\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (S) at ([xshift=2.5cm,yshift=-10.6cm]current page.north west) {FUNDAMENTOS DE PROGRAMACIÓN CON JAVA};
+			\node[anchor=north west,inner sep=0pt,text width=16cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{54}{60}\selectfont] (T) at ([yshift=-0.9cm]S.south west) {Programación\\básica};
+			\fill[libroAcento] ([yshift=-0.8cm]T.south west) rectangle ++(4cm,-0.22cm);
+			\node[anchor=north west,inner sep=0pt,text width=15cm,align=left,text=libroCeleste,font=\fuenteTitulos\fontsize{22}{28}\selectfont] at ([yshift=-1.6cm]T.south west) {De los sistemas de información al código};
+			\node[anchor=north west,inner sep=0pt,text=white,font=\fuenteTitulos\bfseries\LARGE] (A) at ([xshift=2.5cm,yshift=-22.3cm]current page.north west) {Gleiston Guerrero Ulloa};
+			\draw[libroAcento,line width=0.8pt] ([yshift=0.5cm]A.north west) -- ++(5cm,0);
+		\end{tikzpicture}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\chapter*{Prefacio}
+	% Propósito del libro, público objetivo,
+	% enfoque hacia los sistemas de información,
+	% qué logrará el lector al terminar el libro,
+	% recomendaciones de lectura y uso del material.
+	
+	\mainmatter
+\setcounter{chapter}{6}
+\setcounter{page}{509}
+		\chapter{Modelado de datos y expresiones en aplicaciones \label{ch:chapter07}}
+		\aperturacapitulo
+			{Los datos y las expresiones son la materia con la que trabaja todo programa. Este capítulo estudia los tipos de datos de Java, la declaración y el ciclo de vida de las variables, y la construcción de expresiones con operadores aritméticos, relacionales y lógicos.}
+			{
+				\item Seleccionar el tipo de dato adecuado para representar cada elemento de un problema.
+				\item Declarar, inicializar y actualizar variables y constantes respetando su ámbito.
+				\item Construir expresiones aritméticas, relacionales y lógicas aplicando la precedencia de operadores.
+				\item Realizar conversiones de tipo de forma segura y anticipar sus efectos.
+			}
+			{
+				\item Tipo primitivo
+				\item Tipo referencia
+				\item Variable
+				\item Constante
+				\item Ámbito
+				\item Operador
+				\item Precedencia
+				\item Conversión de tipos
+			}
+		%---------------------------------------------------------
+			El desarrollo de software implica representar información del mundo real mediante estructuras comprensibles para una computadora. En un sistema informático, los datos constituyen la materia prima sobre la cual operan los programas: describen entidades, registran eventos, representan estados y permiten tomar decisiones automatizadas. Comprender cómo se modelan estos datos y cómo se combinan mediante expresiones constituye uno de los fundamentos más importantes en el aprendizaje de la programación.
+			
+			Cuando una organización desarrolla un sistema informático —por ejemplo, un sistema de gestión académica, una aplicación bancaria o una plataforma de comercio electrónico— necesita representar diversos tipos de información: números, textos, fechas, estados lógicos o identificadores. Cada uno de estos elementos debe almacenarse y manipularse utilizando estructuras formales que permitan al programa procesarlos de forma precisa y eficiente.
+			
+			En programación, estas representaciones se materializan mediante \textbf{tipos de datos}. Un tipo de dato define qué clase de valores pueden almacenarse, qué operaciones pueden realizarse sobre ellos y cómo se interpretan dentro de un programa. Por ejemplo, una edad puede representarse mediante un número entero, mientras que un nombre debe representarse mediante una cadena de caracteres.
+			
+			Además de los tipos de datos, los programas utilizan \textbf{variables}, que actúan como contenedores donde se almacenan temporalmente los valores que utiliza el programa durante su ejecución. Las variables permiten que el software registre información, la modifique y la combine para generar nuevos resultados.
+			
+			Otro concepto fundamental es el de \textbf{expresión}. Una expresión es una combinación de valores, variables y operadores que produce un resultado. Por ejemplo, una operación como calcular el promedio de dos notas o verificar si un usuario tiene edad suficiente para registrarse en un sistema constituye una expresión que el programa debe evaluar.
+			
+			El propósito de este capítulo es introducir los principios fundamentales que permiten modelar datos y construir expresiones dentro de una aplicación informática. Primero se presentan los conceptos generales que aplican a cualquier lenguaje de programación y posteriormente se muestran ejemplos concretos utilizando el lenguaje Java, uno de los lenguajes más utilizados en el desarrollo de software moderno.
+			
+			Desde la perspectiva de la IS, el modelado adecuado de los datos constituye una de las primeras decisiones de diseño que determinan la calidad y robustez de un sistema. Una representación incorrecta de la información puede generar errores de cálculo, inconsistencias en los registros o dificultades para mantener y evolucionar el software. Por esta razón, los lenguajes de programación modernos incorporan mecanismos tipados que permiten restringir y controlar las operaciones que pueden realizarse sobre los datos, reduciendo así la probabilidad de errores durante el desarrollo, según lo planteado por \textcite{Pierce2002Types,Sebesta2018Concepts}.
+			
+			Diversos estudios empíricos en educación en informática han demostrado que la comprensión temprana de los tipos de datos y de las expresiones aritméticas y lógicas tiene un impacto significativo en la capacidad de quienes aprenden para resolver problemas algorítmicos y construir programas correctos~\cite{Lister2004Learning,Robins2003Learning}. En particular, investigaciones recientes indican que los errores conceptuales relacionados con la interpretación de variables, tipos de datos y operadores constituyen una de las principales dificultades para quienes se inician en la programación~\cite{Qian2018Students}. Por ello, una presentación clara y progresiva de estos conceptos resulta esencial para desarrollar una comprensión sólida de los fundamentos de la programación.
+			
+			Con el fin de maximizar la transferencia de aprendizaje, este capítulo se organiza de forma incremental: (i) se definen las categorías de datos más comunes en aplicaciones informacionales; (ii) se introduce la noción de estado del programa mediante variables y constantes; (iii) se formaliza la construcción de expresiones a través de operadores y reglas de evaluación; y (iv) se discuten mecanismos de conversión y validación de datos, enfatizando errores frecuentes en programadores novatos identificados en estudios empíricos~\cite{Qian2018Students,Robins2003Learning}. Esta organización busca reducir la carga cognitiva inicial al separar conceptos (qué es un dato) de procedimientos (cómo operar con datos), estrategia consistente con hallazgos de investigación educativa en programación~\cite{Lister2004Learning}.
+			
+			%=========================================================
+			\section{Tipos de datos en aplicaciones informacionales}
+			%=========================================================
+				En cualquier sistema informático es necesario representar diferentes clases de información. Cada tipo de información requiere un formato específico que permita almacenarla y procesarla correctamente. Los tipos de datos constituyen el mecanismo mediante el cual los lenguajes de programación clasifican y gestionan estas representaciones.
+				
+				Un tipo de dato se modela como una abstracción compuesta por: (a) un conjunto de valores posibles; (b) un conjunto de operaciones definidas sobre dichos valores; y (c) una representación interna en memoria~\cite{Pierce2002Types,Sebesta2018Concepts}. Esta formalización explica por qué no todas las operaciones son válidas para cualquier tipo: por ejemplo, la suma tiene sentido para números, mientras que para cadenas suele definirse la concatenación; de igual modo, comparar por \textit{orden} dos textos requiere reglas diferentes a comparar dos valores numéricos.
+				
+				Un tipo de dato define tres aspectos fundamentales:
+				
+				\begin{itemize}
+					\item el conjunto de valores posibles que puede tomar un dato;
+					\item las operaciones que pueden aplicarse sobre dichos valores;
+					\item la forma en que estos valores se almacenan en la memoria del sistema.
+				\end{itemize}
+				
+				Por ejemplo, un número entero puede participar en operaciones de suma o multiplicación, mientras que una cadena de texto puede concatenarse con otras cadenas o analizarse para buscar palabras específicas. Utilizar el tipo de dato adecuado permite evitar errores, mejorar la claridad del programa y optimizar el uso de los recursos computacionales.
+				
+				En lenguajes de tipado estático como Java, el sistema de tipos ofrece además una ventaja práctica: parte de los errores se detecta durante la compilación, antes de ejecutar el programa. Esta detección temprana es particularmente relevante en proyectos grandes y mantenibles, y se vincula con la confiabilidad del software al impedir combinaciones inválidas de tipos en operaciones y asignaciones~\cite{Pierce2002Types}. El sistema de tipos actúa como un mecanismo de retroalimentación inmediata para el lector, pues obliga a explicitar y revisar la intención semántica de cada dato~\cite{Qian2018Students}.
+				
+				En aplicaciones informacionales suelen distinguirse cuatro categorías básicas de datos: números enteros, números reales, valores lógicos y datos textuales. A continuación se describen estas categorías.
+
+				%---------------------------------------------------------
+				Los datos numéricos permiten representar cantidades que pueden participar en cálculos matemáticos. En los sistemas informáticos se utilizan principalmente dos tipos: enteros y reales. Además, los programas emplean valores lógicos para representar condiciones o estados que solo pueden ser verdaderos o falsos.
+				
+				En la práctica, la selección de un tipo numérico no es una decisión meramente sintáctica: afecta la precisión, el rango representable, el rendimiento y la posibilidad de errores como desbordamientos o redondeos. Por esta razón, los lenguajes y las plataformas se apoyan en representaciones estandarizadas: enteros en complemento a dos y números reales en IEEE~754~\cite{IEEE2019Standard754}. Este punto es esencial para comprender por qué una misma expresión puede producir resultados diferentes según el tipo elegido, un patrón de error frecuente en programadores novatos~\cite{Qian2018Students}.
+
+				%---------------------------------------------------------
+				\subsection{Enteros \label{subsec:enterosJava}}
+				%---------------------------------------------------------
+					Los lenguajes de programación proporcionan diversos tipos de datos enteros destinados a representar cantidades discretas, es decir, valores numéricos que no poseen componente fraccionaria. Este tipo de datos resulta fundamental para modelar conteos, identificadores, índices y otros valores asociados a estructuras discretas dentro de un sistema computacional. Desde una perspectiva computacional, los enteros se almacenan mediante representaciones binarias que utilizan un número fijo de bits; por tanto, cada tipo entero define un rango finito de valores representables determinado por la cantidad de memoria asignada.
+					
+					En el lenguaje Java, los tipos enteros primitivos se implementan mediante representación binaria en complemento a dos. Este esquema de codificación permite representar de forma eficiente tanto valores positivos como negativos dentro de un intervalo simétrico determinado por el número de bits disponibles. La representación en complemento a dos constituye el estándar predominante en arquitecturas de computadores modernas debido a su simplicidad aritmética y a la uniformidad que proporciona en la implementación de operaciones básicas como suma y resta~\cite{Tanenbaum2021Structured,Gosling2014JavaLanguageSpec}.
+					
+					
+					En numerosos dominios de aplicación, los valores enteros representan magnitudes observables dentro del sistema. Por ejemplo, el número de estudiantes matriculados en una asignatura, la cantidad de productos disponibles en un inventario, el número de solicitudes procesadas por un servidor o el índice de un elemento dentro de un arreglo constituyen ejemplos típicos de información representada mediante variables enteras.
+					
+					El lenguaje Java ofrece varios tipos enteros que difieren principalmente en el tamaño de memoria utilizado para almacenar los valores y, en consecuencia, en el rango numérico que pueden representar. El tipo más utilizado en aplicaciones generales es \texttt{int}, el cual corresponde a un entero de 32 bits y ofrece un equilibrio adecuado entre capacidad de representación y eficiencia computacional. El Listado de código \ref{lst:datosEnteros} presenta ejemplos de declaración e inicialización de variables de tipo entero, junto con el efecto de la división entera y del operador de residuo.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Variables enteras en el control de un inventario (Java)},label={lst:datosEnteros}]
+// Inventario de una bodega: cantidades enteras
+int stockInicial = 120;
+int unidadesVendidas = 35;
+int stockFinal = stockInicial - unidadesVendidas;   // 85
+
+// Empaque en cajas de 12 unidades
+int cajasCompletas = stockFinal / 12;   // 7 (división entera)
+int unidadesSueltas = stockFinal % 12;  // 1 (residuo)
+
+System.out.println(cajasCompletas + " cajas y " + unidadesSueltas + " unidades sueltas"); \end{lstlisting}
+					
+					En el Listado de código~\ref{lst:datosEnteros}, todas las cantidades son enteras porque se cuentan en unidades completas. La división entre enteros descarta la parte fraccionaria y el operador \texttt{\%} obtiene el residuo, de modo que las 85 unidades se reparten en 7 cajas completas y 1 unidad suelta~\cite{Gosling2014JavaLanguageSpec}.
+					
+					Los tipos de datos enteros disponibles en Java se diferencian principalmente por su tamaño en memoria y el rango de valores que pueden representar. La Tabla~\ref{tab:javaintegertypes} resume estas características fundamentales.
+					
+					\begin{table}[!hbt]
+						\centering
+						\caption{Tipos de datos enteros en Java}
+						\label{tab:javaintegertypes}
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabular}{!{\cabizq}lccc!{\cabder}}
+							\iniciocab{4}
+							\rowcolor{grisencabezado}
+							\textbf{Tipo} & \textbf{Bytes} & \textbf{Bits} & \textbf{Rango} \\
+							\fincab{4}
+							\texttt{byte}  & 1 & 8  & $-128$ a $127$ \\
+							\texttt{short} & 2 & 16 & $-32\,768$ a $32\,767$ \\
+							\texttt{int}   & 4 & 32 & $-2\,147\,483\,648$ a $2\,147\,483\,647$ \\
+							\texttt{long}  & 8 & 64 & $-2^{63}$ a $2^{63}-1$ \\
+							\bottomrule
+						\end{tabular}
+					\end{table}
+					
+					Cada uno de estos tipos resulta adecuado para distintos escenarios dependiendo del rango numérico requerido y de las restricciones de memoria del sistema. En aplicaciones de propósito general, \texttt{int} suele ser la elección predeterminada, mientras que \texttt{long} se utiliza cuando es necesario representar valores considerablemente mayores, como contadores de eventos, marcas temporales o identificadores globales.
+					
+					{\footnotesize
+						\textit{Nota:} El lenguaje Java no define tipos enteros sin signo (\textit{unsigned}) como tipos primitivos. Sin embargo, a partir de Java~8 se introdujeron métodos utilitarios en la clase \texttt{Integer} y \texttt{Long} que permiten interpretar valores enteros con signo como si fueran enteros sin signo. Este mecanismo resulta particularmente útil en contextos como procesamiento de protocolos de red, manipulación de estructuras binarias o interoperabilidad con sistemas que utilizan representaciones sin signo.
+					}
+					
+					Una propiedad importante de los tipos enteros de tamaño fijo es la posibilidad de que ocurra un fenómeno denominado \textit{desbordamiento} (\textit{overflow}). Este fenómeno se produce cuando el resultado de una operación aritmética excede el rango máximo o mínimo representable por el tipo de dato utilizado. En tales situaciones, el valor resultante se ajusta mediante aritmética modular conforme a la representación en complemento a dos, provocando que el resultado ``envuelva'' el rango permitido. Este comportamiento, aunque definido por la especificación del lenguaje, puede generar errores lógicos difíciles de detectar cuando no se considera explícitamente durante el diseño del software~\cite{Bloch2018EffectiveJava,Tanenbaum2021Structured}.
+					
+					En sistemas profesionales, la prevención de desbordamientos suele abordarse mediante diversas estrategias: selección cuidadosa del tipo de dato más adecuado para el dominio del problema, validaciones de rango antes de realizar cálculos críticos, o utilización de bibliotecas de precisión arbitraria. En Java, la clase \texttt{BigInteger} permite representar enteros de tamaño prácticamente ilimitado, lo cual resulta apropiado en aplicaciones criptográficas, cálculos científicos o manipulación de grandes cantidades numéricas.
+					
+					
+				%---------------------------------------------------------
+				\subsection{Reales}
+				%---------------------------------------------------------
+					Además de los valores enteros, muchas aplicaciones requieren representar cantidades que contienen parte decimal, como mediciones, promedios, porcentajes o resultados de cálculos científicos. Para este propósito, los lenguajes de programación emplean tipos de datos de punto flotante, que permiten representar números reales mediante una aproximación binaria. Esa aproximación explica los pequeños errores de redondeo que se observan en algunos cálculos.
+					
+					Por ejemplo, el promedio de calificaciones de un estudiante puede incluir valores decimales como 8.75 o 9.50. De forma similar, el precio de un producto, la temperatura registrada por un sensor o el resultado de una medición experimental suelen representarse mediante números reales. En Java, el tipo más utilizado para estos valores es \texttt{double}, de doble precisión.
+					
+					En Java, los números reales se representan mediante los tipos de datos de punto flotante \texttt{float} y \texttt{double}. El tipo \texttt{double} es el más utilizado en la práctica debido a su mayor precisión y rango de representación. El Listado de código~\ref{lst:datosReales} presenta ejemplos de declaración e inicialización de variables reales utilizando este tipo de dato. Conviene observar el uso del punto como separador decimal.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Variables reales en el cálculo de una venta (Java)},label={lst:datosReales}]
+// Venta de 3 unidades de un producto con IVA del 15 %
+double precioUnitario = 19.99;
+int cantidad = 3;
+double subtotal = precioUnitario * cantidad;   // 59.97
+double iva = subtotal * 0.15;                  // 8.9955
+double total = subtotal + iva;                 // 68.96549999999999
+
+System.out.printf("Total a pagar: %.2f%n", total);   // 68.97 \end{lstlisting}
+					
+					En el Listado de código~\ref{lst:datosReales}, el producto de un \texttt{double} por un \texttt{int} produce un \texttt{double}, y el resultado se redondea a dos decimales solo al mostrarlo, con \texttt{printf}. Como se explicó en la representación de números reales, un \texttt{double} no almacena exactamente la mayoría de las fracciones decimales, y por eso la suma no da 68.9655, sino 68.96549999999999; por eso, los sistemas que manejan dinero suelen usar \texttt{BigDecimal}, que opera en base decimal~\cite{Bloch2018EffectiveJava}. Su uso exige operar mediante métodos como \texttt{add} o \texttt{multiply} en lugar de los operadores aritméticos.
+					
+					\AcadBubble{Normalización científica}{
+						En Java, los tipos de punto flotante siguen el estándar IEEE~754 para la representación de números reales en sistemas digitales. Este estándar define la forma en que los valores se almacenan en memoria, cómo se realizan las operaciones aritméticas y cómo se gestionan situaciones especiales como el desbordamiento o la representación de infinitos y valores no numéricos (\textit{NaN})~\cite{IEEE2019Standard754}.
+					}
+					
+					La Tabla~\ref{tab:java_flotantes} presenta los tipos de datos de punto flotante disponibles en Java, indicando su tamaño en memoria, el rango aproximado de valores que pueden representar y su nivel de precisión decimal.
+					
+					\begin{table}[!hbt]
+						\centering
+						\caption{Tipos de datos de punto flotante en Java}
+						\label{tab:java_flotantes}
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabular}{!{\cabizq}lccc!{\cabder}}
+							\iniciocab{4}
+							\rowcolor{grisencabezado}
+							\textbf{Tipo} & \textbf{Tamaño (bytes)} & \textbf{Rango aproximado} & \textbf{Precisión decimal} \\
+							\fincab{4}
+							\texttt{float}  & 4  & $\pm 1.4 \times 10^{-45}$ a $\pm 3.4 \times 10^{38}$ & $\sim$ 7 dígitos \\
+							\texttt{double} & 8  & $\pm 4.9 \times 10^{-324}$ a $\pm 1.8 \times 10^{308}$ & $\sim$ 15--16 dígitos \\
+							\bottomrule
+						\end{tabular}
+					\end{table}
+					
+					Una propiedad fundamental de la aritmética de punto flotante es que muchas fracciones decimales no poseen una representación binaria exacta. En consecuencia, ciertas operaciones pueden producir pequeños errores de redondeo que se manifiestan al realizar cálculos sucesivos o iterativos. Este comportamiento ha sido ampliamente estudiado en la literatura científica sobre computación numérica y constituye una característica inherente a la representación de números reales en sistemas digitales~\cite{Goldberg1991What,IEEE2019Standard754}.
+					
+				%---------------------------------------------------------
+				\subsection{Booleanos}
+				%---------------------------------------------------------
+					Los valores booleanos se emplean para representar condiciones lógicas que únicamente pueden adoptar dos estados posibles: verdadero o falso. Este tipo de dato constituye uno de los fundamentos del razonamiento computacional, ya que permite que un programa evalúe situaciones y determine qué acciones ejecutar en función de determinadas condiciones.
+					
+					En términos prácticos, muchas decisiones dentro de un programa dependen de evaluaciones booleanas. Por ejemplo, un sistema puede necesitar comprobar si un usuario ha iniciado sesión correctamente, si una transacción ha sido confirmada, si un archivo existe en el sistema o si un estudiante ha alcanzado la calificación mínima requerida para aprobar una asignatura. En todos estos casos, la respuesta a la evaluación se expresa mediante un valor lógico que puede ser verdadero o falso.
+					
+					En Java, los valores booleanos se representan mediante el tipo primitivo \texttt{boolean}. Este tipo de dato permite almacenar únicamente dos posibles valores: \texttt{true} o \texttt{false}. El Listado de código \ref{lst:datosBooleanos} muestra ejemplos simples de declaración e inicialización de variables booleanas.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Variables booleanas (Java)},label={lst:datosBooleanos}]
+// Declaración de variables booleanas
+boolean usuarioAutenticado = true;
+boolean examenAprobado = false;
+
+// Uso de valores booleanos en mensajes
+System.out.println(usuarioAutenticado);
+System.out.println(examenAprobado); \end{lstlisting}
+					
+					Las variables booleanas suelen emplearse para representar el resultado de una verificación o de una comparación. Estas verificaciones se expresan mediante \textit{expresiones booleanas}, las cuales producen como resultado un valor lógico. Una expresión booleana puede construirse utilizando operadores relacionales que comparan valores numéricos o textuales. El Listado de código \ref{lst:expresionesBooleanas} ilustra algunos ejemplos de expresiones booleanas que comparan valores.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Ejemplos de expresiones booleanas (Java)},label={lst:expresionesBooleanas}]
+// Comparaciones entre números
+boolean mayor = 10 > 5;
+boolean menor = 3 < 1;
+boolean igual = 7 == 7;
+
+// Mostrar resultados de las comparaciones
+System.out.println(mayor);
+System.out.println(menor);
+System.out.println(igual); \end{lstlisting}
+					
+					Además de los operadores relacionales, Java dispone de operadores lógicos que permiten combinar múltiples condiciones. Estos operadores se utilizan cuando una decisión depende de más de una evaluación.
+					
+					Los operadores lógicos más utilizados son:
+					
+					\begin{itemize}
+						\item \texttt{\&\&} (AND lógico): el resultado es verdadero solo si ambas condiciones son verdaderas.
+						\item \texttt{||} (OR lógico): el resultado es verdadero si al menos una de las condiciones es verdadera.
+						\item \texttt{!} (NOT lógico): invierte el valor lógico de una condición.
+					\end{itemize}
+					
+					El Listado de código~\ref{lst:operadoresLogicos} presenta ejemplos del uso de estos operadores, combinados con condiciones habituales en la validación de datos.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Uso de operadores lógicos (Java)},label={lst:operadoresLogicos}]
+// Condiciones iniciales
+boolean tieneCuenta = true;
+boolean tieneSaldo = false;
+
+// Uso del operador AND
+boolean puedeComprar = tieneCuenta && tieneSaldo;
+
+// Uso del operador OR
+boolean accesoPermitido = tieneCuenta || tieneSaldo;
+
+// Uso del operador NOT
+boolean sinCuenta = !tieneCuenta;
+
+// Mostrar resultados
+System.out.println(puedeComprar);
+System.out.println(accesoPermitido);
+System.out.println(sinCuenta); \end{lstlisting}
+					
+					Estos valores lógicos se utilizan posteriormente en estructuras de control que permiten al programa decidir qué acciones ejecutar. Por ejemplo, las sentencias condicionales (\texttt{if}) o las estructuras repetitivas (\texttt{while}, \texttt{for}) evalúan expresiones booleanas para determinar el flujo de ejecución del programa.
+					
+					Las expresiones booleanas suelen generar dificultades en quienes comienzan a programar. Las confusiones más comunes se relacionan con la diferencia entre operadores relacionales (\texttt{>}, \texttt{<}, \texttt{==}) y operadores lógicos (\texttt{\&\&}, \texttt{||}, \texttt{!}), así como con la precedencia de estos operadores dentro de una expresión. Una estrategia recomendable consiste en construir condiciones complejas de manera gradual, evaluando primero subexpresiones simples y utilizando paréntesis para hacer explícita la prioridad de las operaciones. Esta práctica favorece la legibilidad del código y reduce errores lógicos durante el desarrollo de programas, tal como describen \textcite{Qian2018Students,Deitel2025Java}.
+
+			%---------------------------------------------------------
+			\section{Texto y cadenas de caracteres}
+			%---------------------------------------------------------
+				Además de números y valores lógicos, los programas deben manipular información textual. Los textos permiten representar nombres de personas, direcciones, descripciones, mensajes informativos, códigos de identificación y otros elementos que forman parte del intercambio de información entre los usuarios y los sistemas informáticos. En consecuencia, el tratamiento adecuado del texto constituye una capacidad esencial dentro de cualquier lenguaje de programación.
+					
+				La manipulación de texto interviene en múltiples tareas computacionales: validación de formularios, generación de reportes, comunicación con el usuario, procesamiento de datos provenientes de archivos o redes, e incluso análisis de información estructurada o semiestructurada. Por esta razón, los lenguajes de programación modernos incorporan mecanismos específicos para representar y procesar información textual de forma eficiente y segura. El manejo correcto de cadenas y caracteres forma parte de las competencias fundamentales del desarrollo de software, ya que los sistemas informáticos operan constantemente sobre información expresada en forma textual~\cite{Sommerville2015Software,Deitel2025Java}.
+				
+				%---------------------------------------------------------
+				\subsection{Caracteres}
+				%---------------------------------------------------------
+					Un carácter representa la unidad mínima de información textual que puede manipular un programa. En términos generales, un carácter puede corresponder a una letra del alfabeto, un número, un signo de puntuación o cualquier símbolo utilizado en la escritura.
+					
+					En Java, los caracteres se representan mediante el tipo primitivo \texttt{char}. Este tipo de dato permite almacenar un único símbolo y se utiliza cuando el programa necesita trabajar con elementos individuales de texto. El Listado de código \ref{lst:datosChar} muestra ejemplos sencillos de declaración e inicialización de variables de tipo \texttt{char}.
+					
+					Los caracteres se escriben entre comillas simples (\texttt{' '}). Esta convención permite diferenciar claramente un carácter individual de una cadena de texto, la cual se delimita mediante comillas dobles (\texttt{" "}). Comprender esta diferencia es fundamental para evitar errores sintácticos durante la programación: \texttt{'A'} es un carácter, mientras que \texttt{"A"} es una cadena de longitud uno.
+
+					\begin{lstlisting}[style=javaStyle,caption={Datos de tipo carácter (char) (Java)},label={lst:datosChar}]
+// Declaración de caracteres individuales
+char inicial = 'A';
+char simbolo = '#';
+
+// Los caracteres también pueden mostrarse en pantalla
+System.out.println(inicial);
+System.out.println(simbolo); \end{lstlisting}
+					
+					El uso de caracteres resulta particularmente útil cuando se requiere analizar texto de forma individual. Por ejemplo, algunos algoritmos recorren palabra por palabra o letra por letra para verificar patrones, contar ocurrencias de determinados símbolos o validar formatos de datos. El Listado de código \ref{lst:procesamientoChar} presenta un ejemplo donde se obtiene un carácter específico de una cadena utilizando su posición.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Acceso a caracteres dentro de una cadena (Java)},label={lst:procesamientoChar}]
+// Cadena de texto
+String palabra = "Java";
+// Obtención del primer caracter de la cadena
+char primeraLetra = palabra.charAt(0);
+// Mostrar el caracter obtenido
+System.out.println(primeraLetra);   // Resultado: J \end{lstlisting}
+					
+					En el ejemplo anterior se observa cómo el método \texttt{charAt()} permite acceder a un carácter específico dentro de una cadena. Las posiciones se numeran a partir de cero, lo cual significa que el primer carácter se encuentra en la posición \texttt{0}, el segundo en la posición \texttt{1}, y así sucesivamente. Esta convención de indexación es común en la mayoría de lenguajes de programación y constituye un concepto fundamental al trabajar con estructuras de datos indexadas.
+					
+					El tipo \texttt{char} en Java representa unidades de código del estándar Unicode utilizando codificación UTF-16. Este estándar permite representar una gran variedad de símbolos utilizados en diferentes idiomas y sistemas de escritura alrededor del mundo. Como consecuencia, Java puede manipular texto multilingüe de manera consistente y portable entre plataformas, de acuerdo con lo señalado por \textcite{Gosling2014JavaLanguageSpec}.
+					
+					No obstante, algunos símbolos Unicode complejos requieren dos unidades de código denominadas \textit{surrogate pairs}. Aunque este aspecto pertenece a niveles más avanzados del tratamiento de texto, es importante reconocer que la arquitectura del lenguaje fue diseñada para soportar la diversidad lingüística y cultural presente en los sistemas informáticos actuales. Para un nivel introductorio, basta comprender que el tipo \texttt{char} almacena un símbolo individual, mientras que las cadenas de texto (\texttt{String}) representan secuencias completas de caracteres que pueden manipularse mediante diversos métodos, según lo planteado por \textcite{Bloch2018EffectiveJava}.
+
+				%---------------------------------------------------------
+				\subsection{Cadenas}
+				%---------------------------------------------------------
+					Las cadenas de caracteres representan secuencias completas de texto: nombres, direcciones, mensajes, códigos o cualquier dato que se muestra, se compara o se busca, pero con el que no se hacen cálculos. Por esa razón, un número de cédula como \texttt{0912345678} o un código postal se almacenan como cadenas y no como enteros: no tiene sentido sumarlos y, guardados como número, perderían el cero inicial. En Java, las cadenas se representan mediante la clase \texttt{String}, y sus valores literales se escriben entre comillas dobles~\cite{Deitel2025Java}.
+
+					El Listado de código~\ref{lst:datosString} declara las cadenas de un registro de cliente y las combina con el operador \texttt{+}, que concatena textos.
+
+					\begin{lstlisting}[style=javaStyle,caption={Cadenas en el registro de un cliente (Java)},label={lst:datosString}]
+String nombre = "Carlos";
+String apellido = "Mendoza";
+String cedula = "0912345678";            // texto: conserva el cero inicial
+String nombreCompleto = nombre + " " + apellido;
+System.out.println(nombreCompleto + " - C.I. " + cedula); \end{lstlisting}
+
+					Un rasgo esencial de \texttt{String} en Java es su \textbf{inmutabilidad}: una vez creada una cadena, su contenido no cambia. Los métodos que parecen modificarla, como \texttt{toUpperCase()}, en realidad devuelven una cadena nueva, que debe asignarse a una variable para conservarla~\cite{Bloch2018EffectiveJava}. El Listado de código~\ref{lst:stringInmutabilidad} muestra la diferencia entre ignorar el valor devuelto y asignarlo.
+
+					\begin{lstlisting}[style=javaStyle,caption={Inmutabilidad de String: el resultado debe asignarse (Java)},label={lst:stringInmutabilidad}]
+String nombre = "Carlos";
+nombre.toUpperCase();              // crea "CARLOS", pero el resultado se pierde
+System.out.println(nombre);        // Carlos
+nombre = nombre.toUpperCase();     // se asigna la nueva cadena
+System.out.println(nombre);        // CARLOS \end{lstlisting}
+
+					La sintaxis general para utilizar los métodos de la clase \texttt{String} sigue el siguiente patrón:
+					
+					\begin{center}
+						\texttt{variableCadena.metodo(argumentos);}
+					\end{center}
+					
+					Esto significa que primero se escribe el nombre de la variable que contiene la cadena, seguido de un punto (\texttt{.}) y posteriormente el nombre del método que se desea ejecutar. El Listado de código \ref{lst:metodosStringBasico} presenta algunos ejemplos básicos de uso de métodos de la clase \texttt{String}.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Uso básico de métodos de la clase String (Java)},label={lst:metodosStringBasico}]
+// Cadena de ejemplo
+String texto = "Programacion";
+
+// Obtener longitud de la cadena
+int longitud = texto.length();
+
+// Obtener un caracter específico
+char letra = texto.charAt(0);
+
+// Convertir a mayúsculas
+String mayusculas = texto.toUpperCase(); \end{lstlisting}
+					
+					A partir del ejemplo mostrado en el Listado de código \ref{lst:metodosStringBasico}, resulta conveniente disponer de una referencia compacta que permita identificar rápidamente qué método aplicar según la tarea de procesamiento de texto requerida (por ejemplo, medir longitudes para validación, extraer subcadenas para segmentación, normalizar mayúsculas/minúsculas para comparación, o dividir entradas en campos). Con este objetivo, la Tabla \ref{tab:stringMetodos} sintetiza un conjunto de métodos de uso frecuente de \texttt{String}, indicando su tipo de retorno, el efecto funcional esperado y un ejemplo mínimo de invocación; esta organización favorece la selección informada del método y reduce errores típicos en principiantes, como confundir comparación de contenido con identidad o asumir modificaciones “en el lugar” sobre cadenas inmutables~\cite{Gosling2014JavaLanguageSpec,Bloch2018EffectiveJava,Qian2018Students}.
+					
+					\begin{table}[!hbt]
+						\centering
+						\caption{Métodos comunes de la clase \texttt{String} en Java}
+						\label{tab:stringMetodos}
+						
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}>{\ttfamily\raggedright\arraybackslash}p{3.6cm} l X >{\ttfamily\raggedright\arraybackslash}X!{\cabder}}
+							\iniciocab{4}
+							\rowcolor{grisencabezado}
+							\textbf{Método} & \textbf{Retorno} & \textbf{Función} & \textbf{Ejemplo} \\
+							\fincab{4}
+							
+							length\allowbreak() & int & Devuelve la longitud de la cadena. &
+							nombre.\allowbreak length() \\
+							
+							charAt\allowbreak(int) & char & Devuelve el carácter en la posición indicada. &
+							nombre.\allowbreak charAt(0) \\
+							
+							substring\allowbreak(int) & String & Devuelve una subcadena desde una posición hasta el final. &
+							texto.\allowbreak substring(3) \\
+							
+							substring\allowbreak(int,int) & String & Devuelve una subcadena entre dos posiciones. &
+							texto.\allowbreak substring(1,4) \\
+							
+							toUpperCase\allowbreak() & String & Convierte la cadena a mayúsculas. &
+							nombre.\allowbreak toUpperCase() \\
+							
+							toLowerCase\allowbreak() & String & Convierte la cadena a minúsculas. &
+							nombre.\allowbreak toLowerCase() \\
+							
+							equals\allowbreak(String) & boolean & Compara si dos cadenas tienen el mismo contenido. &
+							nombre.\allowbreak equals("Juan") \\
+							
+							equalsIgnoreCase\allowbreak(String) & boolean & Compara cadenas ignorando mayúsculas y minúsculas. &
+							nombre.\allowbreak equalsIgnoreCase(\allowbreak"juan") \\
+							
+							contains\allowbreak(CharSequence) & boolean & Verifica si la cadena contiene otra cadena. &
+							texto.\allowbreak contains("Java") \\
+							
+							replace\allowbreak(char,char) & String & Reemplaza caracteres dentro de la cadena. &
+							texto.\allowbreak replace('a','o') \\
+							
+							trim\allowbreak() & String & Elimina espacios al inicio y al final de la cadena. &
+							texto.\allowbreak trim() \\
+							
+							split\allowbreak(String) & String[] & Divide la cadena en partes usando un separador. &
+							texto.\allowbreak split(",") \\
+							
+							\bottomrule
+						\end{tabularx}
+					\end{table}
+					
+					Los métodos anteriores permiten realizar múltiples operaciones sobre cadenas. En la Tabla~\ref{tab:stringMetodos}, la columna \emph{Retorno} indica qué devuelve cada método: los que devuelven \texttt{String} crean una cadena nueva, los que devuelven \texttt{boolean} pueden usarse directamente como condición de una decisión, y los que devuelven \texttt{int} entregan una longitud o una posición. Leer primero esa columna evita usar el resultado de un método en un lugar que no le corresponde. El Listado de código \ref{lst:operacionesString} muestra algunos ejemplos prácticos de estas operaciones.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Operaciones comunes con cadenas (Java)},label={lst:operacionesString}]
+String texto = "Aprender Java es interesante";
+
+int longitud = texto.length();                       // 28
+String palabra = texto.substring(9, 13);             // "Java"
+boolean contiene = texto.contains("Java");           // true
+String nuevoTexto = texto.replace("Java", "Python"); // "Aprender Python es interesante"
+String minusculas = texto.toLowerCase();             // "aprender java es interesante" \end{lstlisting}
+					
+					Otro uso frecuente consiste en dividir una cadena en varias partes mediante un separador. Esto resulta útil cuando se procesan listas de valores o datos separados por comas, como las líneas de un archivo CSV. El Listado de código \ref{lst:stringSplit} ilustra cómo utilizar el método \texttt{split()} para separar una cadena en múltiples elementos. El método devuelve un arreglo cuyo tamaño depende de cuántos separadores contenga la cadena.
+					
+					\begin{lstlisting}[style=javaStyle,caption={División de cadenas con split (Java)},label={lst:stringSplit}]
+String datos = "Ana,Carlos,Maria,Pedro";     // valores separados por comas
+String[] nombres = datos.split(",");
+
+System.out.println(nombres.length);   // 4
+System.out.println(nombres[0]);       // Ana
+System.out.println(nombres[3]);       // Pedro \end{lstlisting}
+					
+					En la comparación de cadenas es importante distinguir entre \textit{igualdad de contenido} y \textit{igualdad de referencia}. El método \texttt{equals()} compara si dos cadenas tienen exactamente el mismo contenido. En cambio, el operador \texttt{==} verifica si ambas variables apuntan al mismo objeto en memoria. El Listado de código \ref{lst:comparacionStrings} muestra un ejemplo de comparación entre cadenas.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Comparación correcta de cadenas (Java)},label={lst:comparacionStrings}]
+String a = "Java";
+String b = new String("Java");   // como un texto leído del teclado o de un archivo
+
+boolean iguales = a.equals(b);          // true: mismo contenido
+boolean mismaReferencia = (a == b);     // false: objetos distintos \end{lstlisting}
+					
+					Por esta razón, para comparar textos se recomienda utilizar siempre \texttt{equals()} o \texttt{equalsIgnoreCase()} cuando no se desea distinguir entre mayúsculas y minúsculas. Esta práctica evita errores comunes en los programas que procesan entradas de texto proporcionadas por el usuario~\cite{Bloch2018EffectiveJava,Qian2018Students}.
+					
+				%---------------------------------------------------------
+				\subsection{Operaciones frecuentes}
+				%---------------------------------------------------------
+					En la mayoría de aplicaciones, las cadenas de texto constituyen un tipo de dato central para representar nombres, mensajes, códigos, rutas, descripciones y resultados de procesamiento. Por esta razón, es habitual realizar operaciones sobre textos tales como obtener su longitud, acceder a caracteres específicos, comparar contenidos, concatenar valores y transformar el formato de letras (por ejemplo, mayúsculas y minúsculas). Estas operaciones se emplean tanto en la validación de entradas del usuario como en la generación de salidas legibles y consistentes.
+					
+					En Java, dichas tareas se implementan mediante métodos provistos por la clase \texttt{String}. Dado que \texttt{String} es un tipo inmutable, cada operación que aparenta modificar el contenido (como concatenar o transformar a mayúsculas) produce en realidad una nueva instancia. En consecuencia, el diseño del programa debe considerar el contexto: en operaciones puntuales, el uso de \texttt{String} es suficiente; en construcción incremental repetida, conviene usar \texttt{StringBuilder}~\cite{Bloch2018EffectiveJava}.
+					
+					La sintaxis general para invocar un método de \texttt{String} sigue el patrón:
+					\[
+					\texttt{objetoString.metodo(argumentos)}
+					\]
+					
+					El Listado de código \ref{lst:InicializacionVariablesString} integra operaciones representativas que aparecen de forma recurrente en ejercicios académicos y en aplicaciones reales. En primer lugar, \texttt{length()} retorna la cantidad de caracteres, lo cual resulta útil para validar longitudes mínimas o máximas (por ejemplo, contraseñas o códigos). La concatenación con el operador \texttt{+} permite construir mensajes de forma directa, como en \texttt{"Hola " + nombre}. En ambos casos, el resultado final es un nuevo valor almacenado en una variable: la cadena original permanece sin cambios debido a la inmutabilidad de \texttt{String}.
+					
+					En términos prácticos, \texttt{nombre.length()} se lee como: ``aplicar el método \texttt{length} al objeto \texttt{nombre}''. Si el método requiere parámetros, se colocan entre paréntesis, por ejemplo \texttt{nombre.contains("ri")} o \texttt{nombre.substring(0,3)}. El valor devuelto por el método puede asignarse a una variable del tipo correspondiente: \texttt{int} para \texttt{length()} o \texttt{indexOf()}, \texttt{boolean} para \texttt{contains()} o \texttt{startsWith()}, \texttt{char} para \texttt{charAt()}, y \texttt{String} para \texttt{toUpperCase()}, \texttt{trim()}, \texttt{substring()} o \texttt{replace()}.
+
+					En escenarios donde se concatena repetidamente dentro de bucles (por ejemplo, al generar reportes, armar salidas tabulares o construir textos a partir de listas), la inmutabilidad de \texttt{String} puede degradar el rendimiento, ya que cada concatenación crea objetos intermedios y aumenta el trabajo del recolector de basura. Para construcción incremental, se recomienda \texttt{StringBuilder}, que permite añadir fragmentos con \texttt{append()} y obtener el resultado final con \texttt{toString()}, manteniendo eficiencia y claridad en el código, como expone \textcite{Bloch2018EffectiveJava}.
+
+					\AcadBubble{Muy Importante...}{
+						Un aspecto crítico para el aprendizaje correcto es la comparación de cadenas. En Java, \texttt{equals()} compara el \emph{contenido} textual, mientras que el operador \texttt{==} compara si dos referencias apuntan al mismo objeto. Por ello, para validar entradas (por ejemplo, un usuario o una opción de menú) debe emplearse \texttt{equals()} o, si se desea ignorar mayúsculas/minúsculas, \texttt{equalsIgnoreCase()}.
+					}
+
+					\begin{lstlisting}[style=javaStyle,caption={Inicialización y operaciones básicas con variables de tipo String (Java)},label={lst:InicializacionVariablesString}]
+// Cadena base (literal) asignada a una variable
+String nombre = "Maria";
+// 1) Longitud de la cadena: cantidad de caracteres
+int longitud = nombre.length();                  
+// Devuelve un int con el número de caracteres
+// 2) Concatenación de cadenas
+String saludo = "Hola " + nombre;                
+// Crea una nueva cadena combinando partes
+// 3) Transformaciones de mayúsculas/minúsculas
+String nombreMayus = nombre.toUpperCase();       
+// Devuelve una nueva cadena en mayúsculas
+String nombreMinus = nombre.toLowerCase();       
+// Devuelve una nueva cadena en minúsculas
+// 4) Eliminación de espacios en extremos (útil para entradas del usuario)
+String nombreConEspacios = "   Maria   ";
+String nombreLimpio = nombreConEspacios.trim(); 
+// Quita espacios al inicio y al final
+// 5) Acceso a un carácter por índice (índices desde 0)
+char primeraLetra = nombre.charAt(0);            
+// Obtiene el primer carácter ('M')
+// 6) Búsqueda dentro de la cadena
+boolean contieneRi = nombre.contains("ri");      
+// Indica si existe la subcadena "ri"
+int posA = nombre.indexOf("a");                 
+ // Devuelve la primera posición de "a" (o -1 si no existe)
+// 7) Comparación de cadenas (contenido), no referencias
+boolean mismoTexto = nombre.equals("Maria");    // true: mismo contenido
+// 8) Extracción de un fragmento (subcadena)
+String sub = nombre.substring(0, 3);            // "Mar": de 0 inclusive a 3 exclusivo
+// 9) Reemplazo de partes del texto
+String reemplazo = nombre.replace("a", "á");     
+// "Maríá" (ejemplo de reemplazo simple)
+// 10) Verificación de prefijo/sufijo
+boolean iniciaConMa = nombre.startsWith("Ma");  // true si comienza con "Ma"
+boolean terminaConIa = nombre.endsWith("ia");   // true si termina con "ia" \end{lstlisting}
+					
+					\AcadBubble{Implicación práctica}{ \texttt{nombre.toUpperCase();} sin asignación deja \texttt{nombre} intacta; para conservar el cambio se escribe \texttt{nombre = nombre.toUpperCase();} }
+					
+		%========================================
+			\section{Variables y gestión del estado}
+			%========================================
+				Las variables permiten almacenar información que puede cambiar durante la ejecución de un programa. Cada variable posee un nombre, un tipo de dato y un valor asociado. Su uso correcto permite que los programas registren información temporalmente y la utilicen para realizar cálculos o tomar decisiones.
+				
+				En términos de ejecución, una variable puede entenderse como un identificador asociado a una ubicación de memoria cuyo contenido representa el estado parcial del programa. Dado que muchos errores en programación introductoria se originan por estados no esperados (variables no inicializadas, variables reutilizadas con significados distintos o valores que cambian en el orden equivocado), se recomienda practicar la trazabilidad del estado: observar cómo cambian las variables paso a paso y relacionar cada cambio con la instrucción que lo produce, como se resume en la Figura~\ref{fig:variablesEstadoMemoria}~\cite{Lister2004Learning,Qian2018Students}.
+				
+				\begin{figure}[htbp]
+					\centering
+					\includegraphics[width=\textwidth]{fig7.2.png}
+					\caption[Variables y gestión del estado]{Representación conceptual de una variable como asociación entre nombre, tipo, valor y ubicación de memoria, destacando además la evolución de su estado durante la ejecución del programa y la importancia de su trazabilidad paso a paso}
+					\fuente{Elaboración propia con apoyo de herramientas de inteligencia artificial generativa.}
+					\label{fig:variablesEstadoMemoria}
+				\end{figure}
+				
+				% \enlargethispage{2\baselineskip} % desactivado: acercaba el número de página al texto
+				
+				La Figura~\ref{fig:variablesEstadoMemoria} representa de manera integrada los elementos esenciales asociados al concepto de variable: su nombre, su tipo, el valor que almacena en un momento dado y su vinculación con una posición de memoria. Asimismo, la imagen destaca que el estado de una variable no es estático, sino que puede modificarse durante la ejecución, por lo que su seguimiento paso a paso resulta fundamental para comprender el comportamiento del programa y prevenir errores de lógica. En la práctica, ese seguimiento se apoya en el depurador del IDE, que muestra el valor de cada variable en cada paso de la ejecución.
+				
+				%----------------------------------------
+				\subsection{Declaración e inicialización}
+				%----------------------------------------
+					Las variables constituyen uno de los mecanismos fundamentales mediante los cuales un programa puede almacenar y manipular información durante su ejecución. Para que una variable pueda utilizarse dentro de un programa, primero debe ser declarada. La declaración de una variable consiste en indicar al compilador el tipo de dato que la variable almacenará y el nombre que permitirá referenciarla dentro del programa. Este proceso establece la existencia de la variable dentro del ámbito correspondiente y define el tipo de operaciones que pueden realizarse con ella~\cite{Sebesta2018Concepts,Pierce2002Types}.
+					
+					En el lenguaje Java, la declaración de una variable se realiza especificando primero el tipo de dato y posteriormente el identificador que representará la variable dentro del código. El Listado de código \ref{lst:DeclaracionVariables} muestra algunos ejemplos simples de declaración de variables utilizando distintos tipos de datos.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Ejemplos de declaración de variables en Java},label={lst:DeclaracionVariables}]
+int edad;
+double promedio;
+String nombre; \end{lstlisting}
+					
+					En el Listado de código \ref{lst:DeclaracionVariables}, cada instrucción indica al compilador que el programa utilizará una variable con un nombre determinado y un tipo específico de dato. Por ejemplo, la variable \texttt{edad} se declara como un valor entero, lo que significa que podrá almacenar únicamente números enteros. De manera similar, \texttt{promedio} se declara como un valor de tipo \texttt{double}, lo cual permite almacenar números reales con parte decimal, mientras que \texttt{nombre} se declara como un objeto de tipo \texttt{String}, utilizado para representar texto.
+					
+					Una vez declarada la variable, el siguiente paso consiste en asignarle un valor inicial. Este proceso se denomina inicialización y consiste en asociar a la variable un dato concreto que podrá ser utilizado posteriormente en operaciones o cálculos. El Listado de código \ref{lst:InicializacionVariablesNumeros} presenta un ejemplo sencillo de inicialización de variables.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Inicialización de variables numéricas y de texto (Java)},label={lst:InicializacionVariablesNumeros}]
+int edad = 18;
+double promedio = 9.5;
+String nombre = "Laura"; \end{lstlisting}
+					
+					En el Listado de código \ref{lst:InicializacionVariablesNumeros}, cada variable se declara y se inicializa en una misma instrucción. Este estilo de programación resulta común en programas reales porque permite garantizar que las variables comienzan su ciclo de vida con un valor definido. La inicialización temprana de variables contribuye a evitar errores durante la ejecución del programa, especialmente en situaciones donde una variable podría utilizarse antes de haber recibido un valor válido.
+					
+					Desde una perspectiva de calidad del software, asignar valores iniciales adecuados a las variables contribuye a mejorar la confiabilidad del programa. Cuando las variables poseen valores definidos desde el inicio, resulta más sencillo comprender el comportamiento del algoritmo y reducir la probabilidad de errores asociados con estados indefinidos del sistema~\cite{Pressman2019Software,Sommerville2015Software}.
+					
+					Para comprender mejor el proceso de manejo de variables, resulta útil distinguir tres operaciones fundamentales: declaración, inicialización y asignación (ver Tabla \ref{tab:declaracionInicializacionAsignacion}). Aunque estas operaciones suelen aparecer juntas en muchos programas, conceptualmente representan acciones diferentes dentro del ciclo de vida de una variable.
+					
+					\begin{table}[H]
+						\centering
+						\caption{Declaración, inicialización y asignación de variables}
+						\label{tab:declaracionInicializacionAsignacion}
+						\footnotesize
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}l X X!{\cabder}}
+							\iniciocab{3}
+							\rowcolor{grisencabezado}
+							\textbf{Concepto} & \textbf{Descripción} & \textbf{Ejemplo en Java} \\
+							\fincab{3}
+							Declaración & Se define el tipo de dato y el nombre de la variable que se utilizará en el programa. & \texttt{int edad;} \\
+							
+							Inicialización & Se asigna el primer valor a la variable en el momento de su declaración o inmediatamente después. & \texttt{int edad = 18;} \\
+							
+							Asignación & Se modifica el valor almacenado en la variable después de haber sido declarada. & \texttt{edad = 20;} \\
+							
+							\bottomrule
+						\end{tabularx}
+					\end{table}
+					
+					En Java, el proceso de inicialización también se relaciona con el concepto de \textit{valor por defecto}. Los atributos de una clase reciben automáticamente un valor inicial cuando el objeto es creado, incluso si el programador no ha especificado explícitamente dicho valor. Por ejemplo, los atributos de tipo \texttt{int} se inicializan automáticamente con el valor \texttt{0}, los atributos de tipo \texttt{boolean} con el valor \texttt{false}, y las referencias a objetos con el valor \texttt{null}. La Tabla \ref{tab:valoresDefectoJava} presenta algunos de los valores por defecto más comunes asociados a los tipos de datos en Java.
+					
+					\begin{table}[!htb]
+						\centering
+						\caption[Valores por defecto de tipos de datos en Java]{Valores por defecto más comunes asociados a los tipos de datos en Java. Estos valores se aplican a atributos de instancia y atributos estáticos cuando no se inicializan explícitamente}
+						\label{tab:valoresDefectoJava}
+						
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}l l X!{\cabder}}
+							\iniciocab{3}
+							\rowcolor{grisencabezado}
+							\textbf{Tipo de dato} & \textbf{Valor por defecto} & \textbf{Observación} \\
+							\fincab{3}
+							\texttt{byte}    & \texttt{0}         & Entero de 8 bits \\
+							\texttt{short}   & \texttt{0}         & Entero de 16 bits \\
+							\texttt{int}     & \texttt{0}         & Entero de 32 bits \\
+							\texttt{long}    & \texttt{0L}        & Entero de 64 bits \\
+							\texttt{float}   & \texttt{0.0f}      & Punto flotante de 32 bits \\
+							\texttt{double}  & \texttt{0.0d}      & Punto flotante de 64 bits \\
+							\texttt{char}    & \texttt{'\textbackslash u0000'} & Carácter nulo Unicode \\
+							\texttt{boolean} & \texttt{false}     & Valor lógico por defecto \\
+							Referencias a objetos & \texttt{null} & Incluye clases, arreglos y cadenas \\
+							\texttt{String}  & \texttt{null}      & Tipo de referencia \\
+							Arreglos         & \texttt{null}      & Referencia no inicializada \\
+							Clases envoltorio (\texttt{Integer}, \texttt{Double}, etc.) & \texttt{null} & Tipos de referencia \\
+							\bottomrule
+						\end{tabularx}
+					\end{table}
+					
+					Es importante distinguir entre variables locales y atributos de clase al analizar el proceso de inicialización. Mientras que los atributos de clase reciben valores por defecto automáticamente, las variables locales deben inicializarse explícitamente antes de utilizarse. Si un programa intenta utilizar una variable local sin haberle asignado previamente un valor, el compilador generará un error que impedirá la ejecución del programa.
+					
+					\begin{figure}[H]
+						\centering
+						\begin{tikzpicture}[
+							node distance=1.4cm,
+							every node/.style={
+								rectangle,
+								draw,
+								rounded corners,
+								align=center,
+								minimum width=4.5cm,
+								minimum height=0.9cm
+							},
+							arrow/.style={-{Latex[length=3mm]}, thick}
+							]
+							
+							\node (declaracion) {Declaración de la variable};
+							\node (inicializacion) [below of=declaracion] {Inicialización};
+							\node (uso) [below of=inicializacion] {Uso en operaciones};
+							\node (modificacion) [below of=uso] {Asignación / actualización};
+							\node (fin) [below of=modificacion] {Fin del ámbito};
+							
+							\draw[arrow] (declaracion) -- (inicializacion);
+							\draw[arrow] (inicializacion) -- (uso);
+							\draw[arrow] (uso) -- (modificacion);
+							\draw[arrow] (modificacion) -- (fin);
+							
+						\end{tikzpicture}
+						
+						\caption[Ciclo de vida de una variable]{Ciclo de vida conceptual de una variable dentro de un programa}
+						\fuente{Elaboración propia.}
+						\label{fig:cicloVidaVariable}
+					\end{figure}
+					
+					Comprender este ciclo de vida (ver Figura \ref{fig:cicloVidaVariable}) permite interpretar cómo evolucionan los valores de las variables durante la ejecución de un programa y cómo los distintos bloques de código determinan el momento en que una variable es creada, utilizada y finalmente descartada.
+					
+					Generalmente, en las primeras etapas del aprendizaje de la programación es frecuente cometer ciertos errores al declarar o utilizar variables. Identificar estos errores permite mejorar la comprensión del funcionamiento del lenguaje y desarrollar programas más correctos. Algunos de estos errores se muestran en la Tabla~\ref{tab:erroresVariables}; reconocerlos de antemano permite evitarlos desde la escritura del código y ahorra tiempo de depuración.
+					
+					\begin{table}[!hbt]
+						\centering
+						\caption{Errores comunes al declarar variables}
+						\label{tab:erroresVariables}
+						\footnotesize
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}X X X!{\cabder}}
+							\iniciocab{3}
+							\rowcolor{grisencabezado}
+							\textbf{Error} & \textbf{Ejemplo} & \textbf{Consecuencia} \\
+							\fincab{3}
+							Usar una variable sin inicializar & \texttt{int x; System.out.println(x);} & Error de compilación en Java. \\
+							
+							Utilizar nombres poco descriptivos & \texttt{int x = 20;} & Dificulta comprender el propósito de la variable. \\
+							
+							Reutilizar una variable para distintos propósitos & \texttt{x = edad; x = precio;} & Puede generar confusión en la lógica del programa. \\
+							
+							Declarar variables innecesarias & Variables que nunca se utilizan & Aumenta la complejidad del código. \\
+							
+							\bottomrule
+						\end{tabularx}
+					\end{table}
+					
+					%---------------------------------------------------------
+				\subsection{Buenas prácticas en el uso de variables}
+				%---------------------------------------------------------
+					El manejo adecuado de variables constituye uno de los pilares fundamentales en la construcción de programas correctos, comprensibles y mantenibles. Aunque la sintaxis de los lenguajes de programación permite declarar variables de manera relativamente sencilla, la calidad de un programa depende en gran medida de las decisiones que el programador toma al nombrarlas, inicializarlas y utilizarlas dentro de los algoritmos. En la práctica profesional de la IS, una parte significativa de la calidad del código está asociada con la claridad semántica de los identificadores y con la organización coherente de los datos que intervienen en los procesos computacionales~\cite{Pressman2019Software,Sommerville2015Software}.
+					
+					Desarrollar buenas prácticas en el uso de variables permite construir programas que no solo funcionan correctamente, sino que también pueden ser comprendidos, analizados y modificados con facilidad. Diversos estudios sobre aprendizaje de la programación muestran que muchos errores cometidos por programadores principiantes se relacionan con la gestión incorrecta de variables, como el uso de nombres ambiguos, la reutilización innecesaria de variables para diferentes propósitos o la falta de inicialización adecuada antes de su utilización~\cite{Qian2018Students,Robins2003Learning,Lister2004Learning}. Por esta razón, adoptar principios de organización y claridad desde las primeras etapas del aprendizaje contribuye a desarrollar habilidades de programación más sólidas.
+					
+					Entre las prácticas más recomendadas para el manejo adecuado de variables se encuentran las siguientes:
+					
+					\begin{itemize}
+						
+						\item \textbf{Utilizar nombres descriptivos y semánticamente significativos.}  
+						Los nombres de las variables deben expresar claramente el significado de la información que almacenan. Un identificador bien elegido permite comprender el propósito de la variable sin necesidad de analizar el resto del algoritmo. Por ejemplo, un nombre como \texttt{promedioEstudiante} comunica de manera explícita el tipo de dato representado, mientras que identificadores genéricos como \texttt{x}, \texttt{valor1} o \texttt{dato} dificultan la interpretación del código.
+						
+						\item \textbf{Inicializar siempre las variables antes de utilizarlas.}  
+						Toda variable debe poseer un valor definido antes de participar en operaciones aritméticas, comparaciones o evaluaciones lógicas. Operar con variables no inicializadas puede producir resultados impredecibles o comportamientos incorrectos. En el lenguaje Java, el compilador exige que las variables locales sean inicializadas antes de su uso, lo cual contribuye a prevenir errores en tiempo de ejecución.
+						
+						\item \textbf{Asignar a cada variable una única responsabilidad dentro del algoritmo.}  
+						Una variable debe representar un único concepto dentro del programa. Reutilizar una misma variable para representar distintos significados en diferentes partes del algoritmo puede generar ambigüedad y dificultar la comprensión del código. Definir variables con responsabilidades claras mejora la estructura conceptual del programa.
+						
+						\item \textbf{Declarar las variables en el ámbito más reducido posible.}  
+						Limitar el alcance de una variable al bloque donde realmente se utiliza permite controlar con mayor precisión su ciclo de vida y reduce la probabilidad de modificaciones accidentales desde otras partes del programa. Esta práctica contribuye a mejorar la organización del código y facilita su análisis.
+						
+						\item \textbf{Evitar valores literales repetidos dentro del código.}  
+						Cuando un mismo valor aparece en múltiples partes del programa, es recomendable declararlo como una constante. Esta estrategia evita la presencia de valores dispersos y facilita la modificación futura de reglas del sistema.
+						
+						\item \textbf{Escribir código orientado a la comprensión humana.}  
+						Un programa debe ser escrito no solo para que la computadora lo ejecute, sino también para que otros desarrolladores puedan comprender su funcionamiento. La claridad en la definición de variables facilita la lectura del código y reduce el esfuerzo necesario para analizar su lógica.
+						
+					\end{itemize}
+					
+					La aplicación sistemática de estas prácticas contribuye a producir código más claro, robusto y mantenible. En proyectos de software reales, donde múltiples desarrolladores trabajan de manera colaborativa sobre un mismo sistema, la claridad en la definición de variables se convierte en un factor esencial para comprender rápidamente la lógica del programa y evitar errores durante las etapas de mantenimiento o evolución del sistema, según documentan \textcite{Pressman2019Software,Sommerville2015Software}.
+					
+					Además de estas recomendaciones generales, el lenguaje Java promueve ciertas convenciones de estilo que favorecen la uniformidad del código dentro de los proyectos de software. En particular, los nombres de variables se escriben habitualmente utilizando el estilo \textit{lowerCamelCase}, en el cual la primera palabra comienza en minúscula y las siguientes palabras comienzan con mayúscula (por ejemplo, \texttt{totalVentas}, \texttt{numeroEstudiantes}). Por otro lado, las constantes suelen escribirse en \textit{UPPER\_SNAKE\_CASE}, utilizando letras mayúsculas separadas por guiones bajos, como en \texttt{TASA\_INTERES} o \texttt{MAX\_USUARIOS}. Estas convenciones, aunque no afectan la ejecución del programa, contribuyen a mejorar la legibilidad del código y facilitan la comunicación dentro de equipos de desarrollo, como exponen \textcite{Sebesta2018Concepts,Pierce2002Types}.
+					
+					El uso de nombres adecuados para las variables constituye uno de los aspectos más importantes para mejorar la claridad del código. En la práctica, un nombre apropiado permite comprender el significado de la variable incluso sin conocer todos los detalles del algoritmo en el que se utiliza. La Tabla \ref{tab:variables_buenas_practicas} presenta algunos ejemplos comparativos que ilustran cómo pequeños cambios en la elección del nombre pueden mejorar significativamente la comprensión del programa.
+					
+					\begin{table}[H]
+						\centering
+						\caption{Ejemplos de nombres adecuados e inadecuados de variables}
+						\label{tab:variables_buenas_practicas}
+						\footnotesize
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}p{4.0cm} >{\raggedright\arraybackslash}X!{\cabder}}
+							\iniciocab{3}
+							\rowcolor{grisencabezado}
+							\textbf{Nombre poco descriptivo} & \textbf{Nombre mejorado} & \textbf{Motivo de la mejora} \\
+							\fincab{3}
+							\texttt{x} & \texttt{edadEstudiante} & Indica claramente la información almacenada. \\
+							\texttt{n} & \texttt{numeroEstudiantes} & Describe la cantidad representada por la variable. \\
+							\texttt{d} & \texttt{distanciaRecorrida} & Permite comprender el significado del dato. \\
+							\texttt{v1} & \texttt{velocidadPromedio} & Evita identificadores ambiguos. \\
+							\texttt{res} & \texttt{resultadoPromedio} & Explica el propósito del valor calculado. \\
+							\bottomrule
+						\end{tabularx}
+					\end{table}
+					
+					En muchos casos, mejorar la claridad de un programa implica simplemente reemplazar identificadores ambiguos por nombres más descriptivos. Este proceso se conoce comúnmente como refactorización del código y permite mejorar la comprensión del programa sin modificar su comportamiento. El Listado de código \ref{lst:refactorizacion_variables} muestra un ejemplo sencillo de este proceso. Los entornos de desarrollo automatizan esta tarea con la opción de renombrar. En IntelliJ IDEA o en Eclipse, por ejemplo, basta con seleccionar el identificador y aplicar esa opción para que el cambio se propague a todas sus apariciones, sin omitir ninguna ni modificar por error otra variable de nombre parecido, como podría ocurrir con una búsqueda y reemplazo de texto, que no distingue el contexto en que aparece cada nombre~\cite{McConnell2004Code}. Un buen indicador es que el código pueda leerse casi como una frase: \texttt{costoTotal = cantidadProductos * precioUnitario} se entiende sin necesidad de comentarios.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Refactorización de nombres de variables para mejorar la claridad del programa (Java)},label={lst:refactorizacion_variables}]
+/* Version inicial */
+int x = 3;
+int y = 5;
+int z = x * y;
+
+/* Version mejorada */
+int cantidadProductos = 3;
+int precioUnitario = 5;
+int costoTotal = cantidadProductos * precioUnitario; \end{lstlisting}
+					
+					Finalmente, al declarar variables dentro de un programa, resulta útil realizar una breve revisión para verificar que se han seguido las buenas prácticas recomendadas. La Tabla \ref{tab:checklist_variables} presenta una lista de verificación sencilla que puede utilizarse como guía durante el proceso de desarrollo de programas.
+					
+					\begin{table}[!hbt]
+						\centering
+						\caption{Lista de verificación para el uso adecuado de variables}
+						\label{tab:checklist_variables}
+						\footnotesize
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}
+								>{\raggedright\arraybackslash}X
+								>{\centering\arraybackslash}p{1.2cm}
+								>{\centering\arraybackslash}p{1.2cm}
+								>{\centering\arraybackslash}p{1.2cm}
+								>{\centering\arraybackslash}p{3cm}!{\cabder}}
+							\iniciocab{5}
+							\rowcolor{grisencabezado}
+							\textbf{Criterio de revisión} & \textbf{Sí} & \textbf{No} & \textbf{Parcial} & \textbf{Observaciones} \\
+							\fincab{5}
+							¿El nombre de la variable describe claramente la información que almacena? & $\square$ & $\square$ & $\square$ & \\
+							
+							¿La variable fue inicializada antes de utilizarse en una operación? & $\square$ & $\square$ & $\square$ & \\
+							
+							¿La variable representa un único concepto dentro del algoritmo? & $\square$ & $\square$ & $\square$ & \\
+							
+							¿El ámbito de la variable está limitado al bloque donde se utiliza? & $\square$ & $\square$ & $\square$ & \\
+							
+							¿Se evita repetir valores literales que deberían declararse como constantes? & $\square$ & $\square$ & $\square$ & \\
+							
+							\bottomrule
+						\end{tabularx}
+					\end{table}
+
+				%---------------------------------------------------------
+				\subsection{Ámbito y ciclo de vida}
+				%---------------------------------------------------------
+					El ámbito de una variable determina las regiones del programa en las que dicha variable puede ser utilizada. En otras palabras, el ámbito define la visibilidad de una variable dentro del código, estableciendo en qué partes del programa el compilador reconoce su existencia y permite acceder a su valor. Comprender este concepto resulta fundamental para estructurar correctamente los programas y evitar errores asociados al uso de variables fuera del contexto en el que fueron declaradas~\cite{Sebesta2018Concepts,Pierce2002Types}. Declarar cada variable en el ámbito más pequeño posible reduce esos errores.
+					
+					La organización de un programa en distintos niveles estructurales determina el ámbito en el que las variables pueden utilizarse. En Java, las variables suelen declararse dentro de bloques de código que pertenecen a métodos, los cuales a su vez forman parte de clases dentro de un programa. La Figura \ref{fig:ambito_variables_java} ilustra esta estructura jerárquica y muestra cómo cada nivel delimita la visibilidad y el ciclo de vida de las variables declaradas dentro del sistema~\cite{Sebesta2018Concepts,Pierce2002Types}. Una variable local, por ejemplo, deja de existir al terminar el método que la declara.
+					
+					\begin{figure}[H]
+						\centering
+						
+						\begin{tikzpicture}[
+							node distance=0.9cm,
+							every node/.style={
+								rectangle,
+								draw,
+								rounded corners,
+								align=center,
+								minimum width=4.4cm,
+								minimum height=0.95cm,
+								font=\small
+							},
+							arrow/.style={
+								-{Latex[length=3mm]},
+								thick
+							}
+							]
+							
+							\node (programa) {Programa};
+							\node (clase) [below=of programa] {Clase};
+							
+							% Mismo nivel: atributo y método
+							\node (atributo) [below left=1.0cm and 0.6cm of clase] {Atributo de clase};
+							\node (metodo)  [below right=1.0cm and 0.6cm of clase] {Método};
+							
+							% Niveles internos del método
+							\node (bloque) [below=of metodo] {Bloque de código};
+							\node (variable) [below=of bloque] {Variable local};
+							
+							% Flechas jerárquicas
+							\draw[arrow] (programa) -- (clase);
+							\draw[arrow] (clase) -- (atributo);
+							\draw[arrow] (clase) -- (metodo);
+							\draw[arrow] (metodo) -- (bloque);
+							\draw[arrow] (bloque) -- (variable);
+							
+						\end{tikzpicture}
+						
+						\caption[Ámbitos de variables en Java]{Estructura jerárquica del ámbito en un programa Java. Los atributos y los métodos pertenecen al mismo nivel dentro de una clase; las variables locales se declaran dentro de bloques asociados a métodos, por lo que su visibilidad y ciclo de vida quedan restringidos al bloque que las contiene}
+						\fuente{Elaboración propia.}
+						\label{fig:ambito_variables_java}
+						
+					\end{figure}
+					
+					En el nivel más interno de esta estructura —representado en la Figura \ref{fig:ambito_variables_java} como un bloque de código— las variables declaradas únicamente existen dentro de ese bloque.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Variable con ámbito limitado a un bloque de código (Java)},label={lst:AmbitoVariable}]
+if (true) {
+	int numero = 5;
+	System.out.println(numero);
+} \end{lstlisting}
+					
+					En el Listado de código \ref{lst:AmbitoVariable}, la variable \texttt{numero} se declara dentro del bloque delimitado por las llaves del \texttt{if}. Como consecuencia, dicha variable solo puede utilizarse dentro de ese bloque. Mientras la ejecución del programa se encuentra dentro del bloque, la variable existe y puede emplearse normalmente; sin embargo, una vez que el flujo de ejecución abandona el bloque, la variable deja de existir y cualquier intento de acceder a ella produciría un error de compilación.
+					
+					Comprender el ámbito de las variables contribuye a escribir programas más claros y seguros. Declarar las variables lo más cerca posible del lugar donde serán utilizadas reduce la probabilidad de errores, facilita la comprensión del código y mejora su mantenibilidad. Además, este principio permite controlar con mayor precisión el ciclo de vida de los datos utilizados dentro de un algoritmo~\cite{Pressman2019Software,Sommerville2015Software}.
+					
+					Cuando en un programa existen variables con el mismo nombre declaradas en distintos ámbitos, el lenguaje Java aplica una regla de resolución conocida como \textit{alcance léxico} (\textit{lexical scope}). Según esta regla, el compilador busca primero la variable dentro del ámbito más cercano al punto donde se utiliza. Si encuentra una variable con ese nombre en el bloque actual, utilizará dicha variable; de lo contrario, continuará buscando en los ámbitos externos hasta encontrar una definición válida. Este mecanismo permite que diferentes partes del programa utilicen nombres similares sin interferir entre sí, aunque también puede dar lugar a situaciones en las que una variable interna oculte temporalmente a otra declarada en un ámbito más externo~\cite{Sebesta2018Concepts,Pierce2002Types}. El Listado de código \ref{lst:ShadowingEjemplo} muestra un ejemplo sencillo de este comportamiento.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Ejemplo de shadowing en Java},label={lst:ShadowingEjemplo}]
+int numero = 10;
+
+if (true) {
+	int numero = 5;
+	System.out.println(numero);  // imprime 5
+}
+
+System.out.println(numero);      // imprime 10 \end{lstlisting}
+					
+					En el Listado de código \ref{lst:ShadowingEjemplo}, la variable \texttt{numero} declarada dentro del bloque del \texttt{if} oculta temporalmente a la variable externa con el mismo nombre. Mientras la ejecución se encuentra dentro del bloque, cualquier referencia a \texttt{numero} corresponde a la variable interna. Una vez que el programa abandona el bloque, la variable externa vuelve a ser visible.
+					
+					Un fenómeno relacionado con el ámbito es el denominado \textit{shadowing} o sombreado de variables. Este ocurre cuando una variable declarada en un ámbito interno utiliza el mismo nombre que otra variable declarada en un ámbito externo, ocultando temporalmente su valor dentro del bloque interno. Aunque el lenguaje permite este comportamiento, en etapas iniciales del aprendizaje se recomienda evitar nombres repetidos en ámbitos anidados, ya que pueden generar confusión al interpretar el comportamiento del programa y dificultar el proceso de depuración~\cite{Qian2018Students,Robins2003Learning,Lister2004Learning}.
+
+				%---------------------------------------------------------
+				\subsection{Constantes}
+				%---------------------------------------------------------
+					En el desarrollo de programas es frecuente que ciertos valores deban permanecer invariables durante toda la ejecución del sistema. Estos valores reciben el nombre de \textit{constantes} y representan información fija que el programa utiliza como referencia para realizar cálculos, validar condiciones o aplicar determinadas reglas de negocio. A diferencia de las variables, cuyo contenido puede modificarse a lo largo de la ejecución, las constantes mantienen siempre el mismo valor una vez que han sido definidas, lo que permite garantizar estabilidad y coherencia en el comportamiento del software~\cite{Sebesta2018Concepts,Pierce2002Types}.
+					
+					En el lenguaje Java, las constantes se declaran mediante el modificador \texttt{final}, el cual indica al compilador que el valor asignado a la variable no podrá modificarse posteriormente durante la ejecución del programa. Este mecanismo permite representar valores que deben permanecer invariables, como constantes matemáticas, parámetros de configuración del sistema o límites utilizados en procesos de validación. La utilización de constantes contribuye a mejorar la claridad del código y a prevenir modificaciones accidentales de datos críticos dentro del programa. El Listado de código \ref{lst:ConstantesJavaEjemplos} presenta un ejemplo sencillo de declaración de una constante en Java, mientras que los ejemplos posteriores muestran formas adicionales de definir constantes en distintos contextos de uso dentro de aplicaciones reales~\cite{Sebesta2018Concepts,Pierce2002Types,Pressman2019Software}.
+					
+					Antes de revisar el listado, conviene distinguir dos lugares de declaración. Una constante local, declarada con \texttt{final} dentro de un método, solo existe mientras ese método se ejecuta; una constante de clase, declarada con \texttt{static final}, se comparte en todo el programa y se carga una sola vez en memoria, por lo que es la forma habitual de definir parámetros globales como tasas, límites o mensajes. En ambos casos, la constante recibe su valor una sola vez: si el programa intenta asignarle otro, el compilador lo rechaza, de modo que la protección actúa antes de ejecutar el código~\cite{Bloch2018EffectiveJava}.
+					
+					También conviene distinguir entre una constante de tipo primitivo y una referencia declarada como \texttt{final}. En \texttt{final int[] LIMITES = \{10, 20\};}, la variable no puede apuntar a otro arreglo, pero sus elementos sí pueden modificarse, por ejemplo con \texttt{LIMITES[0] = 15;}. Por ello, \texttt{final} garantiza que la referencia no cambie, no que el objeto referenciado sea inmutable, algo que debe considerarse al compartir arreglos o listas entre métodos~\cite{Bloch2018EffectiveJava}. Para impedir también la modificación del contenido, Java ofrece colecciones inmutables, como las que crea \texttt{List.of()}.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Ejemplos de declaración de constantes en Java},label={lst:ConstantesJavaEjemplos}]
+// Constante local dentro de un método
+final int MAX_INTENTOS = 3;
+
+// Constante de tipo decimal utilizada en cálculos financieros
+final double TASA_INTERES = 0.05;
+
+// Constante booleana utilizada como bandera lógica
+final boolean SISTEMA_ACTIVO = true;
+
+// Constante de tipo String para mensajes del sistema
+final String MENSAJE_ERROR = "Acceso no autorizado";
+
+// Constante de clase (recomendado en programas grandes)
+public static final double PI = 3.141592653589793;
+
+// Constante para límites del sistema
+public static final int MAX_USUARIOS = 1000;
+							
+// Constante derivada de otra constante
+final int MINUTOS_POR_HORA = 60;
+final int SEGUNDOS_POR_MINUTO = 60;
+final int SEGUNDOS_POR_HORA = MINUTOS_POR_HORA * SEGUNDOS_POR_MINUTO; \end{lstlisting}						
+
+					En el Listado de código \ref{lst:ConstantesJavaEjemplos}, la constante \texttt{PI} representa una aproximación del valor del número $\pi$. Al declararse mediante la palabra clave \texttt{final}, el lenguaje garantiza que dicho valor no podrá modificarse posteriormente en el programa. Este tipo de definiciones resulta especialmente útil cuando se trabaja con constantes matemáticas, límites de validación, tasas, porcentajes o cualquier otro dato que deba mantenerse estable durante la ejecución del sistema.
+					
+					El uso de constantes contribuye a evitar modificaciones accidentales en valores críticos del programa, lo cual reduce la probabilidad de introducir errores durante el desarrollo o mantenimiento del software. Desde una perspectiva de IS, la definición explícita de constantes permite controlar de manera más segura la manipulación de datos que representan parámetros esenciales del sistema~\cite{Pressman2019Software,Sommerville2015Software}.
+					
+					En proyectos de software de mayor escala, el empleo sistemático de constantes mejora significativamente la consistencia del código y facilita su evolución. Cuando una regla de negocio cambia —por ejemplo, el porcentaje de un impuesto, un límite de validación o una tasa aplicada en un cálculo— basta con modificar el valor declarado en la constante correspondiente, sin necesidad de revisar múltiples secciones del programa. Además, el uso de constantes favorece la documentación del propósito de los valores utilizados en el código, evitando la presencia de los llamados \textit{números mágicos} (\textit{magic numbers}), es decir, valores literales cuyo significado no resulta evidente para otros programadores, tal como describe \textcite{McConnell2004Code}. Por ejemplo, la expresión \texttt{precio * 0.12} obliga a adivinar qué representa 0.12, mientras que \texttt{precio * TASA\_IVA} lo declara de forma explícita y permite cambiar la tasa en un solo lugar, incluso cuando aparece en decenas de cálculos.
+					
+					En el desarrollo de software, las constantes permiten representar valores que deben permanecer invariables durante la ejecución del programa. Estos valores suelen corresponder a parámetros del sistema, límites de validación, constantes matemáticas o reglas de negocio utilizadas en múltiples partes del código. La Tabla \ref{tab:constantes_java} presenta ejemplos representativos de constantes utilizadas en aplicaciones desarrolladas en Java, mostrando su tipo de dato, un ejemplo de valor y el contexto en el que suelen emplearse.
+					
+					\begin{table}[!htb]
+						\centering
+						\caption{Ejemplos de constantes utilizadas en aplicaciones Java}
+						\label{tab:constantes_java}
+						\footnotesize
+						
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}
+								>{\raggedright\arraybackslash\hsize=0.6\hsize}X
+								>{\raggedright\arraybackslash\hsize=1.0\hsize}X
+								>{\raggedright\arraybackslash\hsize=0.8\hsize}X
+								>{\raggedright\arraybackslash\hsize=1.2\hsize}X
+								>{\raggedright\arraybackslash\hsize=1.4\hsize}X!{\cabder}}
+							
+							\iniciocab{5}
+							\rowcolor{grisencabezado}
+							\textbf{Tipo de dato} &
+							\textbf{Constante} &
+							\textbf{Ejemplo de valor} &
+							\textbf{Uso típico} &
+							\textbf{Observaciones} \\
+							
+							\fincab{5}
+							
+							\texttt{double} &
+							\texttt{PI} &
+							\texttt{3.14159265\allowbreak 3589793} &
+							Cálculos geométricos y trigonométricos &
+							Frecuentemente se usa \texttt{Math.PI} en la biblioteca estándar de Java. \\
+							
+							\texttt{double} &
+							\texttt{IVA} &
+							\texttt{0.12} &
+							Cálculo de impuestos o porcentajes en aplicaciones financieras &
+							Centralizar este valor facilita actualizarlo si la normativa cambia. \\
+							
+							\texttt{int} &
+							\texttt{MAX\_INTENTOS} &
+							\texttt{3} &
+							Control de intentos de autenticación o validación de usuario &
+							Evita repetir valores literales en diferentes partes del programa. \\
+							
+							\texttt{int} &
+							\texttt{EDAD\_MINIMA} &
+							\texttt{18} &
+							Validación de acceso a servicios o sistemas &
+							Representa reglas de negocio relacionadas con restricciones legales. \\
+							
+							\texttt{double} &
+							\texttt{PORC\_DESCUENTO} &
+							\texttt{0.10} &
+							Aplicación de descuentos en sistemas comerciales &
+							Permite modificar fácilmente políticas comerciales del sistema. \\
+							
+							\texttt{String} &
+							\texttt{MENSAJE\_ERROR} &
+							\texttt{"Acceso denegado"} &
+							Mensajes del sistema utilizados en múltiples módulos &
+							Evita duplicar textos literales y facilita la internacionalización. \\
+							
+							\texttt{int} &
+							\texttt{DIAS\_SEMANA} &
+							\texttt{7} &
+							Cálculos de calendarios o programación de eventos &
+							Ejemplo de constante basada en propiedades del dominio del problema. \\
+							
+							\texttt{long} &
+							\texttt{MAX\_TAM\_ARCHIVO} &
+							\texttt{1048576} &
+							Límites de tamaño en sistemas de almacenamiento o carga de archivos &
+							Representa restricciones técnicas del sistema. \\
+							
+							\bottomrule
+						\end{tabularx}
+						
+					\end{table}
+
+		%=========================================================
+			\section{Operadores y construcción de expresiones}
+			%=========================================================
+				Los operadores permiten combinar valores y variables para producir nuevos resultados. Las expresiones resultantes pueden utilizarse para realizar cálculos o evaluar condiciones.
+ 
+ 				En términos formales, un operador define una función sobre uno o más operandos, y una expresión es un término que, al evaluarse, produce un valor. Comprender esta distinción es clave para interpretar correctamente el flujo de ejecución: la evaluación de expresiones produce resultados, mientras que las instrucciones (\textit{statements}) producen efectos en el estado (por ejemplo, asignar un valor a una variable). La confusión entre ambos niveles aparece de manera recurrente en errores de principiantes, especialmente en expresiones con asignaciones o en condiciones complejas~\cite{Qian2018Students}. Confundir \texttt{=} con \texttt{==} es el ejemplo más frecuente.
+				
+				%---------------------------------------------------------
+				\subsection{Operadores aritméticos, relacionales y lógicos}
+				%---------------------------------------------------------
+					Los operadores constituyen uno de los mecanismos fundamentales mediante los cuales un programa puede procesar información y producir resultados. En términos generales, un operador define una acción que se aplica sobre uno o más operandos, generando como resultado un nuevo valor. En los lenguajes de programación imperativos modernos, como Java, los operadores permiten construir expresiones que representan cálculos numéricos, comparaciones entre valores y evaluaciones lógicas utilizadas para controlar el flujo de ejecución del programa~\cite{Sebesta2018Concepts,Pierce2002Types}.
+					
+					Dentro de las aplicaciones informacionales, estos operadores permiten transformar datos almacenados en variables en nuevos resultados que posteriormente pueden ser utilizados por otras partes del programa. Por esta razón, comprender el comportamiento de los operadores y su interacción dentro de una expresión constituye un aspecto esencial para escribir programas correctos y evitar errores de razonamiento en los cálculos o en las decisiones lógicas que realiza el software~\cite{Pressman2019Software,Sommerville2015Software}.
+					
+					Los operadores aritméticos permiten realizar operaciones matemáticas sobre valores numéricos. Entre los más utilizados se encuentran la suma, la resta, la multiplicación, la división y el operador módulo. Estos operadores se emplean frecuentemente en cálculos de totales, promedios, porcentajes y transformaciones de datos numéricos dentro de una aplicación. Un ejemplo básico de uso de operadores aritméticos se presenta en el Listado de código \ref{lst:OperadoresAritmeticos}. El operador módulo (\texttt{\%}), en particular, devuelve el residuo de una división entera y resulta útil, por ejemplo, para saber si un número es par o para repartir elementos en grupos.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Uso de operadores aritméticos en Java},label={lst:OperadoresAritmeticos}]
+int suma = 5 + 3;
+int producto = 4 * 2; \end{lstlisting}
+					
+					En el Listado de código \ref{lst:OperadoresAritmeticos}, la variable \texttt{suma} almacena el resultado de la operación \texttt{5 + 3}, mientras que la variable \texttt{producto} contiene el resultado de multiplicar \texttt{4} por \texttt{2}. Aunque estos ejemplos son simples, ilustran el principio básico de construcción de expresiones aritméticas, que posteriormente pueden formar parte de cálculos más complejos dentro de un programa.
+					
+					Por otra parte, los operadores relacionales permiten comparar dos valores y determinar la relación que existe entre ellos. El resultado de estas comparaciones siempre es un valor booleano, es decir, \texttt{true} o \texttt{false}. Este tipo de operadores resulta fundamental para evaluar condiciones dentro de estructuras de control como \texttt{if}, \texttt{while} o \texttt{for}, donde el programa debe decidir qué acciones ejecutar en función de determinados criterios~\cite{Sebesta2018Concepts}. Un ejemplo de comparación relacional se presenta en el Listado de código \ref{lst:OperadoresRelacionales}.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Uso de operadores relacionales en Java},label={lst:OperadoresRelacionales}]
+boolean resultado = 10 > 5; \end{lstlisting}
+					
+					En el Listado de código \ref{lst:OperadoresRelacionales}, la expresión \texttt{10 > 5} evalúa si el número diez es mayor que cinco. Dado que esta condición es verdadera, el valor almacenado en la variable \texttt{resultado} será \texttt{true}. Este tipo de comparaciones es ampliamente utilizado en aplicaciones informacionales, por ejemplo para verificar límites numéricos, validar rangos de valores o comprobar condiciones asociadas al estado de un sistema.
+					
+					Los operadores lógicos permiten combinar múltiples condiciones booleanas para construir expresiones más complejas. Estos operadores resultan especialmente importantes cuando una decisión depende de varias condiciones simultáneamente. Entre los operadores lógicos más utilizados se encuentran la conjunción lógica (\texttt{\&\&}), la disyunción lógica (\texttt{||}) y la negación lógica (\texttt{!}), los cuales permiten expresar reglas de decisión dentro del programa~\cite{Sebesta2018Concepts,Pierce2002Types}. Un ejemplo de combinación de condiciones se presenta en el Listado de código \ref{lst:OperadoresLogicos}.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Uso de operadores lógicos en Java},label={lst:OperadoresLogicos}]
+boolean acceso = edad >= 18 && usuarioAutenticado; \end{lstlisting}
+					
+					En el Listado de código \ref{lst:OperadoresLogicos}, la variable \texttt{acceso} será verdadera únicamente cuando ambas condiciones se cumplan: que el valor de \texttt{edad} sea mayor o igual que 18 y que la variable \texttt{usuarioAutenticado} sea verdadera. Este tipo de expresiones permite representar reglas de negocio o políticas de acceso dentro de los SI.
+					
+					En Java, los operadores lógicos \texttt{\&\&} y \texttt{||} implementan un mecanismo denominado \textit{evaluación de cortocircuito} (\textit{short-circuit evaluation}). Esto significa que el lenguaje evalúa la segunda condición únicamente cuando el resultado de la expresión no puede determinarse a partir del primer operando. Por ejemplo, en una expresión con el operador \texttt{\&\&}, si la primera condición es falsa, el resultado completo de la expresión necesariamente será falso, por lo que el segundo operando no necesita evaluarse.
+					
+					Este comportamiento resulta particularmente útil para prevenir errores durante la ejecución del programa. Un caso frecuente consiste en verificar primero si una referencia a objeto es distinta de \texttt{null} antes de evaluar una condición adicional sobre dicho objeto. De esta forma, el cortocircuito evita que el programa intente acceder a un objeto inexistente, lo que produciría una excepción en tiempo de ejecución. Además, este mecanismo contribuye a mejorar la eficiencia del programa al evitar evaluaciones innecesarias en condiciones complejas~\cite{Sebesta2018Concepts,Pressman2019Software}. Por ejemplo, en \texttt{if (cliente != null \&\& cliente.getSaldo() > 0)}, si \texttt{cliente} es \texttt{null}, la segunda condición no llega a evaluarse y se evita una excepción \texttt{NullPointerException}; si se invirtiera el orden de las condiciones, el programa fallaría precisamente en el caso que se quería controlar. Por la misma razón, los operadores \texttt{\&} y \texttt{|}, que evalúan siempre ambos operandos, no ofrecen esta protección~\cite{Gosling2014JavaLanguageSpec}.
+
+					%---------------------------------------------------------
+				\subsection{Precedencia de operadores}
+				%---------------------------------------------------------
+					La precedencia de operadores determina el orden en que se evalúan las operaciones dentro de una expresión cuando esta contiene varios operadores distintos. En ausencia de paréntesis que indiquen explícitamente el orden de evaluación, el lenguaje de programación aplica un conjunto de reglas predefinidas que establecen qué operadores deben ejecutarse primero. Estas reglas permiten que el compilador interprete de manera consistente las expresiones escritas por el programador y constituyen un elemento fundamental del sistema sintáctico de los lenguajes de programación modernos~\cite{Sebesta2018Concepts,Pierce2002Types}.
+					
+					La Tabla \ref{tab:prioridad_operadores_java} presenta los operadores más utilizados en el lenguaje Java junto con el tipo de operación que realizan, su nivel de prioridad y algunos ejemplos representativos. En esta tabla, un número menor en la columna de prioridad indica que el operador se evalúa antes que aquellos con valores mayores. Conocer esta jerarquía permite comprender cómo el lenguaje interpreta expresiones complejas y ayuda a evitar resultados inesperados durante la ejecución de los programas, sobre todo en expresiones que combinan operadores aritméticos, relacionales y lógicos.
+					
+					\begin{table}[!htb]
+						\centering
+						\caption{Prioridad y características de los operadores en Java}
+						\label{tab:prioridad_operadores_java}
+						\footnotesize
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}>{\raggedright\arraybackslash\hsize=1.0\hsize}X
+								>{\raggedright\arraybackslash\hsize=1.0\hsize}X
+								>{\centering\arraybackslash\hsize=0.65\hsize}X
+								>{\raggedright\arraybackslash\hsize=1.0\hsize}X
+								>{\raggedright\arraybackslash\hsize=1.35\hsize}X!{\cabder}}
+							\iniciocab{5}
+							\rowcolor{grisencabezado}
+							\textbf{Operador} & \textbf{Operación} & \textbf{Prioridad} & \textbf{Ejemplo} & \textbf{Observaciones} \\
+							\fincab{5}
+							
+							() & Agrupación / control de evaluación & 1 & \texttt{(a + b) * c} & Permite modificar explícitamente el orden de evaluación. \\
+							
+							++, -- & Incremento / decremento & 2 & \texttt{i++}, \texttt{--j} & Pueden ser prefijo o sufijo. \\
+							
+							!, +, -, ++, -- & Operadores unarios & 3 & \texttt{!activo}, \texttt{-numero} & Operan sobre un solo operando. \\
+							
+							*, /, \% & Multiplicación, división, módulo & 4 & \texttt{a * b}, \texttt{n \% 2} & Usados en operaciones aritméticas. \\
+							
+							+, - & Suma y resta & 5 & \texttt{a + b}, \texttt{x - y} & También se utiliza para concatenación de cadenas. \\
+							
+							>, >=, <, <= & Comparación relacional & 6 & \texttt{edad >= 18} & Devuelven valores booleanos. \\
+							
+							==, != & Igualdad y desigualdad & 7 & \texttt{a == b} & Comparan valores de variables. \\
+							
+							\&\& & Conjunción lógica (AND) & 8 & \texttt{cond1 \&\& cond2} & Requiere que ambas condiciones sean verdaderas. \\
+							
+							|| & Disyunción lógica (OR) & 9 & \texttt{cond1 || cond2} & Basta con que una condición sea verdadera. \\
+							
+							=, +=, -=, *=, /= & Asignación & 10 & \texttt{x = 5}, \texttt{x += 2} & Se evalúan al final de la expresión. \\
+							
+							\bottomrule
+						\end{tabularx}
+					\end{table}
+					
+					Un ejemplo sencillo de precedencia de operadores se presenta en el Listado de código \ref{lst:EjemploPrecedenciaOperadores}. Antes de leerlo, conviene predecir el valor de \texttt{resultado} aplicando la tabla y comprobar después si la predicción coincide.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Evaluación de una expresión considerando la precedencia de operadores (Java)},label={lst:EjemploPrecedenciaOperadores}]
+int resultado = 5 + 3 * 2; \end{lstlisting}
+					
+					En el Listado de código \ref{lst:EjemploPrecedenciaOperadores}, la expresión aritmética contiene dos operadores distintos: suma (\texttt{+}) y multiplicación (\texttt{*}). De acuerdo con las reglas de precedencia del lenguaje Java, el operador de multiplicación posee una prioridad mayor que el operador de suma. Por esta razón, el programa evalúa primero la operación \texttt{3 * 2}, cuyo resultado es \texttt{6}. Posteriormente, el valor obtenido se utiliza en la operación de suma, evaluándose finalmente la expresión \texttt{5 + 6}, cuyo resultado es \texttt{11}. Este comportamiento corresponde al mismo principio utilizado en la aritmética matemática tradicional, donde las multiplicaciones y divisiones se realizan antes que las sumas y restas~\cite{Sebesta2018Concepts}.
+					
+					Comprender la precedencia de operadores es esencial para interpretar correctamente el resultado de una expresión y evitar errores de razonamiento durante el desarrollo de programas. Cuando un programador desconoce estas reglas, puede asumir un orden de evaluación distinto al que realmente ejecuta el compilador, produciendo resultados inesperados en el programa. Por esta razón, la precedencia constituye uno de los aspectos fundamentales en la construcción de expresiones correctas dentro del software~\cite{Pressman2019Software,Sommerville2015Software}.
+					
+				%---------------------------------------------------------
+				\subsection{Asociatividad de operadores}
+				%---------------------------------------------------------
+					La asociatividad define el orden en que se evalúan los operadores cuando varios de ellos poseen el mismo nivel de precedencia dentro de una expresión. Mientras que la precedencia establece qué operadores deben evaluarse primero, la asociatividad determina cómo se agrupan las operaciones cuando no existen paréntesis que indiquen explícitamente el orden de evaluación. Este mecanismo forma parte de las reglas formales que los lenguajes de programación utilizan para interpretar expresiones aritméticas y lógicas de manera consistente~\cite{Sebesta2018Concepts,Pierce2002Types}.
+					
+					En muchos lenguajes de programación, incluidos Java y otros lenguajes imperativos modernos, la mayoría de los operadores aritméticos son asociativos por la izquierda. Esto significa que, cuando varios operadores del mismo tipo aparecen consecutivamente en una expresión, la evaluación se realiza de izquierda a derecha. Comprender esta regla resulta fundamental para interpretar correctamente el resultado de las operaciones y evitar errores de razonamiento durante el desarrollo de programas, de acuerdo con lo señalado por \textcite{Sebesta2018Concepts}. Esta regla rara vez se nota con la suma, pero cambia el resultado en la resta y en la división, como muestra el ejemplo siguiente.
+					
+					Un ejemplo ilustrativo se presenta en el Listado de código \ref{lst:AsociatividadEjemplo}, donde se comparan dos expresiones aparentemente similares que producen resultados distintos debido a la forma en que se agrupan las operaciones. Conviene calcular a mano el valor de cada variable antes de leer los comentarios del listado, que indican el resultado que produce Java.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Evaluación de expresiones considerando la asociatividad de operadores (Java)},label={lst:AsociatividadEjemplo}]
+int a = 10 - 5 - 2;      // equivale a (10 - 5) - 2
+int b = 10 - (5 - 2);    // produce un resultado distinto \end{lstlisting}
+					
+					En el Listado de código \ref{lst:AsociatividadEjemplo}, la expresión asignada a la variable \texttt{a} se evalúa aplicando la asociatividad por la izquierda del operador de resta. Por lo tanto, la operación \texttt{10 - 5} se realiza primero, produciendo el valor \texttt{5}, y posteriormente se evalúa \texttt{5 - 2}, cuyo resultado final es \texttt{3}. En cambio, en la expresión asignada a la variable \texttt{b}, los paréntesis modifican el orden natural de evaluación al obligar a calcular primero la subexpresión \texttt{5 - 2}. El resultado de esa operación es \texttt{3}, y posteriormente se evalúa \texttt{10 - 3}, produciendo el valor final \texttt{7}.
+					
+					La diferencia entre los valores almacenados en \texttt{a} y \texttt{b}, mostrada en el Listado de código \ref{lst:AsociatividadEjemplo}, evidencia que el orden de agrupación de los operadores puede modificar el resultado de una expresión. Por esta razón, comprender las reglas de asociatividad es esencial para interpretar correctamente el comportamiento de los programas.
+					
+					Aunque los lenguajes de programación establecen reglas claras de precedencia y asociatividad, una práctica ampliamente recomendada consiste en utilizar paréntesis para expresar explícitamente el orden de evaluación cuando una expresión contiene múltiples operadores. Esta estrategia mejora la claridad del código, facilita su comprensión y reduce errores durante el desarrollo y mantenimiento del software~\cite{Pressman2019Software,Sommerville2015Software}. Además, diversos estudios sobre aprendizaje de programación han demostrado que el uso explícito de paréntesis ayuda a los programadores principiantes a comprender mejor el proceso de evaluación de expresiones y reduce errores conceptuales en etapas iniciales del aprendizaje, sobre todo en expresiones que combinan varios operadores, según lo planteado por \textcite{Qian2018Students,Robins2003Learning,Lister2004Learning}.
+					
+					La asociatividad interviene también cuando una expresión combina operadores de igual precedencia con valores enteros. En Java, \texttt{10 / 4 * 4} se evalúa como \texttt{(10 / 4) * 4}; como la división entre enteros descarta la parte decimal, \texttt{10 / 4} vale 2 y el resultado final es 8, no 10. En cambio, \texttt{10 * 4 / 4} produce 10, porque la multiplicación se realiza primero. Del mismo modo, \texttt{5 / 2} vale 2, mientras que \texttt{5 / 2.0} vale 2.5, ya que basta con que uno de los operandos sea real para que la operación se realice en punto flotante~\cite{Gosling2014JavaLanguageSpec}.
+					
+					El operador de asignación, en cambio, es asociativo por la derecha. Por ello, la instrucción \texttt{a = b = c = 0;} se interpreta como \texttt{a = (b = (c = 0));}: primero se asigna 0 a \texttt{c}, ese valor se asigna después a \texttt{b} y, finalmente, a \texttt{a}. Esta forma resulta cómoda para inicializar varios contadores con el mismo valor, aunque conviene usarla con moderación, porque una sola línea con varias asignaciones es más difícil de leer y de depurar que varias instrucciones sencillas~\cite{Gosling2014JavaLanguageSpec,McConnell2004Code}.
+					
+					La evaluación correcta de expresiones resulta esencial para garantizar que los cálculos realizados por un programa correspondan con la intención lógica del programador. En muchos casos, una misma expresión puede interpretarse de diferentes maneras dependiendo de la precedencia de los operadores, de la asociatividad o del uso explícito de paréntesis. La Tabla \ref{tab:asociatividad_parentesis} presenta diversos ejemplos representativos que ilustran cómo estas reglas influyen en la evaluación de expresiones en Java. Los ejemplos incluyen situaciones habituales en el desarrollo de aplicaciones, como cálculos aritméticos, operaciones estadísticas simples, evaluaciones lógicas y concatenación de texto, mostrando cuándo los paréntesis son obligatorios para modificar el resultado y cuándo su uso es opcional pero recomendable para mejorar la claridad del código~\cite{Sebesta2018Concepts,Pierce2002Types,Pressman2019Software}. Su lectura por filas permite comparar, en cada caso, el resultado que produce Java con el que esperaría alguien que no conoce estas reglas.
+					
+					\begin{table}[!htbp]
+						\centering
+						\caption{Ejemplos prácticos de asociatividad y uso de paréntesis en expresiones Java}
+						\label{tab:asociatividad_parentesis}
+						\footnotesize
+						
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}
+								>{\raggedright\arraybackslash}X
+								>{\raggedright\arraybackslash}X
+								>{\raggedright\arraybackslash}X
+								>{\raggedright\arraybackslash}X!{\cabder}}
+							
+							\iniciocab{4}
+							\rowcolor{grisencabezado}
+							\textbf{Problema o contexto} &
+							\textbf{Expresión sin paréntesis} &
+							\textbf{Expresión con paréntesis} &
+							\textbf{Interpretación} \\
+							
+							\fincab{4}
+							
+							Cálculo aritmético simple &
+							\texttt{10 - 5 - 2} &
+							\texttt{10 - (5 - 2)} &
+							La resta es asociativa por la izquierda: \texttt{(10-5)-2=3}. Con paréntesis cambia el resultado a \texttt{7}. \\
+							
+							División de valores &
+							\texttt{20 / 5 / 2} &
+							\texttt{20 / (5 / 2)} &
+							Por asociatividad izquierda se evalúa \texttt{(20/5)/2=2}. Con paréntesis el resultado cambia a \texttt{8}. \\
+							
+							Cálculo de promedio académico &
+							\texttt{notaUno + notaDos + notaTres / 3} &
+							\texttt{(notaUno + notaDos + notaTres) / 3} &
+							Sin paréntesis solo la tercera nota se divide entre 3. Con paréntesis se calcula correctamente el promedio. \\
+							
+							Cálculo estadístico de media ponderada &
+							\texttt{examen * 0.6 + tareas * 0.4} &
+							\texttt{(examen * 0.6) + (tareas * 0.4)} &
+							Los paréntesis no son obligatorios, pero hacen explícita la estructura del cálculo. \\
+							
+							Condición lógica en admisión &
+							\texttt{edad >= 18 \&\& promedio >= 7} &
+							\texttt{(edad >= 18) \&\& (promedio >= 7)} &
+							Los paréntesis mejoran la legibilidad al separar claramente las subcondiciones. \\
+							
+							Evaluación lógica combinada &
+							\texttt{cond1 || cond2 \&\& cond3} &
+							\texttt{(cond1 || cond2) \&\& cond3} &
+							El operador \texttt{\&\&} tiene mayor precedencia que \texttt{||}. Los paréntesis modifican la lógica de evaluación. \\
+							
+							Concatenación de texto y suma &
+							\texttt{"Resultado: " + 5 + 3} &
+							\texttt{"Resultado: " + (5 + 3)} &
+							Sin paréntesis produce \texttt{"Resultado: 53"}. Con paréntesis produce \texttt{"Resultado: 8"}. \\
+							
+							Conversión y concatenación &
+							\texttt{"Promedio: " + suma / 3} &
+							\texttt{"Promedio: " + (suma / 3)} &
+							Los paréntesis clarifican que primero se calcula el promedio y luego se convierte a texto. \\
+							
+							Asignación con cálculo &
+							\texttt{total = precio + impuesto * cantidad} &
+							\texttt{total = (precio + impuesto) * cantidad} &
+							Los paréntesis cambian el modelo de cálculo del costo total. \\
+							
+							Negación lógica &
+							\texttt{!aprobado \&\& asistencia >= 80} &
+							\texttt{!(aprobado \&\& asistencia >= 80)} &
+							Los paréntesis cambian completamente la interpretación lógica de la expresión. \\
+							
+							\bottomrule
+						\end{tabularx}
+						
+					\end{table}
+					
+					Como muestra la Tabla~\ref{tab:asociatividad_parentesis}, los paréntesis nunca empeoran la claridad de una expresión.
+				%---------------------------------------------------------
+				\subsection{Expresiones compuestas}
+					%---------------------------------------------------------
+					Las expresiones compuestas se construyen combinando múltiples operadores y operandos con el propósito de evaluar condiciones más elaboradas o realizar cálculos que dependen de varios criterios simultáneamente. A diferencia de las expresiones simples, que evalúan una única operación o comparación, las expresiones compuestas integran varias subexpresiones dentro de una misma estructura lógica o aritmética. Esta capacidad permite representar decisiones más complejas dentro de un programa, ya que el resultado final depende de la evaluación conjunta de varias condiciones~\cite{Sebesta2018Concepts,Pierce2002Types}.
+					
+					Un ejemplo de expresión compuesta se presenta en el Listado de código \ref{lst:ExpresionCompuestaAprobacion}, donde se evalúan simultáneamente dos condiciones para determinar el valor de una variable booleana.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Evaluación de una expresión compuesta mediante operadores lógicos (Java)},label={lst:ExpresionCompuestaAprobacion}]
+boolean aprobado = promedio >= 7 && asistencia >= 80; \end{lstlisting}
+					
+					En el Listado de código \ref{lst:ExpresionCompuestaAprobacion}, la variable \texttt{aprobado} toma el valor \texttt{true} únicamente cuando ambas condiciones son verdaderas. La primera subexpresión evalúa si el valor almacenado en la variable \texttt{promedio} es mayor o igual que siete, mientras que la segunda verifica si el valor de \texttt{asistencia} es mayor o igual que ochenta. Ambas subexpresiones se combinan mediante el operador lógico \texttt{\&\&}, el cual representa una conjunción lógica que solo produce un resultado verdadero cuando todas las condiciones involucradas son verdaderas. Este tipo de evaluación corresponde a la lógica booleana clásica utilizada en los lenguajes de programación modernos~\cite{Sebesta2018Concepts}.
+					
+					Las expresiones compuestas permiten representar reglas de decisión dentro de los programas. En muchos casos, la ejecución de una acción depende de verificar simultáneamente múltiples condiciones, como validar rangos de valores, comprobar requisitos o evaluar el estado de varias variables. Por esta razón, comprender cómo se construyen y cómo se evalúan estas expresiones es esencial para escribir programas correctos y evitar errores en la lógica del sistema~\cite{Pressman2019Software,Sommerville2015Software}.
+					
+					Cuando una expresión incluye varias condiciones, resulta recomendable analizar o construir la expresión de manera incremental. Esto significa evaluar inicialmente cada subcondición de forma independiente y posteriormente combinar los resultados mediante operadores lógicos. Por ejemplo, puede verificarse primero la condición \texttt{promedio >= 7} y luego la condición \texttt{asistencia >= 80}. Este enfoque facilita la comprensión del comportamiento de la expresión y permite identificar con mayor facilidad posibles errores durante el desarrollo del programa.
+					
+					Otra práctica recomendable consiste en asignar cada subcondición a variables booleanas con nombres descriptivos, de manera que cada variable represente claramente una regla lógica específica. Esta estrategia se ilustra en el Listado de código \ref{lst:ExpresionCompuestaDescompuesta}.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Descomposición de una expresión compuesta en subcondiciones booleanas (Java)},label={lst:ExpresionCompuestaDescompuesta}]
+boolean cumplePromedio = promedio >= 7;
+boolean cumpleAsistencia = asistencia >= 80;
+boolean aprobado = cumplePromedio && cumpleAsistencia; \end{lstlisting}
+					
+					En el Listado de código \ref{lst:ExpresionCompuestaDescompuesta}, cada subcondición se evalúa y se almacena en una variable booleana independiente. Posteriormente, estas variables se combinan para determinar el valor final de la variable \texttt{aprobado}. Esta forma de estructurar las expresiones mejora significativamente la legibilidad del programa, ya que cada variable representa una condición lógica claramente identificable. Además, facilita el proceso de depuración, porque permite verificar cada condición por separado antes de evaluar la expresión completa.
+					
+					Diversos estudios sobre el aprendizaje de la programación han señalado que la descomposición de expresiones complejas y el uso de nombres descriptivos para variables booleanas reducen errores lógicos y mejoran la comprensión del código, especialmente en programadores principiantes~\cite{Qian2018Students,Robins2003Learning,Lister2004Learning}.
+			%---------------------------------------------------------
+			\section{Conversión y validación de datos}
+			%---------------------------------------------------------
+				En muchas ocasiones los programas necesitan convertir datos de un tipo a otro, ya sea para operar con ellos, para almacenarlos o para mostrarlos al usuario.
+				
+				En aplicaciones informacionales, una fuente típica de conversión es la entrada del usuario o la lectura de datos desde archivos y redes, que a menudo se reciben como texto (\texttt{String}). La conversión, por tanto, no solo es un mecanismo técnico sino un paso de validación: el programa debe confirmar que los datos cumplen el formato esperado antes de operar con ellos. La omisión de validaciones es una causa frecuente de fallos en sistemas reales y de errores de ejecución en programas de aprendizaje. Por ejemplo, \texttt{Integer.parseInt("12a")} lanza una excepción \texttt{NumberFormatException}, que el programa debe anticipar y manejar con un mensaje claro para el usuario~\cite{Gosling2014JavaLanguageSpec}. Por eso, conversión y validación suelen aparecer juntas: primero se comprueba que el dato tiene el formato esperado y luego se convierte al tipo con el que operará el programa.
+				
+				%---------------------------------------------------------
+				\subsection{Conversión implícita}
+				%---------------------------------------------------------
+					La conversión implícita, también denominada \textit{conversión automática} o \textit{type promotion}, ocurre cuando el lenguaje de programación transforma un valor de un tipo de dato a otro sin requerir una instrucción explícita por parte del programador. Este tipo de conversión es posible únicamente cuando el nuevo tipo de dato puede representar completamente el valor original sin riesgo de pérdida de información. En lenguajes fuertemente tipados como Java, estas conversiones están cuidadosamente definidas por el sistema de tipos con el objetivo de preservar la consistencia de los datos y evitar errores durante la ejecución del programa, como exponen \textcite{Sebesta2018Concepts,Pierce2002Types}.
+					
+					En términos generales, la conversión implícita se produce cuando un tipo de dato de menor capacidad o precisión se transforma en otro de mayor capacidad. Este proceso suele denominarse \textit{ensanchamiento de tipo} (\textit{widening conversion}), ya que el valor pasa a representarse en un dominio más amplio. Por ejemplo, un valor entero puede convertirse automáticamente en un número de punto flotante, ya que el formato de punto flotante dispone de un rango de representación mayor que permite almacenar el valor original sin modificaciones, según documenta \textcite{Bloch2018EffectiveJava}. En sentido contrario, de \texttt{double} a \texttt{int}, la conversión ya no es automática.
+					
+					El ejemplo del Listado de código \ref{lst:ConversionImplicita} muestra un caso típico de conversión implícita en Java:
+					
+					\begin{lstlisting}[style=javaStyle,caption={Conversión implícita de datos (Java)},label={lst:ConversionImplicita}]
+int numero = 5;
+double valor = numero; \end{lstlisting}
+					
+					En este fragmento de código, el valor entero almacenado en la variable \texttt{numero} se convierte automáticamente en un valor de tipo \texttt{double} cuando se asigna a la variable \texttt{valor}. El lenguaje realiza esta conversión de manera transparente para el programador, interpretando el entero como un número real equivalente.
+					
+					Desde la perspectiva del desarrollo de SI, este mecanismo es especialmente útil cuando los programas combinan distintos tipos de datos en operaciones aritméticas o cálculos estadísticos, como promedios, tasas o indicadores derivados de conteos enteros. Sin embargo, es importante comprender que la conversión automática solo se produce cuando el lenguaje puede garantizar que el valor original se representará correctamente en el nuevo tipo. Cuando existe la posibilidad de pérdida de precisión o reducción del rango representable, el lenguaje requiere una conversión explícita indicada por el programador, tal como describen \textcite{Sebesta2018Concepts,Pressman2019Software}.
+					
+					Por esta razón, aunque la conversión implícita simplifica la escritura del código y mejora la legibilidad de los programas, el desarrollador debe comprender las reglas que gobiernan estas transformaciones para evitar interpretaciones incorrectas de los resultados y asegurar la consistencia de los datos dentro del sistema.						
+				%---------------------------------------------------------
+				\subsection{Conversión explícita}
+				%---------------------------------------------------------
+					La conversión explícita requiere una instrucción directa del programador, ya que el lenguaje no puede realizar la transformación de tipos de manera automática sin riesgo de pérdida de información. Este proceso se denomina comúnmente \textit{casting} y consiste en indicar de forma explícita el tipo de dato al que se desea convertir un valor o el resultado de una expresión. 
+					
+					La sintaxis general de esta operación se muestra en el Listado de código \ref{lst:ConversionExcplicita}. En ella se coloca, entre paréntesis, el tipo de dato destino inmediatamente antes del valor o de la expresión que se desea convertir. De esta manera, el compilador interpreta que el resultado debe tratarse como perteneciente al nuevo tipo especificado, aun cuando el dato original pertenezca a un tipo diferente. Con esa notación, el programador acepta la posible pérdida de información y el compilador deja de señalar un error.
+					
+					\begin{lstlisting}[style=javaStyle,caption={Conversión explícita de datos (Java)},label={lst:ConversionExcplicita}]
+double valor = 9.7;
+int numero = (int) valor; \end{lstlisting}
+					
+					En este caso, la parte fraccionaria se descarta. Comprender este comportamiento evita interpretaciones erróneas: el resultado no es un redondeo, sino un truncamiento hacia cero.
+					
+					Este mecanismo es particularmente útil cuando se necesita transformar valores que provienen de cálculos o de otras variables, por ejemplo al convertir un número de punto flotante a un número entero o al adaptar datos para operaciones que requieren un tipo específico. Sin embargo, es importante tener en cuenta que algunas conversiones pueden implicar pérdida de precisión o truncamiento de información, por lo que el programador debe utilizarlas de manera consciente y comprender el efecto que tendrán sobre el resultado final del programa.
+				%---------------------------------------------------------
+				\subsection{Errores por conversión}
+				%---------------------------------------------------------
+					Si el programa intenta convertir un valor incompatible, puede producirse un error durante la ejecución del programa. Este tipo de situación ocurre cuando el contenido del dato no puede interpretarse correctamente dentro del tipo de destino solicitado. Un ejemplo típico aparece cuando se intenta convertir una cadena de texto que no contiene una representación numérica válida a un tipo entero. En estos casos, el entorno de ejecución genera una excepción que indica que la conversión no puede realizarse correctamente, como se ilustra en el Listado de código \ref{lst:ConversionErronea}. 
+											
+					\begin{lstlisting}[style=javaStyle,caption={Conversión errónea de datos (Java)},label={lst:ConversionErronea}]
+String texto = "abc";
+int numero = Integer.parseInt(texto);\end{lstlisting}
+					
+					Este tipo de errores es frecuente en aplicaciones que procesan datos introducidos por los usuarios o provenientes de fuentes externas, como archivos o servicios web. Por esta razón, las buenas prácticas de programación recomiendan validar previamente el contenido de los datos y utilizar mecanismos de manejo de excepciones que permitan detectar y gestionar estas situaciones de forma controlada, evitando fallos inesperados en el sistema~\cite{Bloch2018EffectiveJava,Sebesta2018Concepts}. Desde la perspectiva de la Ingeniería de SI, el tratamiento adecuado de estas conversiones resulta fundamental para garantizar la integridad de los datos y la confiabilidad de los procesos automatizados dentro de las aplicaciones~\cite{Pressman2019Software,Sommerville2015Software}.
+					
+					Este tipo de situaciones debe manejarse adecuadamente para evitar fallos en la aplicación. En Java, estas conversiones pueden lanzar excepciones (por ejemplo, \texttt{NumberFormatException}). Por ello, además de convertir, se recomienda validar y gestionar errores de entrada, especialmente en aplicaciones orientadas a usuarios. Un usuario puede escribir letras donde se espera un número, dejar el campo vacío o usar una coma decimal; cada caso debe preverse.
+					
+					A nivel introductorio, una práctica formativa consiste en envolver conversiones en bloques \texttt{try-catch} para preservar la estabilidad del programa y proporcionar mensajes claros, como se muestra en el Listado de código \ref{lst:TryCatch}. El bloque \texttt{catch} captura solo la excepción esperada, de modo que otros errores no queden ocultos, y el mensaje explica al usuario qué tipo de dato debe ingresar.
+					 
+					\begin{lstlisting}[style=javaStyle,caption={Excepciones producidas en la conversión de datos (Java)},label={lst:TryCatch}]
+try {
+	int numeroSeguro = Integer.parseInt(texto);
+} catch (NumberFormatException e) {
+	System.out.println("Entrada invalida: se esperaba un numero entero.");
+} \end{lstlisting}
+					
+					Esta estrategia conecta el modelado de datos con la robustez del software: un programa confiable no solo calcula, sino que también resiste entradas inesperadas y comunica errores de forma comprensible. Para lograrlo, conviene combinar tres medidas: validar el formato antes de convertir, capturar las excepciones que aún puedan producirse y repetir la solicitud hasta obtener un dato aceptable. Estas medidas se aplican desde los primeros programas y se retoman en los capítulos siguientes.
+
+		\AcadBubble{Cerrando el capítulo...}{
+			El modelado de datos y la construcción de expresiones constituyen el núcleo operacional de la programación. Los tipos de datos delimitan qué valores existen y cómo se interpretan; las variables permiten almacenar y evolucionar el estado; los operadores combinan valores bajo reglas de precedencia y asociatividad; y las conversiones conectan el mundo del texto (entrada/salida) con el mundo numérico y lógico del cómputo. Este conjunto de conceptos, además de ser esencial para escribir programas correctos, ha sido identificado por la literatura empírica como un determinante clave del éxito en el aprendizaje inicial de la programación en cursos universitarios introductorios, de acuerdo con lo señalado por \textcite{Lister2004Learning,Robins2003Learning,Qian2018Students}.
+		}
+		
+			\section*{Cuestionario de autoevaluación}
+				
+				\settowidth{\anchoetiqueta}{\textbf{VII.10.}}
+				\begin{enumerate}[labelwidth=\anchoetiqueta, labelsep=0.6em, leftmargin=\dimexpr\anchoetiqueta+0.6em\relax, align=left]
+					
+					\item[\textbf{VII.1.}] Según el capítulo, un tipo de dato se entiende como:
+					\begin{enumerate}
+						\item[a)] una etiqueta visual para organizar archivos
+						\item[b)] una abstracción compuesta por valores posibles, operaciones válidas y representación interna
+						\item[c)] una instrucción de control de flujo
+						\item[d)] una convención exclusiva para nombrar variables
+					\end{enumerate}
+					
+					\item[\textbf{VII.2.}] En aplicaciones informacionales, los tipos de datos permiten:
+					\begin{enumerate}
+						\item[a)] eliminar toda necesidad de memoria
+						\item[b)] clasificar y gestionar representaciones de información para almacenarlas y procesarlas correctamente
+						\item[c)] sustituir los algoritmos por estructuras visuales
+						\item[d)] convertir cualquier dato en texto sin restricciones
+					\end{enumerate}
+					
+					\item[\textbf{VII.3.}] Utilizar el tipo de dato adecuado favorece:
+					\begin{enumerate}
+						\item[a)] la ambigüedad semántica del programa
+						\item[b)] la detección temprana de errores y una representación más clara del problema
+						\item[c)] la eliminación de todas las expresiones lógicas
+						\item[d)] el uso exclusivo de cadenas de texto
+					\end{enumerate}
+					
+					\item[\textbf{VII.4.}] El capítulo distingue como categorías básicas de datos en aplicaciones informacionales:
+					\begin{enumerate}
+						\item[a)] gráficos, audio, video y animación
+						\item[b)] archivos, carpetas, procesos y servicios
+						\item[c)] números enteros, números reales, valores lógicos y datos textuales
+						\item[d)] clases, objetos, métodos y paquetes
+					\end{enumerate}
+					
+					\item[\textbf{VII.5.}] Los datos numéricos se emplean principalmente para:
+					\begin{enumerate}
+						\item[a)] representar operaciones cuantificables, conteos y mediciones
+						\item[b)] almacenar únicamente nombres propios
+						\item[c)] modelar exclusivamente decisiones booleanas
+						\item[d)] sustituir las cadenas de caracteres
+					\end{enumerate}
+					
+					\item[\textbf{VII.6.}] Los valores lógicos cumplen una función esencial porque:
+					\begin{enumerate}
+						\item[a)] reemplazan a los números reales en todos los cálculos
+						\item[b)] permiten expresar condiciones verdaderas o falsas que controlan decisiones del programa
+						\item[c)] se usan solo para almacenar caracteres especiales
+						\item[d)] eliminan la necesidad de operadores relacionales
+					\end{enumerate}
+					
+					\item[\textbf{VII.7.}] Una dificultad frecuente en quienes comienzan a programar consiste en:
+					\begin{enumerate}
+						\item[a)] confundir operadores relacionales con operadores lógicos
+						\item[b)] no poder escribir comentarios en el código
+						\item[c)] usar demasiadas variables de tipo entero
+						\item[d)] declarar correctamente cadenas de texto
+					\end{enumerate}
+					
+					\item[\textbf{VII.8.}] Una estrategia recomendable para construir condiciones complejas es:
+					\begin{enumerate}
+						\item[a)] evitar siempre los paréntesis
+						\item[b)] evaluar subexpresiones simples y usar paréntesis para hacer explícita la prioridad
+						\item[c)] combinar todos los operadores en una sola expresión sin separación
+						\item[d)] sustituir operadores lógicos por cadenas de texto
+					\end{enumerate}
+					
+					\item[\textbf{VII.9.}] En el capítulo, la información textual se considera esencial porque permite representar:
+					\begin{enumerate}
+						\item[a)] exclusivamente resultados numéricos
+						\item[b)] nombres, descripciones, mensajes, códigos y otros elementos del intercambio de información
+						\item[c)] solo datos binarios de bajo nivel
+						\item[d)] únicamente estados de sensores industriales
+					\end{enumerate}
+					
+					\item[\textbf{VII.10.}] Un carácter se define como:
+					\begin{enumerate}
+						\item[a)] una secuencia completa de palabras
+						\item[b)] la unidad mínima de información textual manipulable por un programa
+						\item[c)] un operador relacional
+						\item[d)] una variable de tipo lógico
+					\end{enumerate}
+					
+					\item[\textbf{VII.11.}] En Java, el tipo primitivo que representa un único símbolo textual es:
+					\begin{enumerate}
+						\item[a)] \texttt{String}
+						\item[b)] \texttt{boolean}
+						\item[c)] \texttt{char}
+						\item[d)] \texttt{double}
+					\end{enumerate}
+					
+					\item[\textbf{VII.12.}] Las variables se describen en el capítulo como:
+					\begin{enumerate}
+						\item[a)] contenedores temporales de valores usados por el programa durante su ejecución
+						\item[b)] sentencias que cambian el flujo del programa
+						\item[c)] mecanismos gráficos del IDE
+						\item[d)] formatos de almacenamiento persistente
+					\end{enumerate}
+					
+					\item[\textbf{VII.13.}] La gestión del estado de un programa se relaciona principalmente con:
+					\begin{enumerate}
+						\item[a)] el color de los componentes de la interfaz
+						\item[b)] cómo cambian y se conservan los valores en variables a lo largo de la ejecución
+						\item[c)] la instalación del entorno de desarrollo
+						\item[d)] la velocidad de acceso al disco duro
+					\end{enumerate}
+					
+					\item[\textbf{VII.14.}] Declarar una variable significa:
+					\begin{enumerate}
+						\item[a)] asignarle siempre un valor final
+						\item[b)] indicar su nombre y tipo para que pueda usarse en el programa
+						\item[c)] convertirla automáticamente a texto
+						\item[d)] restringirla a operaciones lógicas
+					\end{enumerate}
+					
+					\item[\textbf{VII.15.}] Inicializar una variable consiste en:
+					\begin{enumerate}
+						\item[a)] cambiar su nombre durante la ejecución
+						\item[b)] asignarle un valor inicial antes o en el momento de su primer uso significativo
+						\item[c)] eliminarla de la memoria
+						\item[d)] declararla dos veces con distinto tipo
+					\end{enumerate}
+					
+					\item[\textbf{VII.16.}] Una expresión se define como:
+					\begin{enumerate}
+						\item[a)] una combinación de valores, variables y operadores que produce un resultado
+						\item[b)] un comentario documental dentro del código
+						\item[c)] una convención de nombres reservados
+						\item[d)] una estructura exclusiva para entrada de datos
+					\end{enumerate}
+					
+					\item[\textbf{VII.17.}] Los operadores aritméticos se utilizan para:
+					\begin{enumerate}
+						\item[a)] concatenar cadenas exclusivamente
+						\item[b)] efectuar cálculos numéricos como suma, resta, multiplicación y división
+						\item[c)] comparar condiciones booleanas sin números
+						\item[d)] declarar variables primitivas
+					\end{enumerate}
+					
+					\item[\textbf{VII.18.}] Los operadores relacionales sirven para:
+					\begin{enumerate}
+						\item[a)] asignar memoria a los objetos
+						\item[b)] comparar valores y producir resultados lógicos
+						\item[c)] convertir texto en enteros automáticamente
+						\item[d)] definir comentarios multilínea
+					\end{enumerate}
+					
+					\item[\textbf{VII.19.}] Los operadores lógicos permiten:
+					\begin{enumerate}
+						\item[a)] combinar o negar expresiones booleanas
+						\item[b)] crear cadenas de caracteres a partir de números
+						\item[c)] sustituir las variables por constantes
+						\item[d)] representar caracteres Unicode
+					\end{enumerate}
+					
+					\item[\textbf{VII.20.}] La conversión y validación de datos es importante porque:
+					\begin{enumerate}
+						\item[a)] evita toda necesidad de tipos
+						\item[b)] garantiza que los datos puedan interpretarse correctamente y reduce errores al operar con ellos
+						\item[c)] reemplaza la declaración de variables
+						\item[d)] elimina la necesidad de expresiones
+					\end{enumerate}
+					
+				\end{enumerate}
+		
+			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
+			\markright{Guía para el uso de la IA generativa}
+				Los tipos de datos, las expresiones y las conversiones son contenidos en los que el asistente puede explicar con precisión y, a la vez, equivocarse en el resultado de una expresión concreta. Java ofrece una herramienta ideal para resolver esa duda: \texttt{jshell}, incluida desde la versión~9, evalúa cualquier expresión al instante y muestra su valor y su tipo. La combinación de ambos, el asistente para explicar y \texttt{jshell} para comprobar, permite aprender sin depender de la palabra de ninguno~\cite{Kazemitabaar2023Studying}.
+				
+				\subsection*{Qué pedirle a la IA en este capítulo}
+					Resulta útil pedirle que evalúe paso a paso expresiones con varios operadores, indicando el valor y el tipo de cada resultado intermedio, y comprobar después el resultado final en \texttt{jshell}. También puede explicar diferencias sutiles, como la división entera frente a la real, la comparación de cadenas con \texttt{==} o con \texttt{equals}, o el efecto de convertir un \texttt{double} en \texttt{int}.
+					
+					En la conversión y validación de datos, el asistente es un buen generador de casos de prueba: entradas vacías, con espacios, con letras o fuera del rango del tipo, que el programa del lector debe manejar sin detenerse.
+				
+				\subsection*{Instrucciones sugeridas}
+					Las tres instrucciones siguientes cubren expresiones, cadenas y validación.
+					
+					\AcadBubble{Instrucción sugerida 1}{Evalúa paso a paso, respetando la precedencia de operadores de Java, la expresión 7 + 10 / 4 * 2 \% 3 - (double) 5 / 2. Muestra el valor y el tipo de cada resultado intermedio.}
+					
+					\AcadBubble{Instrucción sugerida 2}{Explícame la diferencia entre comparar cadenas con == y con equals en Java, con un ejemplo breve que produzca resultados distintos con cada forma.}
+					
+					\AcadBubble{Instrucción sugerida 3}{Propón casos de prueba para un método que convierte a número el texto ingresado por el usuario: incluye entradas válidas, vacías, con espacios, con letras y fuera del rango de int, con el comportamiento esperado en cada caso.}
+				
+				\subsection*{Una consulta a la API desde Java}
+					Con lo estudiado sobre cadenas ya es posible consultar una de las API presentadas en el capítulo~\ref{ch:chapter01}. El Listado de código~\ref{lst:cap07ConsultaIA} envía una pregunta a un modelo que se ejecuta en el propio equipo con Ollama, cuya API acepta el formato de la de OpenAI y no requiere clave. El cuerpo de la solicitud es una cadena en formato JSON construida con un bloque de texto y el método \texttt{formatted}; el nombre del modelo se lee de la variable de entorno \texttt{MODELO\_IA}.
+					
+					El método \texttt{escaparJson} muestra por qué el manejo de cadenas importa: si la pregunta contiene comillas, como en este ejemplo, o saltos de línea, insertarla sin escaparla produciría un JSON inválido y el servicio rechazaría la solicitud. La respuesta llega también como texto JSON, y el contenido generado se encuentra en el campo \texttt{content} del mensaje de respuesta; para extraerlo de forma segura conviene usar una biblioteca de JSON, como Jackson o Gson. Para usar un proveedor en la nube basta cambiar la dirección y el modelo, y agregar un encabezado con la clave de API, leída también de una variable de entorno.
+
+					Antes de ejecutar el programa, Ollama debe estar en funcionamiento y el modelo indicado en \texttt{MODELO\_IA} debe haberse descargado; en caso contrario, el envío de la solicitud lanza una excepción y el programa termina sin respuesta. Si la variable de entorno no existe, \texttt{System.getenv} devuelve \texttt{null} y el cuerpo de la solicitud llevaría ese texto como nombre del modelo, de modo que conviene comprobar ambas condiciones antes de enviar la consulta. Esas comprobaciones ocupan pocas líneas y evitan errores difíciles de interpretar.
+
+\begin{lstlisting}[style=javaStyle,caption={Consulta a un modelo de lenguaje local mediante su API (Java)},label={lst:cap07ConsultaIA}]
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+public class ConsultaIALocal {
+	static String escaparJson(String texto) {
+		return texto.replace("\\", "\\\\")
+		            .replace("\"", "\\\"")
+		            .replace("\n", "\\n");
+	}
+
+	public static void main(String[] args) throws Exception {
+		String modelo = System.getenv("MODELO_IA");
+		String pregunta = "¿En qué se diferencian los tipos \"int\" y \"double\"?";
+		String cuerpo = """
+			{"model": "%s",
+			 "messages": [{"role": "user", "content": "%s"}]}
+			""".formatted(modelo, escaparJson(pregunta));
+		HttpRequest solicitud = HttpRequest.newBuilder()
+			.uri(URI.create("http://localhost:11434/v1/chat/completions"))
+			.header("Content-Type", "application/json")
+			.POST(HttpRequest.BodyPublishers.ofString(cuerpo))
+			.build();
+		HttpResponse<String> respuesta = HttpClient.newHttpClient()
+			.send(solicitud, HttpResponse.BodyHandlers.ofString());
+		System.out.println(respuesta.body());
+	}
+}
+\end{lstlisting}
+					
+		%================================================
+\end{document}

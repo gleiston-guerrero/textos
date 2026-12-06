@@ -1,0 +1,2608 @@
+\documentclass[12pt,twoside,openright]{book}
+
+%---------------------------------------------------------
+% Idioma español, con soporte de caracteres modernos
+%---------------------------------------------------------
+\usepackage[spanish, es-noquoting, es-noshorthands, es-tabla, es-noindentfirst]{babel}
+
+\usepackage{booktabs}
+\usepackage{emoji}
+
+\usepackage{eurosym}
+\usepackage{listings}
+
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{microtype}      % Mejora espaciado y legibilidad
+\microtypesetup{protrusion=true, expansion=true}
+\usepackage{multirow}
+%---------------------------------------------------------
+% Matemáticas y símbolos
+%---------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{comment}
+\usepackage{csquotes}
+%---------------------------------------------------------
+% Paquetes gráficos y figuras
+%---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs-imgs/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% Rótulos: cuerpo menor que el texto (10 pt frente a 12 pt), interlineado sencillo, etiqueta en negrita sans azul;
+% separación explícita entre rótulo y objeto (tablas: rótulo arriba; figuras: rótulo abajo)
+\DeclareCaptionFont{azulrotulo}{\color{libroAzul}}
+\captionsetup{
+	font={footnotesize,singlespacing},
+	labelfont={bf,sf,azulrotulo},
+	labelsep=period,
+	justification=justified,
+	singlelinecheck=true,
+	margin=0.5cm
+}
+\captionsetup[table]{position=top,skip=7.5pt}
+\captionsetup[figure]{position=bottom,skip=9pt}
+\captionsetup[lstlisting]{position=bottom,skip=6pt}
+
+\usepackage{tabularx}
+% TikZ y librerías necesarias para tus figuras
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes, backgrounds}
+
+%---------------------------------------------------------
+% Encabezados y pies de página
+%---------------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+% Partes y capítulos inician en página impar; la página en blanco previa queda sin encabezado ni número
+\makeatletter
+\renewcommand{\cleardoublepage}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% Ajuste recomendado por fancyhdr
+\setlength{\headheight}{15.21004pt}
+\addtolength{\topmargin}{-0.21004pt}
+
+%---------------------------------------------------------
+% Hipervínculos y navegación en PDF
+%---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+% Tolerancia adicional para evitar líneas que sobresalgan del margen
+\setlength{\emergencystretch}{3em}
+
+%---------------------------------------------------------
+% Listas mejoradas
+%---------------------------------------------------------
+\usepackage{enumitem}
+
+%---------------------------------------------------------
+% Bibliografía BibLaTeX con estilo IEEE
+%---------------------------------------------------------
+\usepackage[
+backend=biber,
+bibstyle=ieee,
+citestyle=numeric-comp,
+sortcites=true,
+sorting=none
+]{biblatex}
+
+
+
+\addbibresource{refs.bib}
+% Citas compactas: [1,2], [1--4], [1,2,5--10]
+\renewcommand*{\multicitedelim}{\addcomma}
+
+%---------------------------------------------------------
+% Espaciado y formato del documento
+%---------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+% Espacio vertical reducido e igual (arriba y abajo, normal y corto) alrededor de las expresiones destacadas con \[ \]
+\appto\normalsize{\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}}
+% Separación entre párrafos: ligeramente mayor que el interlineado (sin sangría adicional)
+\setlength{\parskip}{0.45em plus 0.15em minus 0.05em}
+% Separación uniforme (12 pt) entre el texto y cualquier figura, tabla o listado
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\setlength{\LTpre}{12pt}
+\setlength{\LTpost}{6pt}
+
+%---------------------------------------------------------
+% Ajuste de tablas (tamaño y espaciado académico)
+%---------------------------------------------------------
+\usepackage{etoolbox}
+
+% Tablas: cuerpo de 10 pt (texto de 12 pt), igual que los rótulos, con interlineado sencillo
+\AtBeginEnvironment{tabular}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{table}{\footnotesize\setstretch{1}\setlength{\parskip}{0pt}}
+% Tablas largas y tablas de ancho fijo con el mismo cuerpo e interlineado que las demás tablas
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{figure}{\setlength{\parskip}{0pt}}
+% Tras un rótulo o el borde de una tabla, la separación con el elemento siguiente es cerca de 1,5 veces la separación entre párrafos:
+% en las figuras y tablas fijas [H] se descuenta del \intextsep inferior el \parskip que añade el párrafo siguiente;
+% en las flotantes arriba o abajo de la página rige \textfloatsep
+% Encabezado de las páginas siguientes de una tabla larga: sin número, con un rótulo reducido
+\newcommand{\continuaciontabla}[1]{\caption*{\textit{Viene de la página anterior.} #1}}
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep
+	\if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+	\box\@currbox\vskip\dimexpr\intextsep-7pt\relax}
+\makeatother
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	left=3cm,
+	right=2.5cm,
+	top=3cm,
+	bottom=3cm
+}
+% El pie se baja 0.25 cm respecto del valor por defecto para separar el número de página del texto
+\addtolength{\footskip}{0.25cm}
+% El encabezado (texto y línea) ocupa exactamente el ancho entre los márgenes izquierdo y derecho
+\setlength{\headwidth}{\textwidth}
+\fancyheadoffset{0pt}
+% Las páginas que solo contienen figuras o tablas se llenan desde arriba (sin centrado vertical)
+\makeatletter
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{fontspec}
+
+%========================================================
+% Listados UPSAM 2.0 con colores (lstlisting)
+%========================================================
+% Requiere en el preámbulo:
+\usepackage[table]{xcolor}
+% \usepackage{listings}
+%
+% (Opcional pero recomendable para acentos en comentarios/strings)
+% \usepackage[T1]{fontenc}
+% \usepackage[utf8]{inputenc} % si NO compila con LuaLaTeX/XeLaTeX
+%========================================================
+
+%========================================================
+% LISTADOS DE CÓDIGO CON ESTILO EDITORIAL Y COLORES
+%========================================================
+\usepackage{listings}
+\usepackage[table]{xcolor}
+
+%--------------------------------------------------------
+% Paleta de colores general
+%--------------------------------------------------------
+\definecolor{codebg}{RGB}{250,250,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codekeyword}{RGB}{0,76,153}
+\definecolor{codetype}{RGB}{128,0,128}
+\definecolor{codecomment}{RGB}{100,100,100}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codechar}{RGB}{180,60,20}
+\definecolor{codenumberliteral}{RGB}{156,101,0}
+\definecolor{codeidentifier}{RGB}{0,70,0}
+\definecolor{codeoperator}{RGB}{0,0,0}
+\definecolor{codeannotation}{RGB}{43,145,175}
+\definecolor{codepreproc}{RGB}{128,64,0}
+
+% Paleta específica UPSAM ya compatible con tu texto
+\definecolor{upsamKeyword}{RGB}{0,76,153}
+\definecolor{upsamType}{RGB}{128,0,128}
+\definecolor{upsamId}{RGB}{0,70,0}
+\definecolor{upsamInt}{RGB}{153,76,0}
+\definecolor{upsamReal}{RGB}{153,0,76}
+\definecolor{upsamString}{RGB}{163,21,21}
+\definecolor{upsamComment}{RGB}{120,120,120}
+\definecolor{upsamOp}{RGB}{0,0,0}
+\definecolor{upsamBg}{RGB}{250,250,250}
+\definecolor{upsamFrame}{RGB}{220,220,220}
+
+% Colores para tablas ya existentes
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisencabezado}{RGB}{220,230,242}
+% Encabezados de tabla: recuadro negro (arriba, abajo y a los lados) alrededor del fondo
+% del encabezado, sin franjas blancas, y primera fila de datos sombreada.
+% Los filetes se dibujan solo sobre las columnas de la tabla; las alturas
+% coinciden con las de \toprule, \cmidrule y \midrule de booktabs.
+\makeatletter
+\newdimen\cabw \cabw=0pt
+% Margen superior e inferior de cada fila del encabezado de las tablas (pedido del autor: unos 6 pt).
+\newdimen\cabmargen \cabmargen=6pt
+\newif\ifcabfila
+\protected\def\cabizq{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\protected\def\cabder{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\def\cabL{\vrule\@width\cabw}
+\def\@cabregla#1#2{\multispan{#1}{\CT@arc@\leaders\hrule\@height#2\hfill}\cr}
+\def\@cabfranja#1#2{\multispan{#1}\cabL{\color{grisencabezado}\leaders\hrule\@height#2\hfill}\cabL\cr}
+\def\@cabgris#1#2{\multispan{#1}\hskip\cabw{\color{grisclaro}\leaders\hrule\@height#2\hfill}\hskip\cabw\cr}
+\def\cabsegm#1#2#3{\multispan{#1}#2{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}{\CT@arc@\leaders\hrule\@height\cmidrulewidth\hfill}{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}#3}
+\def\cabsegb#1#2#3{\multispan{#1}#2{\color{grisencabezado}\leaders\hrule\@height\cmidrulewidth\hfill}#3}
+\newcommand{\iniciocab}[1]{\noalign{\vskip\abovetopsep}\@cabregla{#1}{\heavyrulewidth}\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\cabcmid}[2]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}#2\cr\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\fincab}[1]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}\@cabregla{#1}{\heavyrulewidth}%
+  \@cabgris{#1}{\ifdim\belowrulesep>\dimexpr\heavyrulewidth-\lightrulewidth\relax\dimexpr\belowrulesep-\heavyrulewidth+\lightrulewidth\relax\else\z@\fi}%
+  \noalign{\global\rownum=\ifx\@currenvir\@cabLT\z@\else\@ne\fi}\showrowcolors}
+\def\@cabLT{longtable}
+\newcommand{\iniciodatos}{\noalign{\global\rownum=\@ne}\showrowcolors}
+% Fondo de celda solapado 0.3pt con la celda vecina: evita la franja blanca vertical que algunos visores muestran entre celdas coloreadas (el ancho de la tabla no cambia).
+\def\CT@@do@color{\global\let\CT@do@color\relax\advance\@tempdimc.3\p@\@tempdima\wd\z@\advance\@tempdima\@tempdimb\advance\@tempdima\@tempdimc\kern-\@tempdimb\leaders\vrule\hskip\@tempdima\@plus1fill\kern-\@tempdimc\hskip-\wd\z@\@plus-1fill}
+\makeatother
+
+%--------------------------------------------------------
+% Estilo base común para todos los lenguajes
+%--------------------------------------------------------
+\lstdefinestyle{basecode}{
+	aboveskip=14pt,
+	backgroundcolor=\color{codebg},
+	basicstyle=\ttfamily\small,
+	belowskip=3.5pt,
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	columns=fullflexible,
+	commentstyle=\color{codecomment}\itshape,
+	extendedchars=true,
+	frame=single,
+	frameround=ffff,
+	framesep=6pt,
+	framexleftmargin=0.45cm,
+	identifierstyle=\color{codeidentifier},
+	inputencoding=utf8,
+	keepspaces=true,
+	keywordstyle=\color{codekeyword}\bfseries,
+	numbers=left,
+	numberstyle=\scriptsize\color{codenumbers},
+	numbersep=8pt,
+	rulecolor=\color{codeframe},
+	showstringspaces=false,
+	showspaces=false,
+	showtabs=false,
+	stepnumber=1,
+	stringstyle=\color{codestring},
+	tabsize=4,
+	upquote=true,
+	xleftmargin=0.6cm,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+	{<-}{{$\leftarrow$}}2
+}
+
+%--------------------------------------------------------
+% UPSAM
+%--------------------------------------------------------
+\lstdefinelanguage{UPSAM}{
+	alsoletter={.},
+	commentstyle=\color{upsamComment}\itshape,
+	keywordstyle=[2]\color{upsamType}\bfseries,
+	keywordstyle=[3]\color{upsamOp}\bfseries,
+	morecomment=[s]{\{}{\}},
+	morekeywords=[1]{
+		Algoritmo,Programa,Var,Inicio,Fin,InicioAlgoritmo,FinAlgoritmo,
+		Si,si,Entonces,entonces,sino,Sino,SiNo,FinSi,Fin_Si,
+		Mientras,Haga,FinMientras,Fin_Mientras,
+		Para,Hasta,Con,Paso,FinPara,Fin_Para,
+		Repetir,HastaQue,Hasta_Que,
+		Funcion,Function,Retornar,Devolver,retornar,devolver,
+		FinFuncion,Fin_Funcion,FinFunction,Fin_Function
+	},
+	morekeywords=[2]{
+		entero,ENTERO,real,REAL,cadena,CADENA,
+		logico,LOGICO,LÓGICO,verdadero,VERDADERO,falso,FALSO
+	},
+	morekeywords=[3]{MOD,DIV,AND,OR,NOT},
+	morestring=[b]",
+	sensitive=true,
+	stringstyle=\color{upsamString},
+		keywordstyle=[1]\color{upsamKeyword}\bfseries,
+	literate=
+	{0.0}{{\textcolor{upsamReal}{0.0}}}3
+	{0.1}{{\textcolor{upsamReal}{0.1}}}3
+	{0.2}{{\textcolor{upsamReal}{0.2}}}3
+	{0.3}{{\textcolor{upsamReal}{0.3}}}3
+	{0.4}{{\textcolor{upsamReal}{0.4}}}3
+	{0.5}{{\textcolor{upsamReal}{0.5}}}3
+	{0.6}{{\textcolor{upsamReal}{0.6}}}3
+	{0.7}{{\textcolor{upsamReal}{0.7}}}3
+	{0.8}{{\textcolor{upsamReal}{0.8}}}3
+	{0.9}{{\textcolor{upsamReal}{0.9}}}3
+	{<-}{{\textcolor{upsamOp}{$\leftarrow$}}}2
+	{<=}{{\textcolor{upsamOp}{$\leq$}}}2
+	{>=}{{\textcolor{upsamOp}{$\geq$}}}2
+	{<>}{{\textcolor{upsamOp}{$\neq$}}}2
+	{:=}{{\textcolor{upsamOp}{:=}}}2
+	{||}{{\textcolor{upsamOp}{\textbar\textbar}}}2
+	{|}{{\textcolor{upsamOp}{\textbar}}}1
+	{&}{{\textcolor{upsamOp}{\&}}}1
+	{^}{{\textcolor{upsamOp}{\textasciicircum}}}1
+	{<<}{{\textcolor{upsamOp}{\textless\textless}}}2
+	{>>}{{\textcolor{upsamOp}{\textgreater\textgreater}}}2
+}
+
+\lstdefinestyle{upsam}{
+	backgroundcolor=\color{upsamBg},
+	identifierstyle=\color{upsamId},
+	language=UPSAM,
+	numbers=left,
+	rulecolor=\color{upsamFrame},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Java
+%--------------------------------------------------------
+\lstdefinestyle{javaStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords=[2]{String,Integer,Double,Boolean,Character,Long,Short,Float,Byte,Void},
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	style=basecode,
+	literate=
+	{0}{{\textcolor{codenumberliteral}{0}}}1
+	{1}{{\textcolor{codenumberliteral}{1}}}1
+	{2}{{\textcolor{codenumberliteral}{2}}}1
+	{3}{{\textcolor{codenumberliteral}{3}}}1
+	{4}{{\textcolor{codenumberliteral}{4}}}1
+	{5}{{\textcolor{codenumberliteral}{5}}}1
+	{6}{{\textcolor{codenumberliteral}{6}}}1
+	{7}{{\textcolor{codenumberliteral}{7}}}1
+	{8}{{\textcolor{codenumberliteral}{8}}}1
+	{9}{{\textcolor{codenumberliteral}{9}}}1
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+}
+
+%--------------------------------------------------------
+% C
+%--------------------------------------------------------
+\lstdefinestyle{cStyle}{
+	commentstyle=[2]\color{codepreproc}\bfseries,
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C,
+	morekeywords=[2]{size_t,int,char,float,double,void,long,short,unsigned,signed,struct,enum,union},
+	morecomment=[l]{\#},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% C++
+%--------------------------------------------------------
+\lstdefinestyle{cppStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C++,
+	morekeywords=[2]{string,vector,map,set,list,queue,stack,pair,auto,bool},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% Python
+%--------------------------------------------------------
+\lstdefinestyle{pythonStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Python,
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	morekeywords=[2]{self,True,False,None,int,float,str,list,dict,set,tuple},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% JavaScript
+%--------------------------------------------------------
+\lstdefinestyle{jsStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords={
+		break,case,catch,class,const,continue,debugger,default,delete,do,else,
+		export,extends,finally,for,function,if,import,in,instanceof,let,new,
+		of,return,super,switch,this,throw,try,typeof,var,void,while,with,yield
+	},
+	morekeywords=[2]{true,false,null,undefined,Number,String,Boolean,Array,Object,Promise,Map,Set},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% SQL
+%--------------------------------------------------------
+\lstdefinestyle{sqlStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=SQL,
+	morekeywords=[2]{INT,VARCHAR,CHAR,DATE,DATETIME,DECIMAL,FLOAT,DOUBLE,BOOLEAN,TEXT,INTEGER,PRIMARY,KEY,NOT,NULL,VARCHAR,AND,CREATE,NUMERIC,INSERT INTO,},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Pascal
+%--------------------------------------------------------
+\lstdefinestyle{pascalStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Pascal,
+	morekeywords=[2]{integer,real,string,boolean,char,array,record,set,file},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Go
+%--------------------------------------------------------
+\lstdefinelanguage{Go}{
+	morekeywords={
+		break,default,func,interface,select,case,defer,go,map,struct,chan,
+		else,goto,package,switch,const,fallthrough,if,range,type,continue,
+		for,import,return,var
+	},
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]`,
+	sensitive=true
+}
+
+\lstdefinestyle{goStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Go,
+	morekeywords=[2]{int,int8,int16,int32,int64,uint,float32,float64,string,bool,byte,rune,error},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Haskell
+%--------------------------------------------------------
+\lstdefinelanguage{HaskellCustom}{
+	morecomment=[l]{--},
+	morecomment=[n]{\{-}{-\}},
+	morekeywords={
+		case,of,class,data,default,deriving,do,else,if,import,in,infix,infixl,
+		infixr,instance,let,module,newtype,then,type,where
+	},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{haskellStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=HaskellCustom,
+	morekeywords=[2]{Int,Integer,Float,Double,Bool,String,Char,Maybe,Either,IO},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Prolog
+%--------------------------------------------------------
+\lstdefinelanguage{PrologCustom}{
+	morekeywords={is,not,fail,true,false},
+	morecomment=[l]{\%},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{prologStyle}{
+	language=PrologCustom,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Ensamblador x86 básico
+%--------------------------------------------------------
+\lstdefinelanguage{ASMx86}{
+	morecomment=[l]{;},
+	morekeywords={
+		mov,add,sub,mul,div,inc,dec,cmp,jmp,je,jne,jg,jl,jge,jle,
+		push,pop,call,ret,int,xor,and,or,not,section,global
+	},
+	morestring=[b]",
+	sensitive=false
+}
+
+\lstdefinestyle{asmStyle}{
+	language=ASMx86,
+	morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,esp,ebp,ax,bx,cx,dx,al,ah,bl,bh},
+	keywordstyle=[2]\color{codetype}\bfseries,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Alias de estilos para mantener compatibilidad
+%--------------------------------------------------------
+\lstdefinestyle{bashStyle}{
+	style=basecode,
+	language=bash,
+	morekeywords={git,cd},
+	morecomment=[l]{\#},
+}
+
+%\lstdefinestyle{Java}{style=javaStyle}
+%\lstdefinestyle{C}{style=cStyle}
+
+%--------------------------------------------------------
+% Estilo por defecto global
+%--------------------------------------------------------
+% Interlineado del código algo menor que el del texto (≈15 pt frente a ≈18 pt)
+\AtBeginEnvironment{lstlisting}{\par\setstretch{1.1}}
+\lstset{
+	style=basecode,
+	breaklines=true,
+	breakautoindent=true,
+	postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+	columns=fullflexible
+}
+% Evita que el borde superior del marco de un listado quede solo al pie de una página (activo en los capítulos 2 y 3)
+\makeatletter
+\newif\ifmarcounido
+\lst@AddToHook{Init}{\ifmarcounido\ifvmode\nobreak\fi\fi}
+\makeatother
+% Rótulo de \paragraph inmediatamente después de un listado: no añade más espacio que el que separa
+% el rótulo del listado de un párrafo normal
+\makeatletter
+\newif\if@traslistado
+\AfterEndEnvironment{lstlisting}{\global\@traslistadotrue}
+\AddToHook{para/begin}{\global\@traslistadofalse}
+\renewcommand\paragraph{\if@traslistado\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+	{\@startsection{paragraph}{4}{\z@}{1sp}{-1em}{\normalfont\normalsize\bfseries}}%
+	{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}}
+\makeatother
+
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+
+% Fuente monoespaciada con caracteres de dibujo de cajas (═ ─ │ └) usados en los listados
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+% Fuente auxiliar para símbolos Unicode amplios
+\newfontfamily\unicodesymbols{FreeSerif}
+
+% Fuente para emoji (ajusta según tu sistema)
+\newfontfamily\emojiFont{Segoe UI Emoji}[
+UprightFont = {*},
+BoldFont = {*},
+ItalicFont = {*},
+BoldItalicFont = {*}
+]
+
+% Fuente para emojis
+\setemojifont{Segoe UI Emoji} % Windows
+% \setemojifont{Noto Color Emoji} % Linux
+% \setemojifont{Apple Color Emoji} % Mac
+
+\newtcolorbox{importantbox}{
+	colback=gray!5,
+	colframe=gray!70,
+	boxrule=0.8pt,
+	arc=4pt,
+	left=8pt,
+	right=8pt,
+	top=6pt,
+	bottom=6pt,
+	enhanced,
+	breakable
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\unisym}[1]{{\unicodesymbols #1}}
+\newcommand{\emojisym}[1]{{\emojiFont #1}}
+\newcommand{\AcadBubble}[2]{%
+	\begin{center}
+		\begin{tikzpicture}
+			
+			% Caja principal (texto)
+			\node[
+			draw=libroAzul!45,
+			fill=libroCeleste!35,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=10pt,
+			inner ysep=10pt,
+			text width=0.90\linewidth,
+			align=justify
+			] (B) {\ignorespaces #2\unskip};
+			
+			% Pestaña de título (FUERA de la caja, arriba)
+			\node[
+			draw=libroAzul,
+			fill=libroAzul,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=12pt,
+			inner ysep=6pt,
+			anchor=south west
+			] (T) at ([xshift=10pt,yshift=2pt]B.north west)
+			{\fuenteTitulos\bfseries\color{white}#1};
+			
+			% Ícono (círculo) a la izquierda de la pestaña, sin tapar texto
+			\node[
+			circle,
+			draw=libroAcento,
+			fill=libroAcento,
+			line width=0.8pt,
+			minimum size=7mm
+			] at ([xshift=-6mm]T.west)
+			{\scriptsize\bfseries\color{white}i};
+			
+		\end{tikzpicture}
+	\end{center}%
+}
+
+%=========================================================
+% DISEÑO EDITORIAL: paleta, títulos, encabezados, partes, capítulos y carátula
+%=========================================================
+\definecolor{libroAzul}{RGB}{0,51,102}
+\definecolor{libroAzulMedio}{RGB}{0,76,153}
+\definecolor{libroAcento}{RGB}{242,140,40}
+\definecolor{libroCeleste}{RGB}{214,228,244}
+\definecolor{libroGris}{RGB}{105,105,105}
+% Estilos de los diagramas UML del caso de mantenimiento (capítulo 1)
+\tikzset{
+	umlact/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=5pt, align=center, font=\footnotesize\singuiones, text width=#1, minimum height=0.8cm, inner sep=3pt},
+	umlact/.default=2.7cm,
+	umldec/.style={diamond, aspect=1.7, draw=libroAcento, line width=0.7pt, fill=libroAcento!12, align=center, font=\footnotesize, inner sep=0.5pt},
+	umlini/.style={circle, fill=libroAzul, minimum size=0.32cm, inner sep=0pt},
+	umlfin/.style={circle, draw=libroAzul, line width=0.7pt, fill=white, minimum size=0.42cm, inner sep=0pt, path picture={\fill[libroAzul] (path picture bounding box.center) circle (0.11cm);}},
+	umlflujo/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=libroAzul},
+	umlguarda/.style={font=\scriptsize\itshape\singuiones, text=libroGris, inner sep=1.5pt},
+	umlestado/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=8pt, minimum width=2.4cm, minimum height=0.9cm, font=\footnotesize\bfseries, text=libroAzul},
+	umlclase/.style={rectangle split, rectangle split parts=3, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,white,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlenum/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzulMedio,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlmodulo/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,libroCeleste!35}, font=\scriptsize\singuiones, align=left, inner sep=4pt, text width=#1},
+	umldep/.style={-{Stealth[open, length=2.4mm]}, dashed, line width=0.6pt, draw=libroGris}
+}
+% Caja con encabezado azul para las figuras explicativas: x, y superior, ancho, alto, encabezado, cuerpo
+\newcommand{\cajafig}[6]{%
+	\pgfmathsetmacro\anchocaja{#3-0.3}%
+	\fill[white, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\fill[libroAzul, rounded corners=3pt] (#1,#2) rectangle ++(#3,-0.42);
+	\fill[libroAzul] (#1,#2-0.25) rectangle ++(#3,-0.17);
+	\draw[libroAzul, line width=0.6pt, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\node[text=white, font=\scriptsize\bfseries\singuiones] at (#1+#3/2,#2-0.21) {#5};
+	\node[text width=\anchocaja cm, align=center, anchor=north, inner sep=0pt] at (#1+#3/2,#2-0.55) {#6};}
+\newfontfamily\fuenteTitulos{Latin Modern Sans}
+\newcommand{\motivobinario}{10100010 00011000 10000100 00110010\\00100001 11111100 00111110 01010110\\01111100 11001111 10110010 01001110\\01110111 11000000 00101100 11100111\\11011000 01001000 00100010 11110011\\11100011 10001001 01101010 00100110\\01110111 10000101 01011001 01011011\\10000001 01100000 01000101 01110011\\10001000 00100110 00010010 01101110\\10101011 10010010 01010100 11000111\\10110101 11011100 00011001 01110110\\10010100 10001010 11100000 10001101\\10110100 00101011 11001001 10000110\\00110101 00110111 10010100 11011000}
+
+\makeatletter
+% Títulos de sección: sans serif azul, número en color de acento
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\fuenteTitulos\color{libroAzulMedio}\raggedright}}
+\renewcommand\@seccntformat[1]{{\color{libroAcento}\csname the#1\endcsname}\hspace{0.7em}}
+
+% Pestaña lateral con el número de capítulo, en el borde exterior de la página
+\newcommand{\pestanacapitulo}{%
+	\if@mainmatter\ifnum\c@chapter>\z@
+	\begin{tikzpicture}[remember picture,overlay]
+		\pgfmathsetmacro{\posPestana}{mod(\c@chapter-1,10)}
+		\ifodd\c@page
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north east);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-1.0cm,0)$) rectangle ($(P)+(0.4cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(-0.5cm,-0.8cm)$) {\thechapter};
+		\else
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north west);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-0.4cm,0)$) rectangle ($(P)+(1.0cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(0.5cm,-0.8cm)$) {\thechapter};
+		\fi
+	\end{tikzpicture}%
+	\fi\fi}
+
+% Encabezado y pie: título en gris, línea de acento, número de página en el pie
+\fancyhf{}
+\fancyhead[RE]{\fuenteTitulos\small\color{libroGris}\nouppercase{\leftmark}\pestanacapitulo}
+\fancyhead[LO]{\fuenteTitulos\small\color{libroGris}\nouppercase{\rightmark}\pestanacapitulo}
+\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{libroAcento}\hrule\@height\headrulewidth\@width\headwidth}\vskip-\headrulewidth}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Apertura de capítulo: banda azul a sangre en la parte superior con número y título
+\newcommand{\singuiones}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\renewcommand{\@makechapterhead}[1]{%
+	\thispagestyle{plain}%
+	{\parindent\z@\noindent\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+		\fill[libroAcento] ([yshift=-8.4cm]current page.north west) rectangle ([yshift=-8.62cm]current page.north east);
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.08,font=\ttfamily\scriptsize] at ([xshift=-0.8cm,yshift=-8.0cm]current page.north east) {\motivobinario};
+		\node[anchor=north east,inner sep=0pt,text=libroAcento,font=\fontsize{120}{120}\selectfont\fuenteTitulos\bfseries] at ([xshift=-2.3cm,yshift=-2.0cm]current page.north east) {\thechapter};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (L) at ([xshift=3cm,yshift=-2.4cm]current page.north west) {\MakeUppercase{\@chapapp}};
+		\fill[libroAcento] ([yshift=-0.35cm]L.south west) rectangle ++(2.3cm,-0.1cm);
+		\node[anchor=north west,inner sep=0pt,text width=11.2cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{26}{32}\selectfont\singuiones] at ([yshift=-0.9cm]L.south west) {#1};
+	\end{tikzpicture}\par}%
+	\vspace*{5.6cm}\par}
+\renewcommand{\@makeschapterhead}[1]{%
+	{\parindent\z@\raggedright\normalfont
+	\noindent\begin{tikzpicture}
+		\node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left,font=\fuenteTitulos\bfseries\fontsize{26}{31}\selectfont\singuiones,text=libroAzul] (T) at (0,0) {#1};
+		\fill[libroAcento] ([yshift=-0.35cm]T.south west) rectangle ++(2.3cm,-0.09cm);
+		\draw[libroAzul!35,line width=0.6pt] ([xshift=2.5cm,yshift=-0.395cm]T.south west) -- ++(\textwidth-2.5cm,0);
+	\end{tikzpicture}\par
+	\vskip 24\p@}}
+
+% Página de parte: fondo azul a página completa, numeral grande, título y ruta de capítulos con su página
+\renewcommand\part{%
+	\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{empty}%
+	\null
+	\secdef\@part\@spart}
+\newcommand{\rutacapitulos}{%
+	\begingroup
+	\offinterlineskip\color{white}%
+	\etocsetnexttocdepth{chapter}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{}{}%
+	\etocsetstyle{chapter}{}{}{%
+		\noindent\begin{tikzpicture}
+			\useasboundingbox (-0.7,-0.9) rectangle (\textwidth-0.7cm,0.9);
+			\draw[libroAcento!80,line width=1.6pt] (0,0.9) -- (0,-0.9);
+			\node[circle,fill=libroAcento,draw=libroAzul,line width=2pt,text=white,minimum size=1.3cm,inner sep=0pt,font=\fuenteTitulos\bfseries\Large] at (0,0) {\etocnumber};
+			\node[anchor=west,inner sep=0pt,text width=\textwidth-4.6cm,align=left,text=white,font=\fuenteTitulos\large\singuiones] at (1.05,0) {\etocname};
+			\node[anchor=east,fill=white,rounded corners=7pt,text=libroAzul,minimum width=1.7cm,inner sep=4.5pt,font=\fuenteTitulos\bfseries\normalsize] at (\textwidth-0.7cm,0) {p.\,\etocpage};
+		\end{tikzpicture}\par}{}%
+	\localtableofcontents
+	\endgroup}
+\def\@part[#1]#2{%
+	\ifnum \c@secnumdepth >-2\relax
+		\refstepcounter{part}%
+		\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+	\else
+		\addcontentsline{toc}{part}{#1}%
+	\fi
+	\markboth{}{}%
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+		\fill[libroAcento] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+		\node[anchor=north east,inner sep=0pt,text=white,opacity=0.09,font=\fontsize{240}{240}\selectfont\fuenteTitulos\bfseries] at ([xshift=-1.2cm,yshift=-1.2cm]current page.north east) {\thepart};
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.06,font=\ttfamily\tiny] at ([xshift=-1.2cm,yshift=1.0cm]current page.south east) {\motivobinario};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\LARGE] (PL) at ([xshift=3cm,yshift=-4.2cm]current page.north west) {PARTE \thepart};
+		\fill[libroAcento] ([yshift=-0.5cm]PL.south west) rectangle ++(3cm,-0.15cm);
+		\node[anchor=north west,inner sep=0pt,text width=14.5cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{30}{36}\selectfont\singuiones] at ([yshift=-1.3cm]PL.south west) {#2};
+		\node[anchor=north west,inner sep=0pt,text=libroCeleste,font=\fuenteTitulos\bfseries\small] (CL) at ([xshift=3cm,yshift=-11.6cm]current page.north west) {CAPÍTULOS DE ESTA PARTE};
+		\draw[libroCeleste,opacity=0.5,line width=0.5pt] ([yshift=-0.25cm]CL.south west) -- ++(\textwidth,0);
+	\end{tikzpicture}%
+	\par\vspace*{8.6cm}%
+	\rutacapitulos
+	\@endpart}
+\makeatother
+
+\raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
+
+%---------------------------------------------------------
+% Inicio del documento
+%---------------------------------------------------------
+%---------------------------------------------------------
+% Nombres de listados, fuente de figuras y apertura de capítulos
+%---------------------------------------------------------
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% Fuente de una figura (se escribe debajo del caption)
+\newcommand{\fuente}[1]{%
+	\par\vspace{0.4ex}{\centering\footnotesize\textit{Fuente:} #1\par}}
+
+\usepackage{etoc}
+\usepackage{multicol}
+\definecolor{aperturaAzul}{RGB}{0,51,102}
+\definecolor{aperturaFondo}{RGB}{240,245,251}
+
+\newtcolorbox{cajaobjetivos}{
+	enhanced, breakable=false,
+	colback=aperturaFondo, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Objetivos del capítulo}
+}
+
+\newtcolorbox{cajaconceptos}{
+	enhanced, breakable=false,
+	colback=white, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Conceptos clave}
+}
+
+% Encabezado de capítulo más compacto para que la página de apertura quepa completa
+\makeatletter
+\makeatother
+
+% \aperturacapitulo{presentación}{objetivos como \item}{conceptos como \item}
+\newcommand{\aperturacapitulo}[3]{%
+	\begingroup
+	\singlespacing\small
+	\setlength{\parskip}{0pt}%
+	{\itshape #1\par}
+	\vfill
+	\begin{cajaobjetivos}
+		Al finalizar este capítulo, el lector será capaz de:
+		\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+			#2
+		\end{itemize}
+	\end{cajaobjetivos}
+	\vfill
+	{\large\bfseries\color{aperturaAzul}Contenido del capítulo\par}
+	\vspace{0.6ex}
+	{\color{aperturaAzul}\hrule height 0.6pt}
+	\vspace{0.8ex}
+	\begingroup
+	\etocsetnexttocdepth{section}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{\noindent\makebox[2.2em][l]{\etocnumber}\etocname\leaders\hbox to 0.8em{\hss.\hss}\hfill\etocpage\par\vspace{2pt}}{}%
+	\localtableofcontents
+	\endgroup
+	\vfill
+	\begin{cajaconceptos}
+		\begin{multicols}{3}
+			\begin{itemize}[leftmargin=1.2em, itemsep=0pt, topsep=0pt]
+				#3
+			\end{itemize}
+		\end{multicols}
+	\end{cajaconceptos}
+	\endgroup
+	\clearpage}
+
+% Páginas en orientación horizontal: márgenes reducidos para que las tablas extensas ocupen menos páginas
+\newcommand{\iniciohorizontal}{\newgeometry{a4paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm}\setlength{\headwidth}{\textwidth}\begin{landscape}\small}
+\newcommand{\finhorizontal}{\end{landscape}\restoregeometry\setlength{\headwidth}{\textwidth}}
+% Ancho de la etiqueta más larga de cada cuestionario (para que los números romanos no invadan el margen)
+\newlength{\anchoetiqueta}
+% Sangría: solo lleva sangría el párrafo que sigue a otro párrafo; no la llevan el primero tras un título
+% (opción es-noindentfirst de babel) ni el que sigue a un listado, figura, tabla o lista
+\usepackage{noindentafter}
+\NoIndentAfterEnv{lstlisting}
+\NoIndentAfterEnv{figure}
+\NoIndentAfterEnv{table}
+\NoIndentAfterEnv{longtable}
+\NoIndentAfterEnv{itemize}
+\NoIndentAfterEnv{enumerate}
+\NoIndentAfterEnv{description}
+\NoIndentAfterEnv{center}
+\NoIndentAfterEnv{verbatim}
+\NoIndentAfterEnv{tcolorbox}
+\makeatletter
+\newcommand{\sinsangriatras}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
+\makeatother
+\AfterEndEnvironment{table}{\sinsangriatras}
+\AfterEndEnvironment{figure}{\sinsangriatras}
+
+\begin{document}
+	
+	\frontmatter
+	
+	\title{Programación básica:\\
+		de los sistemas de información al código}
+	\author{Gleiston Guerrero Ulloa}
+	\date{}
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+			\fill[libroAzulMedio] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.35cm]current page.north east);
+			\node[anchor=north east,align=right,inner sep=0pt,text=white,opacity=0.12,font=\ttfamily\small] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {\motivobinario};
+			% Ventana de editor de código decorativa
+			\begin{scope}[shift={([xshift=-8.8cm,yshift=-27.3cm]current page.north east)}]
+				\fill[white,opacity=0.08,rounded corners=6pt] (0,0) rectangle (7.6cm,4.6cm);
+				\foreach \c [count=\k] in {libroAcento,libroCeleste,white} \fill[\c,opacity=0.6] (0.35cm+\k*0.4cm-0.4cm,4.2cm) circle (0.1cm);
+				\node[anchor=north west,inner sep=0pt,align=left,font=\ttfamily\footnotesize,text=libroCeleste] at (0.35cm,3.75cm) {%
+					{\color{libroAcento}public class} Lector \{\\
+					\hspace*{1.2em}{\color{libroAcento}public static void} main(String[] args) \{\\
+					\hspace*{2.4em}System.out.println({\color{white}"Hola, mundo"});\\
+					\hspace*{1.2em}\}\\
+					\}};
+			\end{scope}
+			\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (S) at ([xshift=2.5cm,yshift=-10.6cm]current page.north west) {FUNDAMENTOS DE PROGRAMACIÓN CON JAVA};
+			\node[anchor=north west,inner sep=0pt,text width=16cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{54}{60}\selectfont] (T) at ([yshift=-0.9cm]S.south west) {Programación\\básica};
+			\fill[libroAcento] ([yshift=-0.8cm]T.south west) rectangle ++(4cm,-0.22cm);
+			\node[anchor=north west,inner sep=0pt,text width=15cm,align=left,text=libroCeleste,font=\fuenteTitulos\fontsize{22}{28}\selectfont] at ([yshift=-1.6cm]T.south west) {De los sistemas de información al código};
+			\node[anchor=north west,inner sep=0pt,text=white,font=\fuenteTitulos\bfseries\LARGE] (A) at ([xshift=2.5cm,yshift=-22.3cm]current page.north west) {Gleiston Guerrero Ulloa};
+			\draw[libroAcento,line width=0.8pt] ([yshift=0.5cm]A.north west) -- ++(5cm,0);
+		\end{tikzpicture}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\chapter*{Prefacio}
+	% Propósito del libro, público objetivo,
+	% enfoque hacia los sistemas de información,
+	% qué logrará el lector al terminar el libro,
+	% recomendaciones de lectura y uso del material.
+	
+	\mainmatter
+\setcounter{chapter}{7}
+\setcounter{page}{561}
+		\chapter{Ejercicios de aplicación \label{ch:chapter08}}
+		\aperturacapitulo
+			{Este capítulo integra lo estudiado hasta ahora mediante ejercicios completos. Cada problema se resuelve desde el análisis y el algoritmo hasta el programa en Java, con su prueba y la correspondencia entre el diseño y el código.}
+			{
+				\item Aplicar el ciclo completo de análisis, diseño, codificación y prueba a problemas de mediana complejidad.
+				\item Traducir algoritmos en pseudocódigo y diagramas de flujo a programas en Java.
+				\item Relacionar cada paso del algoritmo con el fragmento de código que lo implementa.
+				\item Validar los datos de entrada y verificar los resultados con casos de prueba.
+			}
+			{
+				\item Análisis del problema
+				\item Correspondencia algoritmo--código
+				\item Validación de entrada
+				\item Caso de prueba
+				\item Algoritmo de Euclides
+				\item Máximo común divisor
+				\item Mínimo común múltiplo
+				\item Palíndromo
+			}
+		%================================================
+			La resolución de ejercicios de aplicación representa el momento en que el razonamiento algorítmico abandona el plano puramente abstracto y se convierte en una solución computacional ejecutable. En esta transición, el lector deja de trabajar únicamente con descripciones lógicas expresadas en lenguaje natural, diagramas de flujo o pseudocódigo, y comienza a enfrentarse a las exigencias formales de un lenguaje de programación real. Este paso posee una importancia decisiva en la formación inicial, porque permite comprender que un algoritmo no alcanza su valor práctico mientras no pueda traducirse en instrucciones precisas, verificables y ejecutables por una computadora~\cite{Futschek2006Algorithmic,Pressman2019Software,Sommerville2015Software}.
+			
+			Desde la perspectiva de la IS, la codificación no constituye un acto improvisado ni una tarea aislada, sino una actividad inserta dentro de un proceso disciplinado de desarrollo. Las prácticas contemporáneas de construcción de software establecen que antes de programar deben haberse realizado tareas previas de comprensión del problema, especificación de requisitos, estructuración lógica de la solución y diseño de los artefactos que orientarán la implementación. En este sentido, los algoritmos, los diagramas de flujo y los pseudocódigos no son accesorios pedagógicos, sino representaciones intermedias valiosas que permiten reducir ambigüedades, anticipar decisiones y conservar la trazabilidad entre lo que se necesita resolver y la forma concreta en que se implementará la solución~\cite{ISOIECIEEE2018Requirements,ISOIECIEEE2017SoftwareLifeCycle,SWEBOK2025Guide,Tegarden2025Systems}.
+			
+			La norma ISO/IEC/IEEE 29148 subraya la importancia de formular los requisitos con claridad, consistencia y verificabilidad, mientras que ISO/IEC/IEEE 12207 organiza los procesos del ciclo de vida del software de manera que la implementación se entienda como una actividad dependiente del análisis, del diseño y de la validación posterior~\cite{ISOIECIEEE2018Requirements,ISOIECIEEE2017SoftwareLifeCycle}. Esto significa que programar correctamente no consiste únicamente en escribir sentencias que “funcionen”, sino en construir una solución coherente con un problema previamente comprendido, con decisiones de diseño explícitas y con criterios de calidad que permitan sostener su evolución posterior. Por ello, este capítulo no debe leerse como una simple colección de programas terminados, sino como una etapa formativa orientada a mostrar cómo un diseño algorítmico puede materializarse de manera ordenada en código fuente.
+			
+			Codificar un algoritmo implica, en primer lugar, preservar la lógica esencial de la solución. Si el análisis ha identificado entradas, procesos, decisiones, repeticiones y salidas, la implementación debe reflejar esa misma estructura con fidelidad. Sin embargo, al pasar del algoritmo al programa aparecen exigencias adicionales que el diseño abstracto suele omitir deliberadamente: validación de entradas, manejo de casos límite, prevención de errores de ejecución, elección de nombres comprensibles, estandarización del estilo y documentación del código. Estas decisiones no alteran la esencia del algoritmo, pero sí determinan su robustez, su legibilidad y su mantenibilidad, que son atributos centrales de la calidad del software~\cite{ISOIEC2024SystemsSoftwareEngineering,Martin2008Clean,Abid2020Years,Lima2023Software}.
+			
+			En efecto, las características de calidad definidas por ISO/IEC 25010 permiten entender que un programa correcto desde el punto de vista funcional puede seguir siendo deficiente si resulta difícil de entender, probar, corregir o extender~\cite{ISOIEC2024SystemsSoftwareEngineering,Mishra2004Review}. Un ejercicio de programación formativo debe enseñar, desde los primeros capítulos, que la calidad no comienza cuando el sistema alcanza gran tamaño, sino desde el momento en que se decide cómo nombrar una variable, cómo organizar un bloque condicional o cómo documentar la intención de una instrucción. Por esta razón, la construcción de programas a partir de algoritmos debe promover hábitos tempranos de claridad, consistencia y disciplina técnica.
+			
+			Una decisión especialmente relevante en este proceso es la selección del lenguaje de programación. Escoger un lenguaje adecuado no es un asunto meramente instrumental, ya que influye en la forma en que los lectores modelan problemas, expresan soluciones y comprenden conceptos fundamentales de la computación. Un lenguaje apropiado para etapas iniciales debe ofrecer una sintaxis suficientemente rigurosa para fomentar precisión, pero al mismo tiempo debe proporcionar una estructura clara que permita mantener una relación visible entre el algoritmo diseñado y el programa implementado. También resulta conveniente que disponga de herramientas maduras, documentación abundante, un compilador confiable y un ecosistema técnico que facilite su uso en contextos académicos y profesionales~\cite{Sebesta2018Concepts,Deitel2025Java,Gosling2014JavaLanguageSpec}.
+			
+			En este marco, Java constituye una elección particularmente sólida como primer lenguaje de programación. Una de sus principales ventajas es que obliga a escribir código con una sintaxis explícita, tipada y estructurada, lo cual favorece la disciplina formal del principiante. Su sistema de tipos, el control ejercido por el compilador y la necesidad de declarar con precisión variables, expresiones y estructuras de control contribuyen a que muchos errores se detecten tempranamente, antes de la ejecución del programa~\cite{Deitel2025Java,Gosling2014JavaLanguageSpec,Bloch2018EffectiveJava}. Esta característica posee un valor explicativo notable, ya que ayuda a que el lector relacione la lógica del algoritmo con la semántica real del lenguaje y comprenda que una solución computacional debe ser correcta no solo en su idea general, sino también en su formulación concreta.
+			
+			Java también ofrece una vía natural para introducir progresivamente el paradigma de la orientación a objetos. Aunque en una primera etapa los programas puedan construirse con estructuras simples y con un énfasis concentrado en el método \texttt{main}, el lenguaje dispone de mecanismos que permiten evolucionar desde la codificación secuencial hacia una organización modular basada en clases y objetos. Esta transición es importante porque la orientación a objetos no debe entenderse solo como un conjunto de construcciones sintácticas, sino como una forma de modelar entidades, responsabilidades y relaciones dentro de un dominio de problema~\cite{Booch2007Object,Tegarden2025Systems,Leidig2021Competency}. En este paradigma, conceptos como encapsulación, abstracción, herencia y polimorfismo aportan medios para construir software más reusable, extensible y comprensible~\cite{Leidig2021Competency,Halterman2018Fundamentals}.
+			
+			Del mismo modo, la codificación de algoritmos debe vincularse con actividades de prueba, depuración y revisión. Un programa no se completa en el instante en que compila o produce una salida aparentemente correcta. Es necesario verificar su comportamiento con entradas representativas, examinar condiciones límite, revisar la claridad del código y corregir defectos lógicos o estructurales. La literatura reciente sobre refactorización y pruebas muestra que la mejora continua del código constituye una práctica esencial para sostener la calidad del software a lo largo del tiempo~\cite{Abid2020Years,Lima2023Software,Martin2008Clean}. Esto implica que el lector debe aprender desde temprano que programar incluye también leer críticamente el propio código, depurarlo y refinarlo.
+			
+			En consecuencia, los ejercicios de este capítulo deben asumirse como experiencias de construcción progresiva en las que convergen razonamiento algorítmico, disciplina de implementación, calidad del código y responsabilidad profesional. Cada programa desarrollado a partir de un algoritmo constituye una oportunidad para ejercitar la relación entre análisis, diseño, codificación y verificación dentro de un proceso coherente con el ciclo de vida del software~\cite{ISOIECIEEE2017SoftwareLifeCycle,ISOIECIEEE2018Requirements,Pressman2019Software,Sommerville2015Software}. Bajo esta lógica, la programación deja de ser una simple actividad mecánica de traducción de instrucciones y se convierte en una práctica intelectual y técnica orientada a producir soluciones correctas, comprensibles, mantenibles y útiles.
+			
+			Por ello, antes de abordar cada ejercicio, conviene que el lector adopte algunas directrices fundamentales: comprender con precisión el problema antes de programar; identificar entradas, salidas y restricciones; revisar el algoritmo y el diagrama de flujo antes de escribir código; escoger nombres significativos; mantener una estructura clara de secuencia, selección e iteración; documentar solo aquello que realmente añade comprensión; validar datos de entrada; probar casos normales y casos límite; y revisar críticamente la solución final en busca de simplificación y mejora~\cite{Martin2008Clean,Pressman2019Software,Sommerville2015Software,SWEBOK2025Guide}. Estas orientaciones no son recomendaciones ornamentales, sino prácticas básicas de ingeniería que contribuyen a formar programadores capaces de construir software con rigor técnico desde las primeras etapas de aprendizaje.
+		
+			
+			
+			\section{Promedio aritmético de N valores}
+				El objetivo de este ejercicio consiste en desarrollar un programa capaz de leer una cantidad determinada de valores numéricos y calcular su promedio aritmético. Para ello, el programa debe solicitar al usuario el número de datos que se desea procesar, capturar cada uno de los valores introducidos y acumularlos progresivamente hasta completar la cantidad especificada. Finalmente, el promedio se obtiene dividiendo la suma total de los valores ingresados entre el número de datos procesados. Desde el punto de vista algorítmico, este problema constituye un ejemplo clásico del esquema \emph{contador--acumulador}, ampliamente utilizado en la resolución de problemas que requieren procesamiento iterativo de datos~\cite{Futschek2006Algorithmic,Pressman2019Software}.
+				
+				El análisis del problema y el diseño de la solución fueron desarrollados previamente mediante el diagrama de flujo y el pseudocódigo correspondientes (Ver la Figura \ref{fig:promedioNValores} y el Listado de código \ref{alg:promedioNValores}). En dichos artefactos se definieron explícitamente las entradas del programa, el proceso iterativo encargado de acumular los valores mediante un contador y un acumulador, y la salida final asociada al cálculo del promedio. La implementación presentada en esta sección conserva una correspondencia directa con ese diseño lógico, permitiendo apreciar con claridad cómo una solución algorítmica se traduce en instrucciones concretas dentro de un lenguaje de programación. Desde la perspectiva de la IS, esta transición desde la formulación lógica hacia la codificación constituye una práctica coherente con el desarrollo disciplinado del software, en el que el análisis, el diseño y la implementación deben mantener consistencia y trazabilidad entre sí~\cite{Pressman2019Software,Sommerville2015Software}.
+				
+				El programa mostrado en el Listado de código~\ref{lst:promedioNValores} implementa en Java el algoritmo diseñado previamente para calcular el promedio aritmético de un conjunto de valores numéricos. En primer lugar, se solicita al usuario la cantidad de datos que serán procesados. Posteriormente, mediante una estructura iterativa controlada por un contador, el programa captura cada valor ingresado y lo acumula progresivamente en una variable destinada a almacenar la suma total. Este procedimiento responde al esquema algorítmico clásico de \emph{contador--acumulador}, ampliamente utilizado en problemas de procesamiento secuencial de datos. Una vez completada la lectura de los valores, el programa calcula el promedio dividiendo la suma acumulada entre la cantidad de datos introducidos y presenta el resultado en pantalla. Asimismo, se incluye una verificación inicial que evita realizar el cálculo cuando la cantidad de valores indicada es menor o igual a cero, lo cual contribuye a mejorar la robustez básica de la implementación.
+
+				Los datos se leen con la clase \texttt{Scanner}: \texttt{nextInt()} interpreta el siguiente dato como entero y \texttt{nextDouble()} como real. Si el usuario escribe algo que no corresponde al tipo esperado, el método lanza la excepción \texttt{InputMismatchException}; además, \texttt{nextDouble()} usa el separador decimal de la configuración regional del equipo, de modo que en un sistema configurado en español puede exigir \texttt{8,5} en lugar de \texttt{8.5}, un detalle que conviene indicar en el mensaje que solicita el dato~\cite{Deitel2025Java}.
+
+				\iniciohorizontal
+					
+					\rowcolors{1}{grisclaro}{white}
+					\begin{longtable}{!{\cabizq}>{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.30\linewidth} >{\raggedright\arraybackslash}p{0.37\linewidth}!{\cabder}}
+						
+						\hiderowcolors\caption{Equivalencia entre el algoritmo \textit{PromedioNValores} y su implementación en Java}
+						\label{tab:equivalenciaPromedio} \\
+						
+						\iniciocab{3}
+						\rowcolor{grisencabezado}
+						\textbf{Instrucción del algoritmo} & \textbf{Código en Java} & \textbf{Explicación} \\
+						\fincab{3}
+						\endfirsthead
+						
+						
+						\hiderowcolors\continuaciontabla{Equivalencia entre el algoritmo \textit{PromedioNValores} y su implementación en Java}\\
+						\iniciocab{3}
+						\rowcolor{grisencabezado}
+						\textbf{Instrucción del algoritmo} & \textbf{Código en Java} & \textbf{Explicación} \\
+						\fincab{3}
+						\endhead
+						
+						
+						\midrule
+						\multicolumn{3}{r}{\textit{Continúa en la página siguiente}} \\
+						\endfoot
+						
+						
+						\bottomrule
+						\endlastfoot\iniciodatos
+						
+						
+						
+						\texttt{1.1 cantidad: entero} \newline
+						\texttt{1.2 valor: real} \newline
+						\texttt{1.3 suma: real} \newline
+						\texttt{1.4 contador: entero} \newline
+						\texttt{1.5 promedio: real}
+						&
+						\texttt{int cantidad;} \newline
+						\texttt{int contador;} \newline
+						\texttt{double valor;} \newline
+						\texttt{double suma;} \newline
+						\texttt{double promedio;}
+						&
+						La sección de variables del algoritmo se implementa en Java mediante declaraciones explícitas de tipo. \\
+						
+						
+						\texttt{2. Escribir "Digite la cantidad de valores"}
+						&
+						\texttt{System.out.print("Ingrese la cantidad de valores: ");}
+						&
+						La instrucción de salida del algoritmo se implementa mediante \texttt{System.out.print()}. \\
+						
+						
+						\texttt{3. Leer cantidad}
+						&
+						\texttt{cantidad = entrada.nextInt();}
+						&
+						La lectura de datos se realiza mediante el objeto \texttt{Scanner}. \\
+						
+						
+						\texttt{4. suma $\leftarrow$ 0}
+						&
+						\texttt{suma = 0;}
+						&
+						Inicialización del acumulador que almacenará la suma de los valores ingresados. \\
+						
+						
+						\texttt{5. contador $\leftarrow$ 0}
+						&
+						\texttt{contador = 0;}
+						&
+						Inicialización del contador que controla el número de iteraciones del ciclo. \\
+						
+						
+						\texttt{6. Mientras contador < cantidad hacer}
+						&
+						\texttt{while (contador < cantidad) \{}
+						&
+						La estructura repetitiva del algoritmo se implementa mediante \texttt{while}. \\
+						
+						
+						\texttt{6.1 Escribir "Digite un valor"}
+						&
+						\texttt{System.out.print("Ingrese un valor: ");}
+						&
+						Mensaje mostrado dentro del ciclo para solicitar cada nuevo valor. \\
+						
+						
+						\texttt{6.2 Leer valor}
+						&
+						\texttt{valor = entrada.nextDouble();}
+						&
+						Lectura de un número real mediante \texttt{nextDouble()}. \\
+						
+						
+						\texttt{6.3 suma $\leftarrow$ suma + valor}
+						&
+						\texttt{suma = suma + valor;}
+						&
+						Operación de acumulación de los valores ingresados. \\
+						
+						
+						\texttt{6.4 contador $\leftarrow$ contador + 1}
+						&
+						\texttt{contador = contador + 1;}
+						&
+						Actualización del contador del ciclo. \\
+						
+						
+						\texttt{7. FinMientras}
+						&
+						\texttt{\}}
+						&
+						Cierre del ciclo \texttt{while}. \\
+						
+						
+						\texttt{8. Si cantidad <= 0 Entonces}
+						&
+						\texttt{if (cantidad <= 0) \{}
+						&
+						Condición para validar que existan datos suficientes. \\
+						
+						
+						\texttt{8.1 Escribir "No se puede calcular el promedio. No hay datos."}
+						&
+						\texttt{System.out.println("No se puede calcular el promedio.");}
+						&
+						Mensaje mostrado cuando la cantidad de datos es inválida. \\
+						
+						
+						\texttt{8.2 SiNo}
+						&
+						\texttt{\} else \{}
+						&
+						Bloque alternativo de la condición. \\
+						
+						
+						\texttt{8.3 promedio $\leftarrow$ suma / cantidad}
+						&
+						\texttt{promedio = suma / cantidad;}
+						&
+						Cálculo del promedio aritmético. \\
+						
+						
+						\texttt{8.4 Escribir "El promedio es: ", promedio}
+						&
+						\texttt{System.out.println("El promedio es: " + promedio);}
+						&
+						Salida del resultado final. \\
+						
+						
+						\texttt{FinAlgoritmo}
+						&
+						\texttt{entrada.close();}
+						&
+						Cierre del flujo de entrada en Java. \\
+						
+						
+					\end{longtable}
+					
+				\finhorizontal
+				
+				\begin{lstlisting}[style=javaStyle,caption={Cálculo del promedio de N valores (Java)},label={lst:promedioNValores}]
+import java.util.Scanner;
+
+public class PromedioNValores {
+	public static void main(String[] args) {
+		Scanner entrada = new Scanner(System.in);
+		int cantidad;
+		int contador;
+		double valor;
+		double suma;
+		double promedio;
+		
+		System.out.print("Ingrese la cantidad de valores: ");
+		cantidad = entrada.nextInt();
+		
+		if (cantidad <= 0) {
+			System.out.println("No se puede calcular el promedio.");
+		} else {
+			suma = 0;
+			contador = 0;
+			while (contador < cantidad) {
+				System.out.print("Ingrese un valor: ");
+				valor = entrada.nextDouble();
+				suma = suma + valor;
+				contador = contador + 1;
+			}
+			
+			promedio = suma / cantidad;
+			
+			System.out.println("El promedio es: " + promedio);
+		}
+		entrada.close();
+	}
+} \end{lstlisting}
+				
+				La Tabla~\ref{tab:equivalenciaPromedio} muestra la correspondencia entre las instrucciones del algoritmo \textit{PromedioNValores} y su implementación en el programa desarrollado en Java. Este tipo de comparación resulta especialmente útil en el aprendizaje inicial de la programación, ya que permite observar cómo cada paso del razonamiento algorítmico se traduce en una o varias instrucciones concretas dentro del lenguaje de programación. En algunos casos la equivalencia es directa, como ocurre con las operaciones de lectura, asignación o actualización de variables; en otros, una misma idea algorítmica se expresa mediante estructuras propias del lenguaje, como el uso de objetos de entrada (\texttt{Scanner}) o la gestión de recursos mediante el cierre del flujo de datos. De esta manera, la tabla permite identificar con claridad la relación entre la solución conceptual expresada en el algoritmo y su materialización práctica en el programa ejecutable.
+				
+			\section{Raíces de una ecuación cuadrática}
+				Se requiere desarrollar un programa capaz de resolver una ecuación de segundo grado de la forma \(ax^{2}+bx+c=0\). Para ello, es necesario verificar en primer lugar que el coeficiente \(a\) sea distinto de cero, ya que solo en ese caso la expresión corresponde a una ecuación cuadrática. Una vez validada esta condición, el procedimiento debe calcular el discriminante de la ecuación, definido como \( \Delta = b^{2}-4ac \). El valor de esta expresión determina la naturaleza de las soluciones: si el discriminante es positivo, la ecuación posee dos raíces reales diferentes; si es igual a cero, existe una única raíz real doble; y si es negativo, la ecuación no presenta soluciones reales dentro del conjunto de los números reales.
+				
+				El análisis del problema y el diseño de la solución se desarrollaron previamente mediante el diagrama de flujo y el pseudocódigo correspondientes. En dichos artefactos se define una secuencia lógica que inicia con la lectura de los coeficientes de la ecuación, continúa con la verificación del coeficiente principal y posteriormente calcula el discriminante para determinar el tipo de solución mediante una estructura condicional. Este proceso refleja el principio de refinamiento progresivo utilizado en el desarrollo de algoritmos, en el cual una solución conceptual se transforma gradualmente en una implementación concreta dentro de un lenguaje de programación. En el contexto de la IS, esta transición desde el diseño algorítmico hacia la codificación se encuentra alineada con las prácticas del ciclo de vida del software descritas por la norma ISO/IEC/IEEE 12207~\cite{ISOIECIEEE2017SoftwareLifeCycle} y con la necesidad de mantener trazabilidad entre los artefactos de desarrollo, tal como recomienda la norma ISO/IEC/IEEE 15289~\cite{ISOIECIEEE2019SystemSoftwareEngineering}.
+				
+				A partir del algoritmo previamente definido, la solución puede implementarse en Java utilizando estructuras condicionales que reflejan directamente las decisiones planteadas en el pseudocódigo. El programa solicita al usuario los coeficientes de la ecuación, verifica que el valor de \(a\) sea diferente de cero y calcula el discriminante para determinar el tipo de raíces que posee la ecuación. Dependiendo del resultado obtenido, el programa muestra las dos raíces reales distintas, una raíz real doble o informa que no existen soluciones reales. La implementación completa se presenta en el Listado~\ref{lst:ecuacionCuadratica}; conviene leerla con el diagrama de flujo a la vista, para reconocer en cada bloque del código el símbolo que lo origina.
+				
+				\begin{lstlisting}[style=javaStyle,caption={Resolución de una ecuación cuadrática (Java)},label={lst:ecuacionCuadratica}]
+import java.util.Scanner;
+
+public class EcuacionCuadratica {
+	public static void main(String[] args) {
+		Scanner entrada = new Scanner(System.in);
+		
+		double a;
+		double b;
+		double c;
+		double discriminante;
+		double x1;
+		double x2;
+		
+		System.out.print("Ingrese el valor de a: ");
+		a = entrada.nextDouble();
+		
+		System.out.print("Ingrese el valor de b: ");
+		b = entrada.nextDouble();
+		
+		System.out.print("Ingrese el valor de c: ");
+		c = entrada.nextDouble();
+		
+		if (a == 0) {
+			System.out.println("No es una ecuacion cuadratica.");
+		} else {
+			discriminante = (b * b) - (4 * a * c);
+			
+			if (discriminante > 0) {
+				x1 = (-b + Math.sqrt(discriminante)) / (2 * a);
+				x2 = (-b - Math.sqrt(discriminante)) / (2 * a);
+				
+				System.out.println("Tiene dos raices reales diferentes:");
+				System.out.println("x1 = " + x1);
+				System.out.println("x2 = " + x2);
+			} else {
+				if (discriminante == 0) {
+					x1 = (-b) / (2 * a);
+					
+					System.out.println("Tiene una raiz real doble:");
+					System.out.println("x = " + x1);
+				} else {
+					System.out.println("Tiene dos raíces imaginarias.");
+				}
+			}
+		}
+		
+		entrada.close();
+	}
+} \end{lstlisting}
+
+				Como complemento a la implementación anterior, puede considerarse una variante de la solución que incorpora algunos refinamientos orientados a mejorar la claridad del programa y ampliar la cobertura de casos posibles durante la ejecución. En particular, esta versión introduce una verificación explícita de que el coeficiente principal sea distinto de cero antes de continuar con el cálculo, reorganiza la estructura condicional mediante el uso de \texttt{else if} para expresar de forma más directa las tres situaciones derivadas del discriminante, y contempla además el caso en el que la ecuación posee raíces complejas conjugadas (ver Listado de código \ref{lst:ecuacionCuadraticaRI}), escenario que con frecuencia no se incluye en los algoritmos introductorios centrados únicamente en soluciones reales. De esta manera, el programa no solo reproduce la lógica definida en el algoritmo original, sino que también muestra cómo una implementación puede ampliarse para manejar situaciones adicionales y mejorar la robustez de la solución cuando se ejecuta en un entorno real de programación.
+					
+				\begin{lstlisting}[style=javaStyle,caption={Resolución de una ecuación cuadrática con tratamiento de raíces complejas (Java)},label={lst:ecuacionCuadraticaRI}]
+import java.util.Locale;
+import java.util.Scanner;
+
+public class EcuacionCuadratica {
+
+public static void main(String[] args) {
+	Locale.setDefault(Locale.US);
+	Scanner sc = new Scanner(System.in);
+	
+	System.out.print("Ingrese el valor de a: ");
+	double a = sc.nextDouble();
+	System.out.print("Ingrese el valor de b: ");
+	double b = sc.nextDouble();
+	System.out.print("Ingrese el valor de c: ");
+	double c = sc.nextDouble();
+	
+	// Validación de "modelo cuadrático" (a == 0).
+	if (a == 0.0) {
+		System.out.println("No es una ecuación cuadrática.");
+		sc.close();
+		return;
+	}
+	
+	double discriminante = (b * b) - (4.0 * a * c);
+	
+	if (discriminante > 0.0) {
+		double x1 = (-b + Math.sqrt(discriminante)) / (2.0 * a);
+		double x2 = (-b - Math.sqrt(discriminante)) / (2.0 * a);
+		System.out.println("La ecuación tiene dos raíces reales diferentes:");
+		System.out.println("x1 = " + x1);
+		System.out.println("x2 = " + x2);
+	} else if (discriminante == 0.0) {
+		double x = (-b) / (2.0 * a);
+		System.out.println("La ecuación tiene una raíz real doble:");
+		System.out.println("x = " + x);
+	} else {
+		// Caso adicional frecuente en implementación: raíces complejas (no siempre tratado en pseudocódigo básico).
+		double parteReal = (-b) / (2.0 * a);
+		double parteImaginaria = Math.sqrt(-discriminante) / (2.0 * a);
+		System.out.println("La ecuación tiene dos raíces complejas conjugadas:");
+		System.out.println("x1 = " + parteReal + " + " + parteImaginaria + "i");
+		System.out.println("x2 = " + parteReal + " - " + parteImaginaria + "i");
+	}
+	
+	sc.close();
+}
+} \end{lstlisting}
+
+				La Tabla~\ref{tab:eqCuadraticaEquivalencia} presenta la correspondencia entre las instrucciones del algoritmo \textit{EcuacionCuadratica} y los fragmentos de código que implementan dicha lógica en el programa desarrollado en Java. Esta comparación permite observar cómo cada operación definida en el algoritmo —como la declaración de variables, la lectura de datos, las evaluaciones condicionales y el cálculo del discriminante— se traduce en construcciones concretas del lenguaje de programación. Asimismo, la tabla pone de manifiesto que algunas expresiones algorítmicas deben adaptarse a las convenciones del lenguaje, como ocurre con el cálculo de la raíz cuadrada mediante el método \texttt{Math.sqrt()} o con el uso del objeto \texttt{Scanner} para la lectura de datos desde el teclado. De esta manera, la relación establecida entre el algoritmo y el programa facilita comprender el proceso de transformación de una solución conceptual en un programa ejecutable.
+				
+				El programa resuelve el problema desde el punto de vista algebraico, pero su comportamiento numérico merece una revisión adicional. Las variables de tipo \texttt{double} se almacenan en el formato binario de 64 bits definido por el estándar IEEE~754, que ofrece entre 15 y 17 dígitos decimales significativos~\cite{IEEE2019Standard754,Gosling2014JavaLanguageSpec}. La primera consecuencia afecta a la comparación \texttt{discriminante == 0.0}: como muchos valores decimales no tienen representación binaria exacta, un discriminante que matemáticamente vale cero puede obtenerse como un número muy pequeño, positivo o negativo, y el programa clasificaría la ecuación como si tuviera dos raíces reales distintas o dos raíces complejas~\cite{Goldberg1991What}. Por esta razón, cuando los coeficientes provienen de mediciones o de cálculos previos, se prefiere comparar contra una tolerancia, por ejemplo \texttt{Math.abs(discriminante) <= epsilon}, y elegir \texttt{epsilon} en proporción a la magnitud de los coeficientes y no como una constante arbitraria~\cite{Chapra2014Numerical,Goldberg1991What}.
+				
+				La segunda consecuencia es la cancelación sustractiva. Cuando $b^2$ es mucho mayor que $|4ac|$, el valor de $\sqrt{b^2-4ac}$ es casi igual a $|b|$, y una de las expresiones $-b \pm \sqrt{b^2-4ac}$ resta dos cantidades prácticamente iguales; los dígitos comunes se anulan y la raíz de menor magnitud se obtiene con muy pocos dígitos correctos~\cite{Goldberg1991What,Chapra2014Numerical}. Con $a = 1$, $b = 10^{8}$ y $c = 1$, la fórmula del programa entrega $x_1 \approx -7.45 \times 10^{-9}$, mientras que la raíz exacta, redondeada, es $-1.0 \times 10^{-8}$: un error relativo cercano al 25\,\%. La alternativa consiste en racionalizar el numerador, lo que conduce a la expresión equivalente $x = 2c \,/\, \bigl(-b \mp \sqrt{b^2-4ac}\bigr)$; se emplea la fórmula clásica para la raíz en la que $-b$ y el término $\mp\sqrt{b^2-4ac}$ tienen el mismo signo y la forma racionalizada para la otra, de modo que nunca se restan cantidades casi iguales~\cite{Goldberg1991What,Chapra2014Numerical}. Estos casos extremos, junto con un caso por cada signo del discriminante y el caso $a = 0$, conforman un conjunto mínimo de pruebas para validar el programa antes de usarlo con datos reales.
+				
+				Un tercer aspecto concierne a los valores especiales que el estándar IEEE~754 incorpora en el tipo \texttt{double}. En Java, la división de un valor distinto de cero entre \texttt{0.0} no lanza una excepción, sino que produce un infinito con signo, y operaciones indefinidas como \texttt{0.0 / 0.0} producen el valor \texttt{NaN} (\textit{not a number}); además, toda comparación numérica en la que interviene \texttt{NaN} devuelve \texttt{false}~\cite{Gosling2014JavaLanguageSpec,IEEE2019Standard754}. Si un coeficiente llegara a ser infinito o \texttt{NaN}, el discriminante también lo sería y las condiciones \texttt{discriminante > 0.0} y \texttt{discriminante == 0.0} resultarían falsas y el programa informaría unas raíces complejas sin sentido. Una validación previa con \texttt{Double.isFinite()} sobre los coeficientes y sobre el discriminante evita ese comportamiento silencioso, pues detecta los datos inválidos en el punto de entrada en lugar de permitir que se propaguen~\cite{McConnell2004Code,Bloch2018EffectiveJava}. La comprobación sobre el discriminante no es redundante: si se introduce $b = 10^{200}$, el dato es finito, pero el cálculo de $b^2$ supera el mayor valor representable en \texttt{double} y produce \texttt{Infinity}, de modo que un coeficiente válido puede generar un resultado intermedio inválido~\cite{IEEE2019Standard754}.
+				
+				\iniciohorizontal
+					
+					\rowcolors{1}{grisclaro}{white}
+					\begin{longtable}{!{\cabizq}>{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.30\linewidth} >{\raggedright\arraybackslash}p{0.37\linewidth}!{\cabder}}
+						
+						\hiderowcolors\caption{Equivalencia entre el algoritmo \textit{EcuacionCuadratica} y su implementación en Java}
+						\label{tab:eqCuadraticaEquivalencia} \\
+						
+						\iniciocab{3}
+						\rowcolor{grisencabezado}
+						\textbf{Instrucción del algoritmo} & \textbf{Código en Java} & \textbf{Explicación} \\
+						\fincab{3}
+						\endfirsthead
+						
+						
+						\hiderowcolors\continuaciontabla{Equivalencia entre el algoritmo \textit{EcuacionCuadratica} y su implementación en Java}\\
+						\iniciocab{3}
+						\rowcolor{grisencabezado}
+						\textbf{Instrucción del algoritmo} & \textbf{Código en Java} & \textbf{Explicación} \\
+						\fincab{3}
+						\endhead
+						
+						
+						\midrule
+						\multicolumn{3}{r}{\textit{Continúa en la página siguiente}} \\
+						\endfoot
+						
+						
+						\bottomrule
+						\endlastfoot\iniciodatos
+						
+						
+						
+						\texttt{1.1 a, b, c: real}
+						&
+						\texttt{double a;} \newline
+						\texttt{double b;} \newline
+						\texttt{double c;}
+						&
+						Las variables reales del algoritmo se implementan en Java utilizando el tipo \texttt{double}, que permite representar números reales de doble precisión. \\
+						
+						
+						\texttt{1.2 discriminante: real}
+						&
+						\texttt{double discriminante;}
+						&
+						Variable destinada a almacenar el valor del discriminante de la ecuación cuadrática. \\
+						
+						
+						\texttt{1.3 x1, x2: real}
+						&
+						\texttt{double x1;} \newline
+						\texttt{double x2;}
+						&
+						Variables que almacenarán las raíces de la ecuación cuando existan soluciones reales. \\
+						
+						
+						\texttt{2 Escribir "Ingrese el valor de a:"}
+						&
+						\texttt{System.out.print("Ingrese el valor de a: ");}
+						&
+						La instrucción de salida del algoritmo se implementa con \texttt{System.out.print()}, que muestra el mensaje al usuario. \\
+						
+						
+						\texttt{3 Leer a}
+						&
+						\texttt{a = entrada.nextDouble();}
+						&
+						La lectura del valor se realiza mediante el objeto \texttt{Scanner}. El método \texttt{nextDouble()} permite capturar un número real desde el teclado. \\
+						
+						
+						\texttt{4 Escribir "Ingrese el valor de b:"}
+						&
+						\texttt{System.out.print("Ingrese el valor de b: ");}
+						&
+						Mensaje que solicita el segundo coeficiente de la ecuación. \\
+						
+						
+						\texttt{5 Leer b}
+						&
+						\texttt{b = entrada.nextDouble();}
+						&
+						Lectura del valor del coeficiente \(b\). \\
+						
+						
+						\texttt{6 Escribir "Ingrese el valor de c:"}
+						&
+						\texttt{System.out.print("Ingrese el valor de c: ");}
+						&
+						Mensaje para solicitar el tercer coeficiente. \\
+						
+						
+						\texttt{7 Leer c}
+						&
+						\texttt{c = entrada.nextDouble();}
+						&
+						Lectura del valor del coeficiente \(c\). \\
+						
+						
+						\texttt{8 Si a = 0 Entonces}
+						&
+						\texttt{if (a == 0)}
+						&
+						Condición que verifica si el coeficiente \(a\) es cero. Si esto ocurre, la expresión deja de ser una ecuación cuadrática. \\
+						
+						
+						\texttt{8.1 Escribir "No es una ecuación cuadrática"}
+						&
+						\texttt{System.out.println("No es una ecuacion cuadratica.");}
+						&
+						Mensaje mostrado cuando la ecuación no cumple la condición necesaria para ser cuadrática. \\
+						
+						
+						\texttt{8.3 discriminante $\leftarrow$ b\textsuperscript{2} - 4*a*c}
+						&
+						\texttt{discriminante = (b * b) - (4 * a * c);}
+						&
+						Cálculo del discriminante de la ecuación cuadrática. En Java se utiliza multiplicación explícita en lugar del operador de potencia. \\
+						
+						
+						\texttt{8.4 Si discriminante > 0 Entonces}
+						&
+						\texttt{if (discriminante > 0)}
+						&
+						Condición que determina si la ecuación tiene dos raíces reales diferentes. \\
+						
+						
+						\texttt{8.4.1 x1 $\leftarrow$ (-b + raiz2(discriminante)) / (2*a)}
+						&
+						\texttt{x1 = (-b + Math.sqrt(discriminante)) / (2 * a);}
+						&
+						El algoritmo utiliza la función matemática raíz cuadrada. En Java se implementa mediante \texttt{Math.sqrt()}. \\
+						
+						
+						\texttt{8.4.2 x2 $\leftarrow$ (-b - raiz2(discriminante)) / (2*a)}
+						&
+						\texttt{x2 = (-b - Math.sqrt(discriminante)) / (2 * a);}
+						&
+						Cálculo de la segunda raíz real de la ecuación. \\
+						
+						
+						\texttt{8.4.3 Escribir "La ecuación tiene dos raíces reales diferentes"}
+						&
+						\texttt{System.out.println("Tiene dos raices reales diferentes:");}
+						&
+						Mensaje informativo sobre el tipo de solución encontrada. \\
+						
+						
+						\texttt{8.4.4 Escribir "x1 = ", x1}
+						&
+						\texttt{System.out.println("x1 = " + x1);}
+						&
+						Salida del valor de la primera raíz real. \\
+						
+						
+						\texttt{8.4.5 Escribir "x2 = ", x2}
+						&
+						\texttt{System.out.println("x2 = " + x2);}
+						&
+						Salida del valor de la segunda raíz real. \\
+						
+						
+						\texttt{8.6 Si discriminante = 0 Entonces}
+						&
+						\texttt{if (discriminante == 0)}
+						&
+						Condición que identifica el caso de raíz real doble. \\
+						
+						
+						\texttt{8.6.1 x1 $\leftarrow$ -b / (2*a)}
+						&
+						\texttt{x1 = (-b) / (2 * a);}
+						&
+						Cálculo de la única raíz real de la ecuación cuando el discriminante es cero. \\
+						
+						
+						\texttt{8.6.2 Escribir "La ecuación tiene una raíz real doble"}
+						&
+						\texttt{System.out.println("Tiene una raiz real doble:");}
+						&
+						Mensaje que describe el tipo de solución encontrada. \\
+						
+						
+						\texttt{8.6.3 Escribir "x = ", x1}
+						&
+						\texttt{System.out.println("x = " + x1);}
+						&
+						Salida del valor de la raíz real doble. \\
+						
+						
+						\texttt{8.7.1 Escribir "La ecuación tiene dos raíces imaginarias"}
+						&
+						\texttt{System.out.println("Tiene dos raíces imaginarias.");}
+						&
+						Mensaje mostrado cuando el discriminante es negativo, indicando la presencia de raíces complejas. \\
+						
+						
+						\texttt{FinAlgoritmo}
+						&
+						\texttt{entrada.close();}
+						&
+						Cierre del recurso de entrada. Esta instrucción pertenece a la implementación en Java y no forma parte del algoritmo conceptual. \\
+						
+					\end{longtable}
+					
+				\finhorizontal
+				
+			\section{Determinar si una palabra es palíndroma}
+				La solución de este problema fue previamente estructurada mediante su representación gráfica y algorítmica. En la Figura~\ref{fig:palindromo} se presenta el diagrama de flujo que describe el procedimiento para determinar si una palabra se lee de la misma forma de izquierda a derecha y de derecha a izquierda, mientras que el Listado de código~\ref{alg:palindromo} formaliza dicha secuencia lógica en pseudocódigo. En ambos casos se plantea un proceso que comienza con la lectura de la palabra ingresada por el usuario, continúa con la construcción de una versión invertida de la cadena mediante un recorrido secuencial de sus caracteres y finaliza con una comparación entre la palabra original y la cadena resultante.
+				
+				Si ambas cadenas coinciden exactamente, la palabra analizada cumple la condición de ser palíndroma; en caso contrario, se concluye que no presenta dicha propiedad. Este procedimiento constituye un ejemplo sencillo de procesamiento de cadenas de caracteres y permite ilustrar cómo una operación aparentemente simple puede representarse mediante estructuras iterativas y comparaciones lógicas. La implementación en Java reproduce esta misma secuencia de pasos: el programa solicita una palabra, construye su versión invertida recorriendo los caracteres desde el final hacia el inicio y finalmente compara ambas cadenas para determinar el resultado. La implementación completa del programa se presenta en el Listado~\ref{lst:palindromo}.
+				
+				\begin{lstlisting}[style=javaStyle,caption={Determinación de si una palabra es palíndroma (Java)},label={lst:palindromo}]
+import java.util.Scanner;
+public class Palindromo {
+	public static void main(String[] args) {
+		Scanner sc = new Scanner(System.in);
+		System.out.print("Ingrese una palabra: ");
+		String palabra = sc.nextLine();
+		// Construcción de la inversión (for decreciente del pseudocódigo).
+		String invertida = "";
+		for (int i = palabra.length() - 1; i >= 0; i--) {
+			invertida += palabra.charAt(i);
+		}
+		if (palabra.equals(invertida)) {
+			System.out.println(palabra + " es palabra palíndroma");
+		} else {
+			System.out.println(palabra + " NO es palabra palíndroma");
+		}
+		sc.close();
+	}
+} \end{lstlisting}
+			
+				La correspondencia entre el algoritmo \textit{Palindromo} y su implementación en Java puede comprenderse mejor mediante un análisis comparativo entre las instrucciones del procedimiento algorítmico y los fragmentos de código que materializan dicha lógica en el programa. En el algoritmo se describe de forma conceptual el proceso de lectura de la palabra, la determinación de su longitud, la construcción de una cadena invertida mediante un recorrido decreciente de sus caracteres y la comparación final entre la palabra original y la cadena resultante. En la implementación en Java, estas operaciones se concretan a través de elementos propios del lenguaje, tales como el uso del tipo \texttt{String} para representar cadenas de caracteres, el método \texttt{length()} para obtener su longitud, el método \texttt{charAt()} para acceder a cada carácter durante el recorrido inverso y el método \texttt{equals()} para comparar correctamente el contenido de dos cadenas.
+				
+				El Listado de código~\ref{lst:palindromo} presenta tres limitaciones cuando se usa con textos reales. Primero, \texttt{equals()} distingue mayúsculas, minúsculas y tildes, por lo que \textit{Ana} se clasificaría como no palíndroma; la solución es normalizar el texto antes de compararlo, convirtiéndolo a minúsculas, eliminando los espacios y, si se desea ignorar las tildes, aplicando la descomposición canónica que define el estándar Unicode~\cite{Unicode2025Standard}. Segundo, \texttt{charAt()} devuelve unidades de código UTF-16, de modo que los símbolos representados mediante pares sustitutos, como muchos emojis, quedarían partidos al invertir la cadena~\cite{Gosling2014JavaLanguageSpec,Unicode2025Standard}. Tercero, la instrucción \texttt{invertida += palabra.charAt(i)} crea una cadena nueva en cada iteración, problema que se resuelve con \texttt{StringBuilder}~\cite{Bloch2018EffectiveJava}. Una alternativa compara el primer carácter con el último, el segundo con el penúltimo y así sucesivamente, sin construir la cadena invertida y con a lo sumo la mitad de las comparaciones.
+				
+				Con el fin de visualizar esta relación de forma sistemática, en la Tabla~\ref{tab:palindromoEquivalencia} se presenta una correspondencia detallada entre las instrucciones del algoritmo y los fragmentos de código que implementan dichas operaciones en el programa desarrollado en Java.
+				
+			\section{Cálculo de la edad exacta}
+				El problema de calcular la edad exacta de una persona en años, meses y días exige algo más que una resta directa entre fechas. La solución requiere distinguir correctamente las unidades temporales involucradas y aplicar ajustes cuando el día o el mes actuales son menores que los valores correspondientes de la fecha de nacimiento. Por esta razón, la propuesta desarrollada previamente en la Figura~\ref{fig:edadExacta} y en el Listado de código~\ref{alg:edadExacta} organiza el procedimiento en cuatro momentos bien definidos: captura de la fecha de nacimiento, obtención de la fecha actual, cálculo inicial por diferencias y corrección de resultados negativos mediante préstamos. Esta estructura resulta especialmente valiosa en programación básica porque separa con claridad el cálculo principal de las correcciones necesarias para preservar la consistencia lógica del resultado, favoreciendo así la comprensión del problema y su posterior traducción a código~\cite{Pressman2019Software,Sommerville2015Software}.
+
+				Uno de los aspectos didácticos más importantes de este algoritmo es que muestra cómo un problema cotidiano puede requerir reglas de tratamiento específicas cuando se implementa computacionalmente. En este caso, si la diferencia de días resulta negativa, se realiza un préstamo desde la unidad mes; de manera análoga, si la diferencia de meses es negativa, se toma un préstamo desde la unidad año. Esta estrategia evita resultados imposibles, como edades con meses o días negativos, y enseña que no toda operación entre datos puede resolverse con una sola expresión aritmética. Este tipo de ejercicios fortalece la capacidad de descomponer el problema en pasos ordenados, identificar condiciones de corrección y construir soluciones que respondan no solo al caso normal, sino también a situaciones límite.
+				
+				La solución conserva la simplificación del préstamo fijo de 30 días, que mantiene una relación directa entre el diagrama de flujo, el pseudocódigo y el programa; el tratamiento exacto del calendario se presenta más adelante con las clases \texttt{LocalDate} y \texttt{Period}~\cite{OracleJavaTime21}. Por ejemplo, entre el 31 de enero y el 1 de marzo de 2026 el algoritmo informa 1 mes y 0 días, mientras que \texttt{Period.between} informa 1 mes y 1 día, porque febrero de ese año tiene 28 días.
+				
+				Otro aspecto que debe subrayarse es la importancia de validar la coherencia temporal de los datos de entrada. Una fecha de nacimiento posterior a la fecha actual no pertenece al dominio válido del problema y, por tanto, debe detectarse antes de ejecutar el cálculo final. Esta verificación no constituye un detalle accesorio, sino una práctica elemental de robustez en el desarrollo de software, ya que impide producir resultados carentes de sentido y mejora la confiabilidad del programa. En términos de calidad, este tipo de control fortalece la correspondencia entre la intención del algoritmo y el comportamiento efectivo del sistema, promoviendo soluciones más seguras, comprensibles y mantenibles, según lo planteado por \textcite{Pressman2019Software,Sommerville2015Software}.
+				
+				La implementación en Java del Listado de código~\ref{lst:edadExacta} conserva esa relación directa con la solución estructurada diseñada previamente. El programa solicita los componentes de la fecha de nacimiento, obtiene o utiliza los valores correspondientes a la fecha actual y realiza el cálculo de la edad exacta mediante diferencias sucesivas y correcciones por préstamos cuando los resultados parciales son negativos. Además, incorpora una verificación previa para impedir que se procese una fecha de nacimiento posterior a la fecha actual.
+
+				\iniciohorizontal
+					
+					\rowcolors{1}{grisclaro}{white}
+					\begin{longtable}{!{\cabizq}>{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.30\linewidth} >{\raggedright\arraybackslash}p{0.37\linewidth}!{\cabder}}
+						
+						\hiderowcolors\caption{Equivalencia entre el algoritmo \textit{Palindromo} y su implementación en Java}
+						\label{tab:palindromoEquivalencia} \\
+						
+						\iniciocab{3}
+						\rowcolor{grisencabezado}
+						\textbf{Instrucción del algoritmo} & \textbf{Código en Java} & \textbf{Explicación} \\
+						\fincab{3}
+						\endfirsthead
+						
+						\hiderowcolors\continuaciontabla{Equivalencia entre el algoritmo \textit{Palindromo} y su implementación en Java}\\
+						\iniciocab{3}
+						\rowcolor{grisencabezado}
+						\textbf{Instrucción del algoritmo} & \textbf{Código en Java} & \textbf{Explicación} \\
+						\fincab{3}
+						\endhead
+						
+						
+						\midrule
+						\multicolumn{3}{r}{\textit{Continúa en la página siguiente}} \\
+						\endfoot
+						
+						\bottomrule
+						\endlastfoot\iniciodatos
+						
+						\texttt{1.1 palabra, invertida: cadena}
+						&
+						\texttt{String palabra;} \newline
+						\texttt{String invertida = "";}
+						&
+						Las variables de tipo \textit{cadena} del algoritmo se implementan en Java mediante el tipo \texttt{String}, utilizado para almacenar secuencias de caracteres. \\
+						
+						\texttt{1.2 i, longPal: entero}
+						&
+						\texttt{for (int i = palabra.length() - 1; i >= 0; i--)}
+						&
+						Las variables enteras utilizadas para controlar el recorrido de la cadena se implementan con el tipo \texttt{int}. En Java, la variable de control \texttt{i} se declara directamente dentro de la estructura \texttt{for}. \\
+						
+						
+						\texttt{2 Escribir "Ingrese una palabra"}
+						&
+						\texttt{System.out.print("Ingrese una palabra: ");}
+						&
+						La instrucción de salida del algoritmo se implementa en Java mediante \texttt{System.out.print()}, que muestra el mensaje al usuario. \\
+						
+						
+						\texttt{3 Leer palabra}
+						&
+						\texttt{String palabra = sc.nextLine();}
+						&
+						La lectura de la cadena se realiza utilizando el objeto \texttt{Scanner} y el método \texttt{nextLine()}, que captura una línea completa de texto. \\
+						
+						\texttt{4 longPal $\leftarrow$ longitud(palabra)}
+						&
+						\texttt{palabra.length()}
+						&
+						La función algorítmica \textit{longitud()} se implementa en Java mediante el método \texttt{length()}, que devuelve la cantidad de caracteres de la cadena. En el programa este valor se utiliza directamente en el ciclo. \\
+						
+						
+						\texttt{5 invertida $\leftarrow$ ""}
+						&
+						\texttt{String invertida = "";}
+						&
+						Inicialización de la cadena que almacenará la palabra invertida. \\
+						
+						\texttt{6 Para i desde longPal hasta 1 con paso -1 hacer}
+						&
+						\texttt{for (int i = palabra.length() - 1; i >= 0; i--)}
+						&
+						El ciclo \textit{Para} del algoritmo se implementa en Java mediante la estructura \texttt{for}. El recorrido se realiza desde el último índice de la cadena hasta el primero, disminuyendo el valor del índice en cada iteración. \\
+						
+						\texttt{6.1 invertida $\leftarrow$ invertida + subcadena(palabra, i, 1)}
+						&
+						\texttt{invertida += palabra.charAt(i);}
+						&
+						La operación de concatenación del algoritmo se implementa mediante el operador \texttt{+=}. El método \texttt{charAt(i)} permite acceder al carácter ubicado en la posición \texttt{i} de la cadena. \\
+						
+						\texttt{7 FinPara}
+						&
+						\texttt{\}}
+						&
+						Cierre del bloque del ciclo \texttt{for}. \\
+						
+						\texttt{8 Si palabra = invertida Entonces}
+						&
+						\texttt{if (palabra.equals(invertida))}
+						&
+						La comparación entre cadenas se realiza en Java mediante el método \texttt{equals()}, ya que el operador \texttt{==} compara referencias y no el contenido de las cadenas. \\
+						
+						\texttt{8.1 Escribir palabra, " es palabra palíndroma"}
+						&
+						\texttt{System.out.println(palabra + " es palabra palíndroma");}
+						&
+						Salida del mensaje cuando la palabra coincide con su versión invertida. \\
+						
+						\texttt{8.2 SiNo}
+						&
+						\texttt{\} else \{}
+						&
+						La estructura alternativa del algoritmo se implementa mediante \texttt{else}. \\
+						
+						
+						\texttt{8.3 Escribir palabra, " NO es palabra palíndroma"}
+						&
+						\texttt{System.out.println(palabra + " NO es palabra palíndroma");}
+						&
+						Mensaje mostrado cuando la palabra no coincide con su versión invertida. \\
+						
+						\texttt{FinAlgoritmo}
+						&
+						\texttt{sc.close();}
+						&
+						Cierre del flujo de entrada utilizado para leer datos desde el teclado. Esta instrucción pertenece a la implementación en Java y no forma parte del algoritmo conceptual. \\
+						
+					\end{longtable}
+					
+				\finhorizontal
+				
+				\begin{lstlisting}[style=javaStyle,caption={Cálculo de la edad exacta a partir de la fecha de nacimiento (Java)},label={lst:edadExacta}]
+/*
+ * Calcula la edad exacta (años, meses y días) de una persona a partir
+ * de su fecha de nacimiento y de la fecha actual del sistema.
+ * Supuestos de esta versión:
+ *   - Las fechas ingresadas son válidas; no se verifica, por ejemplo,
+ *     que el 31 de abril no existe.
+ *   - Al "pedir prestado" un mes se suman 30 días, lo que es una
+ *     aproximación: los meses reales tienen entre 28 y 31 días.
+ * La versión basada en LocalDate y Period, presentada más adelante,
+ * elimina ambas limitaciones.
+ */
+import java.util.Scanner;
+import java.time.LocalDate;
+
+public class EdadExacta {
+	public static void main(String[] args) {
+		Scanner entrada = new Scanner(System.in);
+		
+		int diaNacimiento;
+		int mesNacimiento;
+		int anioNacimiento;
+		int diaActual;
+		int mesActual;
+		int anioActual;
+		
+		int dias;
+		int meses;
+		int anios;
+		
+		System.out.print("Ingrese el dia de nacimiento: ");
+		diaNacimiento = entrada.nextInt();
+		System.out.print("Ingrese el mes de nacimiento: ");
+		mesNacimiento = entrada.nextInt();
+		
+		System.out.print("Ingrese el anio de nacimiento: ");
+		anioNacimiento = entrada.nextInt();
+		
+		// Obtener la fecha actual del sistema
+		LocalDate fechaActual = LocalDate.now();
+		// Extraer día, mes y año
+		diaActual = fechaActual.getDayOfMonth();
+		mesActual = fechaActual.getMonthValue();
+		anioActual = fechaActual.getYear();
+		
+		// La fecha de nacimiento no puede ser posterior a la fecha actual
+		if (anioNacimiento > anioActual
+				|| (anioNacimiento == anioActual && mesNacimiento > mesActual)
+				|| (anioNacimiento == anioActual && mesNacimiento == mesActual
+					&& diaNacimiento > diaActual)) {
+			System.out.println("La fecha de nacimiento es incorrecta.");
+		} else {
+			if (mesNacimiento > mesActual) {
+				anios = anioActual - anioNacimiento - 1;
+				meses = mesActual + 12 - mesNacimiento;
+			} else {
+				anios = anioActual - anioNacimiento;
+				meses = mesActual - mesNacimiento;
+			}
+			
+			// Día aún no alcanzado: se toma prestado un mes de 30 días
+			if (diaNacimiento > diaActual) {
+				meses = meses - 1;
+				dias = diaActual + 30 - diaNacimiento;
+			} else {
+				dias = diaActual - diaNacimiento;
+			}
+			
+			System.out.println("Edad exacta:");
+			System.out.println("Anios: " + anios);
+			System.out.println("Meses: " + meses);
+			System.out.println("Dias: " + dias);
+		}
+		entrada.close();
+	}
+} \end{lstlisting}
+			La Tabla~\ref{tab:edadExactaEquivalencia} confronta cada instrucción del algoritmo con el fragmento del Listado de código~\ref{lst:edadExacta} que la materializa. La comparación muestra cómo la lectura, la asignación, las estructuras condicionales y los cálculos aritméticos del algoritmo se traducen en declaraciones de variables, clases de biblioteca, instrucciones de entrada y salida y estructuras de control de Java, y señala los casos en los que la correspondencia no es literal, como la obtención de la fecha actual mediante la clase \texttt{LocalDate} o la escritura de los operadores lógicos. Esa lectura cruzada sirve también como lista de verificación: una fila sin su línea de código correspondiente revela una parte del algoritmo que no se implementó.
+			
+			\iniciohorizontal
+				
+				\rowcolors{1}{grisclaro}{white}
+				\begin{longtable}{!{\cabizq}>{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.30\linewidth} >{\raggedright\arraybackslash}p{0.37\linewidth}!{\cabder}}
+					
+					\hiderowcolors\caption{Equivalencia entre el algoritmo \textit{EdadExactaPrestamos} y su implementación en Java}
+					\label{tab:edadExactaEquivalencia} \\
+					
+					\iniciocab{3}
+					\rowcolor{grisencabezado}
+					\textbf{Instrucción del algoritmo} & \textbf{Código en Java} & \textbf{Explicación} \\
+					\fincab{3}
+					\endfirsthead
+					
+					\hiderowcolors\continuaciontabla{Equivalencia entre el algoritmo \textit{EdadExactaPrestamos} y su implementación en Java}\\
+					\iniciocab{3}
+					\rowcolor{grisencabezado}
+					\textbf{Instrucción del algoritmo} & \textbf{Código en Java} & \textbf{Explicación} \\
+					\fincab{3}
+					\endhead
+					
+					\midrule
+					\multicolumn{3}{r}{\textit{Continúa en la página siguiente}} \\
+					\endfoot
+					
+					\bottomrule
+					\endlastfoot\iniciodatos
+					
+					
+					\texttt{1.1 anioNac, mesNac, diaNac: entero}
+					&
+					\texttt{int diaNacimiento;} \newline
+					\texttt{int mesNacimiento;} \newline
+					\texttt{int anioNacimiento;}
+					&
+					Las variables del algoritmo que representan la fecha de nacimiento se implementan en Java con el tipo \texttt{int}. Aunque los nombres no son idénticos, la función que cumplen dentro de la solución es equivalente. \\
+					
+					
+					\texttt{1.2 anioHoy, mesHoy, diaHoy: entero}
+					&
+					\texttt{int diaActual;} \newline
+					\texttt{int mesActual;} \newline
+					\texttt{int anioActual;}
+					&
+					Las variables asociadas con la fecha actual también se implementan con el tipo \texttt{int}. En Java se emplean nombres distintos, pero semánticamente corresponden a las mismas unidades temporales definidas en el algoritmo. \\
+					
+					
+					\texttt{1.3 edadAnio, edadMes, edadDia: entero}
+					&
+					\texttt{int dias;} \newline
+					\texttt{int meses;} \newline
+					\texttt{int anios;}
+					&
+					Las variables del algoritmo que almacenan el resultado final de la edad se representan en Java mediante variables enteras. En este caso, el programa utiliza nombres más breves, pero con el mismo propósito lógico. \\
+					
+					
+					\texttt{2. anioHoy $\leftarrow$ obtenerAnio(obtenerFecha())}
+					&
+					\texttt{LocalDate fechaActual = LocalDate.now();} \newline
+					\texttt{anioActual = fechaActual.getYear();}
+					&
+					La obtención del año actual no se implementa con funciones abstractas como en el algoritmo, sino mediante la clase \texttt{LocalDate} de Java. Primero se obtiene la fecha del sistema y luego se extrae el año. \\
+					
+					
+					\texttt{3. mesHoy $\leftarrow$ obtenerMes(obtenerFecha())}
+					&
+					\texttt{mesActual = fechaActual.getMonthValue();}
+					&
+					La extracción del mes actual se implementa mediante el método \texttt{getMonthValue()}, que devuelve el número del mes contenido en la fecha actual del sistema. \\
+					
+					
+					\texttt{4. diaHoy $\leftarrow$ obtenerDia(obtenerFecha())}
+					&
+					\texttt{diaActual = fechaActual.getDayOfMonth();}
+					&
+					La obtención del día actual se implementa con el método \texttt{getDayOfMonth()}, que devuelve el día del mes correspondiente a la fecha del sistema. \\
+					
+					
+					\texttt{5. Escribir "Digite el anio de nacimiento"}
+					&
+					\texttt{System.out.print("Ingrese el anio de nacimiento: ");}
+					&
+					La instrucción de salida del algoritmo encuentra su correspondencia en la instrucción \texttt{System.out.print()} del programa Java. \\
+					
+					
+					\texttt{6. Leer anioNac}
+					&
+					\texttt{anioNacimiento = entrada.nextInt();}
+					&
+					La lectura del año de nacimiento se implementa mediante el objeto \texttt{Scanner} y el método \texttt{nextInt()}. \\
+					
+					
+					\texttt{7. Escribir "Digite el mes de nacimiento"}
+					&
+					\texttt{System.out.print("Ingrese el mes de nacimiento: ");}
+					&
+					El algoritmo solicita el mes de nacimiento mediante una salida en pantalla; en Java esta acción se implementa mediante \texttt{System.out.print()}. \\
+					
+					
+					\texttt{8. Leer mesNac}
+					&
+					\texttt{mesNacimiento = entrada.nextInt();}
+					&
+					La lectura del mes de nacimiento se implementa directamente con \texttt{nextInt()}. \\
+					
+					
+					\texttt{9. Escribir "Digite el dia de nacimiento"}
+					&
+					\texttt{System.out.print("Ingrese el dia de nacimiento: ");}
+					&
+					La solicitud del día de nacimiento se traduce en el programa mediante una instrucción de salida estándar. \\
+					
+					
+					\texttt{10. Leer diaNac}
+					&
+					\texttt{diaNacimiento = entrada.nextInt();}
+					&
+					La lectura del día de nacimiento también se implementa con el método \texttt{nextInt()} del objeto \texttt{Scanner}. \\
+					
+					
+					\texttt{11. Si (anioNac > anioHoy OR ... ) Entonces}
+					&
+					\texttt{if (anioNacimiento > anioActual} \newline
+					\texttt{\ \ || (anioNacimiento == anioActual \&\& mesNacimiento > mesActual)} \newline
+					\texttt{\ \ || (anioNacimiento == anioActual \&\& mesNacimiento == mesActual \&\& diaNacimiento > diaActual)) \{}
+					&
+					La validación lógica de consistencia temporal es equivalente: en ambos casos se comprueba si la fecha de nacimiento es posterior a la fecha actual. En Java, los operadores lógicos \texttt{OR} y \texttt{AND} del algoritmo se expresan como \texttt{||} y \texttt{\&\&}, y los nombres abreviados del algoritmo (\texttt{anioNac}, \texttt{anioHoy}, etc.) corresponden a las variables \texttt{anioNacimiento}, \texttt{anioActual}, etc., declaradas en el programa. \\
+					
+					
+					\texttt{11.1 Escribir "La fecha de nacimiento no puede ser mayor que la fecha actual."}
+					&
+					\texttt{System.out.println("La fecha de nacimiento es incorrecta.");}
+					&
+					Ambas instrucciones cumplen la misma función: informar que la fecha de nacimiento ingresada no pertenece al dominio válido del problema. El mensaje del programa es más breve, pero semánticamente equivalente. \\
+					
+					
+					\texttt{11.2 FinAlgoritmo}
+					&
+					No existe una instrucción equivalente explícita.
+					&
+					En el algoritmo se indica explícitamente que la ejecución termina en este punto. En Java, aunque no aparece una sentencia \texttt{return}, el resto del código se encuentra en el bloque \texttt{else}, por lo que la ejecución práctica también se detiene respecto del cálculo de la edad. La equivalencia es funcional, aunque no textual. \\
+					
+					
+					\texttt{13. edadAnio $\leftarrow$ anioHoy - anioNac}
+					&
+					\texttt{anios = anioActual - anioNacimiento;} \newline
+					o bien \newline
+					\texttt{anios = anioActual - anioNacimiento - 1;}
+					&
+					No existe una traducción literal inmediata, porque el programa Java reorganiza el cálculo de la edad en función de una condición previa sobre los meses. Mientras el algoritmo calcula primero la diferencia simple y corrige después mediante préstamos, el programa anticipa parte de esa corrección en la estructura condicional sobre los meses. \\
+					
+					
+					\texttt{14. edadMes $\leftarrow$ mesHoy - mesNac}
+					&
+					\texttt{meses = mesActual - mesNacimiento;} \newline
+					o bien \newline
+					\texttt{meses = mesActual + 12 - mesNacimiento;}
+					&
+					El algoritmo realiza inicialmente una resta directa y luego corrige si el resultado es negativo. En cambio, el programa Java implementa una variante equivalente desde el punto de vista lógico: cuando el mes de nacimiento supera al mes actual, agrega doce meses y descuenta un año de manera anticipada. \\
+					
+					
+					\texttt{15. edadDia $\leftarrow$ diaHoy - diaNac}
+					&
+					\texttt{dias = diaActual - diaNacimiento;} \newline
+					o bien \newline
+					\texttt{dias = diaActual + 30 - diaNacimiento;}
+					&
+					De forma análoga al caso anterior, el algoritmo plantea primero una resta simple y después corrige si el resultado es negativo. El programa Java adelanta la corrección cuando el día de nacimiento es mayor que el día actual. \\
+					
+					
+					\texttt{16. Si edadDia < 0 Entonces}
+					&
+					\texttt{if (diaNacimiento > diaActual) \{}
+					&
+					No existe equivalencia literal, pero sí equivalencia lógica. La condición del algoritmo verifica si la diferencia de días fue negativa; el programa Java expresa esa misma situación comparando directamente el día de nacimiento con el día actual. \\
+					
+					
+					\texttt{16.1 edadDia $\leftarrow$ edadDia + 30}
+					&
+					\texttt{dias = diaActual + 30 - diaNacimiento;}
+					&
+					La corrección por préstamo de días se implementa en el programa incorporando directamente el valor 30 al cálculo de \texttt{dias}. Aunque la forma sintáctica cambia, la operación matemática es equivalente. \\
+					
+					
+					\texttt{16.2 edadMes $\leftarrow$ edadMes - 1}
+					&
+					\texttt{meses = meses - 1;}
+					&
+					La disminución de un mes, producto del préstamo realizado para ajustar los días, se conserva de manera directa en el programa Java. \\
+					
+					
+					\texttt{17. FinSi}
+					&
+					\texttt{\}}
+					&
+					El cierre del bloque condicional se representa en Java mediante la llave de cierre correspondiente. \\
+					
+					
+					\texttt{18. Si edadMes < 0 Entonces}
+					&
+					\texttt{if (mesNacimiento > mesActual) \{}
+					&
+					El algoritmo revisa si la diferencia de meses fue negativa; el programa Java detecta esa situación comparando directamente el mes de nacimiento con el mes actual. Ambas formulaciones son equivalentes desde el punto de vista lógico, aunque no desde la forma textual. \\
+					
+					
+					\texttt{18.1 edadMes $\leftarrow$ edadMes + 12}
+					&
+					\texttt{meses = mesActual + 12 - mesNacimiento;}
+					&
+					La corrección de meses mediante préstamo de un año se implementa directamente dentro del cálculo de \texttt{meses}, sin pasar por un valor negativo intermedio. \\
+					
+					
+					\texttt{18.2 edadAnio $\leftarrow$ edadAnio - 1}
+					&
+					\texttt{anios = anioActual - anioNacimiento - 1;}
+					&
+					La disminución de un año como consecuencia del préstamo de doce meses se refleja de manera directa en la asignación utilizada por el programa Java. \\
+					
+					
+					\texttt{19. FinSi}
+					&
+					\texttt{\}}
+					&
+					Corresponde al cierre del bloque condicional que ajusta la edad en años y meses. \\
+					
+					
+					\texttt{20. Escribir "Su edad es: ", edadAnio, " anios ", edadMes, " meses ", edadDia, " dias"}
+					&
+					\texttt{System.out.println("Edad exacta:");} \newline
+					\texttt{System.out.println("Anios: " + anios);} \newline
+					\texttt{System.out.println("Meses: " + meses);} \newline
+					\texttt{System.out.println("Dias: " + dias);}
+					&
+					La salida final del algoritmo se implementa en Java mediante varias instrucciones \texttt{println()}. Aunque el algoritmo presenta toda la información en una sola instrucción conceptual, el programa distribuye la salida en varias líneas para mejorar la legibilidad del resultado. \\
+					
+					
+					\texttt{FinAlgoritmo}
+					&
+					\texttt{entrada.close();}
+					&
+					El cierre del recurso de entrada es una operación propia de la implementación en Java y no forma parte del algoritmo conceptual. Se incluye como buena práctica para liberar el recurso asociado al teclado. \\
+					
+				\end{longtable}
+				
+			\finhorizontal
+
+			\begin{lstlisting}[style=javaStyle,caption={Cálculo de la edad exacta con las clases LocalDate y Period (Java)},label={lst:edadExactaVP}]
+import java.time.LocalDate;
+import java.time.Period;
+import java.util.Scanner;
+public class EdadExacta {
+	public static void main(String[] args) {
+		Scanner sc = new Scanner(System.in);
+		// Entrada didáctica: año, mes, día.
+		System.out.print("Ingrese año de nacimiento (YYYY): ");
+		int anio = sc.nextInt();
+		System.out.print("Ingrese mes de nacimiento (1-12): ");
+		int mes = sc.nextInt();
+		System.out.print("Ingrese día de nacimiento (1-31): ");
+		int dia = sc.nextInt();
+		LocalDate nacimiento;
+		try {
+			nacimiento = LocalDate.of(anio, mes, dia);
+		} catch (Exception ex) {
+			System.out.println("Fecha inválida. Verifique año/mes/día.");
+			sc.close();
+			return;
+		}
+		LocalDate hoy = LocalDate.now();
+		// Refuerzo de robustez: consistencia temporal (nacimiento no posterior a hoy).
+		if (nacimiento.isAfter(hoy)) {
+			System.out.println("La fecha de nacimiento no puede ser posterior a la fecha actual.");
+			sc.close();
+			return;
+		}
+		Period edad = Period.between(nacimiento, hoy);
+		System.out.println("Edad exacta:");
+		System.out.println("Años : " + edad.getYears());
+		System.out.println("Meses: " + edad.getMonths());
+		System.out.println("Días : " + edad.getDays());
+		sc.close();
+	}
+} \end{lstlisting}
+			
+			La solución presentada en el Listado~\ref{lst:edadExactaVP} muestra una variante de la implementación anterior basada en el uso de las clases especializadas de manejo de fechas incluidas en la biblioteca estándar de Java. A diferencia de la primera versión, en la cual el cálculo de la edad se realiza mediante diferencias aritméticas entre días, meses y años junto con ajustes por préstamos entre unidades temporales, esta implementación delega el cálculo en las abstracciones proporcionadas por la API \texttt{java.time}. En particular, el empleo de la clase \texttt{LocalDate} permite representar fechas reales del calendario gregoriano, mientras que la clase \texttt{Period} calcula automáticamente la diferencia exacta entre dos fechas mediante el método \texttt{Period.between}, considerando la duración real de los meses, los años bisiestos y las reglas del calendario.
+			
+			Otra diferencia relevante que puede observarse en el Listado~\ref{lst:edadExactaVP} es el fortalecimiento de la robustez del programa mediante el uso de mecanismos de validación proporcionados por la propia biblioteca. La construcción del objeto \texttt{LocalDate.of(anio, mes, dia)} permite detectar automáticamente combinaciones inválidas de día, mes y año, lo cual se gestiona mediante una estructura \texttt{try-catch}. Asimismo, se mantiene la verificación de consistencia temporal mediante el método \texttt{isAfter}, evitando que se procese una fecha de nacimiento posterior a la fecha actual.
+			
+			 Esta versión ilustra cómo, en contextos de programación más avanzados, es posible reemplazar cálculos manuales por bibliotecas especializadas que encapsulan reglas complejas del dominio. En consecuencia, el código mostrado en el Listado~\ref{lst:edadExactaVP} no solo simplifica la implementación del algoritmo, sino que también refleja una práctica habitual en el desarrollo profesional de software: aprovechar las bibliotecas del lenguaje para mejorar la precisión, claridad y mantenibilidad de los programas.
+			
+			\section{Cálculo del MCD mediante el algoritmo de Euclides}
+				El objetivo de este ejercicio consiste en desarrollar un programa capaz de determinar el MCD de dos números enteros. Este problema posee una gran importancia matemática y computacional, ya que el cálculo del MCD interviene en procedimientos como la simplificación de fracciones, la teoría de números, la criptografía y diversos algoritmos de verificación de divisibilidad. Desde el punto de vista algorítmico, la solución se fundamenta en el algoritmo de Euclides, un método clásico que permite obtener el MCD de dos enteros mediante divisiones sucesivas con residuo. Su relevancia en la formación inicial radica no solo en su eficiencia, sino también en que constituye un ejemplo claro de refinamiento iterativo y de uso sistemático de estructuras condicionales dentro de un proceso repetitivo~\cite{Futschek2006Algorithmic,Pressman2019Software,Sommerville2015Software}. Su implementación en Java requiere apenas un ciclo y una variable auxiliar.
+				
+				El análisis del problema y el diseño de la solución fueron desarrollados previamente mediante su representación gráfica y algorítmica (ver la Figura~\ref{fig:mcdEuclides} y el Listado de código~\ref{alg:mcdEuclides}). En dichos artefactos se define una secuencia lógica que inicia con la lectura de dos números enteros, continúa con una verificación orientada a asegurar el orden de los operandos y posteriormente desarrolla un proceso iterativo basado en la operación de residuo. En este procedimiento, el número mayor se divide entre el menor, el residuo obtenido reemplaza al segundo operando y el proceso se repite hasta que dicho residuo sea igual a cero. En ese momento, el valor restante corresponde al máximo común divisor de los números originales.
+				
+				El diagrama de flujo permite observar además una decisión de diseño importante: antes de iniciar el ciclo principal se verifica si el primer número es menor que el segundo. Cuando esta condición se cumple, se realiza un intercambio de valores mediante una variable auxiliar. Esta operación no modifica el resultado matemático del procedimiento, pero facilita la ejecución del algoritmo al garantizar que el mayor valor se utilice como primer operando. Este paso introduce el uso de variables auxiliares y en la lógica del intercambio de datos, una técnica frecuente en la construcción de algoritmos.
+				
+				La fase central del procedimiento se desarrolla mediante un ciclo repetitivo sustentado en la operación \texttt{MOD}, la cual permite calcular el residuo de la división entera entre dos números. En cada iteración se actualizan los operandos de acuerdo con el principio fundamental del algoritmo de Euclides: el MCD de dos enteros permanece invariante si el mayor se reemplaza por el residuo de dividirlo entre el menor. El proceso continúa hasta que el residuo se vuelve cero, momento en el cual el valor almacenado en el primer operando corresponde al MCD buscado. Este mecanismo ilustra con claridad cómo una propiedad matemática puede transformarse en una estrategia computacional eficiente y bien estructurada.
+				
+				El programa presentado en el Listado~\ref{lst:mcdEuclides} implementa en Java el algoritmo de Euclides para calcular el MCD de dos números enteros. En primer lugar, el programa solicita al usuario los dos valores que serán utilizados en el cálculo. Posteriormente se verifica si el primer número es menor que el segundo; cuando esta condición se cumple, se realiza un intercambio de valores mediante una variable auxiliar con el propósito de mantener el mayor número en la primera posición. A continuación, el programa ejecuta un ciclo iterativo basado en la operación de residuo, en el cual se calcula sucesivamente el resto de la división entre ambos números y se actualizan los operandos conforme a la lógica del algoritmo de Euclides. Este proceso se repite hasta que el segundo número se convierte en cero, momento en el cual el primer valor contiene el MCD buscado. Finalmente, el programa muestra el resultado al usuario y libera el recurso asociado al flujo de entrada mediante la llamada \texttt{entrada.close()}.
+				
+				\begin{lstlisting}[style=javaStyle,caption={Cálculo del máximo común divisor mediante el algoritmo de Euclides (Java)},label={lst:mcdEuclides}]
+import java.util.Scanner;
+
+public class MCD {
+	public static void main(String[] args) {
+		Scanner entrada = new Scanner(System.in);
+		
+		int num1;
+		int num2;
+		int resto;
+		int aux;
+		
+		System.out.print("Digite el primer numero: ");
+		num1 = entrada.nextInt();
+		
+		System.out.print("Digite el segundo numero: ");
+		num2 = entrada.nextInt();
+		
+		if (num1 < num2) {
+			aux = num1;
+			num1 = num2;
+			num2 = aux;
+		}
+		
+		while (num2 != 0) {
+			resto = num1 % num2;
+			num1 = num2;
+			num2 = resto;
+		}
+		
+		System.out.println("El MCD es: " + num1);
+		
+		entrada.close();
+	}
+} \end{lstlisting}
+				
+				Con el propósito de evidenciar la correspondencia entre la formulación algorítmica del procedimiento y su implementación en Java, se presenta a continuación una comparación estructurada entre las instrucciones del algoritmo y los fragmentos de código que las materializan en el programa. La comparación presentada en la Tabla~\ref{tab:equivalenciaMCD} permite apreciar con claridad esta relación entre el diseño conceptual del algoritmo y su realización programática.
+				
+				\iniciohorizontal
+					
+					\rowcolors{1}{grisclaro}{white}
+					\begin{longtable}{!{\cabizq}>{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.30\linewidth} >{\raggedright\arraybackslash}p{0.37\linewidth}!{\cabder}}
+						
+						\hiderowcolors\caption{Equivalencia entre el algoritmo \textit{MCDEuclides} y su implementación en Java}
+						\label{tab:equivalenciaMCD} \\
+						
+						\iniciocab{3}
+						\rowcolor{grisencabezado}
+						\textbf{Instrucción del algoritmo} & \textbf{Código en Java} & \textbf{Explicación} \\
+						\fincab{3}
+						\endfirsthead
+						
+						\hiderowcolors\continuaciontabla{Equivalencia entre el algoritmo \textit{MCDEuclides} y su implementación en Java}\\
+						\iniciocab{3}
+						\rowcolor{grisencabezado}
+						\textbf{Instrucción del algoritmo} & \textbf{Código en Java} & \textbf{Explicación} \\
+						\fincab{3}
+						\endhead
+						
+						\midrule
+						\multicolumn{3}{r}{\textit{Continúa en la página siguiente}} \\
+						\endfoot
+						
+						\bottomrule
+						\endlastfoot\iniciodatos
+						
+						\texttt{1.1 num1, num2, resto, aux: entero}
+						&
+						\texttt{int num1;} \newline
+						\texttt{int num2;} \newline
+						\texttt{int resto;} \newline
+						\texttt{int aux;}
+						&
+						Las variables declaradas en el algoritmo se implementan en Java mediante variables de tipo entero. Cada una cumple una función específica dentro del cálculo del MCD. \\
+						
+						\texttt{2. Escribir "Digite el primer numero"}
+						&
+						\texttt{System.out.print("Digite el primer numero: ");}
+						&
+						La instrucción de salida del algoritmo se implementa mediante \texttt{System.out.print()}, que muestra el mensaje en pantalla para solicitar el primer valor. \\
+						
+						\texttt{3. Leer num1}
+						&
+						\texttt{num1 = entrada.nextInt();}
+						&
+						La lectura del primer número se realiza utilizando el objeto \texttt{Scanner} y el método \texttt{nextInt()}. \\
+						
+						\texttt{4. Escribir "Digite el segundo numero"}
+						&
+						\texttt{System.out.print("Digite el segundo numero: ");}
+						&
+						El programa solicita al usuario el segundo valor mediante otra instrucción de salida estándar. \\
+						
+						\texttt{5. Leer num2}
+						&
+						\texttt{num2 = entrada.nextInt();}
+						&
+						La lectura del segundo número se realiza mediante el mismo mecanismo de entrada de datos. \\
+						
+						
+						\texttt{6. Si num1 < num2 Entonces}
+						&
+						\texttt{if (num1 < num2) \{}
+						&
+						La estructura condicional del algoritmo se implementa mediante una sentencia \texttt{if}. \\
+			
+						\texttt{6.1 aux $\leftarrow$ num1}
+						&
+						\texttt{aux = num1;}
+						&
+						La variable auxiliar almacena temporalmente el valor del primer número para poder realizar el intercambio. \\
+						
+						
+						\texttt{6.2 num1 $\leftarrow$ num2}
+						&
+						\texttt{num1 = num2;}
+						&
+						Se asigna el valor del segundo número al primero como parte del proceso de intercambio. \\
+						
+						
+						\texttt{6.3 num2 $\leftarrow$ aux}
+						&
+						\texttt{num2 = aux;}
+						&
+						El valor original del primer número se recupera desde la variable auxiliar para completar el intercambio. \\
+						
+						\texttt{7. Mientras num2 <> 0 hacer}
+						&
+						\texttt{while (num2 != 0) \{}
+						&
+						La estructura iterativa del algoritmo se implementa mediante el ciclo \texttt{while}, el cual se ejecuta mientras el segundo número sea distinto de cero. \\
+						
+						\texttt{7.1 resto $\leftarrow$ num1 MOD num2}
+						&
+						\texttt{resto = num1 \% num2;}
+						&
+						La operación de residuo del algoritmo se implementa en Java mediante el operador \texttt{\%}. \\
+						
+						
+						\texttt{7.2 num1 $\leftarrow$ num2}
+						&
+						\texttt{num1 = num2;}
+						&
+						El segundo número pasa a ocupar la posición del primero como parte del proceso iterativo del algoritmo de Euclides. \\
+						
+						\texttt{7.3 num2 $\leftarrow$ resto}
+						&
+						\texttt{num2 = resto;}
+						&
+						El residuo calculado se convierte en el nuevo segundo operando para la siguiente iteración. \\
+						
+						
+						\texttt{8. FinMientras}
+						&
+						\texttt{\}}
+						&
+						Cierre del ciclo iterativo que implementa el núcleo del algoritmo de Euclides. \\
+						
+						\texttt{9. Escribir "El MCD es", num1}
+						&
+						\texttt{System.out.println("El MCD es: " + num1);}
+						&
+						Una vez finalizado el ciclo, el valor almacenado en \texttt{num1} corresponde al máximo común divisor de los números originales y se muestra en pantalla. \\
+						
+						\texttt{FinAlgoritmo}
+						&
+						\texttt{entrada.close();}
+						&
+						El cierre del flujo de entrada constituye una práctica recomendable en Java para liberar el recurso asociado al objeto \texttt{Scanner}. \\
+						
+					\end{longtable}
+				\finhorizontal
+
+				La eficiencia del algoritmo de Euclides explica que siga siendo el método de referencia más de dos mil años después de su formulación. El teorema de Lamé establece que el número de divisiones que realiza nunca supera cinco veces la cantidad de dígitos decimales del menor de los dos números, y el peor caso se presenta cuando los datos son dos números de Fibonacci consecutivos~\cite{Rosen2018Discrete,Cormen2022Introduction}. Con 1597 y 987, que cumplen esa condición, el ciclo del Listado de código~\ref{lst:mcdEuclides} ejecuta 15 divisiones, exactamente el límite que fija el teorema para un divisor de tres dígitos; en cambio, una estrategia ingenua que probara todos los divisores posibles desde 987 hacia abajo podría requerir cientos de intentos.
+				
+				El programa, sin embargo, no contempla datos negativos. En Java, el resultado del operador \texttt{\%} conserva el signo del dividendo~\cite{Gosling2014JavaLanguageSpec}, de modo que con $-12$ y $-18$ el ciclo termina con \texttt{num1} igual a $-6$, aunque por definición el MCD es un número positivo~\cite{Rosen2018Discrete}. Aplicar \texttt{Math.abs()} a ambos datos antes del ciclo, como hace el programa del MCM, resuelve el problema; además, conviene rechazar el caso en que ambos valores son cero, para el cual el MCD no está definido, e informarlo con un mensaje claro en lugar de devolver un resultado arbitrario.
+			
+			\section{Cálculo del mínimo común múltiplo}
+				El objetivo de este ejercicio consiste en desarrollar un procedimiento capaz de determinar el MCM de dos números enteros. Este concepto posee una gran importancia en matemáticas discretas y en diversas aplicaciones computacionales, ya que permite identificar el menor número entero positivo que es divisible por ambos valores considerados. El cálculo del MCM se emplea con frecuencia en operaciones aritméticas como la suma y resta de fracciones, en problemas de sincronización de eventos periódicos y en diversos algoritmos utilizados en teoría de números y computación científica, como exponen \textcite{Futschek2006Algorithmic,Pressman2019Software,Sommerville2015Software}.
+				
+				El análisis del problema y el diseño de la solución fueron elaborados previamente mediante el diagrama de flujo y el pseudocódigo correspondientes (ver la Figura~\ref{fig:mcm} y el Listado de código~\ref{alg:mcm}). En estos artefactos se establece una secuencia lógica que comienza con la lectura de dos números enteros introducidos por el usuario. Posteriormente se realiza una verificación inicial destinada a identificar un caso particular importante: cuando alguno de los números es igual a cero. En tal situación, el MCM se define como cero, ya que ningún número positivo distinto de cero puede ser múltiplo simultáneamente de un valor nulo y de otro número entero. Esta validación temprana permite evitar cálculos innecesarios y constituye una práctica habitual en el diseño de algoritmos robustos.
+				
+				Cuando ambos números son distintos de cero, el procedimiento continúa con una etapa de normalización de los valores mediante la aplicación de la función valor absoluto. Esta operación asegura que el cálculo posterior se realice únicamente con magnitudes positivas, lo cual simplifica el razonamiento matemático del algoritmo y evita inconsistencias derivadas de la presencia de números negativos. A continuación, el algoritmo utiliza como paso intermedio el cálculo del MCD entre los dos valores ingresados. Este resultado permite aplicar la conocida relación matemática que vincula el MCD y el MCM de dos números enteros.
+				
+				La fase final del procedimiento consiste en aplicar la expresión
+				\[
+				\text{mcm}(a,b) = \frac{|a \cdot b|}{\text{mcd}(a,b)},
+				\]
+				la cual establece que el MCM de dos números puede obtenerse dividiendo el producto de ambos entre su MCD. Esta relación constituye una propiedad fundamental de la aritmética de enteros y permite calcular el MCM de manera eficiente cuando ya se dispone de un algoritmo para determinar el MCD. Una vez obtenido el resultado, el algoritmo muestra en pantalla el valor del MCM y concluye su ejecución. Por ejemplo, para 4 y 6 se obtiene $(4 \cdot 6) / 2 = 12$.
+				
+				Desde la perspectiva del diseño algorítmico, este ejercicio resulta especialmente ilustrativo porque integra distintos conceptos importantes en la construcción de programas: validación de datos de entrada, uso de funciones auxiliares, reutilización de algoritmos previamente desarrollados y aplicación de propiedades matemáticas para simplificar el cálculo. De esta manera, el problema permite observar cómo una relación matemática puede transformarse en un procedimiento computacional estructurado y eficiente, manteniendo una correspondencia clara entre el análisis conceptual, el diseño algorítmico y su posterior implementación en un lenguaje de programación.
+				
+				El programa mostrado en el Listado~\ref{lst:mcm} implementa en Java el algoritmo diseñado previamente para calcular el MCM de dos números enteros. En primer lugar, el programa solicita al usuario los dos valores que serán utilizados en el cálculo. Posteriormente se verifica si alguno de los números es igual a cero; en tal caso, el MCM se establece directamente en cero, evitando así realizar operaciones adicionales innecesarias. Cuando ambos valores son distintos de cero, el programa normaliza los operandos mediante la función de valor absoluto con el propósito de trabajar únicamente con magnitudes positivas. A continuación se calcula el MCD utilizando un procedimiento auxiliar basado en el algoritmo de Euclides. Finalmente, el MCM se obtiene aplicando la relación matemática que vincula el MCM con el MCD, dividiendo el producto de los dos números entre su MCD. El resultado obtenido se muestra en pantalla como salida final del programa, acompañado de un mensaje que indica al usuario el significado del valor calculado.
+				
+				\begin{lstlisting}[style=javaStyle,caption={Cálculo del mínimo común múltiplo (Java)},label={lst:mcm}]
+import java.util.Scanner;
+public class MCM {
+	public static int calcularMCD(int a, int b) {
+		int resto;
+		while (b != 0) {
+			resto = a % b;
+			a = b;
+			b = resto;
+		}
+		return a;
+	}
+	public static void main(String[] args) {
+		Scanner entrada = new Scanner(System.in);
+		int a;
+		int b;
+		int mcm;
+		int divisor;
+		System.out.print("Digite el primer numero: ");
+		a = entrada.nextInt();
+		System.out.print("Digite el segundo numero: ");
+		b = entrada.nextInt();
+		if (a == 0 || b == 0) {
+			mcm = 0;
+		} else {
+			a = Math.abs(a);
+			b = Math.abs(b);
+			divisor = calcularMCD(a, b);
+			mcm = (a * b) / divisor;
+		}
+		System.out.println("El minimo comun multiplo es: " + mcm);
+		entrada.close();
+	}
+} \end{lstlisting}
+				
+				Con el propósito de evidenciar la correspondencia entre la formulación algorítmica del procedimiento y su implementación en el programa desarrollado en Java, se presenta a continuación una comparación estructurada entre las instrucciones del algoritmo y los fragmentos de código que materializan dichas operaciones dentro del programa. Este tipo de análisis resulta particularmente útil en etapas iniciales del aprendizaje de la programación, ya que permite observar cómo cada paso del razonamiento algorítmico se traduce en una o varias instrucciones concretas del lenguaje de programación. En algunos casos la equivalencia es directa, como ocurre con las operaciones de lectura, asignación o impresión de resultados; en otros, una misma operación conceptual del algoritmo se implementa mediante construcciones propias del lenguaje, como el uso de métodos auxiliares o funciones matemáticas. De esta manera, la comparación presentada en la Tabla~\ref{tab:equivalenciaMCM} permite identificar con claridad la relación existente entre el diseño conceptual del algoritmo y su materialización práctica en el programa ejecutable.
+				
+				El programa se apoya en la identidad $\mathrm{mcd}(a,b) \cdot \mathrm{mcm}(a,b) = a \cdot b$, válida para enteros positivos, que permite obtener el MCM sin enumerar los múltiplos de cada número~\cite{Rosen2018Discrete}. Gracias a ella, el cálculo hereda la eficiencia del algoritmo de Euclides: el método auxiliar \texttt{calcularMCD} realiza un número de divisiones que crece de forma logarítmica con el tamaño de los datos, mientras que buscar el primer múltiplo común probando candidatos podría exigir tantos intentos como el propio resultado~\cite{Cormen2022Introduction}. La reutilización de \texttt{calcularMCD} ilustra también un principio de diseño: un cálculo bien resuelto y encapsulado en un método puede emplearse como bloque de construcción de otros problemas.
+				
+				La expresión \texttt{(a * b) / divisor} contiene, no obstante, un defecto que solo se manifiesta con datos grandes. El tipo \texttt{int} ocupa 32 bits y su valor máximo es 2\,147\,483\,647; cuando una multiplicación entera excede ese rango, Java no informa ningún error, sino que conserva únicamente los 32 bits de menor orden del resultado~\cite{Gosling2014JavaLanguageSpec}. Con $a = b = 60\,000$, el MCM correcto es 60\,000, pero el producto intermedio, 3\,600\,000\,000, desborda el rango y el programa imprime $-11\,582$. La corrección consiste en dividir antes de multiplicar, \texttt{(a / divisor) * b}, lo cual es exacto porque el MCD divide a \texttt{a}, y en almacenar el resultado en una variable de tipo \texttt{long}, cuyo rango llega aproximadamente a $9.2 \times 10^{18}$, convirtiendo uno de los operandos antes del producto: \texttt{(long) (a / divisor) * b}~\cite{Gosling2014JavaLanguageSpec}. El error es especialmente instructivo porque el programa compila, se ejecuta y entrega un valor con apariencia de resultado; solo un caso de prueba diseñado para el límite del tipo de dato lo pone en evidencia~\cite{Pressman2019Software,Sommerville2015Software}.
+				
+				Un conjunto mínimo de pruebas para este programa debería incluir, por tanto, un dato igual a cero, para el que el programa adopta por convención el valor 0; datos negativos, que \texttt{Math.abs()} convierte en positivos; dos números primos entre sí, cuyo MCM es su producto; un par en el que uno es múltiplo del otro, cuyo resultado es el mayor de ellos; y valores grandes como los del ejemplo anterior. Cada caso verifica una rama distinta del programa o una propiedad matemática conocida, de modo que un fallo indica con precisión qué parte del código revisar~\cite{Pressman2019Software}.
+				
+				\iniciohorizontal
+					
+					\rowcolors{1}{grisclaro}{white}
+					\begin{longtable}{!{\cabizq}>{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}p{0.30\linewidth} >{\raggedright\arraybackslash}p{0.37\linewidth}!{\cabder}}
+						
+						\hiderowcolors\caption{Equivalencia entre el algoritmo \textit{MCM} y su implementación en Java}
+						\label{tab:equivalenciaMCM} \\
+						
+						\iniciocab{3}
+						\rowcolor{grisencabezado}
+						\textbf{Instrucción del algoritmo} & \textbf{Código en Java} & \textbf{Explicación} \\
+						\fincab{3}
+						\endfirsthead
+						
+						\hiderowcolors\continuaciontabla{Equivalencia entre el algoritmo \textit{MCM} y su implementación en Java}\\
+						\iniciocab{3}
+						\rowcolor{grisencabezado}
+						\textbf{Instrucción del algoritmo} & \textbf{Código en Java} & \textbf{Explicación} \\
+						\fincab{3}
+						\endhead
+						
+						\midrule
+						\multicolumn{3}{r}{\textit{Continúa en la página siguiente}} \\
+						\endfoot
+						
+						\bottomrule
+						\endlastfoot\iniciodatos
+						
+						
+						\texttt{1.1 a, b, mcm: entero}
+						&
+						\texttt{int a;} \newline
+						\texttt{int b;} \newline
+						\texttt{int mcm;}
+						&
+						Las variables declaradas en el algoritmo se implementan en Java mediante variables de tipo entero que almacenan los valores de entrada y el resultado final del cálculo. \\
+						
+						
+						\texttt{2. Escribir "Digite el primer numero"}
+						&
+						\texttt{System.out.print("Digite el primer numero: ");}
+						&
+						La instrucción de salida del algoritmo se implementa mediante \texttt{System.out.print()}, que muestra el mensaje solicitando el primer número. \\
+						
+						
+						\texttt{3. Leer a}
+						&
+						\texttt{a = entrada.nextInt();}
+						&
+						La lectura del primer número se realiza mediante el objeto \texttt{Scanner} y el método \texttt{nextInt()}. \\
+						
+						
+						\texttt{4. Escribir "Digite el segundo numero"}
+						&
+						\texttt{System.out.print("Digite el segundo numero: ");}
+						&
+						El programa solicita el segundo número utilizando otra instrucción de salida estándar. \\
+						
+						
+						\texttt{5. Leer b}
+						&
+						\texttt{b = entrada.nextInt();}
+						&
+						La lectura del segundo número se realiza mediante el mismo mecanismo de entrada de datos. \\
+						
+						
+						\texttt{6. Si a = 0 o b = 0 Entonces}
+						&
+						\texttt{if (a == 0 || b == 0) \{}
+						&
+						La condición del algoritmo se implementa mediante una sentencia \texttt{if} que evalúa si alguno de los valores ingresados es cero. \\
+						
+						
+						\texttt{6.1 mcm $\leftarrow$ 0}
+						&
+						\texttt{mcm = 0;}
+						&
+						Cuando uno de los números es cero, el MCM se establece directamente en cero. \\
+						
+						
+						\texttt{7. SiNo}
+						&
+						\texttt{\} else \{}
+						&
+						Bloque alternativo que se ejecuta cuando ambos números son distintos de cero. \\
+						
+						
+						\texttt{7.1 a $\leftarrow$ abs(a)}
+						&
+						\texttt{a = Math.abs(a);}
+						&
+						La función de valor absoluto se implementa mediante el método \texttt{Math.abs()}, garantizando que el cálculo posterior se realice con valores positivos. \\
+						
+						
+						\texttt{7.2 b $\leftarrow$ abs(b)}
+						&
+						\texttt{b = Math.abs(b);}
+						&
+						Se aplica el mismo procedimiento al segundo operando para normalizar los valores de entrada. \\
+						
+						
+						\texttt{7.3 divisor $\leftarrow$ MCD(a,b)}
+						&
+						\texttt{divisor = calcularMCD(a, b);}
+						&
+						El cálculo del MCD se realiza mediante un método auxiliar que implementa el algoritmo de Euclides. \\
+						
+						
+						\texttt{7.4 mcm $\leftarrow$ a*b/divisor}
+						&
+						\texttt{mcm = (a * b) / divisor;}
+						&
+						Se aplica la relación matemática que vincula el MCM con el MCD. \\
+						
+						
+						\texttt{8. Escribir "El minimo comun multiplo es", mcm}
+						&
+						\texttt{System.out.println("El minimo comun multiplo es: " + mcm);}
+						&
+						El programa muestra el resultado final del cálculo en la salida estándar. \\
+						
+						
+						\texttt{FinAlgoritmo}
+						&
+						\texttt{entrada.close();}
+						&
+						El cierre del objeto \texttt{Scanner} libera el recurso asociado al flujo de entrada del programa. \\					
+					\end{longtable}
+				\finhorizontal
+			
+				\settowidth{\anchoetiqueta}{\textbf{VIII.10.}}
+				\begin{enumerate}[labelwidth=\anchoetiqueta, labelsep=0.6em, leftmargin=\dimexpr\anchoetiqueta+0.6em\relax, align=left]
+					
+					\item[\textbf{VIII.1.}] Según el capítulo, la resolución de ejercicios de aplicación representa el momento en que:
+					\begin{enumerate}
+						\item[a)] el razonamiento algorítmico permanece en el plano abstracto
+						\item[b)] la lógica del problema se transforma en una solución computacional ejecutable
+						\item[c)] los diagramas de flujo sustituyen definitivamente al código
+						\item[d)] la programación deja de requerir validación
+					\end{enumerate}
+					
+					\item[\textbf{VIII.2.}] El paso de algoritmo a código fuente posee importancia formativa porque permite comprender que:
+					\begin{enumerate}
+						\item[a)] un algoritmo es suficiente aunque nunca se implemente
+						\item[b)] la utilidad práctica de un algoritmo exige su traducción a instrucciones precisas y ejecutables
+						\item[c)] la sintaxis es más importante que el problema
+						\item[d)] la codificación elimina la necesidad de diseño previo
+					\end{enumerate}
+					
+					\item[\textbf{VIII.3.}] Desde la perspectiva de la IS, la codificación de un programa se entiende principalmente como:
+					\begin{enumerate}
+						\item[a)] un acto improvisado
+						\item[b)] una tarea aislada sin relación con el análisis
+						\item[c)] una actividad inserta en un proceso disciplinado de desarrollo
+						\item[d)] una práctica exclusiva de depuración
+					\end{enumerate}
+					
+					\item[\textbf{VIII.4.}] Antes de programar, el capítulo señala que deben haberse realizado tareas de:
+					\begin{enumerate}
+						\item[a)] comprensión del problema, especificación, estructuración lógica y diseño orientador
+						\item[b)] únicamente selección de colores de interfaz
+						\item[c)] solo instalación del entorno de desarrollo
+						\item[d)] memorización de sentencias sin contexto
+					\end{enumerate}
+					
+					\item[\textbf{VIII.5.}] En este capítulo, los algoritmos, diagramas de flujo y pseudocódigos son considerados:
+					\begin{enumerate}
+						\item[a)] accesorios pedagógicos prescindibles
+						\item[b)] representaciones intermedias valiosas para reducir ambigüedades y conservar trazabilidad
+						\item[c)] técnicas exclusivas para documentación estética
+						\item[d)] reemplazos permanentes del programa ejecutable
+					\end{enumerate}
+					
+					\item[\textbf{VIII.6.}] El ejercicio 8.1 se centra en:
+					\begin{enumerate}
+						\item[a)] el cálculo de raíces de una ecuación cuadrática
+						\item[b)] el cálculo del promedio aritmético de \(N\) valores
+						\item[c)] la determinación de si una palabra es palíndroma
+						\item[d)] el cálculo del MCD
+					\end{enumerate}
+					
+					\item[\textbf{VIII.7.}] Para calcular el promedio aritmético de \(N\) valores, resulta necesario:
+					\begin{enumerate}
+						\item[a)] contar solo el último valor ingresado
+						\item[b)] acumular la suma total y dividirla para la cantidad de datos
+						\item[c)] multiplicar todos los valores entre sí
+						\item[d)] ordenar primero todos los datos
+					\end{enumerate}
+					
+					\item[\textbf{VIII.8.}] En el ejercicio 8.2, el elemento matemático decisivo para determinar la naturaleza de las raíces es:
+					\begin{enumerate}
+						\item[a)] el promedio
+						\item[b)] el discriminante
+						\item[c)] el residuo
+						\item[d)] la longitud de la cadena
+					\end{enumerate}
+					
+					\item[\textbf{VIII.9.}] En una ecuación cuadrática, si el discriminante es mayor que cero, entonces:
+					\begin{enumerate}
+						\item[a)] existe una única raíz real doble
+						\item[b)] no existen raíces reales
+						\item[c)] existen dos raíces reales distintas
+						\item[d)] la ecuación deja de ser cuadrática
+					\end{enumerate}
+					
+					\item[\textbf{VIII.10.}] El ejercicio 8.3 aborda el problema de:
+					\begin{enumerate}
+						\item[a)] hallar el mínimo común múltiplo
+						\item[b)] determinar si una palabra se lee igual en ambos sentidos
+						\item[c)] calcular la edad exacta
+						\item[d)] convertir texto en números reales
+					\end{enumerate}
+					
+					\item[\textbf{VIII.11.}] Una estrategia razonable para decidir si una palabra es palíndroma consiste en:
+					\begin{enumerate}
+						\item[a)] comparar la palabra con su versión invertida
+						\item[b)] convertir cada letra en su código ASCII y sumarlas
+						\item[c)] contar únicamente las vocales
+						\item[d)] multiplicar la longitud por dos
+					\end{enumerate}
+					
+					\item[\textbf{VIII.12.}] El ejercicio 8.4 sobre edad exacta requiere trabajar con:
+					\begin{enumerate}
+						\item[a)] una fecha de nacimiento y una fecha de referencia actual
+						\item[b)] dos números primos
+						\item[c)] una palabra y su longitud
+						\item[d)] una ecuación de segundo grado
+					\end{enumerate}
+					
+					\item[\textbf{VIII.13.}] En el tratamiento robusto del cálculo de la edad exacta, el capítulo enfatiza que:
+					\begin{enumerate}
+						\item[a)] cualquier combinación de año, mes y día es válida
+						\item[b)] debe verificarse que la fecha ingresada sea válida y no posterior a la actual
+						\item[c)] basta con restar los años sin más validaciones
+						\item[d)] solo importa el mes de nacimiento
+					\end{enumerate}
+					
+					\item[\textbf{VIII.14.}] El ejercicio 8.5 utiliza como base algorítmica:
+					\begin{enumerate}
+						\item[a)] el método de ordenamiento burbuja
+						\item[b)] el algoritmo de Euclides
+						\item[c)] la búsqueda binaria
+						\item[d)] la fórmula general cuadrática
+					\end{enumerate}
+					
+					\item[\textbf{VIII.15.}] El máximo común divisor (MCD) de dos enteros representa:
+					\begin{enumerate}
+						\item[a)] el mayor número que divide exactamente a ambos
+						\item[b)] el menor entero positivo distinto de cero
+						\item[c)] la suma de sus divisores
+						\item[d)] el promedio entre ambos valores
+					\end{enumerate}
+					
+					\item[\textbf{VIII.16.}] La relevancia formativa del algoritmo de Euclides radica, entre otros aspectos, en que:
+					\begin{enumerate}
+						\item[a)] elimina toda repetición
+						\item[b)] ejemplifica refinamiento iterativo y uso sistemático de decisiones en un proceso repetitivo
+						\item[c)] se basa exclusivamente en recursión avanzada
+						\item[d)] solo sirve en contextos históricos
+					\end{enumerate}
+					
+					\item[\textbf{VIII.17.}] El ejercicio 8.6 se ocupa de calcular:
+					\begin{enumerate}
+						\item[a)] la desviación estándar
+						\item[b)] el mínimo común múltiplo
+						\item[c)] el número mayor entre tres valores
+						\item[d)] la conversión de base decimal a otra base
+					\end{enumerate}
+					
+					\item[\textbf{VIII.18.}] Una relación clásica entre MCD y MCM para dos enteros \(a\) y \(b\) es:
+					\begin{enumerate}
+						\item[a)] \(\mathrm{MCM}(a,b)=\mathrm{MCD}(a,b)+a+b\)
+						\item[b)] \(\mathrm{MCM}(a,b)=\dfrac{|a\cdot b|}{\mathrm{MCD}(a,b)}\)
+						\item[c)] \(\mathrm{MCM}(a,b)=\dfrac{\mathrm{MCD}(a,b)}{|a\cdot b|}\)
+						\item[d)] \(\mathrm{MCM}(a,b)=|a-b|\)
+					\end{enumerate}
+					
+					\item[\textbf{VIII.19.}] Una idea transversal del capítulo es que implementar ejercicios de aplicación permite:
+					\begin{enumerate}
+						\item[a)] separar completamente diseño y codificación
+						\item[b)] preservar la lógica esencial del algoritmo durante su traducción a un lenguaje real
+						\item[c)] evitar toda prueba del comportamiento
+						\item[d)] reemplazar la comprensión del problema por ensayo y error
+					\end{enumerate}
+					
+					\item[\textbf{VIII.20.}] En términos generales, el texto enfatiza que una solución programada de calidad debe ser:
+					\begin{enumerate}
+						\item[a)] improvisada, breve y no documentada
+						\item[b)] coherente con el problema, precisa en su lógica y verificable en su ejecución
+						\item[c)] exclusivamente visual e interactiva
+						\item[d)] dependiente solo de bibliotecas externas
+					\end{enumerate}
+					
+				\end{enumerate}
+				
+	%=========================================================
+\end{document}

@@ -1,0 +1,1383 @@
+\documentclass[12pt,twoside,openright]{book}
+
+%---------------------------------------------------------
+% Idioma español, con soporte de caracteres modernos
+%---------------------------------------------------------
+\usepackage[spanish, es-noquoting, es-noshorthands, es-tabla, es-noindentfirst]{babel}
+
+\usepackage{booktabs}
+\usepackage{emoji}
+
+\usepackage{eurosym}
+\usepackage{listings}
+
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{microtype}      % Mejora espaciado y legibilidad
+\microtypesetup{protrusion=true, expansion=true}
+\usepackage{multirow}
+%---------------------------------------------------------
+% Matemáticas y símbolos
+%---------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{comment}
+\usepackage{csquotes}
+%---------------------------------------------------------
+% Paquetes gráficos y figuras
+%---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs-imgs/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% Rótulos: cuerpo menor que el texto (10 pt frente a 12 pt), interlineado sencillo, etiqueta en negrita sans azul;
+% separación explícita entre rótulo y objeto (tablas: rótulo arriba; figuras: rótulo abajo)
+\DeclareCaptionFont{azulrotulo}{\color{libroAzul}}
+\captionsetup{
+	font={footnotesize,singlespacing},
+	labelfont={bf,sf,azulrotulo},
+	labelsep=period,
+	justification=justified,
+	singlelinecheck=true,
+	margin=0.5cm
+}
+\captionsetup[table]{position=top,skip=7.5pt}
+\captionsetup[figure]{position=bottom,skip=9pt}
+\captionsetup[lstlisting]{position=bottom,skip=6pt}
+
+\usepackage{tabularx}
+% TikZ y librerías necesarias para tus figuras
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes, backgrounds}
+
+%---------------------------------------------------------
+% Encabezados y pies de página
+%---------------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+% Partes y capítulos inician en página impar; la página en blanco previa queda sin encabezado ni número
+\makeatletter
+\renewcommand{\cleardoublepage}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% Ajuste recomendado por fancyhdr
+\setlength{\headheight}{15.21004pt}
+\addtolength{\topmargin}{-0.21004pt}
+
+%---------------------------------------------------------
+% Hipervínculos y navegación en PDF
+%---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+% Tolerancia adicional para evitar líneas que sobresalgan del margen
+\setlength{\emergencystretch}{3em}
+
+%---------------------------------------------------------
+% Listas mejoradas
+%---------------------------------------------------------
+\usepackage{enumitem}
+
+%---------------------------------------------------------
+% Bibliografía BibLaTeX con estilo IEEE
+%---------------------------------------------------------
+\usepackage[
+backend=biber,
+bibstyle=ieee,
+citestyle=numeric-comp,
+sortcites=true,
+sorting=none
+]{biblatex}
+
+
+
+\addbibresource{refs.bib}
+% Citas compactas: [1,2], [1--4], [1,2,5--10]
+\renewcommand*{\multicitedelim}{\addcomma}
+
+%---------------------------------------------------------
+% Espaciado y formato del documento
+%---------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+% Espacio vertical reducido e igual (arriba y abajo, normal y corto) alrededor de las expresiones destacadas con \[ \]
+\appto\normalsize{\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}}
+% Separación entre párrafos: ligeramente mayor que el interlineado (sin sangría adicional)
+\setlength{\parskip}{0.45em plus 0.15em minus 0.05em}
+% Separación uniforme (12 pt) entre el texto y cualquier figura, tabla o listado
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\setlength{\LTpre}{12pt}
+\setlength{\LTpost}{6pt}
+
+%---------------------------------------------------------
+% Ajuste de tablas (tamaño y espaciado académico)
+%---------------------------------------------------------
+\usepackage{etoolbox}
+
+% Tablas: cuerpo de 10 pt (texto de 12 pt), igual que los rótulos, con interlineado sencillo
+\AtBeginEnvironment{tabular}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{table}{\footnotesize\setstretch{1}\setlength{\parskip}{0pt}}
+% Tablas largas y tablas de ancho fijo con el mismo cuerpo e interlineado que las demás tablas
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{figure}{\setlength{\parskip}{0pt}}
+% Tras un rótulo o el borde de una tabla, la separación con el elemento siguiente es cerca de 1,5 veces la separación entre párrafos:
+% en las figuras y tablas fijas [H] se descuenta del \intextsep inferior el \parskip que añade el párrafo siguiente;
+% en las flotantes arriba o abajo de la página rige \textfloatsep
+% Encabezado de las páginas siguientes de una tabla larga: sin número, con un rótulo reducido
+\newcommand{\continuaciontabla}[1]{\caption*{\textit{Viene de la página anterior.} #1}}
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep
+	\if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+	\box\@currbox\vskip\dimexpr\intextsep-7pt\relax}
+\makeatother
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	left=3cm,
+	right=2.5cm,
+	top=3cm,
+	bottom=3cm
+}
+% El pie se baja 0.25 cm respecto del valor por defecto para separar el número de página del texto
+\addtolength{\footskip}{0.25cm}
+% El encabezado (texto y línea) ocupa exactamente el ancho entre los márgenes izquierdo y derecho
+\setlength{\headwidth}{\textwidth}
+\fancyheadoffset{0pt}
+% Las páginas que solo contienen figuras o tablas se llenan desde arriba (sin centrado vertical)
+\makeatletter
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{fontspec}
+
+%========================================================
+% Listados UPSAM 2.0 con colores (lstlisting)
+%========================================================
+% Requiere en el preámbulo:
+\usepackage[table]{xcolor}
+% \usepackage{listings}
+%
+% (Opcional pero recomendable para acentos en comentarios/strings)
+% \usepackage[T1]{fontenc}
+% \usepackage[utf8]{inputenc} % si NO compila con LuaLaTeX/XeLaTeX
+%========================================================
+
+%========================================================
+% LISTADOS DE CÓDIGO CON ESTILO EDITORIAL Y COLORES
+%========================================================
+\usepackage{listings}
+\usepackage[table]{xcolor}
+
+%--------------------------------------------------------
+% Paleta de colores general
+%--------------------------------------------------------
+\definecolor{codebg}{RGB}{250,250,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codekeyword}{RGB}{0,76,153}
+\definecolor{codetype}{RGB}{128,0,128}
+\definecolor{codecomment}{RGB}{100,100,100}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codechar}{RGB}{180,60,20}
+\definecolor{codenumberliteral}{RGB}{156,101,0}
+\definecolor{codeidentifier}{RGB}{0,70,0}
+\definecolor{codeoperator}{RGB}{0,0,0}
+\definecolor{codeannotation}{RGB}{43,145,175}
+\definecolor{codepreproc}{RGB}{128,64,0}
+
+% Paleta específica UPSAM ya compatible con tu texto
+\definecolor{upsamKeyword}{RGB}{0,76,153}
+\definecolor{upsamType}{RGB}{128,0,128}
+\definecolor{upsamId}{RGB}{0,70,0}
+\definecolor{upsamInt}{RGB}{153,76,0}
+\definecolor{upsamReal}{RGB}{153,0,76}
+\definecolor{upsamString}{RGB}{163,21,21}
+\definecolor{upsamComment}{RGB}{120,120,120}
+\definecolor{upsamOp}{RGB}{0,0,0}
+\definecolor{upsamBg}{RGB}{250,250,250}
+\definecolor{upsamFrame}{RGB}{220,220,220}
+
+% Colores para tablas ya existentes
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisencabezado}{RGB}{220,230,242}
+% Encabezados de tabla: recuadro negro (arriba, abajo y a los lados) alrededor del fondo
+% del encabezado, sin franjas blancas, y primera fila de datos sombreada.
+% Los filetes se dibujan solo sobre las columnas de la tabla; las alturas
+% coinciden con las de \toprule, \cmidrule y \midrule de booktabs.
+\makeatletter
+\newdimen\cabw \cabw=0pt
+% Margen superior e inferior de cada fila del encabezado de las tablas (pedido del autor: unos 6 pt).
+\newdimen\cabmargen \cabmargen=6pt
+\newif\ifcabfila
+\protected\def\cabizq{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\protected\def\cabder{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\def\cabL{\vrule\@width\cabw}
+\def\@cabregla#1#2{\multispan{#1}{\CT@arc@\leaders\hrule\@height#2\hfill}\cr}
+\def\@cabfranja#1#2{\multispan{#1}\cabL{\color{grisencabezado}\leaders\hrule\@height#2\hfill}\cabL\cr}
+\def\@cabgris#1#2{\multispan{#1}\hskip\cabw{\color{grisclaro}\leaders\hrule\@height#2\hfill}\hskip\cabw\cr}
+\def\cabsegm#1#2#3{\multispan{#1}#2{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}{\CT@arc@\leaders\hrule\@height\cmidrulewidth\hfill}{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}#3}
+\def\cabsegb#1#2#3{\multispan{#1}#2{\color{grisencabezado}\leaders\hrule\@height\cmidrulewidth\hfill}#3}
+\newcommand{\iniciocab}[1]{\noalign{\vskip\abovetopsep}\@cabregla{#1}{\heavyrulewidth}\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\cabcmid}[2]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}#2\cr\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\fincab}[1]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}\@cabregla{#1}{\heavyrulewidth}%
+  \@cabgris{#1}{\ifdim\belowrulesep>\dimexpr\heavyrulewidth-\lightrulewidth\relax\dimexpr\belowrulesep-\heavyrulewidth+\lightrulewidth\relax\else\z@\fi}%
+  \noalign{\global\rownum=\ifx\@currenvir\@cabLT\z@\else\@ne\fi}\showrowcolors}
+\def\@cabLT{longtable}
+\newcommand{\iniciodatos}{\noalign{\global\rownum=\@ne}\showrowcolors}
+% Fondo de celda solapado 0.3pt con la celda vecina: evita la franja blanca vertical que algunos visores muestran entre celdas coloreadas (el ancho de la tabla no cambia).
+\def\CT@@do@color{\global\let\CT@do@color\relax\advance\@tempdimc.3\p@\@tempdima\wd\z@\advance\@tempdima\@tempdimb\advance\@tempdima\@tempdimc\kern-\@tempdimb\leaders\vrule\hskip\@tempdima\@plus1fill\kern-\@tempdimc\hskip-\wd\z@\@plus-1fill}
+\makeatother
+
+%--------------------------------------------------------
+% Estilo base común para todos los lenguajes
+%--------------------------------------------------------
+\lstdefinestyle{basecode}{
+	aboveskip=14pt,
+	backgroundcolor=\color{codebg},
+	basicstyle=\ttfamily\small,
+	belowskip=3.5pt,
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	columns=fullflexible,
+	commentstyle=\color{codecomment}\itshape,
+	extendedchars=true,
+	frame=single,
+	frameround=ffff,
+	framesep=6pt,
+	framexleftmargin=0.45cm,
+	identifierstyle=\color{codeidentifier},
+	inputencoding=utf8,
+	keepspaces=true,
+	keywordstyle=\color{codekeyword}\bfseries,
+	numbers=left,
+	numberstyle=\scriptsize\color{codenumbers},
+	numbersep=8pt,
+	rulecolor=\color{codeframe},
+	showstringspaces=false,
+	showspaces=false,
+	showtabs=false,
+	stepnumber=1,
+	stringstyle=\color{codestring},
+	tabsize=4,
+	upquote=true,
+	xleftmargin=0.6cm,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+	{<-}{{$\leftarrow$}}2
+}
+
+%--------------------------------------------------------
+% UPSAM
+%--------------------------------------------------------
+\lstdefinelanguage{UPSAM}{
+	alsoletter={.},
+	commentstyle=\color{upsamComment}\itshape,
+	keywordstyle=[2]\color{upsamType}\bfseries,
+	keywordstyle=[3]\color{upsamOp}\bfseries,
+	morecomment=[s]{\{}{\}},
+	morekeywords=[1]{
+		Algoritmo,Programa,Var,Inicio,Fin,InicioAlgoritmo,FinAlgoritmo,
+		Si,si,Entonces,entonces,sino,Sino,SiNo,FinSi,Fin_Si,
+		Mientras,Haga,FinMientras,Fin_Mientras,
+		Para,Hasta,Con,Paso,FinPara,Fin_Para,
+		Repetir,HastaQue,Hasta_Que,
+		Funcion,Function,Retornar,Devolver,retornar,devolver,
+		FinFuncion,Fin_Funcion,FinFunction,Fin_Function
+	},
+	morekeywords=[2]{
+		entero,ENTERO,real,REAL,cadena,CADENA,
+		logico,LOGICO,LÓGICO,verdadero,VERDADERO,falso,FALSO
+	},
+	morekeywords=[3]{MOD,DIV,AND,OR,NOT},
+	morestring=[b]",
+	sensitive=true,
+	stringstyle=\color{upsamString},
+		keywordstyle=[1]\color{upsamKeyword}\bfseries,
+	literate=
+	{0.0}{{\textcolor{upsamReal}{0.0}}}3
+	{0.1}{{\textcolor{upsamReal}{0.1}}}3
+	{0.2}{{\textcolor{upsamReal}{0.2}}}3
+	{0.3}{{\textcolor{upsamReal}{0.3}}}3
+	{0.4}{{\textcolor{upsamReal}{0.4}}}3
+	{0.5}{{\textcolor{upsamReal}{0.5}}}3
+	{0.6}{{\textcolor{upsamReal}{0.6}}}3
+	{0.7}{{\textcolor{upsamReal}{0.7}}}3
+	{0.8}{{\textcolor{upsamReal}{0.8}}}3
+	{0.9}{{\textcolor{upsamReal}{0.9}}}3
+	{<-}{{\textcolor{upsamOp}{$\leftarrow$}}}2
+	{<=}{{\textcolor{upsamOp}{$\leq$}}}2
+	{>=}{{\textcolor{upsamOp}{$\geq$}}}2
+	{<>}{{\textcolor{upsamOp}{$\neq$}}}2
+	{:=}{{\textcolor{upsamOp}{:=}}}2
+	{||}{{\textcolor{upsamOp}{\textbar\textbar}}}2
+	{|}{{\textcolor{upsamOp}{\textbar}}}1
+	{&}{{\textcolor{upsamOp}{\&}}}1
+	{^}{{\textcolor{upsamOp}{\textasciicircum}}}1
+	{<<}{{\textcolor{upsamOp}{\textless\textless}}}2
+	{>>}{{\textcolor{upsamOp}{\textgreater\textgreater}}}2
+}
+
+\lstdefinestyle{upsam}{
+	backgroundcolor=\color{upsamBg},
+	identifierstyle=\color{upsamId},
+	language=UPSAM,
+	numbers=left,
+	rulecolor=\color{upsamFrame},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Java
+%--------------------------------------------------------
+\lstdefinestyle{javaStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords=[2]{String,Integer,Double,Boolean,Character,Long,Short,Float,Byte,Void},
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	style=basecode,
+	literate=
+	{0}{{\textcolor{codenumberliteral}{0}}}1
+	{1}{{\textcolor{codenumberliteral}{1}}}1
+	{2}{{\textcolor{codenumberliteral}{2}}}1
+	{3}{{\textcolor{codenumberliteral}{3}}}1
+	{4}{{\textcolor{codenumberliteral}{4}}}1
+	{5}{{\textcolor{codenumberliteral}{5}}}1
+	{6}{{\textcolor{codenumberliteral}{6}}}1
+	{7}{{\textcolor{codenumberliteral}{7}}}1
+	{8}{{\textcolor{codenumberliteral}{8}}}1
+	{9}{{\textcolor{codenumberliteral}{9}}}1
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+}
+
+%--------------------------------------------------------
+% C
+%--------------------------------------------------------
+\lstdefinestyle{cStyle}{
+	commentstyle=[2]\color{codepreproc}\bfseries,
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C,
+	morekeywords=[2]{size_t,int,char,float,double,void,long,short,unsigned,signed,struct,enum,union},
+	morecomment=[l]{\#},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% C++
+%--------------------------------------------------------
+\lstdefinestyle{cppStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C++,
+	morekeywords=[2]{string,vector,map,set,list,queue,stack,pair,auto,bool},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% Python
+%--------------------------------------------------------
+\lstdefinestyle{pythonStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Python,
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	morekeywords=[2]{self,True,False,None,int,float,str,list,dict,set,tuple},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% JavaScript
+%--------------------------------------------------------
+\lstdefinestyle{jsStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords={
+		break,case,catch,class,const,continue,debugger,default,delete,do,else,
+		export,extends,finally,for,function,if,import,in,instanceof,let,new,
+		of,return,super,switch,this,throw,try,typeof,var,void,while,with,yield
+	},
+	morekeywords=[2]{true,false,null,undefined,Number,String,Boolean,Array,Object,Promise,Map,Set},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% SQL
+%--------------------------------------------------------
+\lstdefinestyle{sqlStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=SQL,
+	morekeywords=[2]{INT,VARCHAR,CHAR,DATE,DATETIME,DECIMAL,FLOAT,DOUBLE,BOOLEAN,TEXT,INTEGER,PRIMARY,KEY,NOT,NULL,VARCHAR,AND,CREATE,NUMERIC,INSERT INTO,},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Pascal
+%--------------------------------------------------------
+\lstdefinestyle{pascalStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Pascal,
+	morekeywords=[2]{integer,real,string,boolean,char,array,record,set,file},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Go
+%--------------------------------------------------------
+\lstdefinelanguage{Go}{
+	morekeywords={
+		break,default,func,interface,select,case,defer,go,map,struct,chan,
+		else,goto,package,switch,const,fallthrough,if,range,type,continue,
+		for,import,return,var
+	},
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]`,
+	sensitive=true
+}
+
+\lstdefinestyle{goStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Go,
+	morekeywords=[2]{int,int8,int16,int32,int64,uint,float32,float64,string,bool,byte,rune,error},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Haskell
+%--------------------------------------------------------
+\lstdefinelanguage{HaskellCustom}{
+	morecomment=[l]{--},
+	morecomment=[n]{\{-}{-\}},
+	morekeywords={
+		case,of,class,data,default,deriving,do,else,if,import,in,infix,infixl,
+		infixr,instance,let,module,newtype,then,type,where
+	},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{haskellStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=HaskellCustom,
+	morekeywords=[2]{Int,Integer,Float,Double,Bool,String,Char,Maybe,Either,IO},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Prolog
+%--------------------------------------------------------
+\lstdefinelanguage{PrologCustom}{
+	morekeywords={is,not,fail,true,false},
+	morecomment=[l]{\%},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{prologStyle}{
+	language=PrologCustom,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Ensamblador x86 básico
+%--------------------------------------------------------
+\lstdefinelanguage{ASMx86}{
+	morecomment=[l]{;},
+	morekeywords={
+		mov,add,sub,mul,div,inc,dec,cmp,jmp,je,jne,jg,jl,jge,jle,
+		push,pop,call,ret,int,xor,and,or,not,section,global
+	},
+	morestring=[b]",
+	sensitive=false
+}
+
+\lstdefinestyle{asmStyle}{
+	language=ASMx86,
+	morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,esp,ebp,ax,bx,cx,dx,al,ah,bl,bh},
+	keywordstyle=[2]\color{codetype}\bfseries,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Alias de estilos para mantener compatibilidad
+%--------------------------------------------------------
+\lstdefinestyle{bashStyle}{
+	style=basecode,
+	language=bash,
+	morekeywords={git,cd},
+	morecomment=[l]{\#},
+}
+
+%\lstdefinestyle{Java}{style=javaStyle}
+%\lstdefinestyle{C}{style=cStyle}
+
+%--------------------------------------------------------
+% Estilo por defecto global
+%--------------------------------------------------------
+% Interlineado del código algo menor que el del texto (≈15 pt frente a ≈18 pt)
+\AtBeginEnvironment{lstlisting}{\par\setstretch{1.1}}
+\lstset{
+	style=basecode,
+	breaklines=true,
+	breakautoindent=true,
+	postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+	columns=fullflexible
+}
+% Evita que el borde superior del marco de un listado quede solo al pie de una página (activo en los capítulos 2 y 3)
+\makeatletter
+\newif\ifmarcounido
+\lst@AddToHook{Init}{\ifmarcounido\ifvmode\nobreak\fi\fi}
+\makeatother
+% Rótulo de \paragraph inmediatamente después de un listado: no añade más espacio que el que separa
+% el rótulo del listado de un párrafo normal
+\makeatletter
+\newif\if@traslistado
+\AfterEndEnvironment{lstlisting}{\global\@traslistadotrue}
+\AddToHook{para/begin}{\global\@traslistadofalse}
+\renewcommand\paragraph{\if@traslistado\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+	{\@startsection{paragraph}{4}{\z@}{1sp}{-1em}{\normalfont\normalsize\bfseries}}%
+	{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}}
+\makeatother
+
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+
+% Fuente monoespaciada con caracteres de dibujo de cajas (═ ─ │ └) usados en los listados
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+% Fuente auxiliar para símbolos Unicode amplios
+\newfontfamily\unicodesymbols{FreeSerif}
+
+% Fuente para emoji (ajusta según tu sistema)
+\newfontfamily\emojiFont{Segoe UI Emoji}[
+UprightFont = {*},
+BoldFont = {*},
+ItalicFont = {*},
+BoldItalicFont = {*}
+]
+
+% Fuente para emojis
+\setemojifont{Segoe UI Emoji} % Windows
+% \setemojifont{Noto Color Emoji} % Linux
+% \setemojifont{Apple Color Emoji} % Mac
+
+\newtcolorbox{importantbox}{
+	colback=gray!5,
+	colframe=gray!70,
+	boxrule=0.8pt,
+	arc=4pt,
+	left=8pt,
+	right=8pt,
+	top=6pt,
+	bottom=6pt,
+	enhanced,
+	breakable
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\unisym}[1]{{\unicodesymbols #1}}
+\newcommand{\emojisym}[1]{{\emojiFont #1}}
+\newcommand{\AcadBubble}[2]{%
+	\begin{center}
+		\begin{tikzpicture}
+			
+			% Caja principal (texto)
+			\node[
+			draw=libroAzul!45,
+			fill=libroCeleste!35,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=10pt,
+			inner ysep=10pt,
+			text width=0.90\linewidth,
+			align=justify
+			] (B) {\ignorespaces #2\unskip};
+			
+			% Pestaña de título (FUERA de la caja, arriba)
+			\node[
+			draw=libroAzul,
+			fill=libroAzul,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=12pt,
+			inner ysep=6pt,
+			anchor=south west
+			] (T) at ([xshift=10pt,yshift=2pt]B.north west)
+			{\fuenteTitulos\bfseries\color{white}#1};
+			
+			% Ícono (círculo) a la izquierda de la pestaña, sin tapar texto
+			\node[
+			circle,
+			draw=libroAcento,
+			fill=libroAcento,
+			line width=0.8pt,
+			minimum size=7mm
+			] at ([xshift=-6mm]T.west)
+			{\scriptsize\bfseries\color{white}i};
+			
+		\end{tikzpicture}
+	\end{center}%
+}
+
+%=========================================================
+% DISEÑO EDITORIAL: paleta, títulos, encabezados, partes, capítulos y carátula
+%=========================================================
+\definecolor{libroAzul}{RGB}{0,51,102}
+\definecolor{libroAzulMedio}{RGB}{0,76,153}
+\definecolor{libroAcento}{RGB}{242,140,40}
+\definecolor{libroCeleste}{RGB}{214,228,244}
+\definecolor{libroGris}{RGB}{105,105,105}
+% Estilos de los diagramas UML del caso de mantenimiento (capítulo 1)
+\tikzset{
+	umlact/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=5pt, align=center, font=\footnotesize\singuiones, text width=#1, minimum height=0.8cm, inner sep=3pt},
+	umlact/.default=2.7cm,
+	umldec/.style={diamond, aspect=1.7, draw=libroAcento, line width=0.7pt, fill=libroAcento!12, align=center, font=\footnotesize, inner sep=0.5pt},
+	umlini/.style={circle, fill=libroAzul, minimum size=0.32cm, inner sep=0pt},
+	umlfin/.style={circle, draw=libroAzul, line width=0.7pt, fill=white, minimum size=0.42cm, inner sep=0pt, path picture={\fill[libroAzul] (path picture bounding box.center) circle (0.11cm);}},
+	umlflujo/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=libroAzul},
+	umlguarda/.style={font=\scriptsize\itshape\singuiones, text=libroGris, inner sep=1.5pt},
+	umlestado/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=8pt, minimum width=2.4cm, minimum height=0.9cm, font=\footnotesize\bfseries, text=libroAzul},
+	umlclase/.style={rectangle split, rectangle split parts=3, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,white,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlenum/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzulMedio,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlmodulo/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,libroCeleste!35}, font=\scriptsize\singuiones, align=left, inner sep=4pt, text width=#1},
+	umldep/.style={-{Stealth[open, length=2.4mm]}, dashed, line width=0.6pt, draw=libroGris}
+}
+% Caja con encabezado azul para las figuras explicativas: x, y superior, ancho, alto, encabezado, cuerpo
+\newcommand{\cajafig}[6]{%
+	\pgfmathsetmacro\anchocaja{#3-0.3}%
+	\fill[white, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\fill[libroAzul, rounded corners=3pt] (#1,#2) rectangle ++(#3,-0.42);
+	\fill[libroAzul] (#1,#2-0.25) rectangle ++(#3,-0.17);
+	\draw[libroAzul, line width=0.6pt, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\node[text=white, font=\scriptsize\bfseries\singuiones] at (#1+#3/2,#2-0.21) {#5};
+	\node[text width=\anchocaja cm, align=center, anchor=north, inner sep=0pt] at (#1+#3/2,#2-0.55) {#6};}
+\newfontfamily\fuenteTitulos{Latin Modern Sans}
+\newcommand{\motivobinario}{10100010 00011000 10000100 00110010\\00100001 11111100 00111110 01010110\\01111100 11001111 10110010 01001110\\01110111 11000000 00101100 11100111\\11011000 01001000 00100010 11110011\\11100011 10001001 01101010 00100110\\01110111 10000101 01011001 01011011\\10000001 01100000 01000101 01110011\\10001000 00100110 00010010 01101110\\10101011 10010010 01010100 11000111\\10110101 11011100 00011001 01110110\\10010100 10001010 11100000 10001101\\10110100 00101011 11001001 10000110\\00110101 00110111 10010100 11011000}
+
+\makeatletter
+% Títulos de sección: sans serif azul, número en color de acento
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\fuenteTitulos\color{libroAzulMedio}\raggedright}}
+\renewcommand\@seccntformat[1]{{\color{libroAcento}\csname the#1\endcsname}\hspace{0.7em}}
+
+% Pestaña lateral con el número de capítulo, en el borde exterior de la página
+\newcommand{\pestanacapitulo}{%
+	\if@mainmatter\ifnum\c@chapter>\z@
+	\begin{tikzpicture}[remember picture,overlay]
+		\pgfmathsetmacro{\posPestana}{mod(\c@chapter-1,10)}
+		\ifodd\c@page
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north east);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-1.0cm,0)$) rectangle ($(P)+(0.4cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(-0.5cm,-0.8cm)$) {\thechapter};
+		\else
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north west);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-0.4cm,0)$) rectangle ($(P)+(1.0cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(0.5cm,-0.8cm)$) {\thechapter};
+		\fi
+	\end{tikzpicture}%
+	\fi\fi}
+
+% Encabezado y pie: título en gris, línea de acento, número de página en el pie
+\fancyhf{}
+\fancyhead[RE]{\fuenteTitulos\small\color{libroGris}\nouppercase{\leftmark}\pestanacapitulo}
+\fancyhead[LO]{\fuenteTitulos\small\color{libroGris}\nouppercase{\rightmark}\pestanacapitulo}
+\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{libroAcento}\hrule\@height\headrulewidth\@width\headwidth}\vskip-\headrulewidth}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Apertura de capítulo: banda azul a sangre en la parte superior con número y título
+\newcommand{\singuiones}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\renewcommand{\@makechapterhead}[1]{%
+	\thispagestyle{plain}%
+	{\parindent\z@\noindent\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+		\fill[libroAcento] ([yshift=-8.4cm]current page.north west) rectangle ([yshift=-8.62cm]current page.north east);
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.08,font=\ttfamily\scriptsize] at ([xshift=-0.8cm,yshift=-8.0cm]current page.north east) {\motivobinario};
+		\node[anchor=north east,inner sep=0pt,text=libroAcento,font=\fontsize{120}{120}\selectfont\fuenteTitulos\bfseries] at ([xshift=-2.3cm,yshift=-2.0cm]current page.north east) {\thechapter};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (L) at ([xshift=3cm,yshift=-2.4cm]current page.north west) {\MakeUppercase{\@chapapp}};
+		\fill[libroAcento] ([yshift=-0.35cm]L.south west) rectangle ++(2.3cm,-0.1cm);
+		\node[anchor=north west,inner sep=0pt,text width=11.2cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{26}{32}\selectfont\singuiones] at ([yshift=-0.9cm]L.south west) {#1};
+	\end{tikzpicture}\par}%
+	\vspace*{5.6cm}\par}
+\renewcommand{\@makeschapterhead}[1]{%
+	{\parindent\z@\raggedright\normalfont
+	\noindent\begin{tikzpicture}
+		\node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left,font=\fuenteTitulos\bfseries\fontsize{26}{31}\selectfont\singuiones,text=libroAzul] (T) at (0,0) {#1};
+		\fill[libroAcento] ([yshift=-0.35cm]T.south west) rectangle ++(2.3cm,-0.09cm);
+		\draw[libroAzul!35,line width=0.6pt] ([xshift=2.5cm,yshift=-0.395cm]T.south west) -- ++(\textwidth-2.5cm,0);
+	\end{tikzpicture}\par
+	\vskip 24\p@}}
+
+% Página de parte: fondo azul a página completa, numeral grande, título y ruta de capítulos con su página
+\renewcommand\part{%
+	\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{empty}%
+	\null
+	\secdef\@part\@spart}
+\newcommand{\rutacapitulos}{%
+	\begingroup
+	\offinterlineskip\color{white}%
+	\etocsetnexttocdepth{chapter}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{}{}%
+	\etocsetstyle{chapter}{}{}{%
+		\noindent\begin{tikzpicture}
+			\useasboundingbox (-0.7,-0.9) rectangle (\textwidth-0.7cm,0.9);
+			\draw[libroAcento!80,line width=1.6pt] (0,0.9) -- (0,-0.9);
+			\node[circle,fill=libroAcento,draw=libroAzul,line width=2pt,text=white,minimum size=1.3cm,inner sep=0pt,font=\fuenteTitulos\bfseries\Large] at (0,0) {\etocnumber};
+			\node[anchor=west,inner sep=0pt,text width=\textwidth-4.6cm,align=left,text=white,font=\fuenteTitulos\large\singuiones] at (1.05,0) {\etocname};
+			\node[anchor=east,fill=white,rounded corners=7pt,text=libroAzul,minimum width=1.7cm,inner sep=4.5pt,font=\fuenteTitulos\bfseries\normalsize] at (\textwidth-0.7cm,0) {p.\,\etocpage};
+		\end{tikzpicture}\par}{}%
+	\localtableofcontents
+	\endgroup}
+\def\@part[#1]#2{%
+	\ifnum \c@secnumdepth >-2\relax
+		\refstepcounter{part}%
+		\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+	\else
+		\addcontentsline{toc}{part}{#1}%
+	\fi
+	\markboth{}{}%
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+		\fill[libroAcento] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+		\node[anchor=north east,inner sep=0pt,text=white,opacity=0.09,font=\fontsize{240}{240}\selectfont\fuenteTitulos\bfseries] at ([xshift=-1.2cm,yshift=-1.2cm]current page.north east) {\thepart};
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.06,font=\ttfamily\tiny] at ([xshift=-1.2cm,yshift=1.0cm]current page.south east) {\motivobinario};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\LARGE] (PL) at ([xshift=3cm,yshift=-4.2cm]current page.north west) {PARTE \thepart};
+		\fill[libroAcento] ([yshift=-0.5cm]PL.south west) rectangle ++(3cm,-0.15cm);
+		\node[anchor=north west,inner sep=0pt,text width=14.5cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{30}{36}\selectfont\singuiones] at ([yshift=-1.3cm]PL.south west) {#2};
+		\node[anchor=north west,inner sep=0pt,text=libroCeleste,font=\fuenteTitulos\bfseries\small] (CL) at ([xshift=3cm,yshift=-11.6cm]current page.north west) {CAPÍTULOS DE ESTA PARTE};
+		\draw[libroCeleste,opacity=0.5,line width=0.5pt] ([yshift=-0.25cm]CL.south west) -- ++(\textwidth,0);
+	\end{tikzpicture}%
+	\par\vspace*{8.6cm}%
+	\rutacapitulos
+	\@endpart}
+\makeatother
+
+\raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
+
+%---------------------------------------------------------
+% Inicio del documento
+%---------------------------------------------------------
+%---------------------------------------------------------
+% Nombres de listados, fuente de figuras y apertura de capítulos
+%---------------------------------------------------------
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% Fuente de una figura (se escribe debajo del caption)
+\newcommand{\fuente}[1]{%
+	\par\vspace{0.4ex}{\centering\footnotesize\textit{Fuente:} #1\par}}
+
+\usepackage{etoc}
+\usepackage{multicol}
+\definecolor{aperturaAzul}{RGB}{0,51,102}
+\definecolor{aperturaFondo}{RGB}{240,245,251}
+
+\newtcolorbox{cajaobjetivos}{
+	enhanced, breakable=false,
+	colback=aperturaFondo, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Objetivos del capítulo}
+}
+
+\newtcolorbox{cajaconceptos}{
+	enhanced, breakable=false,
+	colback=white, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Conceptos clave}
+}
+
+% Encabezado de capítulo más compacto para que la página de apertura quepa completa
+\makeatletter
+\makeatother
+
+% \aperturacapitulo{presentación}{objetivos como \item}{conceptos como \item}
+\newcommand{\aperturacapitulo}[3]{%
+	\begingroup
+	\singlespacing\small
+	\setlength{\parskip}{0pt}%
+	{\itshape #1\par}
+	\vfill
+	\begin{cajaobjetivos}
+		Al finalizar este capítulo, el lector será capaz de:
+		\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+			#2
+		\end{itemize}
+	\end{cajaobjetivos}
+	\vfill
+	{\large\bfseries\color{aperturaAzul}Contenido del capítulo\par}
+	\vspace{0.6ex}
+	{\color{aperturaAzul}\hrule height 0.6pt}
+	\vspace{0.8ex}
+	\begingroup
+	\etocsetnexttocdepth{section}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{\noindent\makebox[2.2em][l]{\etocnumber}\etocname\leaders\hbox to 0.8em{\hss.\hss}\hfill\etocpage\par\vspace{2pt}}{}%
+	\localtableofcontents
+	\endgroup
+	\vfill
+	\begin{cajaconceptos}
+		\begin{multicols}{3}
+			\begin{itemize}[leftmargin=1.2em, itemsep=0pt, topsep=0pt]
+				#3
+			\end{itemize}
+		\end{multicols}
+	\end{cajaconceptos}
+	\endgroup
+	\clearpage}
+
+% Páginas en orientación horizontal: márgenes reducidos para que las tablas extensas ocupen menos páginas
+\newcommand{\iniciohorizontal}{\newgeometry{a4paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm}\setlength{\headwidth}{\textwidth}\begin{landscape}\small}
+\newcommand{\finhorizontal}{\end{landscape}\restoregeometry\setlength{\headwidth}{\textwidth}}
+% Ancho de la etiqueta más larga de cada cuestionario (para que los números romanos no invadan el margen)
+\newlength{\anchoetiqueta}
+% Sangría: solo lleva sangría el párrafo que sigue a otro párrafo; no la llevan el primero tras un título
+% (opción es-noindentfirst de babel) ni el que sigue a un listado, figura, tabla o lista
+\usepackage{noindentafter}
+\NoIndentAfterEnv{lstlisting}
+\NoIndentAfterEnv{figure}
+\NoIndentAfterEnv{table}
+\NoIndentAfterEnv{longtable}
+\NoIndentAfterEnv{itemize}
+\NoIndentAfterEnv{enumerate}
+\NoIndentAfterEnv{description}
+\NoIndentAfterEnv{center}
+\NoIndentAfterEnv{verbatim}
+\NoIndentAfterEnv{tcolorbox}
+\makeatletter
+\newcommand{\sinsangriatras}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
+\makeatother
+\AfterEndEnvironment{table}{\sinsangriatras}
+\AfterEndEnvironment{figure}{\sinsangriatras}
+
+\begin{document}
+	
+	\frontmatter
+	
+	\title{Programación básica:\\
+		de los sistemas de información al código}
+	\author{Gleiston Guerrero Ulloa}
+	\date{}
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+			\fill[libroAzulMedio] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.35cm]current page.north east);
+			\node[anchor=north east,align=right,inner sep=0pt,text=white,opacity=0.12,font=\ttfamily\small] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {\motivobinario};
+			% Ventana de editor de código decorativa
+			\begin{scope}[shift={([xshift=-8.8cm,yshift=-27.3cm]current page.north east)}]
+				\fill[white,opacity=0.08,rounded corners=6pt] (0,0) rectangle (7.6cm,4.6cm);
+				\foreach \c [count=\k] in {libroAcento,libroCeleste,white} \fill[\c,opacity=0.6] (0.35cm+\k*0.4cm-0.4cm,4.2cm) circle (0.1cm);
+				\node[anchor=north west,inner sep=0pt,align=left,font=\ttfamily\footnotesize,text=libroCeleste] at (0.35cm,3.75cm) {%
+					{\color{libroAcento}public class} Lector \{\\
+					\hspace*{1.2em}{\color{libroAcento}public static void} main(String[] args) \{\\
+					\hspace*{2.4em}System.out.println({\color{white}"Hola, mundo"});\\
+					\hspace*{1.2em}\}\\
+					\}};
+			\end{scope}
+			\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (S) at ([xshift=2.5cm,yshift=-10.6cm]current page.north west) {FUNDAMENTOS DE PROGRAMACIÓN CON JAVA};
+			\node[anchor=north west,inner sep=0pt,text width=16cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{54}{60}\selectfont] (T) at ([yshift=-0.9cm]S.south west) {Programación\\básica};
+			\fill[libroAcento] ([yshift=-0.8cm]T.south west) rectangle ++(4cm,-0.22cm);
+			\node[anchor=north west,inner sep=0pt,text width=15cm,align=left,text=libroCeleste,font=\fuenteTitulos\fontsize{22}{28}\selectfont] at ([yshift=-1.6cm]T.south west) {De los sistemas de información al código};
+			\node[anchor=north west,inner sep=0pt,text=white,font=\fuenteTitulos\bfseries\LARGE] (A) at ([xshift=2.5cm,yshift=-22.3cm]current page.north west) {Gleiston Guerrero Ulloa};
+			\draw[libroAcento,line width=0.8pt] ([yshift=0.5cm]A.north west) -- ++(5cm,0);
+		\end{tikzpicture}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\chapter*{Prefacio}
+	% Propósito del libro, público objetivo,
+	% enfoque hacia los sistemas de información,
+	% qué logrará el lector al terminar el libro,
+	% recomendaciones de lectura y uso del material.
+	
+	\mainmatter
+\setcounter{chapter}{13}
+\setcounter{page}{753}
+		\chapter{Modularidad y funciones en aplicaciones \label{ch:chapter14}}
+		\aperturacapitulo
+			{Un programa grande se construye a partir de piezas pequeñas y comprensibles. Este capítulo presenta la abstracción y la descomposición funcional, la definición de métodos en Java y las primeras prácticas de prueba y calidad.}
+			{
+				\item Aplicar la descomposición funcional para dividir un problema en subproblemas.
+				\item Definir e invocar métodos en Java con parámetros y valores de retorno.
+				\item Asignar a cada método una única responsabilidad clara.
+				\item Aplicar pruebas básicas para verificar el comportamiento de cada método.
+			}
+			{
+				\item Abstracción
+				\item Descomposición funcional
+				\item Método
+				\item Parámetro
+				\item Valor de retorno
+				\item Responsabilidad única
+				\item Reutilización
+				\item Prueba básica
+			}
+		%---------------------------------------------------------
+		
+		La construcción de programas que resuelven problemas informacionales de manera estable no depende únicamente de que el algoritmo produzca un resultado correcto. También exige que la solución esté organizada de forma que pueda comprenderse, ampliarse, verificarse y corregirse sin desordenar el resto del sistema. En el desarrollo de software, esa capacidad se logra mediante la modularidad: una manera de estructurar el programa en partes bien delimitadas, cada una con una responsabilidad precisa y con relaciones controladas respecto de las demás. Esta idea resulta especialmente valiosa en aplicaciones que registran, transforman o consultan datos, porque en ellas una modificación pequeña puede propagarse con facilidad si no existe una separación clara entre lectura, validación, procesamiento y presentación de resultados~\cite{Stevens1974Structured,Pressman2019Software,Sommerville2015Software}.
+		
+		En Java, esta manera de estructurar la solución adquiere una forma concreta mediante métodos, clases y bloques con responsabilidades definidas. Aunque en otros lenguajes también existen mecanismos equivalentes, Java ofrece una sintaxis especialmente adecuada para introducir la idea de contrato entre partes del programa: el encabezado de un método expresa qué recibe, qué devuelve y bajo qué nombre podrá ser invocado. Por ello, la modularidad no se reduce a fragmentar código, sino que busca una estructura que conserve sentido cuando el programa crece~\cite{Sebesta2018Concepts,Halterman2018Fundamentals,Leidig2021Competency}.
+		
+			\section{Abstracción y descomposición funcional}
+				
+				La abstracción permite concentrarse en la finalidad de una parte del programa sin quedar atrapado, desde el inicio, en todos los detalles de su implementación. Gracias a ella, el programador puede pensar en operaciones como \texttt{leerDatos()}, \texttt{calcularPromedio()} o \texttt{mostrarReporte()} antes de decidir las variables concretas, los ciclos o las condiciones que intervendrán en cada una. Esta capacidad de representar una tarea compleja mediante acciones conceptualmente más simples constituye una de las bases del razonamiento algorítmico y del diseño de software mantenible~\cite{Cormen2022Introduction,Sebesta2018Concepts,Leidig2021Competency}.
+				
+				La descomposición funcional complementa esa visión abstracta al convertir el problema global en una red ordenada de subtareas. En vez de escribir un único bloque extenso que haga todo al mismo tiempo, se establecen unidades con objetivos distinguibles. Esta práctica reduce la sobrecarga cognitiva durante la lectura del programa, favorece el análisis incremental y mejora la probabilidad de reutilizar partes de la solución en otros contextos. En aplicaciones orientadas al tratamiento de información, esta separación resulta decisiva, porque no todas las operaciones cambian con la misma frecuencia: la captura de datos puede modificarse sin que por ello deba alterarse la lógica del cálculo o la forma de presentar el resultado~\cite{Stevens1974Structured,Pressman2019Software,Sommerville2015Software}.
+				
+				\subsection{Diseño modular}
+					El diseño modular organiza el programa como un conjunto de piezas relacionadas pero no confundidas entre sí. Cada módulo debe ser lo bastante autónomo como para ser entendido y probado sin necesidad de inspeccionar por completo el sistema, y al mismo tiempo lo bastante integrado como para colaborar correctamente con otros módulos. Esta tensión entre autonomía e integración es una de las cuestiones centrales del diseño de software, porque de ella dependen la legibilidad del código, su facilidad de prueba y la posibilidad de evolución posterior~\cite{Stevens1974Structured,Martin2008Clean,Pressman2019Software}. Un diseño modular evita, además, concentrar demasiadas decisiones en un único método \texttt{main}, que funciona para un caso sencillo pero se vuelve frágil en cuanto aparece una nueva validación, una nueva salida o una nueva regla de negocio~\cite{Halterman2018Fundamentals,Gaddis2022Starting}.
+					
+					Los SI trabajan con flujos de datos que atraviesan varias etapas: captura, validación, transformación, almacenamiento y presentación. Si estas actividades se mezclan en un solo bloque, el programa pierde transparencia y se vuelve vulnerable a errores de interpretación. En cambio, cuando cada etapa se modela como una unidad funcional distinguible, el lector comprende mejor cómo circula la información y dónde debe intervenir cuando surgen nuevas reglas o incidencias operativas~\cite{Leidig2021Competency,Pressman2019Software,Bitkowska2022Importance}.
+					
+					Esta organización modular también tiene un valor conceptual, porque enseña a percibir que un programa no es simplemente una secuencia de instrucciones, sino una estructura que representa procesos. En una aplicación de inventario, por ejemplo, registrar un producto, verificar su existencia, calcular stock disponible y emitir un reporte son operaciones relacionadas, pero no idénticas. El diseño modular permite representar esa diversidad interna sin perder unidad sistémica. Tal representación aproxima la programación a los problemas reales de la gestión de información~\cite{Leidig2021Competency,MartinNavarro2023BPMS,Marchionini2023Information}.
+					
+				\subsection{Criterios para dividir problemas}
+					Dividir un problema no significa fragmentarlo arbitrariamente, sino identificar operaciones que tengan sentido funcional propio. Un criterio útil consiste en localizar acciones que el programador podría describir con verbos precisos: leer, validar, calcular, ordenar, buscar, convertir, almacenar o mostrar. Si una parte del programa realiza una de estas acciones de manera reconocible, existe una buena posibilidad de convertirla en módulo. Esta forma de proceder evita que la descomposición sea caprichosa y la orienta hacia la estructura real del problema~\cite{Cormen2022Introduction,Stevens1974Structured,Sebesta2018Concepts}.
+					
+					Otro criterio importante es distinguir qué partes del programa pueden cambiar por motivos distintos. En una aplicación académica, por ejemplo, la regla para aprobar una asignatura puede modificarse sin que cambie la forma de leer los datos del estudiante; de igual modo, el formato de salida puede alterarse sin afectar el cálculo del promedio. Cuando se detectan estas posibles fuentes de cambio, conviene separarlas en módulos diferentes. Así, el diseño deja de responder solo al presente y comienza a anticipar la evolución futura del sistema~\cite{Sommerville2015Software,Pressman2019Software,Martin2008Clean}.
+					
+					En problemas sencillos, también ayuda preguntarse qué parte del código sería más fácil de probar de forma aislada. Si una operación puede ejecutarse con entradas concretas y producir una salida verificable, entonces resulta una buena candidata para convertirse en método. Este razonamiento vincula descomposición y calidad: no se divide solo para ordenar el texto del programa, sino para facilitar la comprobación del comportamiento y reducir el costo intelectual de la depuración~\cite{Lima2023Software,Pressman2019Software,Halterman2018Fundamentals}.
+			
+			\section{Principios del diseño modular}
+				Dividir un programa en módulos no basta para que el diseño sea bueno: la división debe seguir principios que hagan cada módulo comprensible y fácil de modificar. Los tres que se presentan a continuación, la responsabilidad única, la combinación de alta cohesión con bajo acoplamiento y la reutilización, son criterios clásicos para evaluar la calidad de un diseño modular~\cite{Martin2008Clean,Pressman2019Software}.
+				
+				\subsection{Responsabilidad única}
+					La responsabilidad única implica que cada módulo, método o componente debe tener un propósito principal claramente reconocible. Si un método lee datos, valida formatos, calcula estadísticas, actualiza archivos y además imprime mensajes decorativos, entonces concentra demasiadas obligaciones y se vuelve más difícil de comprender, modificar y comprobar. La separación de responsabilidades no se persigue por elegancia superficial, sino porque permite aislar los cambios: una variación en la validación no debería obligar a revisar toda la lógica de cálculo ni el mecanismo de salida~\cite{Martin2008Clean,Pressman2019Software,Sommerville2015Software}.
+					
+					En Java, esta idea puede observarse con claridad cuando se distinguen métodos como \texttt{leerEdad()}, \texttt{esEdadValida(int edad)} y \texttt{calcularCategoria(int edad)}. Cada uno cumple una misión distinta y, por tanto, puede revisarse con un criterio específico. El primero se ocupa de la entrada, el segundo de una regla de aceptación y el tercero de una clasificación. Esa estructura favorece la comprensión semántica del programa: el lector no necesita descifrar un bloque extenso, sino reconocer una secuencia de operaciones con sentido explícito. En SI, donde las reglas del dominio suelen cambiar con el tiempo, esta separación se convierte en una condición práctica para el mantenimiento~\cite{Stevens1974Structured,Leidig2021Competency,Martin2008Clean}. El Listado de código~\ref{lst:responsabilidadUnicaMetodos} presenta un ejemplo de separación de responsabilidades en métodos simples.
+
+					\begin{lstlisting}[style=javaStyle,caption={Separación de responsabilidades en métodos simples (Java)},label={lst:responsabilidadUnicaMetodos}]
+import java.util.Scanner;
+
+public class ClasificacionEdades {
+	
+	public static int leerEdad(Scanner sc) {
+		System.out.print("Ingrese la edad: ");
+		return sc.nextInt();
+	}
+	
+	public static boolean esEdadValida(int edad) {
+		return edad >= 0 && edad <= 120;
+	}
+	
+	public static String calcularCategoria(int edad) {
+		if (edad < 12) {
+			return "Ninez";
+		} else if (edad < 18) {
+			return "Adolescencia";
+		} else if (edad < 65) {
+			return "Adultez";
+		} else {
+			return "Adulto mayor";
+		}
+	}
+	
+	public static void main(String[] args) {
+		Scanner sc = new Scanner(System.in);
+		int edad = leerEdad(sc);
+		
+		if (esEdadValida(edad)) {
+			System.out.println("Categoria: " + calcularCategoria(edad));
+		} else {
+			System.out.println("Edad fuera de rango.");
+		}
+		sc.close();
+	}
+} \end{lstlisting}
+
+					En Python también podría separarse la solución en funciones con el mismo propósito, mientras que en C la estructura sería semejante, aunque con un manejo más manual de ciertos detalles del programa. La diferencia importante no reside en el nombre sintáctico del mecanismo, sino en la disciplina de diseño: una función o un método debe responder con claridad a la pregunta ``\emph{¿para qué existe esta parte del programa?}''. Cuando esa respuesta es difusa, el código suele anunciar futuros problemas de mantenibilidad y de prueba, según documentan \textcite{Sebesta2018Concepts,Halterman2018Fundamentals,Martin2008Clean}.
+					
+				\subsection{Cohesión y acoplamiento}
+					La cohesión describe el grado en que los elementos internos de un módulo pertenecen a una misma finalidad; el acoplamiento, en cambio, expresa el nivel de dependencia que un módulo mantiene con otros. Un diseño recomendable busca alta cohesión y bajo acoplamiento. La primera asegura que el contenido interno del módulo tenga unidad conceptual; el segundo evita que una modificación en una parte del sistema obligue a reajustar muchas otras. Estas nociones son clásicas en IS porque permiten evaluar la calidad estructural del diseño incluso antes de ejecutar el programa, tal como describen \textcite{Stevens1974Structured,Pressman2019Software,Sommerville2015Software}.
+					
+					Para un lector que se inicia en la programación, una forma sencilla de advertir la cohesión consiste en examinar si el nombre del método resume honestamente lo que este realiza. Si un método llamado \texttt{procesarVenta()} además ordena listas, imprime menús, controla errores de teclado y escribe archivos, su cohesión es deficiente. Del mismo modo, el acoplamiento se vuelve excesivo cuando un método depende de demasiadas variables globales, de formatos rígidos o de decisiones tomadas en lugares lejanos del programa. En tales casos, comprender una sola pieza obliga a perseguir dependencias dispersas, lo cual incrementa la dificultad de lectura y la fragilidad del software~\cite{Martin2008Clean,McConnell2004Code,Stevens1974Structured}.
+					
+					En aplicaciones de SI, la baja cohesión suele aparecer cuando se mezclan operaciones de interfaz, reglas de negocio y manipulación de datos en un mismo bloque. El resultado es un programa difícil de adaptar, porque cualquier cambio organizacional termina afectando múltiples zonas del código. Por el contrario, cuando se separan con claridad las responsabilidades, cada módulo conserva un papel discernible y puede evolucionar con menos riesgo. Esta cualidad estructural también facilita el trabajo cooperativo, ya que diferentes desarrolladores pueden intervenir sobre partes distintas del sistema con menor interferencia mutua, de acuerdo con lo señalado por \textcite{Pressman2019Software,Sommerville2015Software,Leidig2021Competency}. Un cambio en la forma de calcular un impuesto, por ejemplo, no debería obligar a modificar la interfaz.
+					
+				\subsection{Reutilización}
+					La reutilización consiste en diseñar componentes que puedan volver a emplearse sin rehacer la misma lógica una y otra vez. No se trata únicamente de copiar código de un programa a otro, práctica que suele multiplicar errores, sino de encapsular una solución de forma que pueda invocarse en escenarios semejantes con un mínimo de adaptación. En la programación básica, esta idea se aprecia cuando una validación, una conversión o un cálculo se expresan como métodos independientes, listos para ser utilizados en varios puntos del sistema~\cite{Halterman2018Fundamentals,Pressman2019Software,Leidig2021Competency}.
+					
+					En Java, la reutilización se potencia cuando los métodos reciben parámetros bien definidos y devuelven resultados claros. Un método que calcula el impuesto, por ejemplo, puede emplearse tanto en un módulo de facturación como en uno de simulación, siempre que su contrato sea estable. Esta perspectiva enseña al programador a pensar en soluciones generales sin perder la conexión con el problema concreto. En lugar de codificar para un único caso rígido, aprende a construir herramientas pequeñas que pueden integrarse en distintos flujos de trabajo~\cite{Sebesta2018Concepts,Halterman2018Fundamentals,Martin2008Clean}.
+					
+					La relevancia educativa de la reutilización también ha sido subrayada en investigaciones recientes sobre enseñanza de la programación y calidad del código, donde se destaca que la legibilidad, la estructura y la capacidad de recomposición de pequeñas unidades de programa ayudan a desarrollar comprensión duradera y no meramente ejecución mecánica. En esa misma dirección, la práctica de escribir métodos reutilizables prepara al lector para etapas posteriores del libro, en las que la construcción de soluciones más amplias demandará integrar módulos ya probados en contextos nuevos~\cite{LopezGarcia2025Improving,Lima2023Software,Abid2020Years}.
+					
+			\section{Definición de funciones y procedimientos}
+				Las funciones y los procedimientos constituyen el mecanismo más inmediato para materializar la modularidad en programas imperativos. Por medio de ellos, una solución se expresa como un conjunto de operaciones invocables, cada una con un nombre, una finalidad y una forma concreta de comunicación con el resto del programa. En Java, el término habitual es \emph{método}; sin embargo, desde el punto de vista conceptual, sigue siendo útil distinguir entre operaciones que devuelven un resultado y operaciones cuyo propósito principal es ejecutar una acción sobre el sistema o comunicar información al usuario, según lo planteado por \textcite{Sebesta2018Concepts,Halterman2018Fundamentals,Gaddis2022Starting}.
+				
+				El estudio de estos mecanismos no debe reducirse a memorizar la sintaxis de declaración. Comprender funciones y procedimientos exige reconocer por qué se diseñan, cómo se relacionan con los datos y de qué manera delimitan el alcance de las variables y de las decisiones del programa. Esa comprensión tiene consecuencias directas sobre la calidad del software: un método bien definido hace explícito su propósito, limita sus efectos y ofrece una unidad natural para la lectura, la prueba y la reutilización~\cite{Martin2008Clean,Pressman2019Software,Sommerville2015Software}.
+				
+				\subsection{Definición e invocación}
+					Definir un método implica especificar con claridad una operación disponible para el resto del programa. Invocarlo, por su parte, significa activar esa operación en un momento determinado del flujo de ejecución. Esta relación entre definición e invocación introduce una idea esencial: el código puede escribirse una sola vez y ejecutarse muchas veces, con datos diferentes y en contextos distintos. Gracias a ello, el programa gana concisión, coherencia interna y capacidad de mantenimiento~\cite{Halterman2018Fundamentals,Sebesta2018Concepts,Gaddis2022Starting}.
+					
+					En Java, una definición típica incluye modificador, tipo de retorno, nombre y lista de parámetros. Cuando el método es invocado, se transfieren valores concretos a sus parámetros y se ejecuta la secuencia de instrucciones correspondiente. Para quien aprende programación, este modelo es especialmente formativo porque permite separar la idea de \emph{qué se quiere hacer} de la de \emph{cuándo y con qué datos se hará}. Esa separación mejora el razonamiento sobre el programa y ayuda a evitar duplicación innecesaria, como exponen \textcite{Sebesta2018Concepts,Halterman2018Fundamentals,Martin2008Clean}. El Listado de código~\ref{lst:definicionInvocacionMetodos} presenta un ejemplo de definición e invocación de métodos en Java.
+
+					\begin{lstlisting}[style=javaStyle,caption={Definición e invocación de métodos en Java},label={lst:definicionInvocacionMetodos}]
+public class OperacionesBasicas {
+	
+	public static int sumar(int a, int b) {
+		return a + b;
+	}
+	
+	public static void mostrarResultado(int resultado) {
+		System.out.println("Resultado: " + resultado);
+	}
+	
+	public static void main(String[] args) {
+		int total = sumar(15, 27);
+		mostrarResultado(total);
+	}
+} \end{lstlisting}
+					En comparación con Python, donde las funciones también se definen de forma compacta, Java exige declarar explícitamente el tipo de retorno y el tipo de cada parámetro. Esa exigencia, lejos de ser un obstáculo puramente sintáctico, ayuda a desarrollar precisión conceptual respecto de los datos que circulan por el programa. Frente a C, Java añade además un entorno más controlado para trabajar con métodos dentro de clases, lo que prepara mejor el paso hacia diseños más estructurados basados en objetos~\cite{Sebesta2018Concepts,Halterman2018Fundamentals,Gaddis2022Starting}. Ese paso se aborda en capítulos posteriores.
+					
+				\subsection{Firma del método}
+					La firma de un método expresa su identidad operativa dentro del programa. Incluye, de manera fundamental, el nombre del método y la lista de tipos y cantidad de parámetros que recibe. Gracias a esa información, el compilador puede distinguir entre distintas operaciones y verificar si una invocación es compatible con la definición disponible. La firma actúa, por tanto, como una frontera formal entre quien ofrece una operación y quien la utiliza~\cite{Sebesta2018Concepts,Aho2007Compilers,Halterman2018Fundamentals}.
+					
+					Desde una perspectiva de diseño, una firma clara obliga a pensar qué datos necesita realmente el método para cumplir su propósito. Si la lista de parámetros es excesiva o ambigua, suele ser una señal de que el módulo está intentando asumir demasiadas responsabilidades o de que no se ha modelado adecuadamente la información del problema. En cambio, una firma bien construida mejora la legibilidad del programa porque permite anticipar el comportamiento del método incluso antes de inspeccionar su cuerpo~\cite{Martin2008Clean,McConnell2004Code,Pressman2019Software}.
+					
+					En Java es frecuente que el lector encuentre firmas como \texttt{calcularPromedio(double[] notas)} o \texttt{buscarCliente(String cedula)}. Ambas comunican con precisión el tipo de dato esperado y la intención de la operación. Esa transparencia semántica facilita el uso correcto del método y reduce errores en la invocación. Además, la posibilidad de sobrecarga controlada permite que varios métodos compartan nombre si su firma los diferencia claramente, lo cual refuerza la importancia de comprender este concepto desde etapas tempranas~\cite{Sebesta2018Concepts,Leidig2021Competency,Martin2008Clean}.
+					
+			\section{Comunicación de datos con los métodos}
+				Un método se comunica con el resto del programa por dos vías: recibe datos a través de sus parámetros y entrega resultados mediante su valor de retorno. Entre ambas vías, el ámbito determina qué variables puede ver y modificar. Comprender estos tres mecanismos permite predecir el efecto de cada invocación y evita los errores más frecuentes en el uso de métodos~\cite{Deitel2025Java,Halterman2018Fundamentals}.
+				
+				\subsection{Paso de parámetros por valor}
+					El paso de parámetros determina cómo la información viaja desde el punto de invocación hasta el método. En Java, el mecanismo es paso por valor. Esto significa que el método recibe una copia del valor suministrado por quien lo llama. Cuando ese valor es primitivo, como \texttt{int} o \texttt{double}, el método trabaja con una copia independiente; cuando se trata de una variable de tipo referencia, lo que se copia es precisamente la referencia, no el objeto completo. Esta distinción es decisiva para interpretar correctamente los efectos de una llamada~\cite{Sebesta2018Concepts,Halterman2018Fundamentals,Gaddis2022Starting}.
+					
+					Muchos errores iniciales surgen al suponer que un método puede modificar directamente cualquier variable del contexto llamador. En realidad, con datos primitivos, la modificación afecta solo a la copia local. Por ello, si se necesita un nuevo valor, el método debe devolverlo explícitamente: si \texttt{aplicarDescuento(double precio)} ejecuta \texttt{precio = precio * 0.9} sin devolver nada, un precio de 100 dólares en el llamador sigue valiendo 100, mientras que la versión que retorna \texttt{precio * 0.9} y se invoca como \texttt{precio = aplicarDescuento(precio);} deja el valor en 90. Esta regla promueve una programación más clara, porque obliga a expresar los cambios de estado de forma visible en el flujo del programa, en lugar de confiar en alteraciones implícitas difíciles de rastrear~\cite{Sebesta2018Concepts,Martin2008Clean,Pressman2019Software}.
+					
+					En el caso de objetos, el razonamiento debe ser más fino. El método no recibe una copia entera del objeto, sino una copia de la referencia hacia él; por tanto, puede invocar métodos que cambien el estado interno del objeto, aunque no puede hacer que la variable del llamador ``apunte'' a otro objeto distinto. Comprender esta semántica evita confusiones frecuentes y prepara para diseños más seguros, especialmente cuando se empieza a trabajar con arreglos, listas y entidades de aplicación~\cite{Sebesta2018Concepts,Sommerville2015Software,Leidig2021Competency}.
+					
+				\subsection{Ámbito de las variables}
+					El ámbito establece en qué parte del programa una variable o un identificador es visible y utilizable. Este concepto es esencial para evitar colisiones de nombres, dependencias ocultas y errores de interpretación sobre el estado del programa. En términos simples, una variable local debe usarse dentro del bloque en que fue declarada, mientras que otros identificadores pueden tener una visibilidad más amplia según su lugar de definición. El control del ámbito protege la integridad lógica del programa y contribuye a su comprensibilidad, según documentan \textcite{Sebesta2018Concepts,Aho2007Compilers,Martin2008Clean}.
+					
+					En Java, el uso disciplinado del ámbito favorece la encapsulación de decisiones. Una variable que solo se necesita para calcular un subtotal no debe declararse a nivel de clase ni mantenerse viva más allá de ese cálculo. Mientras más acotado sea el ámbito de una variable, menor será la posibilidad de usos indebidos o dependencias accidentales. Tal como describen \textcite{Pressman2019Software,Sommerville2015Software,Martin2008Clean}, esta práctica se relaciona directamente con la calidad del diseño, porque limita la exposición innecesaria del estado interno y mejora la trazabilidad de los valores durante la ejecución y la depuración del programa.
+					
+					Para quien se inicia en la programación, entender el ámbito también ayuda a leer mejor los errores del compilador y a interpretar el comportamiento del depurador. Muchas fallas aparentemente complejas se explican, en realidad, porque una variable fue declarada en un bloque inaccesible o porque se reutilizó un nombre con un significado diferente; por ejemplo, una variable \texttt{subtotal} declarada dentro de un \texttt{for} deja de existir al cerrar la llave del ciclo, y usarla después provoca el error de compilación \texttt{cannot find symbol}~\cite{Gosling2014JavaLanguageSpec}. En consecuencia, el estudio del ámbito no debe verse como una formalidad del lenguaje, sino como una condición para escribir programas más precisos y menos propensos a ambigüedades~\cite{Aho2007Compilers,Gaddis2022Starting,Halterman2018Fundamentals}.
+	
+				\subsection{Retorno y composición de resultados}
+					Un método bien diseñado no solo ejecuta una tarea; también comunica el resultado de esa tarea de una manera útil para el resto del programa. En muchos casos, el retorno constituye el mecanismo más limpio para transmitir información, porque evita efectos laterales innecesarios y hace explícita la dependencia entre una operación y la siguiente. Cuando un método devuelve un valor, el flujo lógico del programa se vuelve más legible: primero se calcula, luego se recibe el resultado y, finalmente, se decide qué hacer con él, de acuerdo con lo señalado por \textcite{Martin2008Clean,Sebesta2018Concepts,Halterman2018Fundamentals}.
+					
+					La composición de resultados aparece cuando la salida de un método se convierte en entrada de otro o participa en una expresión más amplia. Esta posibilidad permite construir programas a partir de operaciones pequeñas enlazadas entre sí. La composición enseña que resolver un problema no siempre requiere un gran bloque único; con frecuencia basta con conectar correctamente varias operaciones simples y confiables. Ese enfoque reduce la complejidad aparente del programa y fortalece la claridad de su estructura, según lo planteado por \textcite{Cormen2022Introduction,Halterman2018Fundamentals,LopezGarcia2025Improving}. El Listado de código~\ref{lst:composicionRetornos} presenta un ejemplo de composición de métodos mediante retorno de valores.
+
+		\begin{lstlisting}[style=javaStyle,caption={Composición de métodos mediante retorno de valores (Java)},label={lst:composicionRetornos}]
+public class AnalisisNotas {
+	
+	public static double calcularPromedio(double n1, double n2, double n3) {
+		return (n1 + n2 + n3) / 3.0;
+	}
+	
+	public static String determinarEstado(double promedio) {
+		return promedio >= 7.0 ? "Aprobado" : "Reprobado";
+	}
+	
+	public static void main(String[] args) {
+		double promedio = calcularPromedio(8.5, 6.0, 9.0);
+		String estado = determinarEstado(promedio);
+		
+		System.out.println("Promedio: " + promedio);
+		System.out.println("Estado: " + estado);
+	}
+} \end{lstlisting}
+					Esta manera de encadenar operaciones se observa también en otros lenguajes. En Python la sintaxis es más breve, mientras que en C la idea es análoga aunque con un entorno menos protegido frente a ciertos errores. En todos los casos, el principio sigue siendo el mismo: cada función debe devolver un resultado significativo, y el programa debe aprovechar ese resultado como parte de una secuencia de razonamiento claramente visible, como exponen \textcite{Sebesta2018Concepts,Halterman2018Fundamentals,Gaddis2022Starting}.
+		
+				\subsection{Buenas prácticas en el diseño de métodos}
+					Diseñar buenos métodos exige equilibrio entre tamaño, claridad y propósito. Un método excesivamente largo dificulta la lectura porque obliga a retener demasiadas decisiones simultáneamente; uno demasiado fragmentado, en cambio, puede dispersar la lógica si la división no responde a una intención clara. La meta no consiste en producir métodos arbitrariamente cortos, sino en conseguir unidades cuya lectura mantenga un hilo semántico continuo y reconocible~\cite{Martin2008Clean,McConnell2004Code,Pressman2019Software}.
+					
+					Entre las prácticas más convenientes se encuentran elegir nombres verbales precisos, reducir dependencias externas, evitar duplicación de lógica y devolver resultados coherentes con el objetivo del método. También resulta recomendable que un método no mezcle cálculos con presentación cuando ambas tareas pueden separarse. En una aplicación de SI, por ejemplo, conviene distinguir entre el método que obtiene un valor y el que lo formatea para mostrarlo. Esta separación mejora tanto la prueba como la reutilización posterior de cada método en otros contextos, según documentan \textcite{Sommerville2015Software,Martin2008Clean,Lima2023Software}.
+					
+					La investigación reciente sobre calidad del código en contextos introductorios ha insistido en que la estructura del programa, su legibilidad y la forma en que se distribuyen las responsabilidades inciden directamente en la comprensión del programador y en su capacidad de revisar y mejorar su propio trabajo. Por ello, las buenas prácticas de diseño de métodos no deben postergarse para etapas avanzadas. Introducirlas tempranamente permite que el aprendizaje de Java no se limite a la sintaxis, sino que incorpore desde el inicio una noción más madura de calidad interna del software~\cite{Lima2023Software,Abid2020Years,LopezGarcia2025Improving}.
+					
+			\section{Pruebas y calidad básica}
+				La calidad básica de un programa comienza por su corrección observable: dadas ciertas entradas, el sistema debe producir las salidas esperadas y comportarse de manera estable ante variaciones razonables en los datos. Sin embargo, esa idea elemental no basta por sí sola. Un programa también necesita ser comprensible, revisable y resistente a modificaciones posteriores. Por ello, las pruebas constituyen mucho más que una verificación final; son una herramienta intelectual para examinar si la estructura de la solución realmente responde al problema planteado~\cite{Pressman2019Software,Sommerville2015Software,Lima2023Software}.
+				
+				En la formación inicial, las pruebas cumplen además una función pedagógica decisiva. Obligan a pensar en el programa desde fuera, como un sistema que recibe entradas y genera comportamientos observables. Esa inversión de perspectiva contribuye a detectar omisiones lógicas, supuestos no declarados y dependencias ocultas que suelen pasar inadvertidos durante la escritura del código. Cuando el programador aprende a probar, también aprende a formular con mayor precisión lo que espera de su solución, tal como describen \textcite{Gaddis2022Starting,Halterman2018Fundamentals,Chuang2024problem}.
+				
+				\subsection{Estrategia de pruebas}
+					Una estrategia de pruebas es un plan razonado para seleccionar datos, escenarios y criterios de observación que permitan juzgar el comportamiento del programa. En problemas sencillos, esa estrategia puede parecer elemental; aun así, conviene formularla explícitamente. Probar un programa no consiste en ejecutar cualquier ejemplo disponible, sino en elegir casos que permitan examinar tanto el funcionamiento ordinario como los puntos más vulnerables de la lógica~\cite{Pressman2019Software,Sommerville2015Software,Lima2023Software}.
+					
+					En Java, incluso antes de utilizar marcos formales de prueba, es posible desarrollar una cultura de verificación sistemática mediante invocaciones controladas, mensajes de seguimiento, comparación de resultados esperados y revisión de casos alternativos. Esa disciplina temprana reduce la tendencia a asumir que un programa es correcto solo porque compila o porque funcionó una vez con datos favorables. La compilación verifica sintaxis y consistencia mínima; la prueba, en cambio, examina comportamiento~\cite{Aho2007Compilers,Gaddis2022Starting,Halterman2018Fundamentals}.
+					
+					\subsubsection{Casos representativos}
+						Los casos representativos son aquellos que reflejan el uso normal del programa según el dominio del problema. Si se desarrolla un método para calcular el promedio de tres calificaciones, un caso representativo debe incluir valores ordinarios dentro del rango esperado. Estos casos permiten verificar si la lógica central produce el resultado correcto en circunstancias habituales, antes de pasar a escenarios menos frecuentes o más extremos, como los valores límite, de acuerdo con lo señalado por \textcite{Pressman2019Software,Sommerville2015Software,Gaddis2022Starting}.
+						
+						Su importancia radica en que constituyen la primera evidencia de adecuación funcional. Un programa puede fallar de manera evidente en condiciones comunes incluso si fue escrito con una estructura aparentemente correcta. Por eso, el diseño de pruebas debe comenzar por ejemplos que expresen el comportamiento cotidiano del sistema. En aplicaciones de información, esto equivale a probar con registros plausibles y secuencias normales de interacción, no únicamente con datos artificiosos elegidos al azar, según lo planteado por \textcite{Leidig2021Competency,Pressman2019Software,Bitkowska2022Importance}.
+						
+						En términos educativos, los casos representativos también ayudan a consolidar el vínculo entre problema y solución. El programador comprende mejor la utilidad del programa cuando puede contrastar su salida con una situación reconocible del dominio. Esta práctica fortalece la lectura semántica del código y evita que la prueba se convierta en una mera rutina mecánica de ejecución~\cite{LopezGarcia2025Improving,Chuang2024problem,Halterman2018Fundamentals}.
+						
+					\subsubsection{Casos límite}
+						Los casos límite examinan los bordes del dominio permitido: valores mínimos, máximos, vacíos, fronterizos o especialmente sensibles a errores de comparación y validación. Son indispensables porque muchas fallas no aparecen en condiciones medias, sino precisamente cuando la entrada se aproxima al umbral entre lo válido y lo inválido. Si una edad puede ir de 0 a 120, entonces 0, 120, -1 y 121 constituyen pruebas más reveladoras que valores intermedios como 25 o 40~\cite{Pressman2019Software,Sommerville2015Software,Gaddis2022Starting}.
+						
+						En Java, estos casos permiten comprobar la solidez de condiciones, ciclos y validaciones. Una desigualdad mal escrita, un índice fuera de rango o una división no prevista suelen manifestarse con mayor facilidad en los extremos. Para quien aprende a programar, trabajar con casos límite desarrolla una forma más rigurosa de razonar, pues obliga a preguntarse no solo qué debería ocurrir en circunstancias normales, sino también dónde empieza y dónde termina la validez del algoritmo~\cite{Halterman2018Fundamentals,Martin2008Clean,Chuang2024problem}.
+						
+						La práctica sistemática de casos límite es particularmente valiosa en SI, donde errores pequeños en validación pueden propagarse a reportes, indicadores o decisiones posteriores. En consecuencia, estas pruebas no deben verse como una sofisticación secundaria, sino como una extensión natural del análisis del problema y de la responsabilidad profesional asociada al tratamiento correcto de los datos~\cite{Leidig2021Competency,Pressman2019Software,Sommerville2015Software}.
+						
+				\subsection{Pruebas de regresión}
+					La regresión ocurre cuando una modificación introducida para mejorar o corregir el programa provoca el deterioro de un comportamiento que antes funcionaba correctamente. Este fenómeno muestra que el software posee memoria estructural: cada cambio puede interactuar con partes ya existentes de maneras no siempre evidentes. Por ello, toda corrección relevante debería ir acompañada por la repetición de pruebas previas para comprobar que el ajuste no produjo daños colaterales~\cite{Pressman2019Software,Sommerville2015Software,Lima2023Software}.
+					
+					El concepto de regresión enseña que programar no termina al obtener una primera versión aparentemente correcta. A medida que el código evoluciona, crece la necesidad de preservar lo ya conseguido. En programas básicos, esta preservación puede hacerse mediante conjuntos simples de pruebas ejecutadas nuevamente tras cada cambio. Aunque el entorno aún no utilice automatización avanzada, la lógica de conservación del comportamiento ya debe estar presente~\cite{Lima2023Software,Abid2020Years,Halterman2018Fundamentals}.
+					
+					La regresión se relaciona estrechamente con la modularidad. Cuando el programa está organizado en métodos bien delimitados, los cambios tienden a quedar más acotados y las pruebas necesarias se identifican con mayor facilidad. Si, por el contrario, toda la lógica está concentrada en bloques extensos y acoplados, incluso una modificación pequeña puede obligar a revisar casi todo el sistema. Así, pruebas y diseño dejan de ser asuntos separados y aparecen como dimensiones complementarias de la misma calidad interna, como exponen \textcite{Martin2008Clean,Stevens1974Structured,Lima2023Software}.
+					
+				\subsection{Observación y trazabilidad del comportamiento}
+					Probar no significa únicamente verificar la salida final; en muchos casos también conviene observar cómo el programa llega a ella. La trazabilidad del comportamiento consiste en seguir el recorrido de los datos y las decisiones internas para confirmar que el flujo de ejecución coincide con la lógica esperada. Esta práctica resulta especialmente útil cuando el programa compila y produce una salida, pero dicha salida no coincide con el razonamiento del problema o se obtiene por razones equivocadas~\cite{Halterman2018Fundamentals,Pressman2019Software,Chuang2024problem}.
+					
+					En etapas iniciales, la observación puede apoyarse en mensajes temporales, inspección de variables y uso elemental del depurador. Lejos de ser un recurso improvisado, esta técnica ayuda a formar una comprensión dinámica del programa: permite ver qué valor tiene cada variable, qué condición se cumple y qué método se ejecuta en determinado momento. Tal comprensión es indispensable para distinguir errores de sintaxis, de ejecución y de lógica, categorías que exigen formas distintas de intervención~\cite{Aho2007Compilers,Halterman2018Fundamentals,Gaddis2022Starting}.
+					
+					La trazabilidad se vuelve todavía más importante cuando el programa manipula información que pasa por varias transformaciones sucesivas. En esos contextos, verificar solo el resultado final puede ocultar inconsistencias intermedias. Observar el recorrido de los datos permite identificar con mayor precisión dónde se introduce una desviación y fortalece el control intelectual sobre la solución, una capacidad central en la formación de programadores que construirán aplicaciones de mayor envergadura~\cite{Leidig2021Competency,Marchionini2023Information,Chuang2024problem}.
+					
+				\subsection{Mejora continua a partir de pruebas}
+					Las pruebas no cumplen su función completa si se las trata como una etapa aislada al final del desarrollo. Su valor más profundo aparece cuando se convierten en fuente de mejora continua. Cada fallo detectado ofrece información sobre el diseño del método, la precisión de las validaciones, la claridad de los nombres o la conveniencia de dividir mejor el problema. En este sentido, probar también es revisar el pensamiento que dio origen al código~\cite{Pressman2019Software,Lima2023Software,Abid2020Years}.
+					
+					La mejora continua implica corregir, volver a ejecutar, comparar y refinar. Ese ciclo no solo incrementa la probabilidad de corrección, sino que fortalece hábitos de trabajo rigurosos. Investigaciones recientes sobre calidad del código y refactorización en contextos educativos y profesionales muestran que revisar la estructura del programa a la luz de pruebas y evidencias concretas contribuye a una mejor mantenibilidad y a una comprensión más profunda del software~\cite{Lima2023Software,Abid2020Years,LopezGarcia2025Improving}. Cada ciclo deja, además, una prueba nueva que protege la corrección realizada frente a cambios futuros.
+					
+					Para quien aprende Java, esta práctica tiene un efecto formativo adicional: desplaza la atención desde la mera escritura de sentencias hacia la construcción reflexiva de soluciones. El programa deja de verse como un producto terminado al primer intento y pasa a entenderse como una elaboración perfectible, cuyo valor depende tanto de su funcionamiento como de la calidad de su estructura. Esa mirada será esencial en capítulos posteriores, cuando la integración de múltiples componentes exija un control más fino sobre contratos, datos y comportamiento del sistema completo~\cite{Martin2008Clean,Sommerville2015Software,Leidig2021Competency}.
+			
+			\section*{Cuestionario de autoevaluación}
+				
+				
+				\settowidth{\anchoetiqueta}{\textbf{XIV.10.}}
+				\begin{enumerate}[labelwidth=\anchoetiqueta, labelsep=0.6em, leftmargin=\dimexpr\anchoetiqueta+0.6em\relax, align=left]
+					
+					\item[\textbf{XIV.1.}] Según el capítulo, la modularidad permite que un programa:
+					\begin{enumerate}
+						\item[a)] se escriba como un único bloque extenso
+						\item[b)] quede organizado en partes bien delimitadas con responsabilidades precisas
+						\item[c)] elimine toda necesidad de pruebas
+						\item[d)] sustituya completamente a los algoritmos
+					\end{enumerate}
+					
+					\item[\textbf{XIV.2.}] En aplicaciones que registran, transforman o consultan datos, la modularidad resulta valiosa porque:
+					\begin{enumerate}
+						\item[a)] evita el uso de variables
+						\item[b)] reemplaza la validación de datos
+						\item[c)] una modificación pequeña puede propagarse con facilidad si no existe separación clara entre etapas
+						\item[d)] impide toda forma de reutilización
+					\end{enumerate}
+					
+					\item[\textbf{XIV.3.}] Desde la perspectiva del aprendizaje, la modularidad no debe entenderse como:
+					\begin{enumerate}
+						\item[a)] una forma de pensar el problema antes de escribir instrucciones
+						\item[b)] un refinamiento opcional reservado para etapas avanzadas
+						\item[c)] una estrategia para separar validación, cálculo y presentación
+						\item[d)] una ayuda para comprender mejor el flujo general del programa
+					\end{enumerate}
+					
+					\item[\textbf{XIV.4.}] La abstracción permite al programador:
+					\begin{enumerate}
+						\item[a)] concentrarse en la finalidad de una parte del programa sin atender inicialmente a todos los detalles de implementación
+						\item[b)] escribir siempre el código completo desde el comienzo
+						\item[c)] evitar el uso de nombres significativos
+						\item[d)] reemplazar las funciones por variables globales
+					\end{enumerate}
+					
+					\item[\textbf{XIV.5.}] La descomposición funcional consiste en:
+					\begin{enumerate}
+						\item[a)] dividir los comentarios del código en secciones
+						\item[b)] convertir el problema global en una red ordenada de subtareas
+						\item[c)] reemplazar los módulos por ciclos anidados
+						\item[d)] reducir todos los cálculos a una sola expresión
+					\end{enumerate}
+					
+					\item[\textbf{XIV.6.}] Una consecuencia pedagógica de la descomposición funcional es que:
+					\begin{enumerate}
+						\item[a)] aumenta la sobrecarga cognitiva durante la lectura
+						\item[b)] impide el análisis incremental
+						\item[c)] favorece la reutilización de partes de la solución en otros contextos
+						\item[d)] obliga a escribir todo dentro de \texttt{main}
+					\end{enumerate}
+					
+					\item[\textbf{XIV.7.}] El diseño modular organiza el programa como:
+					\begin{enumerate}
+						\item[a)] una secuencia lineal sin divisiones internas
+						\item[b)] un conjunto de piezas relacionadas pero no confundidas entre sí
+						\item[c)] una colección de variables sin operaciones asociadas
+						\item[d)] un sistema de impresión de resultados únicamente
+					\end{enumerate}
+					
+					\item[\textbf{XIV.8.}] Un módulo bien diseñado debe ser:
+					\begin{enumerate}
+						\item[a)] completamente dependiente de todos los demás módulos
+						\item[b)] lo bastante autónomo para entenderse y probarse sin inspeccionar todo el sistema
+						\item[c)] imposible de reutilizar fuera del programa original
+						\item[d)] una estructura exclusiva de salida de datos
+					\end{enumerate}
+					
+					\item[\textbf{XIV.9.}] En programación básica, un problema frecuente que el diseño modular ayuda a evitar es:
+					\begin{enumerate}
+						\item[a)] concentrar demasiadas decisiones en un único método \texttt{main}
+						\item[b)] usar más de una variable por programa
+						\item[c)] declarar constantes simbólicas
+						\item[d)] imprimir mensajes al usuario
+					\end{enumerate}
+					
+					\item[\textbf{XIV.10.}] Entre los criterios para dividir problemas, el capítulo destaca que conviene separar partes del programa según:
+					\begin{enumerate}
+						\item[a)] el color del texto mostrado en pantalla
+						\item[b)] su frecuencia de cambio y su responsabilidad funcional
+						\item[c)] la longitud de los nombres de las variables
+						\item[d)] la cantidad de llaves utilizadas
+					\end{enumerate}
+					
+					\item[\textbf{XIV.11.}] En programas de SI, actividades como captura, validación, transformación, almacenamiento y presentación:
+					\begin{enumerate}
+						\item[a)] deben mezclarse en un solo bloque para simplificar la lectura
+						\item[b)] no guardan relación entre sí
+						\item[c)] conviene modelarlas como unidades funcionales distinguibles
+						\item[d)] solo pueden resolverse con selección múltiple
+					\end{enumerate}
+					
+					\item[\textbf{XIV.12.}] Las funciones y los procedimientos constituyen:
+					\begin{enumerate}
+						\item[a)] el mecanismo más inmediato para materializar la modularidad en programas imperativos
+						\item[b)] una técnica exclusiva de orientación a objetos avanzada
+						\item[c)] estructuras equivalentes a arreglos bidimensionales
+						\item[d)] una forma de evitar el uso de métodos en Java
+					\end{enumerate}
+					
+					\item[\textbf{XIV.13.}] Desde el punto de vista conceptual, una diferencia útil entre función y procedimiento es que:
+					\begin{enumerate}
+						\item[a)] una función no puede recibir parámetros
+						\item[b)] un procedimiento siempre devuelve un valor numérico
+						\item[c)] una función devuelve un resultado y un procedimiento puede orientarse principalmente a ejecutar una acción
+						\item[d)] un procedimiento no puede ser invocado
+					\end{enumerate}
+					
+					\item[\textbf{XIV.14.}] El encabezado de un método en Java expresa:
+					\begin{enumerate}
+						\item[a)] qué recibe, qué devuelve y bajo qué nombre podrá ser invocado
+						\item[b)] únicamente el orden de impresión en pantalla
+						\item[c)] solo la ubicación física del archivo
+						\item[d)] el contenido completo del algoritmo
+					\end{enumerate}
+					
+					\item[\textbf{XIV.15.}] Comprender funciones y procedimientos exige reconocer:
+					\begin{enumerate}
+						\item[a)] solo la sintaxis de declaración
+						\item[b)] por qué se diseñan, cómo se relacionan con los datos y cómo delimitan alcance y decisiones
+						\item[c)] únicamente la palabra reservada \texttt{return}
+						\item[d)] exclusivamente la diferencia entre \texttt{public} y \texttt{private}
+					\end{enumerate}
+					
+					\item[\textbf{XIV.16.}] El retorno y la composición de resultados permiten:
+					\begin{enumerate}
+						\item[a)] combinar operaciones modulares para construir soluciones más amplias
+						\item[b)] evitar toda comunicación entre métodos
+						\item[c)] sustituir las variables locales por globales
+						\item[d)] impedir la reutilización del código
+					\end{enumerate}
+					
+					\item[\textbf{XIV.17.}] Una buena práctica en el diseño de métodos consiste en:
+					\begin{enumerate}
+						\item[a)] asignar múltiples responsabilidades distintas al mismo método
+						\item[b)] usar nombres ambiguos para no restringir su uso
+						\item[c)] hacer explícito su propósito y limitar sus efectos
+						\item[d)] concentrar lectura, cálculo, validación y salida en una sola operación extensa
+					\end{enumerate}
+					
+					\item[\textbf{XIV.18.}] En el capítulo, la calidad básica del software se vincula con la posibilidad de:
+					\begin{enumerate}
+						\item[a)] leer, probar y corregir el comportamiento del programa de forma ordenada
+						\item[b)] escribir menos comentarios
+						\item[c)] evitar toda descomposición funcional
+						\item[d)] eliminar el uso de parámetros
+					\end{enumerate}
+					
+					\item[\textbf{XIV.19.}] Una estrategia de pruebas resulta más efectiva cuando:
+					\begin{enumerate}
+						\item[a)] se ignoran los módulos pequeños y solo se revisa el resultado final
+						\item[b)] se comprueban unidades distinguibles del programa antes de integrarlas completamente
+						\item[c)] se reemplazan los métodos por una única ejecución manual
+						\item[d)] se evita observar los cambios de estado
+					\end{enumerate}
+					
+					\item[\textbf{XIV.20.}] La observación y trazabilidad del comportamiento modular permiten:
+					\begin{enumerate}
+						\item[a)] comprender dónde ocurre una falla y facilitar la mejora continua a partir de pruebas
+						\item[b)] impedir que el programa evolucione
+						\item[c)] sustituir definitivamente la depuración
+						\item[d)] eliminar la necesidad de validar entradas
+					\end{enumerate}
+					
+				\end{enumerate}
+		
+			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
+			\markright{Guía para el uso de la IA generativa}
+				La modularidad marca un cambio en la relación con la IA generativa. Hasta aquí, el asistente servía sobre todo para explicar y revisar; desde este capítulo, cuando el lector sabe descomponer un problema y especificar un método, puede también pedirle que implemente métodos concretos a partir de una firma y una descripción precisas. La investigación sugiere que la capacidad de especificar con claridad qué debe hacer cada parte de un programa gana importancia en la era de la IA generativa~\cite{Denny2024Computing}.
+				
+				\subsection*{Qué pedirle a la IA en este capítulo}
+					Antes de pedir código, el asistente puede ayudar a descomponer: a partir de un método \texttt{main} extenso, puede proponer una división en métodos con su nombre, parámetros, tipo de retorno y responsabilidad, sin escribir la implementación. También puede explicar con ejemplos el paso de parámetros en Java, en particular la diferencia entre recibir un valor primitivo y recibir una referencia a un arreglo.
+					
+					Para cada método, el asistente puede proponer casos de prueba con valores típicos, límites e inválidos, que el lector debe completar con el resultado esperado calculado por su cuenta. Cuando el programa no coincide con ese resultado, hay que averiguar si el error está en el método o en el propio cálculo manual.
+				
+				\subsection*{Instrucciones sugeridas}
+					Las tres instrucciones siguientes acompañan el diseño y la prueba de métodos.
+					
+					\AcadBubble{Instrucción sugerida 1}{Mi método main tiene 80 líneas. Sin escribir código, propón cómo dividirlo en métodos: para cada uno indica nombre, parámetros, tipo de retorno y una frase que describa su única responsabilidad.}
+					
+					\AcadBubble{Instrucción sugerida 2}{Explícame con un ejemplo en Java por qué un método que recibe un int no puede modificar la variable original, pero uno que recibe un arreglo sí puede modificar su contenido.}
+					
+					\AcadBubble{Instrucción sugerida 3}{Para el método calcularDescuento(double monto, int categoria), propón casos de prueba con valores típicos, límites e inválidos. Deja vacía la columna del resultado esperado para que yo la complete.}
+				
+				\subsection*{Diseñar primero, generar después}
+					El orden de trabajo recomendado es el mismo que siguen los programadores con experiencia: primero se decide la descomposición y se escribe la firma y la descripción de cada método; después, si se desea, se pide al asistente una implementación. Una instrucción como «implementa el método \texttt{double calcularDescuento(double monto, int categoria)}, que devuelve el 10~\% para la categoría 1, el 5~\% para la 2 y 0 para las demás» produce un resultado verificable, porque el lector sabe exactamente qué esperar.
+					
+					Cada método generado debe pasar las pruebas diseñadas antes de pedirlo. Si las pruebas se escriben después de ver el código, existe el riesgo de ajustarlas a lo que el código hace en lugar de a lo que debería hacer.
+				
+		%====================================================
+\end{document}

@@ -1,0 +1,1807 @@
+\documentclass[12pt,twoside,openright]{book}
+
+%---------------------------------------------------------
+% Idioma español, con soporte de caracteres modernos
+%---------------------------------------------------------
+\usepackage[spanish, es-noquoting, es-noshorthands, es-tabla, es-noindentfirst]{babel}
+
+\usepackage{booktabs}
+\usepackage{emoji}
+
+\usepackage{eurosym}
+\usepackage{listings}
+
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{microtype}      % Mejora espaciado y legibilidad
+\microtypesetup{protrusion=true, expansion=true}
+\usepackage{multirow}
+%---------------------------------------------------------
+% Matemáticas y símbolos
+%---------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{comment}
+\usepackage{csquotes}
+%---------------------------------------------------------
+% Paquetes gráficos y figuras
+%---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs-imgs/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% Rótulos: cuerpo menor que el texto (10 pt frente a 12 pt), interlineado sencillo, etiqueta en negrita sans azul;
+% separación explícita entre rótulo y objeto (tablas: rótulo arriba; figuras: rótulo abajo)
+\DeclareCaptionFont{azulrotulo}{\color{libroAzul}}
+\captionsetup{
+	font={footnotesize,singlespacing},
+	labelfont={bf,sf,azulrotulo},
+	labelsep=period,
+	justification=justified,
+	singlelinecheck=true,
+	margin=0.5cm
+}
+\captionsetup[table]{position=top,skip=7.5pt}
+\captionsetup[figure]{position=bottom,skip=9pt}
+\captionsetup[lstlisting]{position=bottom,skip=6pt}
+
+\usepackage{tabularx}
+% TikZ y librerías necesarias para tus figuras
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes, backgrounds}
+
+%---------------------------------------------------------
+% Encabezados y pies de página
+%---------------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+% Partes y capítulos inician en página impar; la página en blanco previa queda sin encabezado ni número
+\makeatletter
+\renewcommand{\cleardoublepage}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% Ajuste recomendado por fancyhdr
+\setlength{\headheight}{15.21004pt}
+\addtolength{\topmargin}{-0.21004pt}
+
+%---------------------------------------------------------
+% Hipervínculos y navegación en PDF
+%---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+% Tolerancia adicional para evitar líneas que sobresalgan del margen
+\setlength{\emergencystretch}{3em}
+
+%---------------------------------------------------------
+% Listas mejoradas
+%---------------------------------------------------------
+\usepackage{enumitem}
+
+%---------------------------------------------------------
+% Bibliografía BibLaTeX con estilo IEEE
+%---------------------------------------------------------
+\usepackage[
+backend=biber,
+bibstyle=ieee,
+citestyle=numeric-comp,
+sortcites=true,
+sorting=none
+]{biblatex}
+
+
+
+\addbibresource{refs.bib}
+% Citas compactas: [1,2], [1--4], [1,2,5--10]
+\renewcommand*{\multicitedelim}{\addcomma}
+
+%---------------------------------------------------------
+% Espaciado y formato del documento
+%---------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+% Espacio vertical reducido e igual (arriba y abajo, normal y corto) alrededor de las expresiones destacadas con \[ \]
+\appto\normalsize{\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}}
+% Separación entre párrafos: ligeramente mayor que el interlineado (sin sangría adicional)
+\setlength{\parskip}{0.45em plus 0.15em minus 0.05em}
+% Separación uniforme (12 pt) entre el texto y cualquier figura, tabla o listado
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\setlength{\LTpre}{12pt}
+\setlength{\LTpost}{6pt}
+
+%---------------------------------------------------------
+% Ajuste de tablas (tamaño y espaciado académico)
+%---------------------------------------------------------
+\usepackage{etoolbox}
+
+% Tablas: cuerpo de 10 pt (texto de 12 pt), igual que los rótulos, con interlineado sencillo
+\AtBeginEnvironment{tabular}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{table}{\footnotesize\setstretch{1}\setlength{\parskip}{0pt}}
+% Tablas largas y tablas de ancho fijo con el mismo cuerpo e interlineado que las demás tablas
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{figure}{\setlength{\parskip}{0pt}}
+% Tras un rótulo o el borde de una tabla, la separación con el elemento siguiente es cerca de 1,5 veces la separación entre párrafos:
+% en las figuras y tablas fijas [H] se descuenta del \intextsep inferior el \parskip que añade el párrafo siguiente;
+% en las flotantes arriba o abajo de la página rige \textfloatsep
+% Encabezado de las páginas siguientes de una tabla larga: sin número, con un rótulo reducido
+\newcommand{\continuaciontabla}[1]{\caption*{\textit{Viene de la página anterior.} #1}}
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep
+	\if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+	\box\@currbox\vskip\dimexpr\intextsep-7pt\relax}
+\makeatother
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	left=3cm,
+	right=2.5cm,
+	top=3cm,
+	bottom=3cm
+}
+% El pie se baja 0.25 cm respecto del valor por defecto para separar el número de página del texto
+\addtolength{\footskip}{0.25cm}
+% El encabezado (texto y línea) ocupa exactamente el ancho entre los márgenes izquierdo y derecho
+\setlength{\headwidth}{\textwidth}
+\fancyheadoffset{0pt}
+% Las páginas que solo contienen figuras o tablas se llenan desde arriba (sin centrado vertical)
+\makeatletter
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{fontspec}
+
+%========================================================
+% Listados UPSAM 2.0 con colores (lstlisting)
+%========================================================
+% Requiere en el preámbulo:
+\usepackage[table]{xcolor}
+% \usepackage{listings}
+%
+% (Opcional pero recomendable para acentos en comentarios/strings)
+% \usepackage[T1]{fontenc}
+% \usepackage[utf8]{inputenc} % si NO compila con LuaLaTeX/XeLaTeX
+%========================================================
+
+%========================================================
+% LISTADOS DE CÓDIGO CON ESTILO EDITORIAL Y COLORES
+%========================================================
+\usepackage{listings}
+\usepackage[table]{xcolor}
+
+%--------------------------------------------------------
+% Paleta de colores general
+%--------------------------------------------------------
+\definecolor{codebg}{RGB}{250,250,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codekeyword}{RGB}{0,76,153}
+\definecolor{codetype}{RGB}{128,0,128}
+\definecolor{codecomment}{RGB}{100,100,100}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codechar}{RGB}{180,60,20}
+\definecolor{codenumberliteral}{RGB}{156,101,0}
+\definecolor{codeidentifier}{RGB}{0,70,0}
+\definecolor{codeoperator}{RGB}{0,0,0}
+\definecolor{codeannotation}{RGB}{43,145,175}
+\definecolor{codepreproc}{RGB}{128,64,0}
+
+% Paleta específica UPSAM ya compatible con tu texto
+\definecolor{upsamKeyword}{RGB}{0,76,153}
+\definecolor{upsamType}{RGB}{128,0,128}
+\definecolor{upsamId}{RGB}{0,70,0}
+\definecolor{upsamInt}{RGB}{153,76,0}
+\definecolor{upsamReal}{RGB}{153,0,76}
+\definecolor{upsamString}{RGB}{163,21,21}
+\definecolor{upsamComment}{RGB}{120,120,120}
+\definecolor{upsamOp}{RGB}{0,0,0}
+\definecolor{upsamBg}{RGB}{250,250,250}
+\definecolor{upsamFrame}{RGB}{220,220,220}
+
+% Colores para tablas ya existentes
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisencabezado}{RGB}{220,230,242}
+% Encabezados de tabla: recuadro negro (arriba, abajo y a los lados) alrededor del fondo
+% del encabezado, sin franjas blancas, y primera fila de datos sombreada.
+% Los filetes se dibujan solo sobre las columnas de la tabla; las alturas
+% coinciden con las de \toprule, \cmidrule y \midrule de booktabs.
+\makeatletter
+\newdimen\cabw \cabw=0pt
+% Margen superior e inferior de cada fila del encabezado de las tablas (pedido del autor: unos 6 pt).
+\newdimen\cabmargen \cabmargen=6pt
+\newif\ifcabfila
+\protected\def\cabizq{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\protected\def\cabder{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\def\cabL{\vrule\@width\cabw}
+\def\@cabregla#1#2{\multispan{#1}{\CT@arc@\leaders\hrule\@height#2\hfill}\cr}
+\def\@cabfranja#1#2{\multispan{#1}\cabL{\color{grisencabezado}\leaders\hrule\@height#2\hfill}\cabL\cr}
+\def\@cabgris#1#2{\multispan{#1}\hskip\cabw{\color{grisclaro}\leaders\hrule\@height#2\hfill}\hskip\cabw\cr}
+\def\cabsegm#1#2#3{\multispan{#1}#2{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}{\CT@arc@\leaders\hrule\@height\cmidrulewidth\hfill}{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}#3}
+\def\cabsegb#1#2#3{\multispan{#1}#2{\color{grisencabezado}\leaders\hrule\@height\cmidrulewidth\hfill}#3}
+\newcommand{\iniciocab}[1]{\noalign{\vskip\abovetopsep}\@cabregla{#1}{\heavyrulewidth}\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\cabcmid}[2]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}#2\cr\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\fincab}[1]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}\@cabregla{#1}{\heavyrulewidth}%
+  \@cabgris{#1}{\ifdim\belowrulesep>\dimexpr\heavyrulewidth-\lightrulewidth\relax\dimexpr\belowrulesep-\heavyrulewidth+\lightrulewidth\relax\else\z@\fi}%
+  \noalign{\global\rownum=\ifx\@currenvir\@cabLT\z@\else\@ne\fi}\showrowcolors}
+\def\@cabLT{longtable}
+\newcommand{\iniciodatos}{\noalign{\global\rownum=\@ne}\showrowcolors}
+% Fondo de celda solapado 0.3pt con la celda vecina: evita la franja blanca vertical que algunos visores muestran entre celdas coloreadas (el ancho de la tabla no cambia).
+\def\CT@@do@color{\global\let\CT@do@color\relax\advance\@tempdimc.3\p@\@tempdima\wd\z@\advance\@tempdima\@tempdimb\advance\@tempdima\@tempdimc\kern-\@tempdimb\leaders\vrule\hskip\@tempdima\@plus1fill\kern-\@tempdimc\hskip-\wd\z@\@plus-1fill}
+\makeatother
+
+%--------------------------------------------------------
+% Estilo base común para todos los lenguajes
+%--------------------------------------------------------
+\lstdefinestyle{basecode}{
+	aboveskip=14pt,
+	backgroundcolor=\color{codebg},
+	basicstyle=\ttfamily\small,
+	belowskip=3.5pt,
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	columns=fullflexible,
+	commentstyle=\color{codecomment}\itshape,
+	extendedchars=true,
+	frame=single,
+	frameround=ffff,
+	framesep=6pt,
+	framexleftmargin=0.45cm,
+	identifierstyle=\color{codeidentifier},
+	inputencoding=utf8,
+	keepspaces=true,
+	keywordstyle=\color{codekeyword}\bfseries,
+	numbers=left,
+	numberstyle=\scriptsize\color{codenumbers},
+	numbersep=8pt,
+	rulecolor=\color{codeframe},
+	showstringspaces=false,
+	showspaces=false,
+	showtabs=false,
+	stepnumber=1,
+	stringstyle=\color{codestring},
+	tabsize=4,
+	upquote=true,
+	xleftmargin=0.6cm,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+	{<-}{{$\leftarrow$}}2
+}
+
+%--------------------------------------------------------
+% UPSAM
+%--------------------------------------------------------
+\lstdefinelanguage{UPSAM}{
+	alsoletter={.},
+	commentstyle=\color{upsamComment}\itshape,
+	keywordstyle=[2]\color{upsamType}\bfseries,
+	keywordstyle=[3]\color{upsamOp}\bfseries,
+	morecomment=[s]{\{}{\}},
+	morekeywords=[1]{
+		Algoritmo,Programa,Var,Inicio,Fin,InicioAlgoritmo,FinAlgoritmo,
+		Si,si,Entonces,entonces,sino,Sino,SiNo,FinSi,Fin_Si,
+		Mientras,Haga,FinMientras,Fin_Mientras,
+		Para,Hasta,Con,Paso,FinPara,Fin_Para,
+		Repetir,HastaQue,Hasta_Que,
+		Funcion,Function,Retornar,Devolver,retornar,devolver,
+		FinFuncion,Fin_Funcion,FinFunction,Fin_Function
+	},
+	morekeywords=[2]{
+		entero,ENTERO,real,REAL,cadena,CADENA,
+		logico,LOGICO,LÓGICO,verdadero,VERDADERO,falso,FALSO
+	},
+	morekeywords=[3]{MOD,DIV,AND,OR,NOT},
+	morestring=[b]",
+	sensitive=true,
+	stringstyle=\color{upsamString},
+		keywordstyle=[1]\color{upsamKeyword}\bfseries,
+	literate=
+	{0.0}{{\textcolor{upsamReal}{0.0}}}3
+	{0.1}{{\textcolor{upsamReal}{0.1}}}3
+	{0.2}{{\textcolor{upsamReal}{0.2}}}3
+	{0.3}{{\textcolor{upsamReal}{0.3}}}3
+	{0.4}{{\textcolor{upsamReal}{0.4}}}3
+	{0.5}{{\textcolor{upsamReal}{0.5}}}3
+	{0.6}{{\textcolor{upsamReal}{0.6}}}3
+	{0.7}{{\textcolor{upsamReal}{0.7}}}3
+	{0.8}{{\textcolor{upsamReal}{0.8}}}3
+	{0.9}{{\textcolor{upsamReal}{0.9}}}3
+	{<-}{{\textcolor{upsamOp}{$\leftarrow$}}}2
+	{<=}{{\textcolor{upsamOp}{$\leq$}}}2
+	{>=}{{\textcolor{upsamOp}{$\geq$}}}2
+	{<>}{{\textcolor{upsamOp}{$\neq$}}}2
+	{:=}{{\textcolor{upsamOp}{:=}}}2
+	{||}{{\textcolor{upsamOp}{\textbar\textbar}}}2
+	{|}{{\textcolor{upsamOp}{\textbar}}}1
+	{&}{{\textcolor{upsamOp}{\&}}}1
+	{^}{{\textcolor{upsamOp}{\textasciicircum}}}1
+	{<<}{{\textcolor{upsamOp}{\textless\textless}}}2
+	{>>}{{\textcolor{upsamOp}{\textgreater\textgreater}}}2
+}
+
+\lstdefinestyle{upsam}{
+	backgroundcolor=\color{upsamBg},
+	identifierstyle=\color{upsamId},
+	language=UPSAM,
+	numbers=left,
+	rulecolor=\color{upsamFrame},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Java
+%--------------------------------------------------------
+\lstdefinestyle{javaStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords=[2]{String,Integer,Double,Boolean,Character,Long,Short,Float,Byte,Void},
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	style=basecode,
+	literate=
+	{0}{{\textcolor{codenumberliteral}{0}}}1
+	{1}{{\textcolor{codenumberliteral}{1}}}1
+	{2}{{\textcolor{codenumberliteral}{2}}}1
+	{3}{{\textcolor{codenumberliteral}{3}}}1
+	{4}{{\textcolor{codenumberliteral}{4}}}1
+	{5}{{\textcolor{codenumberliteral}{5}}}1
+	{6}{{\textcolor{codenumberliteral}{6}}}1
+	{7}{{\textcolor{codenumberliteral}{7}}}1
+	{8}{{\textcolor{codenumberliteral}{8}}}1
+	{9}{{\textcolor{codenumberliteral}{9}}}1
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+}
+
+%--------------------------------------------------------
+% C
+%--------------------------------------------------------
+\lstdefinestyle{cStyle}{
+	commentstyle=[2]\color{codepreproc}\bfseries,
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C,
+	morekeywords=[2]{size_t,int,char,float,double,void,long,short,unsigned,signed,struct,enum,union},
+	morecomment=[l]{\#},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% C++
+%--------------------------------------------------------
+\lstdefinestyle{cppStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C++,
+	morekeywords=[2]{string,vector,map,set,list,queue,stack,pair,auto,bool},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% Python
+%--------------------------------------------------------
+\lstdefinestyle{pythonStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Python,
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	morekeywords=[2]{self,True,False,None,int,float,str,list,dict,set,tuple},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% JavaScript
+%--------------------------------------------------------
+\lstdefinestyle{jsStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords={
+		break,case,catch,class,const,continue,debugger,default,delete,do,else,
+		export,extends,finally,for,function,if,import,in,instanceof,let,new,
+		of,return,super,switch,this,throw,try,typeof,var,void,while,with,yield
+	},
+	morekeywords=[2]{true,false,null,undefined,Number,String,Boolean,Array,Object,Promise,Map,Set},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% SQL
+%--------------------------------------------------------
+\lstdefinestyle{sqlStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=SQL,
+	morekeywords=[2]{INT,VARCHAR,CHAR,DATE,DATETIME,DECIMAL,FLOAT,DOUBLE,BOOLEAN,TEXT,INTEGER,PRIMARY,KEY,NOT,NULL,VARCHAR,AND,CREATE,NUMERIC,INSERT INTO,},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Pascal
+%--------------------------------------------------------
+\lstdefinestyle{pascalStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Pascal,
+	morekeywords=[2]{integer,real,string,boolean,char,array,record,set,file},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Go
+%--------------------------------------------------------
+\lstdefinelanguage{Go}{
+	morekeywords={
+		break,default,func,interface,select,case,defer,go,map,struct,chan,
+		else,goto,package,switch,const,fallthrough,if,range,type,continue,
+		for,import,return,var
+	},
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]`,
+	sensitive=true
+}
+
+\lstdefinestyle{goStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Go,
+	morekeywords=[2]{int,int8,int16,int32,int64,uint,float32,float64,string,bool,byte,rune,error},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Haskell
+%--------------------------------------------------------
+\lstdefinelanguage{HaskellCustom}{
+	morecomment=[l]{--},
+	morecomment=[n]{\{-}{-\}},
+	morekeywords={
+		case,of,class,data,default,deriving,do,else,if,import,in,infix,infixl,
+		infixr,instance,let,module,newtype,then,type,where
+	},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{haskellStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=HaskellCustom,
+	morekeywords=[2]{Int,Integer,Float,Double,Bool,String,Char,Maybe,Either,IO},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Prolog
+%--------------------------------------------------------
+\lstdefinelanguage{PrologCustom}{
+	morekeywords={is,not,fail,true,false},
+	morecomment=[l]{\%},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{prologStyle}{
+	language=PrologCustom,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Ensamblador x86 básico
+%--------------------------------------------------------
+\lstdefinelanguage{ASMx86}{
+	morecomment=[l]{;},
+	morekeywords={
+		mov,add,sub,mul,div,inc,dec,cmp,jmp,je,jne,jg,jl,jge,jle,
+		push,pop,call,ret,int,xor,and,or,not,section,global
+	},
+	morestring=[b]",
+	sensitive=false
+}
+
+\lstdefinestyle{asmStyle}{
+	language=ASMx86,
+	morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,esp,ebp,ax,bx,cx,dx,al,ah,bl,bh},
+	keywordstyle=[2]\color{codetype}\bfseries,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Alias de estilos para mantener compatibilidad
+%--------------------------------------------------------
+\lstdefinestyle{bashStyle}{
+	style=basecode,
+	language=bash,
+	morekeywords={git,cd},
+	morecomment=[l]{\#},
+}
+
+%\lstdefinestyle{Java}{style=javaStyle}
+%\lstdefinestyle{C}{style=cStyle}
+
+%--------------------------------------------------------
+% Estilo por defecto global
+%--------------------------------------------------------
+% Interlineado del código algo menor que el del texto (≈15 pt frente a ≈18 pt)
+\AtBeginEnvironment{lstlisting}{\par\setstretch{1.1}}
+\lstset{
+	style=basecode,
+	breaklines=true,
+	breakautoindent=true,
+	postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+	columns=fullflexible
+}
+% Evita que el borde superior del marco de un listado quede solo al pie de una página (activo en los capítulos 2 y 3)
+\makeatletter
+\newif\ifmarcounido
+\lst@AddToHook{Init}{\ifmarcounido\ifvmode\nobreak\fi\fi}
+\makeatother
+% Rótulo de \paragraph inmediatamente después de un listado: no añade más espacio que el que separa
+% el rótulo del listado de un párrafo normal
+\makeatletter
+\newif\if@traslistado
+\AfterEndEnvironment{lstlisting}{\global\@traslistadotrue}
+\AddToHook{para/begin}{\global\@traslistadofalse}
+\renewcommand\paragraph{\if@traslistado\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+	{\@startsection{paragraph}{4}{\z@}{1sp}{-1em}{\normalfont\normalsize\bfseries}}%
+	{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}}
+\makeatother
+
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+
+% Fuente monoespaciada con caracteres de dibujo de cajas (═ ─ │ └) usados en los listados
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+% Fuente auxiliar para símbolos Unicode amplios
+\newfontfamily\unicodesymbols{FreeSerif}
+
+% Fuente para emoji (ajusta según tu sistema)
+\newfontfamily\emojiFont{Segoe UI Emoji}[
+UprightFont = {*},
+BoldFont = {*},
+ItalicFont = {*},
+BoldItalicFont = {*}
+]
+
+% Fuente para emojis
+\setemojifont{Segoe UI Emoji} % Windows
+% \setemojifont{Noto Color Emoji} % Linux
+% \setemojifont{Apple Color Emoji} % Mac
+
+\newtcolorbox{importantbox}{
+	colback=gray!5,
+	colframe=gray!70,
+	boxrule=0.8pt,
+	arc=4pt,
+	left=8pt,
+	right=8pt,
+	top=6pt,
+	bottom=6pt,
+	enhanced,
+	breakable
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\unisym}[1]{{\unicodesymbols #1}}
+\newcommand{\emojisym}[1]{{\emojiFont #1}}
+\newcommand{\AcadBubble}[2]{%
+	\begin{center}
+		\begin{tikzpicture}
+			
+			% Caja principal (texto)
+			\node[
+			draw=libroAzul!45,
+			fill=libroCeleste!35,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=10pt,
+			inner ysep=10pt,
+			text width=0.90\linewidth,
+			align=justify
+			] (B) {\ignorespaces #2\unskip};
+			
+			% Pestaña de título (FUERA de la caja, arriba)
+			\node[
+			draw=libroAzul,
+			fill=libroAzul,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=12pt,
+			inner ysep=6pt,
+			anchor=south west
+			] (T) at ([xshift=10pt,yshift=2pt]B.north west)
+			{\fuenteTitulos\bfseries\color{white}#1};
+			
+			% Ícono (círculo) a la izquierda de la pestaña, sin tapar texto
+			\node[
+			circle,
+			draw=libroAcento,
+			fill=libroAcento,
+			line width=0.8pt,
+			minimum size=7mm
+			] at ([xshift=-6mm]T.west)
+			{\scriptsize\bfseries\color{white}i};
+			
+		\end{tikzpicture}
+	\end{center}%
+}
+
+%=========================================================
+% DISEÑO EDITORIAL: paleta, títulos, encabezados, partes, capítulos y carátula
+%=========================================================
+\definecolor{libroAzul}{RGB}{0,51,102}
+\definecolor{libroAzulMedio}{RGB}{0,76,153}
+\definecolor{libroAcento}{RGB}{242,140,40}
+\definecolor{libroCeleste}{RGB}{214,228,244}
+\definecolor{libroGris}{RGB}{105,105,105}
+% Estilos de los diagramas UML del caso de mantenimiento (capítulo 1)
+\tikzset{
+	umlact/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=5pt, align=center, font=\footnotesize\singuiones, text width=#1, minimum height=0.8cm, inner sep=3pt},
+	umlact/.default=2.7cm,
+	umldec/.style={diamond, aspect=1.7, draw=libroAcento, line width=0.7pt, fill=libroAcento!12, align=center, font=\footnotesize, inner sep=0.5pt},
+	umlini/.style={circle, fill=libroAzul, minimum size=0.32cm, inner sep=0pt},
+	umlfin/.style={circle, draw=libroAzul, line width=0.7pt, fill=white, minimum size=0.42cm, inner sep=0pt, path picture={\fill[libroAzul] (path picture bounding box.center) circle (0.11cm);}},
+	umlflujo/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=libroAzul},
+	umlguarda/.style={font=\scriptsize\itshape\singuiones, text=libroGris, inner sep=1.5pt},
+	umlestado/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=8pt, minimum width=2.4cm, minimum height=0.9cm, font=\footnotesize\bfseries, text=libroAzul},
+	umlclase/.style={rectangle split, rectangle split parts=3, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,white,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlenum/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzulMedio,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlmodulo/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,libroCeleste!35}, font=\scriptsize\singuiones, align=left, inner sep=4pt, text width=#1},
+	umldep/.style={-{Stealth[open, length=2.4mm]}, dashed, line width=0.6pt, draw=libroGris}
+}
+% Caja con encabezado azul para las figuras explicativas: x, y superior, ancho, alto, encabezado, cuerpo
+\newcommand{\cajafig}[6]{%
+	\pgfmathsetmacro\anchocaja{#3-0.3}%
+	\fill[white, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\fill[libroAzul, rounded corners=3pt] (#1,#2) rectangle ++(#3,-0.42);
+	\fill[libroAzul] (#1,#2-0.25) rectangle ++(#3,-0.17);
+	\draw[libroAzul, line width=0.6pt, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\node[text=white, font=\scriptsize\bfseries\singuiones] at (#1+#3/2,#2-0.21) {#5};
+	\node[text width=\anchocaja cm, align=center, anchor=north, inner sep=0pt] at (#1+#3/2,#2-0.55) {#6};}
+\newfontfamily\fuenteTitulos{Latin Modern Sans}
+\newcommand{\motivobinario}{10100010 00011000 10000100 00110010\\00100001 11111100 00111110 01010110\\01111100 11001111 10110010 01001110\\01110111 11000000 00101100 11100111\\11011000 01001000 00100010 11110011\\11100011 10001001 01101010 00100110\\01110111 10000101 01011001 01011011\\10000001 01100000 01000101 01110011\\10001000 00100110 00010010 01101110\\10101011 10010010 01010100 11000111\\10110101 11011100 00011001 01110110\\10010100 10001010 11100000 10001101\\10110100 00101011 11001001 10000110\\00110101 00110111 10010100 11011000}
+
+\makeatletter
+% Títulos de sección: sans serif azul, número en color de acento
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\fuenteTitulos\color{libroAzulMedio}\raggedright}}
+\renewcommand\@seccntformat[1]{{\color{libroAcento}\csname the#1\endcsname}\hspace{0.7em}}
+
+% Pestaña lateral con el número de capítulo, en el borde exterior de la página
+\newcommand{\pestanacapitulo}{%
+	\if@mainmatter\ifnum\c@chapter>\z@
+	\begin{tikzpicture}[remember picture,overlay]
+		\pgfmathsetmacro{\posPestana}{mod(\c@chapter-1,10)}
+		\ifodd\c@page
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north east);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-1.0cm,0)$) rectangle ($(P)+(0.4cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(-0.5cm,-0.8cm)$) {\thechapter};
+		\else
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north west);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-0.4cm,0)$) rectangle ($(P)+(1.0cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(0.5cm,-0.8cm)$) {\thechapter};
+		\fi
+	\end{tikzpicture}%
+	\fi\fi}
+
+% Encabezado y pie: título en gris, línea de acento, número de página en el pie
+\fancyhf{}
+\fancyhead[RE]{\fuenteTitulos\small\color{libroGris}\nouppercase{\leftmark}\pestanacapitulo}
+\fancyhead[LO]{\fuenteTitulos\small\color{libroGris}\nouppercase{\rightmark}\pestanacapitulo}
+\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{libroAcento}\hrule\@height\headrulewidth\@width\headwidth}\vskip-\headrulewidth}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Apertura de capítulo: banda azul a sangre en la parte superior con número y título
+\newcommand{\singuiones}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\renewcommand{\@makechapterhead}[1]{%
+	\thispagestyle{plain}%
+	{\parindent\z@\noindent\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+		\fill[libroAcento] ([yshift=-8.4cm]current page.north west) rectangle ([yshift=-8.62cm]current page.north east);
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.08,font=\ttfamily\scriptsize] at ([xshift=-0.8cm,yshift=-8.0cm]current page.north east) {\motivobinario};
+		\node[anchor=north east,inner sep=0pt,text=libroAcento,font=\fontsize{120}{120}\selectfont\fuenteTitulos\bfseries] at ([xshift=-2.3cm,yshift=-2.0cm]current page.north east) {\thechapter};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (L) at ([xshift=3cm,yshift=-2.4cm]current page.north west) {\MakeUppercase{\@chapapp}};
+		\fill[libroAcento] ([yshift=-0.35cm]L.south west) rectangle ++(2.3cm,-0.1cm);
+		\node[anchor=north west,inner sep=0pt,text width=11.2cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{26}{32}\selectfont\singuiones] at ([yshift=-0.9cm]L.south west) {#1};
+	\end{tikzpicture}\par}%
+	\vspace*{5.6cm}\par}
+\renewcommand{\@makeschapterhead}[1]{%
+	{\parindent\z@\raggedright\normalfont
+	\noindent\begin{tikzpicture}
+		\node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left,font=\fuenteTitulos\bfseries\fontsize{26}{31}\selectfont\singuiones,text=libroAzul] (T) at (0,0) {#1};
+		\fill[libroAcento] ([yshift=-0.35cm]T.south west) rectangle ++(2.3cm,-0.09cm);
+		\draw[libroAzul!35,line width=0.6pt] ([xshift=2.5cm,yshift=-0.395cm]T.south west) -- ++(\textwidth-2.5cm,0);
+	\end{tikzpicture}\par
+	\vskip 24\p@}}
+
+% Página de parte: fondo azul a página completa, numeral grande, título y ruta de capítulos con su página
+\renewcommand\part{%
+	\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{empty}%
+	\null
+	\secdef\@part\@spart}
+\newcommand{\rutacapitulos}{%
+	\begingroup
+	\offinterlineskip\color{white}%
+	\etocsetnexttocdepth{chapter}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{}{}%
+	\etocsetstyle{chapter}{}{}{%
+		\noindent\begin{tikzpicture}
+			\useasboundingbox (-0.7,-0.9) rectangle (\textwidth-0.7cm,0.9);
+			\draw[libroAcento!80,line width=1.6pt] (0,0.9) -- (0,-0.9);
+			\node[circle,fill=libroAcento,draw=libroAzul,line width=2pt,text=white,minimum size=1.3cm,inner sep=0pt,font=\fuenteTitulos\bfseries\Large] at (0,0) {\etocnumber};
+			\node[anchor=west,inner sep=0pt,text width=\textwidth-4.6cm,align=left,text=white,font=\fuenteTitulos\large\singuiones] at (1.05,0) {\etocname};
+			\node[anchor=east,fill=white,rounded corners=7pt,text=libroAzul,minimum width=1.7cm,inner sep=4.5pt,font=\fuenteTitulos\bfseries\normalsize] at (\textwidth-0.7cm,0) {p.\,\etocpage};
+		\end{tikzpicture}\par}{}%
+	\localtableofcontents
+	\endgroup}
+\def\@part[#1]#2{%
+	\ifnum \c@secnumdepth >-2\relax
+		\refstepcounter{part}%
+		\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+	\else
+		\addcontentsline{toc}{part}{#1}%
+	\fi
+	\markboth{}{}%
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+		\fill[libroAcento] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+		\node[anchor=north east,inner sep=0pt,text=white,opacity=0.09,font=\fontsize{240}{240}\selectfont\fuenteTitulos\bfseries] at ([xshift=-1.2cm,yshift=-1.2cm]current page.north east) {\thepart};
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.06,font=\ttfamily\tiny] at ([xshift=-1.2cm,yshift=1.0cm]current page.south east) {\motivobinario};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\LARGE] (PL) at ([xshift=3cm,yshift=-4.2cm]current page.north west) {PARTE \thepart};
+		\fill[libroAcento] ([yshift=-0.5cm]PL.south west) rectangle ++(3cm,-0.15cm);
+		\node[anchor=north west,inner sep=0pt,text width=14.5cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{30}{36}\selectfont\singuiones] at ([yshift=-1.3cm]PL.south west) {#2};
+		\node[anchor=north west,inner sep=0pt,text=libroCeleste,font=\fuenteTitulos\bfseries\small] (CL) at ([xshift=3cm,yshift=-11.6cm]current page.north west) {CAPÍTULOS DE ESTA PARTE};
+		\draw[libroCeleste,opacity=0.5,line width=0.5pt] ([yshift=-0.25cm]CL.south west) -- ++(\textwidth,0);
+	\end{tikzpicture}%
+	\par\vspace*{8.6cm}%
+	\rutacapitulos
+	\@endpart}
+\makeatother
+
+\raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
+
+%---------------------------------------------------------
+% Inicio del documento
+%---------------------------------------------------------
+%---------------------------------------------------------
+% Nombres de listados, fuente de figuras y apertura de capítulos
+%---------------------------------------------------------
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% Fuente de una figura (se escribe debajo del caption)
+\newcommand{\fuente}[1]{%
+	\par\vspace{0.4ex}{\centering\footnotesize\textit{Fuente:} #1\par}}
+
+\usepackage{etoc}
+\usepackage{multicol}
+\definecolor{aperturaAzul}{RGB}{0,51,102}
+\definecolor{aperturaFondo}{RGB}{240,245,251}
+
+\newtcolorbox{cajaobjetivos}{
+	enhanced, breakable=false,
+	colback=aperturaFondo, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Objetivos del capítulo}
+}
+
+\newtcolorbox{cajaconceptos}{
+	enhanced, breakable=false,
+	colback=white, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Conceptos clave}
+}
+
+% Encabezado de capítulo más compacto para que la página de apertura quepa completa
+\makeatletter
+\makeatother
+
+% \aperturacapitulo{presentación}{objetivos como \item}{conceptos como \item}
+\newcommand{\aperturacapitulo}[3]{%
+	\begingroup
+	\singlespacing\small
+	\setlength{\parskip}{0pt}%
+	{\itshape #1\par}
+	\vfill
+	\begin{cajaobjetivos}
+		Al finalizar este capítulo, el lector será capaz de:
+		\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+			#2
+		\end{itemize}
+	\end{cajaobjetivos}
+	\vfill
+	{\large\bfseries\color{aperturaAzul}Contenido del capítulo\par}
+	\vspace{0.6ex}
+	{\color{aperturaAzul}\hrule height 0.6pt}
+	\vspace{0.8ex}
+	\begingroup
+	\etocsetnexttocdepth{section}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{\noindent\makebox[2.2em][l]{\etocnumber}\etocname\leaders\hbox to 0.8em{\hss.\hss}\hfill\etocpage\par\vspace{2pt}}{}%
+	\localtableofcontents
+	\endgroup
+	\vfill
+	\begin{cajaconceptos}
+		\begin{multicols}{3}
+			\begin{itemize}[leftmargin=1.2em, itemsep=0pt, topsep=0pt]
+				#3
+			\end{itemize}
+		\end{multicols}
+	\end{cajaconceptos}
+	\endgroup
+	\clearpage}
+
+% Páginas en orientación horizontal: márgenes reducidos para que las tablas extensas ocupen menos páginas
+\newcommand{\iniciohorizontal}{\newgeometry{a4paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm}\setlength{\headwidth}{\textwidth}\begin{landscape}\small}
+\newcommand{\finhorizontal}{\end{landscape}\restoregeometry\setlength{\headwidth}{\textwidth}}
+% Ancho de la etiqueta más larga de cada cuestionario (para que los números romanos no invadan el margen)
+\newlength{\anchoetiqueta}
+% Sangría: solo lleva sangría el párrafo que sigue a otro párrafo; no la llevan el primero tras un título
+% (opción es-noindentfirst de babel) ni el que sigue a un listado, figura, tabla o lista
+\usepackage{noindentafter}
+\NoIndentAfterEnv{lstlisting}
+\NoIndentAfterEnv{figure}
+\NoIndentAfterEnv{table}
+\NoIndentAfterEnv{longtable}
+\NoIndentAfterEnv{itemize}
+\NoIndentAfterEnv{enumerate}
+\NoIndentAfterEnv{description}
+\NoIndentAfterEnv{center}
+\NoIndentAfterEnv{verbatim}
+\NoIndentAfterEnv{tcolorbox}
+\makeatletter
+\newcommand{\sinsangriatras}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
+\makeatother
+\AfterEndEnvironment{table}{\sinsangriatras}
+\AfterEndEnvironment{figure}{\sinsangriatras}
+
+\begin{document}
+	
+	\frontmatter
+	
+	\title{Programación básica:\\
+		de los sistemas de información al código}
+	\author{Gleiston Guerrero Ulloa}
+	\date{}
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+			\fill[libroAzulMedio] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.35cm]current page.north east);
+			\node[anchor=north east,align=right,inner sep=0pt,text=white,opacity=0.12,font=\ttfamily\small] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {\motivobinario};
+			% Ventana de editor de código decorativa
+			\begin{scope}[shift={([xshift=-8.8cm,yshift=-27.3cm]current page.north east)}]
+				\fill[white,opacity=0.08,rounded corners=6pt] (0,0) rectangle (7.6cm,4.6cm);
+				\foreach \c [count=\k] in {libroAcento,libroCeleste,white} \fill[\c,opacity=0.6] (0.35cm+\k*0.4cm-0.4cm,4.2cm) circle (0.1cm);
+				\node[anchor=north west,inner sep=0pt,align=left,font=\ttfamily\footnotesize,text=libroCeleste] at (0.35cm,3.75cm) {%
+					{\color{libroAcento}public class} Lector \{\\
+					\hspace*{1.2em}{\color{libroAcento}public static void} main(String[] args) \{\\
+					\hspace*{2.4em}System.out.println({\color{white}"Hola, mundo"});\\
+					\hspace*{1.2em}\}\\
+					\}};
+			\end{scope}
+			\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (S) at ([xshift=2.5cm,yshift=-10.6cm]current page.north west) {FUNDAMENTOS DE PROGRAMACIÓN CON JAVA};
+			\node[anchor=north west,inner sep=0pt,text width=16cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{54}{60}\selectfont] (T) at ([yshift=-0.9cm]S.south west) {Programación\\básica};
+			\fill[libroAcento] ([yshift=-0.8cm]T.south west) rectangle ++(4cm,-0.22cm);
+			\node[anchor=north west,inner sep=0pt,text width=15cm,align=left,text=libroCeleste,font=\fuenteTitulos\fontsize{22}{28}\selectfont] at ([yshift=-1.6cm]T.south west) {De los sistemas de información al código};
+			\node[anchor=north west,inner sep=0pt,text=white,font=\fuenteTitulos\bfseries\LARGE] (A) at ([xshift=2.5cm,yshift=-22.3cm]current page.north west) {Gleiston Guerrero Ulloa};
+			\draw[libroAcento,line width=0.8pt] ([yshift=0.5cm]A.north west) -- ++(5cm,0);
+		\end{tikzpicture}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\chapter*{Prefacio}
+	% Propósito del libro, público objetivo,
+	% enfoque hacia los sistemas de información,
+	% qué logrará el lector al terminar el libro,
+	% recomendaciones de lectura y uso del material.
+	
+	\mainmatter
+\setcounter{chapter}{18}
+\setcounter{page}{891}
+		\chapter{Proyecto integrador en SI \label{ch:chapter19}}
+		\aperturacapitulo
+			{Este capítulo reúne lo estudiado en un proyecto completo: un sistema de control de inventario y ventas para una pequeña empresa, con base de datos PostgreSQL y organizado según el patrón MVC. El desarrollo sigue un proceso iterativo e incremental basado en Scrum y organiza sus productos de trabajo de acuerdo con las normas IEEE e ISO/IEC/IEEE de IS, sin entrar en el detalle de cada una.}
+			{
+				\item Comparar los enfoques de desarrollo en cascada, iterativo e incremental y ágil.
+				\item Adaptar los roles, los eventos y los artefactos de Scrum a un proyecto individual.
+				\item Relacionar cada producto de trabajo con la norma IEEE o ISO/IEC/IEEE que lo orienta.
+				\item Redactar requisitos e historias de usuario verificables para un SI.
+				\item Diseñar, implementar y probar en Java un sistema en capas con persistencia en base de datos.
+				\item Planificar la verificación y la gestión de la configuración de cada incremento.
+			}
+			{
+				\item Método ágil
+				\item Proceso iterativo e incremental
+				\item Scrum
+				\item Pila del producto
+				\item Historia de usuario
+				\item Requisito verificable
+				\item Descripción del diseño
+				\item Caso de prueba
+				\item Patrón Modelo-Vista-Controlador
+				\item Gestión de la configuración
+			}
+			Los capítulos anteriores presentaron los elementos de la programación de forma progresiva: datos, decisiones, ciclos, arreglos, métodos, módulos e integración de componentes. Un proyecto integrador obliga a utilizarlos al mismo tiempo y añade una dimensión que los ejercicios aislados no exigen: la organización del trabajo. En un sistema real, escribir código es solo una de las actividades; también hay que comprender la necesidad de la organización, acordar qué se construirá, decidir cómo se estructurará la solución, comprobar que funciona y conservar un registro ordenado de sus versiones~\cite{Sommerville2015Software,Pressman2019Software}.
+
+			El caso elegido es un sistema de control de inventario y ventas para una pequeña tienda, el mismo tipo de proceso transaccional que se representó en la Figura~\ref{fig:flujo-tis}. El sistema registra productos, controla sus existencias, valida cada venta y conserva toda la información en una base de datos, aplicando las consultas parametrizadas, las transacciones y el patrón MVC presentados en la Sección~\ref{sec:persistenciaMVC}. Su tamaño es deliberadamente reducido, de modo que el lector pueda construirlo completo, pero su estructura reproduce las decisiones que aparecen en sistemas de mayor escala.
+
+			\section{Metodologías de desarrollo de software}
+				Una metodología de desarrollo define qué actividades se realizan, en qué orden, quién las realiza y qué productos generan. Las actividades fundamentales son las mismas en todas ellas, especificar, diseñar, implementar, validar y mantener el software; lo que cambia es la forma de organizarlas en el tiempo y el grado en que el plan se fija de antemano o se ajusta a medida que se aprende del producto~\cite{Sommerville2015Software,Pressman2019Software}. Esta sección presenta los dos grandes enfoques y la familia de métodos ágiles a la que pertenece Scrum, el marco que se aplica en el proyecto.
+
+				\subsection{Modelos dirigidos por planes}
+					El modelo en cascada organiza el desarrollo en fases sucesivas: definición de requisitos, diseño, implementación, pruebas, y operación y mantenimiento. Cada fase produce documentos que se aprueban antes de comenzar la siguiente, de modo que el proyecto se planifica completo desde el inicio y su avance se mide contra ese plan~\cite{Sommerville2015Software,Pressman2019Software}. El enfoque resulta adecuado cuando los requisitos son estables y bien comprendidos, o cuando el sistema forma parte de un proyecto de ingeniería mayor que exige documentación formal en cada etapa, como ocurre en sistemas críticos o regulados. La Figura~\ref{fig:modeloCascada} muestra la secuencia de fases y los retornos que provoca un cambio detectado en una fase posterior.
+
+					\begin{figure}[H]
+						\centering
+						\begin{tikzpicture}[
+							font=\sffamily\small,
+							fase/.style={draw=libroAzul, fill=libroCeleste, rounded corners=3pt, minimum width=3.3cm, minimum height=0.95cm, align=center, text width=3.1cm},
+							flecha/.style={-{Stealth[length=2.5mm]}, thick, color=libroAzul},
+							retro/.style={-{Stealth[length=2mm]}, dashed, color=libroAcento}
+							]
+							\node[fase] (req) at (0,0) {Definición de\\requisitos};
+							\node[fase] (dis) at (2.7,-1.25) {Diseño del sistema\\y del software};
+							\node[fase] (imp) at (5.4,-2.5) {Implementación y\\prueba de unidades};
+							\node[fase] (int) at (8.1,-3.75) {Integración y\\prueba del sistema};
+							\node[fase] (ope) at (10.8,-5.0) {Operación y\\mantenimiento};
+							\draw[flecha] (req.east) -| (dis.north);
+							\draw[flecha] (dis.east) -| (imp.north);
+							\draw[flecha] (imp.east) -| (int.north);
+							\draw[flecha] (int.east) -| (ope.north);
+							\draw[retro] (ope.west) -| ([xshift=-6mm]int.south) node[pos=0.75, left, font=\sffamily\scriptsize]{cambios};
+							\draw[retro] (int.west) -| ([xshift=-6mm]imp.south);
+							\draw[retro] (imp.west) -| ([xshift=-6mm]dis.south);
+							\draw[retro] (dis.west) -| ([xshift=-6mm]req.south);
+						\end{tikzpicture}
+						\caption{Modelo en cascada: cada fase comienza cuando se aprueba la anterior, y los cambios detectados tarde obligan a volver a fases ya cerradas}
+						\fuente{Elaboración propia a partir de~\cite{Sommerville2015Software}.}
+						\label{fig:modeloCascada}
+					\end{figure}
+
+					Su principal limitación es la rigidez frente al cambio. Los usuarios ven el software funcionando solo al final, cuando corregir un requisito mal comprendido obliga a rehacer diseño, código y pruebas; además, en muchos SI los requisitos no pueden fijarse por completo al principio, porque los propios usuarios los descubren al utilizar las primeras versiones~\cite{Sommerville2015Software}. Esta dificultad motivó los enfoques que se describen a continuación, pensados para incorporar los cambios de manera ordenada.
+
+				\subsection{Desarrollo iterativo e incremental}
+					En el desarrollo iterativo e incremental, el sistema se construye mediante una serie de ciclos cortos. Cada ciclo, o iteración, recorre las actividades de análisis, diseño, implementación y prueba sobre una parte reducida del problema, y produce un incremento: una versión ampliada del sistema que funciona y puede evaluarse antes de decidir el siguiente paso~\cite{Sommerville2015Software,Larman2003IterativeIncremental}. Ambos términos describen aspectos distintos: iterar significa repetir el ciclo para mejorar lo construido a partir de la retroalimentación, mientras que incrementar significa añadir funcionalidad en cada entrega. La Figura~\ref{fig:modeloIterativo} representa tres iteraciones y el incremento que produce cada una.
+
+					\begin{figure}[!htb]
+						\centering
+						\begin{tikzpicture}[
+							font=\sffamily\small,
+							act/.style={draw=libroAzul, fill=libroCeleste, rounded corners=2pt, minimum width=2.0cm, inner xsep=1pt, minimum height=0.6cm, align=center, font=\sffamily\scriptsize},
+							flecha/.style={-{Stealth[length=2.2mm]}, thick, color=libroAzul},
+							inc/.style={draw=libroAcento, fill=libroAcento!25}
+							]
+							\foreach \k/\x in {1/0, 2/5.2, 3/10.4} {
+								\begin{scope}[xshift=\x cm]
+									\node[font=\sffamily\small\bfseries, text=libroAzul] at (2.2,1.9) {Iteración \k};
+									\node[act] (a\k) at (1.0,1.1) {Análisis};
+									\node[act] (d\k) at (3.4,1.1) {Diseño};
+									\node[act] (i\k) at (3.4,0) {Implementación};
+									\node[act] (p\k) at (1.0,0) {Prueba};
+									\draw[flecha] (a\k) -- (d\k);
+									\draw[flecha] (d\k) -- (i\k);
+									\draw[flecha] (i\k) -- (p\k);
+									\draw[flecha, dashed] (p\k) -- (a\k);
+								\end{scope}
+							}
+							\foreach \k/\x/\n in {1/0.6/1, 2/5.8/2, 3/11.0/3} {
+								\foreach \j in {1,...,\n} {
+									\draw[inc] (\x+0.85*\j-0.85,-1.6) rectangle ++(0.75,0.55);
+								}
+								\node[font=\sffamily\scriptsize, anchor=west] at (\x,-2.0) {Incremento \k};
+							}
+							\draw[flecha] (4.5,0.55) -- (5.1,0.55);
+							\draw[flecha] (9.7,0.55) -- (10.3,0.55);
+						\end{tikzpicture}
+						\caption{Desarrollo iterativo e incremental: cada iteración recorre todas las actividades y entrega una versión que funciona y es más completa que la anterior}
+						\fuente{Elaboración propia a partir de~\cite{Sommerville2015Software,Larman2003IterativeIncremental}.}
+						\label{fig:modeloIterativo}
+					\end{figure}
+
+					Este enfoque no es una novedad reciente. Larman y Basili documentan proyectos que lo aplicaron décadas antes de que se popularizaran los métodos ágiles, y muestran que su adopción respondió a la misma observación: en sistemas grandes o con requisitos inciertos, planificar todo al inicio produce más riesgo que aprender de entregas frecuentes~\cite{Larman2003IterativeIncremental}. Su ventaja práctica es que los errores de comprensión se descubren cuando el costo de corregirlos todavía es bajo, porque cada incremento se muestra a los usuarios poco después de construirse.
+
+				\subsection{Métodos ágiles}
+					En 2001, un grupo de profesionales que practicaban métodos de desarrollo ligeros publicó el Manifiesto para el desarrollo ágil de software, que resume su postura en cuatro valores: los individuos y sus interacciones por encima de los procesos y las herramientas; el software que funciona por encima de la documentación exhaustiva; la colaboración con el cliente por encima de la negociación contractual; y la respuesta ante el cambio por encima del seguimiento de un plan. El propio manifiesto aclara que los elementos de la derecha tienen valor, pero que se valoran más los de la izquierda~\cite{Beck2001AgileManifesto}. Los métodos ágiles son, por tanto, métodos iterativos e incrementales que añaden un énfasis particular en la colaboración y en la adaptación continua.
+
+					Bajo ese marco común se agrupan propuestas con focos distintos: Programación Extrema (XP) se concentra en prácticas técnicas como la programación en parejas, las pruebas automatizadas y la integración continua; Kanban, en visualizar el flujo de trabajo y limitar el trabajo en curso; y Scrum, en la organización del equipo mediante ciclos de duración fija. Con el tiempo, estos métodos pasaron de aplicarse en equipos pequeños a influir en la forma de trabajar de organizaciones completas, y Scrum se convirtió en uno de los más difundidos~\cite{Hoda2018RiseAgile}. La Tabla~\ref{tab:enfoquesDesarrollo} compara los enfoques descritos.
+
+					\begin{table}[H]
+						\centering
+						\caption{Comparación entre enfoques de desarrollo de software}
+						\label{tab:enfoquesDesarrollo}
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}>{\raggedright\arraybackslash\hsize=0.7\hsize}X >{\raggedright\arraybackslash\hsize=1.1\hsize}X >{\raggedright\arraybackslash\hsize=1.1\hsize}X >{\raggedright\arraybackslash\hsize=1.1\hsize}X!{\cabder}}
+							\iniciocab{4}
+							\rowcolor{grisencabezado}
+							\textbf{Aspecto} & \textbf{En cascada} & \textbf{Iterativo e incremental} & \textbf{Ágil (Scrum)} \\
+							\fincab{4}
+							Planificación & Completa al inicio del proyecto & Global al inicio y detallada por iteración & Por objetivos de producto y de sprint, revisada en cada ciclo \\
+							Entregas & Una versión final & Una versión por iteración & Un incremento utilizable por sprint, o más \\
+							Respuesta al cambio & Costosa una vez aprobada cada fase & Se incorpora en la iteración siguiente & Se espera y se gestiona mediante la pila del producto \\
+							Documentación & Extensa y formal en cada fase & Proporcional a cada iteración & La necesaria para el producto y el equipo \\
+							Uso adecuado & Requisitos estables, sistemas críticos o regulados & Requisitos inciertos o sistemas grandes & Requisitos cambiantes y colaboración estrecha con el usuario \\
+							\bottomrule
+						\end{tabularx}
+						\fuente{Elaboración propia a partir de~\cite{Sommerville2015Software,Pressman2019Software,Larman2003IterativeIncremental,Schwaber2020Scrum}.}
+					\end{table}
+
+			\section{El marco de trabajo Scrum}
+				Scrum es un marco de trabajo ligero que ayuda a personas, equipos y organizaciones a generar valor mediante soluciones adaptativas para problemas complejos~\cite{Schwaber2020Scrum}. No es una metodología completa: define un conjunto mínimo de responsabilidades, eventos y artefactos, y deja deliberadamente abiertas las técnicas concretas de requisitos, diseño, programación o prueba, que cada equipo elige según su contexto. Por esa razón puede combinarse con las prácticas de ingeniería y con las normas que se presentan más adelante en este capítulo.
+
+				\subsection{Fundamentos empíricos y valores}
+					Scrum se basa en el empirismo, según el cual el conocimiento proviene de la experiencia y las decisiones se toman a partir de lo que se observa, y en el pensamiento \textit{lean}, que busca reducir el desperdicio y concentrarse en lo esencial~\cite{Schwaber2020Scrum}. El empirismo se apoya en tres pilares: la transparencia, porque el trabajo y su estado deben ser visibles para quienes lo realizan y para quienes lo reciben; la inspección, porque los artefactos y el avance hacia los objetivos se examinan con frecuencia; y la adaptación, porque cuando algo se desvía de lo aceptable se ajusta cuanto antes.
+
+					El marco propone además cinco valores que orientan el comportamiento del equipo: compromiso con los objetivos, foco en el trabajo del sprint, apertura sobre el trabajo y sus dificultades, respeto entre los integrantes y coraje para hacer lo correcto y abordar problemas difíciles~\cite{Schwaber2020Scrum}. Los valores no son un adorno del método: la inspección carece de sentido si el equipo no es abierto sobre los problemas que encuentra, y la adaptación requiere el coraje de cambiar un plan que ya no sirve.
+
+				\subsection{El equipo Scrum}
+					El equipo Scrum es una unidad pequeña, habitualmente de diez personas o menos, sin subequipos ni jerarquías internas, que reúne todas las habilidades necesarias para crear valor en cada sprint. La Guía de Scrum distribuye en él tres responsabilidades~\cite{Schwaber2020Scrum}. El dueño del producto (\textit{product owner}) es una sola persona, no un comité, responsable de maximizar el valor del producto; para ello define el objetivo del producto y ordena la pila del producto. Los desarrolladores son quienes construyen cada incremento: planifican el trabajo del sprint, lo ajustan cada día y se aseguran de que el resultado cumpla la definición de terminado. El \textit{scrum master} es responsable de que Scrum se comprenda y se aplique, y de la efectividad del equipo, por lo que ayuda a eliminar los impedimentos que frenan su avance.
+
+					La separación de responsabilidades evita dos problemas frecuentes. Sin un dueño del producto que decida qué es más valioso, el equipo recibe peticiones contradictorias de distintos interesados; sin desarrolladores que decidan cómo realizar el trabajo, la planificación se convierte en una lista de tareas impuesta desde fuera, que nadie siente como propia.
+
+				\subsection{Eventos}
+					El sprint es el evento que contiene a todos los demás: un ciclo de duración fija, de un mes o menos, en el que se transforma una idea en un incremento de valor. Al terminar un sprint comienza inmediatamente el siguiente~\cite{Schwaber2020Scrum}. Dentro de él ocurren cuatro eventos, cada uno con un propósito y una duración máxima, resumidos en la Tabla~\ref{tab:eventosScrum}; la Figura~\ref{fig:marcoScrum} muestra cómo se encadenan con los artefactos en cada ciclo. Además, el equipo refina continuamente la pila del producto, dividiendo y precisando sus elementos para que puedan seleccionarse en las planificaciones siguientes.
+
+					\begin{figure}[htbp]
+						\centering
+						\begin{tikzpicture}[
+							font=\sffamily\small,
+							art/.style={draw=libroAzul, fill=libroCeleste, rounded corners=3pt, minimum width=2.5cm, minimum height=1.0cm, align=center, text width=2.3cm},
+							evt/.style={draw=libroAcento, fill=libroAcento!20, rounded corners=3pt, minimum width=2.5cm, minimum height=0.8cm, align=center, text width=2.3cm},
+							flecha/.style={-{Stealth[length=2.5mm]}, thick, color=libroAzul}
+							]
+							\node[art] (pp) at (0,0) {Pila del\\producto};
+							\node[evt] (pl) at (3.2,0) {Planificación\\del sprint};
+							\node[art] (ps) at (6.4,0) {Pila del\\sprint};
+							\node[draw=libroAcento, very thick, circle, minimum size=1.9cm, align=center, text width=1.6cm, font=\sffamily\small] (sp) at (9.4,0) {Sprint\\{\scriptsize $\le$ 1 mes}};
+							\node[art] (in) at (12.4,0) {Incremento};
+							\node[evt] (re) at (12.4,-2.4) {Revisión\\del sprint};
+							\node[evt] (rt) at (8.0,-2.4) {Retrospectiva};
+							\draw[flecha] (pp) -- (pl);
+							\draw[flecha] (pl) -- (ps);
+							\draw[flecha] (ps) -- (sp);
+							\draw[flecha] (sp) -- (in);
+							\draw[flecha] (in) -- (re);
+							\draw[flecha] (re) -- (rt);
+							\draw[flecha] (rt.west) -| node[pos=0.25, below, font=\sffamily\scriptsize]{nuevo sprint con la pila actualizada} (pp.south);
+							\draw[flecha] (sp.north east) .. controls +(0.9,1.3) and +(-0.9,1.3) .. node[above, font=\sffamily\scriptsize]{scrum diario (15 min)} (sp.north west);
+						\end{tikzpicture}
+						\caption{Marco de trabajo Scrum: artefactos (en azul), eventos (en naranja) y el sprint que los contiene}
+						\fuente{Elaboración propia a partir de~\cite{Schwaber2020Scrum}.}
+						\label{fig:marcoScrum}
+					\end{figure}
+
+					\begin{table}[htbp]
+						\centering
+						\caption{Eventos de Scrum, propósito y duración máxima para un sprint de un mes}
+						\label{tab:eventosScrum}
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}>{\raggedright\arraybackslash\hsize=0.7\hsize}X >{\raggedright\arraybackslash\hsize=1.6\hsize}X >{\raggedright\arraybackslash\hsize=0.7\hsize}X!{\cabder}}
+							\iniciocab{3}
+							\rowcolor{grisencabezado}
+							\textbf{Evento} & \textbf{Propósito} & \textbf{Duración máxima} \\
+							\fincab{3}
+							Planificación del sprint & Responder por qué es valioso el sprint, qué puede terminarse en él y cómo se realizará el trabajo; produce el objetivo y la pila del sprint & 8 horas \\
+							Scrum diario & Inspeccionar el avance hacia el objetivo del sprint y ajustar la pila del sprint & 15 minutos \\
+							Revisión del sprint & Examinar el incremento con los interesados y decidir los siguientes pasos & 4 horas \\
+							Retrospectiva del sprint & Analizar cómo se trabajó y acordar mejoras de calidad y efectividad & 3 horas \\
+							\bottomrule
+						\end{tabularx}
+						\fuente{Elaboración propia a partir de~\cite{Schwaber2020Scrum}.}
+					\end{table}
+
+					Para sprints más cortos, la planificación, la revisión y la retrospectiva suelen durar menos~\cite{Schwaber2020Scrum}. Las duraciones fijas no son una formalidad: limitan el tiempo dedicado a reuniones y obligan a decidir con la información disponible, en lugar de postergar las decisiones a la espera de un análisis completo que en un problema complejo nunca llega.
+
+				\subsection{Artefactos y compromisos}
+					Scrum define tres artefactos, cada uno asociado a un compromiso que da transparencia y foco al trabajo~\cite{Schwaber2020Scrum}. La pila del producto (\textit{product backlog}) es la lista ordenada y cambiante de todo lo que se necesita para mejorar el producto; su compromiso es el objetivo del producto, el estado futuro que el equipo persigue a largo plazo. La pila del sprint (\textit{sprint backlog}) reúne el objetivo del sprint, los elementos seleccionados para él y el plan para entregarlos; su compromiso es precisamente el objetivo del sprint. El incremento es un paso concreto hacia el objetivo del producto, que debe ser utilizable; su compromiso es la definición de terminado, la descripción formal del estado que debe alcanzar un elemento para formar parte del incremento.
+
+					La definición de terminado es el artefacto que más se relaciona con la calidad. Si un elemento no la cumple al final del sprint, no se presenta en la revisión y regresa a la pila del producto~\cite{Schwaber2020Scrum}. En el proyecto integrador, como se verá en la última sección del capítulo, esa definición exige que el código compile, que todas las pruebas pasen y que la versión quede registrada en el repositorio. Si alguna de estas condiciones falla, el elemento vuelve a la pila del producto.
+
+				\subsection{Historias de usuario y estimación}
+					La Guía de Scrum no prescribe cómo redactar los elementos de la pila del producto. Una práctica muy extendida consiste en expresarlos como historias de usuario: descripciones breves de una funcionalidad valiosa para un usuario o cliente, que combinan una frase escrita, las conversaciones en que se precisan sus detalles y las pruebas que confirman cuándo está completa~\cite{Cohn2004UserStories}. Cohn recomienda que cada historia sea independiente de las demás, negociable, valiosa para el usuario, estimable, pequeña y verificable, criterios que suelen recordarse con el acrónimo INVEST en inglés~\cite{Cohn2004UserStories}.
+
+					Para decidir cuánto trabajo cabe en un sprint, muchos equipos estiman las historias en puntos de historia, una unidad relativa que expresa el tamaño y la complejidad de una historia en comparación con las demás, en lugar de horas de trabajo~\cite{Cohn2004UserStories}. La cantidad de puntos completados en los sprints anteriores sirve como referencia para la planificación siguiente. En un proyecto de aprendizaje con un solo desarrollador basta una estimación más simple, como clasificar cada historia en pequeña, mediana o grande.
+
+				\subsection{Evidencia sobre la efectividad de los equipos Scrum}
+					Aplicar los eventos y los artefactos no garantiza por sí mismo buenos resultados. Verwijs y Russo estudiaron 1\,978 equipos Scrum, con datos de 4\,940 profesionales, y propusieron una teoría según la cual la efectividad de estos equipos depende de cinco factores principales: la capacidad de respuesta, es decir, entregar con frecuencia y adaptarse a lo que se aprende; la atención a los interesados y a sus necesidades; la mejora continua; la autonomía del equipo; y el apoyo de la dirección de la organización~\cite{Verwijs2023ScrumTeamEffectiveness}.
+
+					Para un desarrollador que comienza, la conclusión práctica es que Scrum funciona cuando se usa para lo que fue concebido: obtener retroalimentación temprana sobre un producto que funciona y mejorar de forma continua el producto y la manera de trabajar. Ese es el criterio con el que se organiza el proyecto integrador en la sección siguiente.
+
+			\section{Organización del proyecto con Scrum}
+				Esta sección adapta el marco de trabajo descrito al tamaño del proyecto integrador, identifica las normas que orientan sus documentos y presenta el plan de sprints con el que se construirá el sistema.
+
+				\subsection{Adaptación de Scrum a un proyecto individual}
+					Scrum fue concebido para equipos, pero sus elementos esenciales pueden conservarse cuando el proyecto lo desarrolla una sola persona. En ese caso, el lector asume a la vez las responsabilidades de dueño del producto, que ordena la pila según el valor para el negocio, y de desarrollador, que construye y prueba cada incremento; la responsabilidad del \textit{scrum master} se traduce en la disciplina de respetar las duraciones fijas y de no omitir la revisión ni la retrospectiva~\cite{Schwaber2020Scrum}. La reunión diaria se convierte en una breve revisión personal del avance hacia el objetivo del sprint. La Figura~\ref{fig:cicloScrumProyecto} resume el ciclo tal como se aplica en el proyecto.
+					
+					\begin{figure}[H]
+						\centering
+						\begin{tikzpicture}[
+							font=\sffamily\small,
+							caja/.style={draw=libroAzul, fill=libroCeleste, rounded corners=3pt, minimum width=2.6cm, minimum height=1.1cm, align=center, text width=2.4cm},
+							flecha/.style={-{Stealth[length=2.5mm]}, thick, color=libroAzul}
+							]
+							\node[caja] (pila) at (0,0) {Pila del\\producto};
+							\node[caja] (plan) at (3.4,0) {Planificación\\del sprint};
+							\node[caja, fill=libroAcento!25, draw=libroAcento] (sprint) at (6.8,0) {Sprint\\(1 a 4 semanas)};
+							\node[caja] (inc) at (10.2,0) {Incremento\\probado};
+							\node[caja] (rev) at (6.8,-2.6) {Revisión y\\retrospectiva};
+							\draw[flecha] (pila) -- (plan);
+							\draw[flecha] (plan) -- (sprint);
+							\draw[flecha] (sprint) -- (inc);
+							\draw[flecha] (inc) |- (rev);
+							\draw[flecha] (rev) -| node[pos=0.25, below]{ajustes y nuevos elementos} (pila);
+							\draw[flecha] (sprint.north) .. controls (6.2,1.5) and (7.4,1.5) .. node[above]{reunión diaria} (sprint.north);
+						\end{tikzpicture}
+						\caption{Ciclo de trabajo iterativo e incremental aplicado al proyecto integrador}
+						\fuente{Elaboración propia a partir de~\cite{Schwaber2020Scrum}.}
+						\label{fig:cicloScrumProyecto}
+					\end{figure}
+
+				\subsection{Normas de referencia para los productos de trabajo}
+					Scrum indica cómo organizar el trabajo, pero no prescribe el contenido de los documentos que el proyecto produce. Para ese fin, la IS dispone de normas internacionales elaboradas por el IEEE y por los comités conjuntos de ISO e IEC. La norma ISO/IEC/IEEE 12207 describe los procesos del ciclo de vida del software~\cite{ISOIECIEEE2017SoftwareLifeCycle}, y la ISO/IEC/IEEE 15289 establece el contenido que deben tener los elementos de información que esos procesos generan~\cite{ISOIECIEEE2019SystemSoftwareEngineering}. El cuerpo de conocimiento SWEBOK, publicado por la IEEE Computer Society, organiza estas áreas y remite a las normas correspondientes~\cite{SWEBOK2025Guide}.
+
+					La Tabla~\ref{tab:normasProyecto} relaciona cada producto de trabajo del proyecto con la norma que lo orienta. No se pretende aplicar cada norma en su totalidad, lo que excedería el alcance de un proyecto de aprendizaje, sino adoptar su estructura básica y su vocabulario, de modo que los documentos sean reconocibles por cualquier profesional que los lea. Las normas son compatibles con un proceso iterativo: no exigen redactar todos los documentos al inicio, sino mantenerlos coherentes y actualizados a lo largo del ciclo de vida~\cite{ISOIECIEEE2017SoftwareLifeCycle}.
+
+					\begin{table}[!htb]
+						\centering
+						\caption{Normas de referencia y productos de trabajo del proyecto integrador}
+						\label{tab:normasProyecto}
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}>{\raggedright\arraybackslash\hsize=0.9\hsize}X >{\raggedright\arraybackslash\hsize=1.0\hsize}X >{\raggedright\arraybackslash\hsize=1.1\hsize}X!{\cabder}}
+							\iniciocab{3}
+							\rowcolor{grisencabezado}
+							\textbf{Norma} & \textbf{Ámbito} & \textbf{Producto de trabajo en el proyecto} \\
+							\fincab{3}
+							ISO/IEC/IEEE 12207:2017~\cite{ISOIECIEEE2017SoftwareLifeCycle} & Procesos del ciclo de vida del software & Organización general del proyecto en iteraciones \\
+							ISO/IEC/IEEE 29148:2018~\cite{ISOIECIEEE2018Requirements} & Ingeniería de requisitos & Especificación de requisitos e historias de usuario \\
+							IEEE 1016-2009~\cite{IEEE2009SoftwareDesign} & Descripción del diseño de software & Descripción de módulos, datos e interacción \\
+							ISO/IEC/IEEE 29119-1:2022~\cite{ISOIECIEEE2022SoftwareTesting} & Pruebas de software & Casos de prueba de cada incremento \\
+							IEEE 828-2012~\cite{IEEE2012ConfigurationManagement} & Gestión de la configuración & Repositorio, versiones y control de cambios \\
+							IEEE 730-2014~\cite{IEEE2014SoftwareQuality} & Aseguramiento de la calidad & Definición de terminado y revisiones \\
+							ISO/IEC/IEEE 15289:2019~\cite{ISOIECIEEE2019SystemSoftwareEngineering} & Contenido de la documentación & Estructura de los documentos del proyecto \\
+							\bottomrule
+						\end{tabularx}
+					\end{table}
+
+				\subsection{Plan de iteraciones}
+					El sistema se construye en tres sprints de una semana. Cada uno tiene un objetivo que puede demostrarse al terminar y deja el programa en un estado ejecutable, condición que Scrum exige a todo incremento~\cite{Schwaber2020Scrum}. La Tabla~\ref{tab:planSprints} presenta el plan. El orden no es arbitrario: primero se construye lo que otras funciones necesitan, la base de datos y el catálogo de productos con la estructura en capas; después, la operación de mayor valor para el negocio, la venta; y por último, la consulta de existencias bajas, que depende de las dos anteriores, junto con la automatización de las pruebas.
+
+					\begin{table}[!htb]
+						\centering
+						\caption{Plan de iteraciones del proyecto integrador}
+						\label{tab:planSprints}
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}>{\raggedright\arraybackslash\hsize=0.5\hsize}X >{\raggedright\arraybackslash\hsize=1.2\hsize}X >{\raggedright\arraybackslash\hsize=1.3\hsize}X!{\cabder}}
+							\iniciocab{3}
+							\rowcolor{grisencabezado}
+							\textbf{Sprint} & \textbf{Objetivo} & \textbf{Incremento demostrable} \\
+							\fincab{3}
+							1 & Gestionar el catálogo de productos en la base de datos & Tablas creadas; registro y listado de productos almacenados en PostgreSQL con estructura MVC \\
+							2 & Registrar ventas con control de existencias & Venta registrada en una transacción que descuenta existencias y rechaza cantidades no disponibles \\
+							3 & Anticipar la reposición de productos & Consulta de productos con existencias bajas y pruebas automatizadas de las reglas del negocio \\
+							\bottomrule
+						\end{tabularx}
+					\end{table}
+
+			\section{Planteamiento organizacional}
+				Antes de escribir código es necesario comprender el problema desde la perspectiva de la organización que utilizará el sistema. La norma ISO/IEC/IEEE 29148 distingue entre las necesidades de los interesados y los requisitos del sistema que las satisfacen, y recomienda que estos últimos se redacten de forma que puedan verificarse~\cite{ISOIECIEEE2018Requirements}. Esta sección presenta el contexto, los requisitos, las restricciones y la pila del producto que guían los tres sprints.
+
+				\subsection{Contexto y alcance}
+					La tienda vende artículos de papelería y registra hoy sus existencias en una hoja de cálculo que se actualiza al final del día. Esta práctica produce dos problemas: se venden productos que ya no están disponibles, porque la hoja no refleja las ventas en curso, y los datos se pierden o se contradicen cuando dos personas modifican copias distintas del archivo. Una base de datos compartida resuelve ambos problemas, porque todos los puestos de venta consultan y actualizan una única fuente de información. El objetivo del sistema es registrar cada venta en el momento en que ocurre, impedir ventas sin existencias suficientes y conservar un único inventario actualizado.
+
+					El alcance comprende el registro y la consulta de productos, el registro de ventas con descuento automático de existencias el almacenamiento de productos y ventas en una base de datos, y la consulta de productos con existencias bajas. Quedan fuera del alcance la facturación electrónica, la gestión de clientes y proveedores, y la administración de usuarios y permisos. Delimitar explícitamente lo que no se hará es tan importante como enumerar lo que se hará, porque evita que el proyecto crezca sin control durante su ejecución~\cite{Sommerville2015Software}.
+
+				\subsection{Requisitos del sistema}
+					Un requisito bien formulado debe ser, entre otras características, necesario, inequívoco, completo, singular, factible y verificable; esta última significa que existe un medio objetivo para comprobar que el sistema lo cumple~\cite{ISOIECIEEE2018Requirements}. Una expresión como \textit{el sistema debe ser rápido} no satisface ese criterio, mientras que \textit{el listado de productos debe mostrarse en menos de un segundo con mil productos registrados} sí lo hace. La Tabla~\ref{tab:requisitosProyecto} presenta los requisitos funcionales (RF), que describen lo que el sistema hace, y los no funcionales (RNF), que establecen condiciones sobre cómo lo hace.
+
+					\begin{table}[H]
+						\centering
+						\caption{Requisitos funcionales y no funcionales del sistema de inventario y ventas}
+						\label{tab:requisitosProyecto}
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}>{\raggedright\arraybackslash\hsize=0.35\hsize}X >{\raggedright\arraybackslash\hsize=1.65\hsize}X!{\cabder}}
+							\iniciocab{2}
+							\rowcolor{grisencabezado}
+							\textbf{Código} & \textbf{Requisito} \\
+							\fincab{2}
+							RF-01 & El sistema debe registrar productos con código, nombre, precio y existencias, y rechazar códigos repetidos. \\
+							RF-02 & El sistema debe rechazar precios o existencias negativos y códigos vacíos. \\
+							RF-03 & El sistema debe listar los productos ordenados por código. \\
+							RF-04 & El sistema debe registrar una venta indicando el código y la cantidad, descontar las existencias y mostrar el subtotal. \\
+							RF-05 & El sistema debe rechazar una venta de un producto inexistente o de una cantidad no positiva o mayor que las existencias, sin modificar el inventario. \\
+							RF-06 & El sistema debe listar los productos cuyas existencias sean menores que un umbral indicado por el usuario. \\
+							RF-07 & El sistema debe almacenar productos y ventas en una base de datos PostgreSQL y registrar cada venta, junto con el descuento de existencias, en una sola transacción. \\
+							\midrule
+							RNF-01 & Ante un dato inválido o un error de la base de datos, el sistema debe informar el motivo y continuar en ejecución. \\
+							RNF-02 & Toda sentencia SQL que incluya datos del usuario debe ejecutarse como consulta parametrizada. \\
+							RNF-03 & El código debe organizarse según el patrón MVC, con el acceso a datos definido mediante una interfaz. \\
+							\bottomrule
+						\end{tabularx}
+					\end{table}
+
+				\subsection{Restricciones, supuestos y pila del producto}
+					Las restricciones son condiciones impuestas al proyecto que no son negociables: el sistema se desarrolla en Java estándar, con el controlador JDBC de PostgreSQL como única biblioteca externa, y funciona en consola. Los supuestos son condiciones que se consideran ciertas sin haberlas verificado y que, si resultaran falsas, obligarían a revisar el diseño: se supone que el servidor de base de datos está disponible en la red de la tienda y que el catálogo no supera algunos miles de productos. Registrar ambos tipos de condiciones permite revisarlos cuando cambie el contexto~\cite{ISOIECIEEE2018Requirements}.
+
+					Como se explicó al presentar Scrum, los requisitos se expresan en la pila del producto, habitualmente como historias de usuario (HU): frases breves que indican quién necesita algo, qué necesita y para qué, acompañadas de criterios de aceptación que funcionan como condiciones verificables~\cite{Sommerville2015Software,Cohn2004UserStories}. La Tabla~\ref{tab:pilaProducto} presenta la pila ordenada por valor; cada historia remite a los requisitos de la Tabla~\ref{tab:requisitosProyecto}, lo que mantiene la trazabilidad entre ambos niveles.
+
+					\begin{table}[H]
+						\centering
+						\caption{Pila del producto con historias de usuario y criterios de aceptación}
+						\label{tab:pilaProducto}
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}>{\raggedright\arraybackslash\hsize=0.3\hsize}X >{\raggedright\arraybackslash\hsize=1.3\hsize}X >{\raggedright\arraybackslash\hsize=1.4\hsize}X!{\cabder}}
+							\iniciocab{3}
+							\rowcolor{grisencabezado}
+							\textbf{ID} & \textbf{Historia de usuario} & \textbf{Criterios de aceptación} \\
+							\fincab{3}
+							HU-01 & Como encargado, quiero registrar productos para mantener el catálogo actualizado. & Se rechazan códigos repetidos o vacíos y valores negativos (RF-01, RF-02). \\
+							HU-02 & Como encargado, quiero ver el listado de productos para conocer las existencias. & El listado muestra código, nombre, precio y existencias en orden de registro (RF-03). \\
+							HU-03 & Como vendedor, quiero registrar una venta para que las existencias se actualicen de inmediato. & Se descuentan las existencias, se registra la venta, se muestra el subtotal y se rechazan cantidades no disponibles (RF-04, RF-05, RF-07). \\
+							HU-04 & Como encargado, quiero ver los productos con pocas existencias para reponerlos a tiempo. & Se listan solo los productos con existencias menores que el umbral indicado (RF-06). \\
+							\bottomrule
+						\end{tabularx}
+					\end{table}
+
+			\section{Diseño e implementación}
+				La norma IEEE 1016 establece que una descripción del diseño de software se organiza en vistas, cada una elaborada desde un punto de vista que responde a las preocupaciones de determinados interesados; entre los puntos de vista que propone se encuentran el de contexto, el de composición, el lógico, el de información y el de interacción~\cite{IEEE2009SoftwareDesign}. Esta sección aplica al proyecto los puntos de vista de composición, información e interacción.
+
+				\subsection{Estructura del sistema}
+					El sistema sigue la organización en capas presentada en la Figura~\ref{fig:capasMVC}. La vista, \texttt{VistaConsola}, es la única clase que lee del teclado y escribe en pantalla; el controlador, \texttt{ControladorVentas}, interpreta cada opción del usuario y coordina la vista con el modelo; el modelo está formado por la clase \texttt{Producto}, que protege las reglas de cada artículo, y por \texttt{ServicioVentas}, que aplica las reglas del inventario; y el acceso a datos se define mediante la interfaz \texttt{ProductoDAO}, con una implementación para PostgreSQL y otra en memoria para las pruebas. La clase \texttt{SistemaVentas} solo crea la conexión y ensambla las piezas. Esta separación permite modificar una capa, por ejemplo sustituir la consola por una interfaz gráfica o PostgreSQL por otro gestor, sin alterar las demás~\cite{Fowler2002Patterns,Martin2008Clean}.
+
+					Las dependencias siguen una sola dirección: el controlador conoce a la vista y al servicio, el servicio conoce la interfaz \texttt{ProductoDAO}, y ninguna clase de una capa inferior conoce a las de una capa superior. En consecuencia, \texttt{Producto} y \texttt{ServicioVentas} pueden probarse sin teclado ni base de datos. El Listado de código~\ref{lst:proyectoProducto} presenta la clase \texttt{Producto}.
+
+					\begin{lstlisting}[style=javaStyle,caption={Clase Producto del sistema de inventario y ventas (Java)},label={lst:proyectoProducto}]
+public class Producto {
+	private final String codigo;
+	private final String nombre;
+	private final double precio;
+	private int existencias;
+	public Producto(String codigo, String nombre, double precio, int existencias) {
+		if (codigo == null || codigo.isBlank()) {
+			throw new IllegalArgumentException("El código es obligatorio.");
+		}
+		if (precio < 0 || existencias < 0) {
+			throw new IllegalArgumentException("Precio y existencias no pueden ser negativos.");
+		}
+		this.codigo = codigo;
+		this.nombre = nombre;
+		this.precio = precio;
+		this.existencias = existencias;
+	}
+	public String getCodigo() { return codigo; }
+	public String getNombre() { return nombre; }
+	public double getPrecio() { return precio; }
+	public int getExistencias() { return existencias; }
+	// Regla de negocio: solo se vende una cantidad positiva y disponible
+	public boolean hayExistencias(int cantidad) {
+		return cantidad > 0 && cantidad <= existencias;
+	}
+	public void descontar(int cantidad) {
+		if (!hayExistencias(cantidad)) {
+			throw new IllegalStateException("Existencias insuficientes para " + codigo + ".");
+		}
+		existencias -= cantidad;
+	}
+} \end{lstlisting}
+
+					El constructor impide crear un producto en un estado inválido y el atributo \texttt{existencias} solo cambia mediante \texttt{descontar}, que verifica la regla antes de modificar el valor. Los atributos que no deben cambiar después de la creación se declaran \texttt{final}. Este diseño aplica dos recomendaciones conocidas: validar los parámetros al inicio de cada método y minimizar la mutabilidad de los objetos~\cite{Bloch2018EffectiveJava}. El precio se representa con \texttt{double} por simplicidad; en un sistema contable real conviene utilizar \texttt{BigDecimal}, porque los tipos de punto flotante no representan con exactitud cantidades decimales como 0.10~\cite{Bloch2018EffectiveJava,Goldberg1991What}.
+
+				\subsection{Modelo de información en la base de datos}
+					El punto de vista de información describe los datos que el sistema conserva y sus reglas de integridad~\cite{IEEE2009SoftwareDesign}. La información se almacena en dos tablas de PostgreSQL: \texttt{producto}, con un registro por artículo, y \texttt{venta}, con un registro por cada venta realizada. El Listado de código~\ref{lst:proyectoSQL} presenta el guion que las crea y que inserta dos productos de ejemplo; se ejecuta una sola vez, antes de la primera ejecución del programa.
+
+					\begin{lstlisting}[style=sqlStyle,caption={Guion de creación de la base de datos del sistema de inventario y ventas (SQL)},label={lst:proyectoSQL}]
+-- Base de datos del sistema de inventario y ventas (PostgreSQL)
+CREATE TABLE producto (
+	codigo      VARCHAR(10)   PRIMARY KEY,
+	nombre      VARCHAR(80)   NOT NULL,
+	precio      NUMERIC(10,2) NOT NULL CHECK (precio >= 0),
+	existencias INTEGER       NOT NULL CHECK (existencias >= 0)
+);
+
+CREATE TABLE venta (
+	id          SERIAL        PRIMARY KEY,
+	codigo      VARCHAR(10)   NOT NULL REFERENCES producto (codigo),
+	cantidad    INTEGER       NOT NULL CHECK (cantidad > 0),
+	subtotal    NUMERIC(10,2) NOT NULL,
+	fecha       TIMESTAMP     NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Datos iniciales de ejemplo
+INSERT INTO producto (codigo, nombre, precio, existencias) VALUES
+	('P01', 'Cuaderno universitario', 2.50, 10),
+	('P02', 'Lápiz', 0.40, 50); \end{lstlisting}
+
+					Las restricciones del guion trasladan a la base de datos parte de las reglas del negocio. La clave primaria impide dos productos con el mismo código; las restricciones \texttt{CHECK} rechazan precios y existencias negativos y cantidades vendidas no positivas; y la clave foránea de \texttt{venta} garantiza que cada venta corresponda a un producto existente. Aunque el modelo ya valida estas reglas en Java, repetirlas en la base de datos protege la integridad de la información frente a cualquier otro programa que acceda a ella~\cite{Silberschatz2020Database,Elmasri2016Database}. El tipo \texttt{NUMERIC(10,2)} almacena los importes en base decimal con dos cifras después del punto, sin los errores de representación del punto flotante.
+
+				\subsection{Acceso a datos y lógica del negocio}
+					La interfaz \texttt{ProductoDAO}, del Listado de código~\ref{lst:proyectoDAO}, declara las operaciones que el modelo necesita sin indicar cómo se realizan. Su implementación para PostgreSQL, en el Listado de código~\ref{lst:proyectoDAOPostgres}, utiliza exclusivamente consultas parametrizadas y registra cada venta en una transacción, tal como se explicó en la Sección~\ref{sec:persistenciaMVC}. La sentencia \texttt{UPDATE} descuenta las existencias solo si son suficientes, de modo que la base de datos rechaza la venta aunque otro usuario haya vendido el mismo producto un instante antes.
+
+					\begin{lstlisting}[style=javaStyle,caption={Interfaz ProductoDAO de acceso a datos (Java)},label={lst:proyectoDAO}]
+import java.util.List;
+
+// Contrato de acceso a datos: el resto del sistema no sabe dónde se guardan los productos
+public interface ProductoDAO {
+	Producto buscar(String codigo);
+	List<Producto> listar();
+	void insertar(Producto producto);
+	void registrarVenta(Producto producto, int cantidad, double subtotal);
+} \end{lstlisting}
+
+					\begin{lstlisting}[style=javaStyle,caption={Implementación de ProductoDAO para PostgreSQL con JDBC (Java)},label={lst:proyectoDAOPostgres}]
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.List;
+
+public class ProductoDAOPostgres implements ProductoDAO {
+	private final Connection conexion;
+
+	public ProductoDAOPostgres(Connection conexion) {
+		this.conexion = conexion;
+	}
+
+	@Override
+	public Producto buscar(String codigo) {
+		String sql = "SELECT codigo, nombre, precio, existencias FROM producto WHERE codigo = ?";
+		try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+			ps.setString(1, codigo);
+			try (ResultSet rs = ps.executeQuery()) {
+				return rs.next() ? crearProducto(rs) : null;
+			}
+		} catch (SQLException e) {
+			throw new IllegalStateException("Error al buscar el producto: " + e.getMessage(), e);
+		}
+	}
+
+	@Override
+	public List<Producto> listar() {
+		String sql = "SELECT codigo, nombre, precio, existencias FROM producto ORDER BY codigo";
+		List<Producto> productos = new ArrayList<>();
+		try (PreparedStatement ps = conexion.prepareStatement(sql);
+				ResultSet rs = ps.executeQuery()) {
+			while (rs.next()) {
+				productos.add(crearProducto(rs));
+			}
+			return productos;
+		} catch (SQLException e) {
+			throw new IllegalStateException("Error al listar los productos: " + e.getMessage(), e);
+		}
+	}
+
+	@Override
+	public void insertar(Producto p) {
+		String sql = "INSERT INTO producto (codigo, nombre, precio, existencias) VALUES (?, ?, ?, ?)";
+		try (PreparedStatement ps = conexion.prepareStatement(sql)) {
+			ps.setString(1, p.getCodigo());
+			ps.setString(2, p.getNombre());
+			ps.setDouble(3, p.getPrecio());
+			ps.setInt(4, p.getExistencias());
+			ps.executeUpdate();
+		} catch (SQLException e) {
+			throw new IllegalStateException("Error al registrar el producto: " + e.getMessage(), e);
+		}
+	}
+
+	// Descuenta existencias y registra la venta en una sola transacción: se guardan ambas o ninguna
+	@Override
+	public void registrarVenta(Producto p, int cantidad, double subtotal) {
+		String actualizar = "UPDATE producto SET existencias = existencias - ? "
+				+ "WHERE codigo = ? AND existencias >= ?";
+		String insertar = "INSERT INTO venta (codigo, cantidad, subtotal) VALUES (?, ?, ?)";
+		try {
+			conexion.setAutoCommit(false);
+			try (PreparedStatement ps1 = conexion.prepareStatement(actualizar);
+					PreparedStatement ps2 = conexion.prepareStatement(insertar)) {
+				ps1.setInt(1, cantidad);
+				ps1.setString(2, p.getCodigo());
+				ps1.setInt(3, cantidad);
+				if (ps1.executeUpdate() != 1) {
+					throw new SQLException("existencias insuficientes en la base de datos");
+				}
+				ps2.setString(1, p.getCodigo());
+				ps2.setInt(2, cantidad);
+				ps2.setDouble(3, subtotal);
+				ps2.executeUpdate();
+				conexion.commit();
+			} catch (SQLException e) {
+				conexion.rollback();
+				throw e;
+			} finally {
+				conexion.setAutoCommit(true);
+			}
+		} catch (SQLException e) {
+			throw new IllegalStateException("Venta no registrada: " + e.getMessage(), e);
+		}
+	}
+
+	private Producto crearProducto(ResultSet rs) throws SQLException {
+		return new Producto(rs.getString("codigo"), rs.getString("nombre"),
+				rs.getDouble("precio"), rs.getInt("existencias"));
+	}
+} \end{lstlisting}
+
+					Si cualquiera de las dos sentencias de \texttt{registrarVenta} falla, \texttt{rollback} deshace la otra, y la base de datos nunca queda con existencias descontadas sin la venta correspondiente ni con una venta sin descuento de existencias. Cada \texttt{SQLException} se transforma en una \texttt{IllegalStateException} con un mensaje descriptivo, de modo que las capas superiores no dependan de los tipos de JDBC. El Listado de código~\ref{lst:proyectoServicio} presenta \texttt{ServicioVentas}, que aplica las reglas del negocio y solo después invoca al acceso a datos.
+
+					\begin{lstlisting}[style=javaStyle,caption={Clase ServicioVentas con las reglas del negocio (Java)},label={lst:proyectoServicio}]
+import java.util.ArrayList;
+import java.util.List;
+
+// Modelo: reglas de negocio del inventario, independientes de la vista y del almacenamiento
+public class ServicioVentas {
+	private final ProductoDAO dao;
+
+	public ServicioVentas(ProductoDAO dao) {
+		this.dao = dao;
+	}
+
+	public void registrarProducto(Producto producto) {
+		if (dao.buscar(producto.getCodigo()) != null) {
+			throw new IllegalArgumentException("Código duplicado: " + producto.getCodigo() + ".");
+		}
+		dao.insertar(producto);
+	}
+
+	public List<Producto> listarProductos() {
+		return dao.listar();
+	}
+
+	// Productos cuyas existencias son menores que el umbral indicado
+	public List<Producto> listarExistenciasBajas(int umbral) {
+		List<Producto> resultado = new ArrayList<>();
+		for (Producto p : dao.listar()) {
+			if (p.getExistencias() < umbral) {
+				resultado.add(p);
+			}
+		}
+		return resultado;
+	}
+
+	public double registrarVenta(String codigo, int cantidad) {
+		Producto producto = dao.buscar(codigo);
+		if (producto == null) {
+			throw new IllegalArgumentException("Producto inexistente: " + codigo + ".");
+		}
+		producto.descontar(cantidad);              // valida la regla antes de persistir
+		double subtotal = producto.getPrecio() * cantidad;
+		dao.registrarVenta(producto, cantidad, subtotal);
+		return subtotal;
+	}
+} \end{lstlisting}
+
+				\subsection{Vista, controlador y casos alternativos}
+					El punto de vista de interacción describe la secuencia de mensajes entre los componentes durante una operación~\cite{IEEE2009SoftwareDesign}. En el flujo principal de una venta, el controlador solicita a la vista el código y la cantidad, el servicio obtiene el producto mediante el DAO, \texttt{Producto} verifica y descuenta las existencias, el DAO registra la venta en una transacción y el subtotal regresa al controlador, que lo entrega a la vista para mostrarlo. Los Listados de código~\ref{lst:proyectoVista} y~\ref{lst:proyectoControlador} presentan la vista y el controlador.
+
+					\begin{lstlisting}[style=javaStyle,caption={Clase VistaConsola, responsable de la entrada y la salida (Java)},label={lst:proyectoVista}]
+import java.util.List;
+import java.util.Scanner;
+
+// Vista: única clase que lee del teclado y escribe en pantalla
+public class VistaConsola {
+	private final Scanner entrada;
+
+	public VistaConsola(Scanner entrada) {
+		this.entrada = entrada;
+	}
+
+	public int leerOpcion() {
+		System.out.println("1. Registrar  2. Listar  3. Vender  4. Existencias bajas  0. Salir");
+		return leerEntero("Opción: ");
+	}
+
+	public String leerTexto(String mensaje) {
+		System.out.print(mensaje);
+		return entrada.nextLine().trim();
+	}
+
+	public int leerEntero(String mensaje) {
+		while (true) {
+			try {
+				return Integer.parseInt(leerTexto(mensaje));
+			} catch (NumberFormatException e) {
+				System.out.println("Ingrese un número entero.");
+			}
+		}
+	}
+
+	public double leerReal(String mensaje) {
+		while (true) {
+			try {
+				return Double.parseDouble(leerTexto(mensaje));
+			} catch (NumberFormatException e) {
+				System.out.println("Ingrese un número real con punto decimal.");
+			}
+		}
+	}
+
+	public void mostrarProductos(List<Producto> productos) {
+		for (Producto p : productos) {
+			System.out.printf("%-8s %-24s %10.2f %6d%n", p.getCodigo(),
+					p.getNombre(), p.getPrecio(), p.getExistencias());
+		}
+	}
+
+	public void mostrarMensaje(String mensaje) {
+		System.out.println(mensaje);
+	}
+} \end{lstlisting}
+
+					La vista lee siempre líneas completas con \texttt{nextLine} y las convierte con \texttt{Integer.parseInt} o \texttt{Double.parseDouble}; así evita el salto de línea pendiente que aparece al mezclar \texttt{nextInt} con \texttt{nextLine}, y los métodos \texttt{leerEntero} y \texttt{leerReal} repiten la solicitud mientras la conversión lance \texttt{NumberFormatException}. En \texttt{mostrarProductos}, el formato \texttt{\%-8s \%-24s \%10.2f \%6d} alinea las columnas: el código y el nombre a la izquierda en 8 y 24 caracteres, el precio con dos decimales en 10 y las existencias en 6~\cite{Deitel2025Java}.
+
+					Los casos alternativos son las desviaciones del flujo principal. El diseño los resuelve en dos niveles: las reglas se verifican en el modelo, y la base de datos las vuelve a garantizar con sus restricciones y su transacción; cualquier incumplimiento se comunica mediante una excepción con un mensaje descriptivo, que el controlador captura para pedir a la vista que informe el motivo y volver al menú, como exige el requisito RNF-01~\cite{McConnell2004Code,Bloch2018EffectiveJava}. La Tabla~\ref{tab:casosAlternativos} resume dónde se detecta cada caso y cuál es la respuesta del sistema.
+
+					\begin{lstlisting}[style=javaStyle,caption={Clase ControladorVentas, que coordina la vista con el modelo (Java)},label={lst:proyectoControlador}]
+// Controlador: interpreta cada opción del usuario y coordina la vista con el modelo
+public class ControladorVentas {
+	private final ServicioVentas servicio;
+	private final VistaConsola vista;
+	public ControladorVentas(ServicioVentas servicio, VistaConsola vista) {
+		this.servicio = servicio;
+		this.vista = vista;
+	}
+	public void ejecutar() {
+		int opcion;
+		do {
+			opcion = vista.leerOpcion();
+			try {
+				switch (opcion) {
+					case 1 -> registrarProducto();
+					case 2 -> vista.mostrarProductos(servicio.listarProductos());
+					case 3 -> vender();
+					case 4 -> vista.mostrarProductos(
+							servicio.listarExistenciasBajas(vista.leerEntero("Umbral: ")));
+					case 0 -> vista.mostrarMensaje("Fin de la sesión.");
+					default -> vista.mostrarMensaje("Opción no válida.");
+				}
+			} catch (IllegalArgumentException | IllegalStateException e) {
+				// Los casos alternativos se informan sin detener el programa
+				vista.mostrarMensaje("No se pudo completar la operación: " + e.getMessage());
+			}
+		} while (opcion != 0);
+	}
+	private void registrarProducto() {
+		String codigo = vista.leerTexto("Código: ");
+		String nombre = vista.leerTexto("Nombre: ");
+		double precio = vista.leerReal("Precio: ");
+		int existencias = vista.leerEntero("Existencias: ");
+		servicio.registrarProducto(new Producto(codigo, nombre, precio, existencias));
+		vista.mostrarMensaje("Producto registrado.");
+	}
+	private void vender() {
+		String codigo = vista.leerTexto("Código: ");
+		int cantidad = vista.leerEntero("Cantidad: ");
+		double subtotal = servicio.registrarVenta(codigo, cantidad);
+		vista.mostrarMensaje(String.format("Venta registrada. Subtotal: %.2f", subtotal));
+	}
+} \end{lstlisting}
+
+					\begin{table}[H]
+						\centering
+						\caption{Casos alternativos del sistema de inventario y ventas}
+						\label{tab:casosAlternativos}
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}>{\raggedright\arraybackslash\hsize=0.9\hsize}X >{\raggedright\arraybackslash\hsize=0.95\hsize}X >{\raggedright\arraybackslash\hsize=1.15\hsize}X!{\cabder}}
+							\iniciocab{3}
+							\rowcolor{grisencabezado}
+							\textbf{Caso alternativo} & \textbf{Dónde se detecta} & \textbf{Respuesta del sistema} \\
+							\fincab{3}
+							Dato no numérico & \texttt{leerEntero} o \texttt{leerReal} de la vista & Repite la solicitud hasta recibir un número \\
+							Código vacío, precio o existencias negativos & Constructor de \texttt{Producto} & \texttt{IllegalArgumentException}; el producto no se crea \\
+							Código repetido & \texttt{registrarProducto} del servicio & \texttt{IllegalArgumentException}; el catálogo no cambia \\
+							Producto inexistente & \texttt{registrarVenta} del servicio & \texttt{IllegalArgumentException}; no se registra la venta \\
+							Cantidad no positiva o mayor que las existencias & \texttt{descontar} de \texttt{Producto} & \texttt{IllegalStateException}; las existencias no cambian \\
+							Error de la base de datos & \texttt{ProductoDAOPostgres} & \texttt{rollback} de la transacción e \texttt{IllegalStateException} \\
+							\bottomrule
+						\end{tabularx}
+					\end{table}
+
+					El Listado de código~\ref{lst:proyectoSistema} presenta la clase principal, que crea en orden la conexión, el DAO de PostgreSQL, el servicio, la vista y el controlador, y luego inicia el menú; si la conexión falla, informa el motivo y termina. La conexión y el \texttt{Scanner} se declaran en un \texttt{try} con recursos, que los cierra al terminar aunque ocurra un error~\cite{Bloch2018EffectiveJava}. Los datos de conexión se escriben en el código para simplificar el ejemplo; en un sistema real se leen de un archivo de configuración o de variables de entorno, porque una contraseña nunca debe quedar en el código fuente ni en el repositorio.
+
+					Para ejecutar el sistema se crea primero la base de datos \texttt{inventario} y se ejecuta en ella el guion del Listado de código~\ref{lst:proyectoSQL}, por ejemplo con \texttt{psql -U postgres -d inventario -f inventario.sql}. A continuación se descarga el controlador JDBC de PostgreSQL desde \url{https://jdbc.postgresql.org}, un archivo con un nombre como \texttt{postgresql-42.7.4.jar}, se copia en la carpeta del proyecto y se compila con \texttt{javac *.java}. Finalmente, el programa se ejecuta indicando el controlador en la ruta de clases: \texttt{java -cp ".;postgresql-42.7.4.jar" SistemaVentas} en Windows, o con dos puntos en lugar de punto y coma en Linux y macOS. La instrucción \texttt{switch} con flechas requiere Java~14 o posterior. Con versiones anteriores, el mismo menú puede escribirse con la forma tradicional de \texttt{case} y \texttt{break}; la lógica del programa no cambia, solo la sintaxis de cada alternativa.
+
+					\begin{lstlisting}[style=javaStyle,caption={Clase SistemaVentas, que ensambla el sistema (Java)},label={lst:proyectoSistema}]
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.util.Scanner;
+
+// Punto de entrada: crea la conexión y ensambla el modelo, la vista y el controlador
+public class SistemaVentas {
+	private static final String URL = "jdbc:postgresql://localhost:5432/inventario";
+	private static final String USUARIO = "postgres";
+	private static final String CLAVE = "postgres";
+
+	public static void main(String[] args) {
+		try (Connection conexion = DriverManager.getConnection(URL, USUARIO, CLAVE);
+				Scanner entrada = new Scanner(System.in)) {
+			ProductoDAO dao = new ProductoDAOPostgres(conexion);
+			ServicioVentas servicio = new ServicioVentas(dao);
+			VistaConsola vista = new VistaConsola(entrada);
+			new ControladorVentas(servicio, vista).ejecutar();
+		} catch (SQLException e) {
+			System.out.println("No fue posible conectar con la base de datos: " + e.getMessage());
+		}
+	}
+} \end{lstlisting}
+
+			\section{Verificación y cierre de cada iteración}
+				Un incremento no se considera terminado hasta que se ha comprobado que cumple sus criterios de aceptación y hasta que su versión queda registrada de forma recuperable. Scrum delega en la definición de terminado las condiciones que cada incremento debe satisfacer~\cite{Schwaber2020Scrum}, y las normas de pruebas, de gestión de la configuración y de aseguramiento de la calidad ofrecen el contenido concreto de esas condiciones. Esta sección completa el ciclo de la Figura~\ref{fig:cicloScrumProyecto} con esas tres actividades.
+
+				\subsection{Diseño y ejecución de los casos de prueba}
+					Según la norma ISO/IEC/IEEE 29119-1, un caso de prueba especifica las condiciones previas, los datos de entrada y el resultado esperado que permiten determinar si un elemento de prueba se comporta como se requiere~\cite{ISOIECIEEE2022SoftwareTesting}. La Tabla~\ref{tab:casosPruebaProyecto} presenta los casos derivados de los criterios de aceptación; cada uno indica el requisito que verifica, lo que permite saber en todo momento qué requisitos tienen pruebas y cuáles no. Se incluyen tanto el caso válido como los casos límite y erróneos, porque son estos últimos los que con mayor frecuencia revelan defectos~\cite{Pressman2019Software}.
+
+					\begin{table}[H]
+						\centering
+						\caption{Casos de prueba del sistema de inventario y ventas}
+						\label{tab:casosPruebaProyecto}
+						\rowcolors{1}{grisclaro}{white}
+						\begin{tabularx}{\textwidth}{!{\cabizq}>{\raggedright\arraybackslash\hsize=0.4\hsize}X >{\raggedright\arraybackslash\hsize=1.25\hsize}X >{\raggedright\arraybackslash\hsize=1.35\hsize}X!{\cabder}}
+							\iniciocab{3}
+							\rowcolor{grisencabezado}
+							\textbf{Caso} & \textbf{Condición previa y entrada} & \textbf{Resultado esperado} \\
+							\fincab{3}
+							CP-01 & Producto P01 con 10 unidades a 2.50; venta de 4 & Subtotal 10.00 y existencias 6 (RF-04) \\
+							CP-02 & P01 con 6 unidades; venta de 7 & Venta rechazada; existencias siguen en 6 (RF-05) \\
+							CP-03 & Venta del código X99, no registrado & Venta rechazada por producto inexistente (RF-05) \\
+							CP-04 & Venta de 0 unidades de P01 & Cantidad rechazada por no ser positiva (RF-05) \\
+							CP-05 & Registro de un segundo producto con código P01 & Registro rechazado por código duplicado (RF-01) \\
+							CP-06 & P01 con 6 unidades y P02 con 50; umbral 10 & Solo se lista P01 (RF-06) \\
+							CP-07 & Con la base de datos real, venta cuando la tabla \texttt{venta} no está disponible & Venta rechazada; las existencias no cambian en la base de datos (RF-07) \\
+							\bottomrule
+						\end{tabularx}
+					\end{table}
+
+					Los casos CP-01 a CP-06 verifican las reglas del negocio y pueden automatizarse sin teclado ni base de datos, gracias a la implementación en memoria de \texttt{ProductoDAO}, del Listado de código~\ref{lst:proyectoDAOMemoria}, que cumple el mismo contrato que la versión para PostgreSQL y permite que el servicio se pruebe sin cambiar una sola línea de su código; el Listado de código~\ref{lst:proyectoPruebas} ejecuta cada caso y compara el resultado obtenido con el esperado. El caso CP-07, en cambio, es una prueba de integración: se ejecuta con PostgreSQL, cambiando temporalmente el nombre de la tabla \texttt{venta}, y verifica que la transacción se deshace y que las existencias almacenadas permanecen sin cambios. Ejecutar este programa después de cada cambio es una forma elemental de prueba de regresión: si una modificación rompe un comportamiento que ya funcionaba, el error se detecta de inmediato. En proyectos mayores esta tarea se realiza con marcos de pruebas como JUnit, que automatizan la comprobación sistemática del comportamiento estudiada en el Capítulo~\ref{ch:chapter16}.
+
+					\begin{lstlisting}[style=javaStyle,caption={Implementación en memoria de ProductoDAO para las pruebas (Java)},label={lst:proyectoDAOMemoria}]
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
+// Mismo contrato en memoria: prueba la lógica sin base de datos
+public class ProductoDAOMemoria implements ProductoDAO {
+	private final Map<String, Producto> productos = new TreeMap<>();
+	private int ventasRegistradas = 0;
+	@Override
+	public Producto buscar(String codigo) {
+		return productos.get(codigo);
+	}
+	@Override
+	public List<Producto> listar() {
+		return new ArrayList<>(productos.values());
+	}
+	@Override
+	public void insertar(Producto producto) {
+		productos.put(producto.getCodigo(), producto);
+	}
+	@Override
+	public void registrarVenta(Producto producto, int cantidad, double subtotal) {
+		productos.put(producto.getCodigo(), producto);
+		ventasRegistradas++;
+	}
+	public int getVentasRegistradas() {
+		return ventasRegistradas;
+	}
+} \end{lstlisting}
+
+					\begin{lstlisting}[style=javaStyle,caption={Pruebas automatizadas de las reglas del negocio (Java)},label={lst:proyectoPruebas}]
+// Pruebas de las reglas con el DAO en memoria, sin base de datos
+public class PruebasServicioVentas {
+	private static int fallos = 0;
+	private static void verificar(boolean condicion, String caso) {
+		System.out.println((condicion ? "[OK]    " : "[FALLA] ") + caso);
+		if (!condicion) {
+			fallos++;
+		}
+	}
+	public static void main(String[] args) {
+		ProductoDAOMemoria dao = new ProductoDAOMemoria();
+		ServicioVentas servicio = new ServicioVentas(dao);
+		servicio.registrarProducto(new Producto("P01", "Cuaderno", 2.50, 10));
+		// CP-01: venta válida descuenta existencias y se persiste
+		double subtotal = servicio.registrarVenta("P01", 4);
+		verificar(subtotal == 10.0 && dao.buscar("P01").getExistencias() == 6
+				&& dao.getVentasRegistradas() == 1, "CP-01 venta válida");
+		// CP-02: venta que excede las existencias se rechaza
+		try {
+			servicio.registrarVenta("P01", 7);
+			verificar(false, "CP-02 rechazada");
+		} catch (IllegalStateException e) {
+			verificar(dao.buscar("P01").getExistencias() == 6
+				&& dao.getVentasRegistradas() == 1, "CP-02 rechazada");
+		}
+		// CP-03: producto inexistente
+		try {
+			servicio.registrarVenta("X99", 1);
+			verificar(false, "CP-03 producto inexistente");
+		} catch (IllegalArgumentException e) {
+			verificar(true, "CP-03 producto inexistente");
+		}
+		// CP-04: cantidad cero o negativa
+		try {
+			servicio.registrarVenta("P01", 0);
+			verificar(false, "CP-04 cantidad no positiva");
+		} catch (IllegalStateException e) {
+			verificar(true, "CP-04 cantidad no positiva");
+		}
+		// CP-05: código duplicado
+		try {
+			servicio.registrarProducto(new Producto("P01", "Otro", 1.0, 1));
+			verificar(false, "CP-05 código duplicado");
+		} catch (IllegalArgumentException e) {
+			verificar(true, "CP-05 código duplicado");
+		}
+		// CP-06: existencias bajas (P01 tiene 6 unidades; P02, 50)
+		servicio.registrarProducto(new Producto("P02", "Lápiz", 0.40, 50));
+		var bajas = servicio.listarExistenciasBajas(10);
+		verificar(bajas.size() == 1 && bajas.get(0).getCodigo().equals("P01"),
+				"CP-06 existencias bajas");
+		System.out.println("Casos fallidos: " + fallos);
+	}
+} \end{lstlisting}
+
+					La comparación \texttt{subtotal == 10.0} es segura en este caso porque 2.5 y 10.0 tienen representación binaria exacta; con precios como 0.10, la comprobación debería admitir una tolerancia, por las razones estudiadas en el análisis numérico de la ecuación cuadrática del Capítulo~\ref{ch:chapter08}~\cite{Goldberg1991What}.
+
+				\subsection{Gestión de la configuración y aseguramiento de la calidad}
+					La gestión de la configuración comprende la identificación de los elementos que componen el producto, el control de los cambios que se les aplican, el registro de su estado y la auditoría de su integridad~\cite{IEEE2012ConfigurationManagement,SWEBOK2025Guide}. En el proyecto, los elementos de configuración son los archivos fuente, los documentos de requisitos y pruebas y el guion SQL que crea la base de datos. Todos se conservan en un repositorio de control de versiones, y cada sprint termina con una versión identificada que puede recuperarse en cualquier momento; el Capítulo~\ref{ch:chapter20} explica cómo hacerlo con Git.
+
+					El aseguramiento de la calidad, por su parte, consiste en verificar que los procesos y los productos del proyecto cumplen los requisitos y los planes establecidos~\cite{IEEE2014SoftwareQuality}. En un proyecto de esta escala se concreta en una definición de terminado que se revisa al cierre de cada sprint: el código compila sin advertencias, todos los casos de prueba del Listado de código~\ref{lst:proyectoPruebas} pasan, cada requisito implementado tiene al menos un caso de prueba asociado y la versión está registrada en el repositorio con un mensaje que describe el cambio.
+
+				\subsection{Revisión del incremento y retrospectiva}
+					La revisión del sprint examina el incremento frente a su objetivo y actualiza la pila del producto con lo aprendido; la retrospectiva, en cambio, examina el proceso y define mejoras concretas para el siguiente ciclo~\cite{Schwaber2020Scrum}. En este proyecto, la revisión del tercer sprint revelaría, por ejemplo, la necesidad de un reporte de ventas del día, que no figuraba en la pila inicial, y la conveniencia de leer los datos de conexión desde un archivo de configuración en lugar del código; ambos se incorporarían a la pila como nuevos elementos. Ninguno de los dos hallazgos es un fracaso: muestran que el proceso iterativo cumple su función de descubrir necesidades a partir del producto en funcionamiento~\cite{Sommerville2015Software}.
+
+					Como trabajo de ampliación, el lector puede abordar un cuarto sprint que incorpore el reporte de ventas del día mediante una consulta con \texttt{SUM} y \texttt{GROUP BY} sobre la tabla \texttt{venta}, la eliminación lógica de productos y la sustitución de \texttt{double} por \texttt{BigDecimal} en los importes. Cada ampliación debe seguir el mismo ciclo: historia de usuario con criterios de aceptación, actualización del diseño, implementación, casos de prueba y registro de la versión. Repetir este ciclo es la mejor forma de convertir lo aprendido en una práctica profesional sostenible.
+		
+\end{document}

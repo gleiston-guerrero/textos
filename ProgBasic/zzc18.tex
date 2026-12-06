@@ -1,0 +1,2083 @@
+\documentclass[12pt,twoside,openright]{book}
+
+%---------------------------------------------------------
+% Idioma español, con soporte de caracteres modernos
+%---------------------------------------------------------
+\usepackage[spanish, es-noquoting, es-noshorthands, es-tabla, es-noindentfirst]{babel}
+
+\usepackage{booktabs}
+\usepackage{emoji}
+
+\usepackage{eurosym}
+\usepackage{listings}
+
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{microtype}      % Mejora espaciado y legibilidad
+\microtypesetup{protrusion=true, expansion=true}
+\usepackage{multirow}
+%---------------------------------------------------------
+% Matemáticas y símbolos
+%---------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{comment}
+\usepackage{csquotes}
+%---------------------------------------------------------
+% Paquetes gráficos y figuras
+%---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs-imgs/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% Rótulos: cuerpo menor que el texto (10 pt frente a 12 pt), interlineado sencillo, etiqueta en negrita sans azul;
+% separación explícita entre rótulo y objeto (tablas: rótulo arriba; figuras: rótulo abajo)
+\DeclareCaptionFont{azulrotulo}{\color{libroAzul}}
+\captionsetup{
+	font={footnotesize,singlespacing},
+	labelfont={bf,sf,azulrotulo},
+	labelsep=period,
+	justification=justified,
+	singlelinecheck=true,
+	margin=0.5cm
+}
+\captionsetup[table]{position=top,skip=7.5pt}
+\captionsetup[figure]{position=bottom,skip=9pt}
+\captionsetup[lstlisting]{position=bottom,skip=6pt}
+
+\usepackage{tabularx}
+% TikZ y librerías necesarias para tus figuras
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes, backgrounds}
+
+%---------------------------------------------------------
+% Encabezados y pies de página
+%---------------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+% Partes y capítulos inician en página impar; la página en blanco previa queda sin encabezado ni número
+\makeatletter
+\renewcommand{\cleardoublepage}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% Ajuste recomendado por fancyhdr
+\setlength{\headheight}{15.21004pt}
+\addtolength{\topmargin}{-0.21004pt}
+
+%---------------------------------------------------------
+% Hipervínculos y navegación en PDF
+%---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+% Tolerancia adicional para evitar líneas que sobresalgan del margen
+\setlength{\emergencystretch}{3em}
+
+%---------------------------------------------------------
+% Listas mejoradas
+%---------------------------------------------------------
+\usepackage{enumitem}
+
+%---------------------------------------------------------
+% Bibliografía BibLaTeX con estilo IEEE
+%---------------------------------------------------------
+\usepackage[
+backend=biber,
+bibstyle=ieee,
+citestyle=numeric-comp,
+sortcites=true,
+sorting=none
+]{biblatex}
+
+
+
+\addbibresource{refs.bib}
+% Citas compactas: [1,2], [1--4], [1,2,5--10]
+\renewcommand*{\multicitedelim}{\addcomma}
+
+%---------------------------------------------------------
+% Espaciado y formato del documento
+%---------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+% Espacio vertical reducido e igual (arriba y abajo, normal y corto) alrededor de las expresiones destacadas con \[ \]
+\appto\normalsize{\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}}
+% Separación entre párrafos: ligeramente mayor que el interlineado (sin sangría adicional)
+\setlength{\parskip}{0.45em plus 0.15em minus 0.05em}
+% Separación uniforme (12 pt) entre el texto y cualquier figura, tabla o listado
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\setlength{\LTpre}{12pt}
+\setlength{\LTpost}{6pt}
+
+%---------------------------------------------------------
+% Ajuste de tablas (tamaño y espaciado académico)
+%---------------------------------------------------------
+\usepackage{etoolbox}
+
+% Tablas: cuerpo de 10 pt (texto de 12 pt), igual que los rótulos, con interlineado sencillo
+\AtBeginEnvironment{tabular}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{table}{\footnotesize\setstretch{1}\setlength{\parskip}{0pt}}
+% Tablas largas y tablas de ancho fijo con el mismo cuerpo e interlineado que las demás tablas
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{figure}{\setlength{\parskip}{0pt}}
+% Tras un rótulo o el borde de una tabla, la separación con el elemento siguiente es cerca de 1,5 veces la separación entre párrafos:
+% en las figuras y tablas fijas [H] se descuenta del \intextsep inferior el \parskip que añade el párrafo siguiente;
+% en las flotantes arriba o abajo de la página rige \textfloatsep
+% Encabezado de las páginas siguientes de una tabla larga: sin número, con un rótulo reducido
+\newcommand{\continuaciontabla}[1]{\caption*{\textit{Viene de la página anterior.} #1}}
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep
+	\if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+	\box\@currbox\vskip\dimexpr\intextsep-7pt\relax}
+\makeatother
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	left=3cm,
+	right=2.5cm,
+	top=3cm,
+	bottom=3cm
+}
+% El pie se baja 0.25 cm respecto del valor por defecto para separar el número de página del texto
+\addtolength{\footskip}{0.25cm}
+% El encabezado (texto y línea) ocupa exactamente el ancho entre los márgenes izquierdo y derecho
+\setlength{\headwidth}{\textwidth}
+\fancyheadoffset{0pt}
+% Las páginas que solo contienen figuras o tablas se llenan desde arriba (sin centrado vertical)
+\makeatletter
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{fontspec}
+
+%========================================================
+% Listados UPSAM 2.0 con colores (lstlisting)
+%========================================================
+% Requiere en el preámbulo:
+\usepackage[table]{xcolor}
+% \usepackage{listings}
+%
+% (Opcional pero recomendable para acentos en comentarios/strings)
+% \usepackage[T1]{fontenc}
+% \usepackage[utf8]{inputenc} % si NO compila con LuaLaTeX/XeLaTeX
+%========================================================
+
+%========================================================
+% LISTADOS DE CÓDIGO CON ESTILO EDITORIAL Y COLORES
+%========================================================
+\usepackage{listings}
+\usepackage[table]{xcolor}
+
+%--------------------------------------------------------
+% Paleta de colores general
+%--------------------------------------------------------
+\definecolor{codebg}{RGB}{250,250,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codekeyword}{RGB}{0,76,153}
+\definecolor{codetype}{RGB}{128,0,128}
+\definecolor{codecomment}{RGB}{100,100,100}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codechar}{RGB}{180,60,20}
+\definecolor{codenumberliteral}{RGB}{156,101,0}
+\definecolor{codeidentifier}{RGB}{0,70,0}
+\definecolor{codeoperator}{RGB}{0,0,0}
+\definecolor{codeannotation}{RGB}{43,145,175}
+\definecolor{codepreproc}{RGB}{128,64,0}
+
+% Paleta específica UPSAM ya compatible con tu texto
+\definecolor{upsamKeyword}{RGB}{0,76,153}
+\definecolor{upsamType}{RGB}{128,0,128}
+\definecolor{upsamId}{RGB}{0,70,0}
+\definecolor{upsamInt}{RGB}{153,76,0}
+\definecolor{upsamReal}{RGB}{153,0,76}
+\definecolor{upsamString}{RGB}{163,21,21}
+\definecolor{upsamComment}{RGB}{120,120,120}
+\definecolor{upsamOp}{RGB}{0,0,0}
+\definecolor{upsamBg}{RGB}{250,250,250}
+\definecolor{upsamFrame}{RGB}{220,220,220}
+
+% Colores para tablas ya existentes
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisencabezado}{RGB}{220,230,242}
+% Encabezados de tabla: recuadro negro (arriba, abajo y a los lados) alrededor del fondo
+% del encabezado, sin franjas blancas, y primera fila de datos sombreada.
+% Los filetes se dibujan solo sobre las columnas de la tabla; las alturas
+% coinciden con las de \toprule, \cmidrule y \midrule de booktabs.
+\makeatletter
+\newdimen\cabw \cabw=0pt
+% Margen superior e inferior de cada fila del encabezado de las tablas (pedido del autor: unos 6 pt).
+\newdimen\cabmargen \cabmargen=6pt
+\newif\ifcabfila
+\protected\def\cabizq{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\protected\def\cabder{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\def\cabL{\vrule\@width\cabw}
+\def\@cabregla#1#2{\multispan{#1}{\CT@arc@\leaders\hrule\@height#2\hfill}\cr}
+\def\@cabfranja#1#2{\multispan{#1}\cabL{\color{grisencabezado}\leaders\hrule\@height#2\hfill}\cabL\cr}
+\def\@cabgris#1#2{\multispan{#1}\hskip\cabw{\color{grisclaro}\leaders\hrule\@height#2\hfill}\hskip\cabw\cr}
+\def\cabsegm#1#2#3{\multispan{#1}#2{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}{\CT@arc@\leaders\hrule\@height\cmidrulewidth\hfill}{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}#3}
+\def\cabsegb#1#2#3{\multispan{#1}#2{\color{grisencabezado}\leaders\hrule\@height\cmidrulewidth\hfill}#3}
+\newcommand{\iniciocab}[1]{\noalign{\vskip\abovetopsep}\@cabregla{#1}{\heavyrulewidth}\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\cabcmid}[2]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}#2\cr\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\fincab}[1]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}\@cabregla{#1}{\heavyrulewidth}%
+  \@cabgris{#1}{\ifdim\belowrulesep>\dimexpr\heavyrulewidth-\lightrulewidth\relax\dimexpr\belowrulesep-\heavyrulewidth+\lightrulewidth\relax\else\z@\fi}%
+  \noalign{\global\rownum=\ifx\@currenvir\@cabLT\z@\else\@ne\fi}\showrowcolors}
+\def\@cabLT{longtable}
+\newcommand{\iniciodatos}{\noalign{\global\rownum=\@ne}\showrowcolors}
+% Fondo de celda solapado 0.3pt con la celda vecina: evita la franja blanca vertical que algunos visores muestran entre celdas coloreadas (el ancho de la tabla no cambia).
+\def\CT@@do@color{\global\let\CT@do@color\relax\advance\@tempdimc.3\p@\@tempdima\wd\z@\advance\@tempdima\@tempdimb\advance\@tempdima\@tempdimc\kern-\@tempdimb\leaders\vrule\hskip\@tempdima\@plus1fill\kern-\@tempdimc\hskip-\wd\z@\@plus-1fill}
+\makeatother
+
+%--------------------------------------------------------
+% Estilo base común para todos los lenguajes
+%--------------------------------------------------------
+\lstdefinestyle{basecode}{
+	aboveskip=14pt,
+	backgroundcolor=\color{codebg},
+	basicstyle=\ttfamily\small,
+	belowskip=3.5pt,
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	columns=fullflexible,
+	commentstyle=\color{codecomment}\itshape,
+	extendedchars=true,
+	frame=single,
+	frameround=ffff,
+	framesep=6pt,
+	framexleftmargin=0.45cm,
+	identifierstyle=\color{codeidentifier},
+	inputencoding=utf8,
+	keepspaces=true,
+	keywordstyle=\color{codekeyword}\bfseries,
+	numbers=left,
+	numberstyle=\scriptsize\color{codenumbers},
+	numbersep=8pt,
+	rulecolor=\color{codeframe},
+	showstringspaces=false,
+	showspaces=false,
+	showtabs=false,
+	stepnumber=1,
+	stringstyle=\color{codestring},
+	tabsize=4,
+	upquote=true,
+	xleftmargin=0.6cm,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+	{<-}{{$\leftarrow$}}2
+}
+
+%--------------------------------------------------------
+% UPSAM
+%--------------------------------------------------------
+\lstdefinelanguage{UPSAM}{
+	alsoletter={.},
+	commentstyle=\color{upsamComment}\itshape,
+	keywordstyle=[2]\color{upsamType}\bfseries,
+	keywordstyle=[3]\color{upsamOp}\bfseries,
+	morecomment=[s]{\{}{\}},
+	morekeywords=[1]{
+		Algoritmo,Programa,Var,Inicio,Fin,InicioAlgoritmo,FinAlgoritmo,
+		Si,si,Entonces,entonces,sino,Sino,SiNo,FinSi,Fin_Si,
+		Mientras,Haga,FinMientras,Fin_Mientras,
+		Para,Hasta,Con,Paso,FinPara,Fin_Para,
+		Repetir,HastaQue,Hasta_Que,
+		Funcion,Function,Retornar,Devolver,retornar,devolver,
+		FinFuncion,Fin_Funcion,FinFunction,Fin_Function
+	},
+	morekeywords=[2]{
+		entero,ENTERO,real,REAL,cadena,CADENA,
+		logico,LOGICO,LÓGICO,verdadero,VERDADERO,falso,FALSO
+	},
+	morekeywords=[3]{MOD,DIV,AND,OR,NOT},
+	morestring=[b]",
+	sensitive=true,
+	stringstyle=\color{upsamString},
+		keywordstyle=[1]\color{upsamKeyword}\bfseries,
+	literate=
+	{0.0}{{\textcolor{upsamReal}{0.0}}}3
+	{0.1}{{\textcolor{upsamReal}{0.1}}}3
+	{0.2}{{\textcolor{upsamReal}{0.2}}}3
+	{0.3}{{\textcolor{upsamReal}{0.3}}}3
+	{0.4}{{\textcolor{upsamReal}{0.4}}}3
+	{0.5}{{\textcolor{upsamReal}{0.5}}}3
+	{0.6}{{\textcolor{upsamReal}{0.6}}}3
+	{0.7}{{\textcolor{upsamReal}{0.7}}}3
+	{0.8}{{\textcolor{upsamReal}{0.8}}}3
+	{0.9}{{\textcolor{upsamReal}{0.9}}}3
+	{<-}{{\textcolor{upsamOp}{$\leftarrow$}}}2
+	{<=}{{\textcolor{upsamOp}{$\leq$}}}2
+	{>=}{{\textcolor{upsamOp}{$\geq$}}}2
+	{<>}{{\textcolor{upsamOp}{$\neq$}}}2
+	{:=}{{\textcolor{upsamOp}{:=}}}2
+	{||}{{\textcolor{upsamOp}{\textbar\textbar}}}2
+	{|}{{\textcolor{upsamOp}{\textbar}}}1
+	{&}{{\textcolor{upsamOp}{\&}}}1
+	{^}{{\textcolor{upsamOp}{\textasciicircum}}}1
+	{<<}{{\textcolor{upsamOp}{\textless\textless}}}2
+	{>>}{{\textcolor{upsamOp}{\textgreater\textgreater}}}2
+}
+
+\lstdefinestyle{upsam}{
+	backgroundcolor=\color{upsamBg},
+	identifierstyle=\color{upsamId},
+	language=UPSAM,
+	numbers=left,
+	rulecolor=\color{upsamFrame},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Java
+%--------------------------------------------------------
+\lstdefinestyle{javaStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords=[2]{String,Integer,Double,Boolean,Character,Long,Short,Float,Byte,Void},
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	style=basecode,
+	literate=
+	{0}{{\textcolor{codenumberliteral}{0}}}1
+	{1}{{\textcolor{codenumberliteral}{1}}}1
+	{2}{{\textcolor{codenumberliteral}{2}}}1
+	{3}{{\textcolor{codenumberliteral}{3}}}1
+	{4}{{\textcolor{codenumberliteral}{4}}}1
+	{5}{{\textcolor{codenumberliteral}{5}}}1
+	{6}{{\textcolor{codenumberliteral}{6}}}1
+	{7}{{\textcolor{codenumberliteral}{7}}}1
+	{8}{{\textcolor{codenumberliteral}{8}}}1
+	{9}{{\textcolor{codenumberliteral}{9}}}1
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+}
+
+%--------------------------------------------------------
+% C
+%--------------------------------------------------------
+\lstdefinestyle{cStyle}{
+	commentstyle=[2]\color{codepreproc}\bfseries,
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C,
+	morekeywords=[2]{size_t,int,char,float,double,void,long,short,unsigned,signed,struct,enum,union},
+	morecomment=[l]{\#},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% C++
+%--------------------------------------------------------
+\lstdefinestyle{cppStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C++,
+	morekeywords=[2]{string,vector,map,set,list,queue,stack,pair,auto,bool},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% Python
+%--------------------------------------------------------
+\lstdefinestyle{pythonStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Python,
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	morekeywords=[2]{self,True,False,None,int,float,str,list,dict,set,tuple},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% JavaScript
+%--------------------------------------------------------
+\lstdefinestyle{jsStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords={
+		break,case,catch,class,const,continue,debugger,default,delete,do,else,
+		export,extends,finally,for,function,if,import,in,instanceof,let,new,
+		of,return,super,switch,this,throw,try,typeof,var,void,while,with,yield
+	},
+	morekeywords=[2]{true,false,null,undefined,Number,String,Boolean,Array,Object,Promise,Map,Set},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% SQL
+%--------------------------------------------------------
+\lstdefinestyle{sqlStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=SQL,
+	morekeywords=[2]{INT,VARCHAR,CHAR,DATE,DATETIME,DECIMAL,FLOAT,DOUBLE,BOOLEAN,TEXT,INTEGER,PRIMARY,KEY,NOT,NULL,VARCHAR,AND,CREATE,NUMERIC,INSERT INTO,},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Pascal
+%--------------------------------------------------------
+\lstdefinestyle{pascalStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Pascal,
+	morekeywords=[2]{integer,real,string,boolean,char,array,record,set,file},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Go
+%--------------------------------------------------------
+\lstdefinelanguage{Go}{
+	morekeywords={
+		break,default,func,interface,select,case,defer,go,map,struct,chan,
+		else,goto,package,switch,const,fallthrough,if,range,type,continue,
+		for,import,return,var
+	},
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]`,
+	sensitive=true
+}
+
+\lstdefinestyle{goStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Go,
+	morekeywords=[2]{int,int8,int16,int32,int64,uint,float32,float64,string,bool,byte,rune,error},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Haskell
+%--------------------------------------------------------
+\lstdefinelanguage{HaskellCustom}{
+	morecomment=[l]{--},
+	morecomment=[n]{\{-}{-\}},
+	morekeywords={
+		case,of,class,data,default,deriving,do,else,if,import,in,infix,infixl,
+		infixr,instance,let,module,newtype,then,type,where
+	},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{haskellStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=HaskellCustom,
+	morekeywords=[2]{Int,Integer,Float,Double,Bool,String,Char,Maybe,Either,IO},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Prolog
+%--------------------------------------------------------
+\lstdefinelanguage{PrologCustom}{
+	morekeywords={is,not,fail,true,false},
+	morecomment=[l]{\%},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{prologStyle}{
+	language=PrologCustom,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Ensamblador x86 básico
+%--------------------------------------------------------
+\lstdefinelanguage{ASMx86}{
+	morecomment=[l]{;},
+	morekeywords={
+		mov,add,sub,mul,div,inc,dec,cmp,jmp,je,jne,jg,jl,jge,jle,
+		push,pop,call,ret,int,xor,and,or,not,section,global
+	},
+	morestring=[b]",
+	sensitive=false
+}
+
+\lstdefinestyle{asmStyle}{
+	language=ASMx86,
+	morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,esp,ebp,ax,bx,cx,dx,al,ah,bl,bh},
+	keywordstyle=[2]\color{codetype}\bfseries,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Alias de estilos para mantener compatibilidad
+%--------------------------------------------------------
+\lstdefinestyle{bashStyle}{
+	style=basecode,
+	language=bash,
+	morekeywords={git,cd},
+	morecomment=[l]{\#},
+}
+
+%\lstdefinestyle{Java}{style=javaStyle}
+%\lstdefinestyle{C}{style=cStyle}
+
+%--------------------------------------------------------
+% Estilo por defecto global
+%--------------------------------------------------------
+% Interlineado del código algo menor que el del texto (≈15 pt frente a ≈18 pt)
+\AtBeginEnvironment{lstlisting}{\par\setstretch{1.1}}
+\lstset{
+	style=basecode,
+	breaklines=true,
+	breakautoindent=true,
+	postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+	columns=fullflexible
+}
+% Evita que el borde superior del marco de un listado quede solo al pie de una página (activo en los capítulos 2 y 3)
+\makeatletter
+\newif\ifmarcounido
+\lst@AddToHook{Init}{\ifmarcounido\ifvmode\nobreak\fi\fi}
+\makeatother
+% Rótulo de \paragraph inmediatamente después de un listado: no añade más espacio que el que separa
+% el rótulo del listado de un párrafo normal
+\makeatletter
+\newif\if@traslistado
+\AfterEndEnvironment{lstlisting}{\global\@traslistadotrue}
+\AddToHook{para/begin}{\global\@traslistadofalse}
+\renewcommand\paragraph{\if@traslistado\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+	{\@startsection{paragraph}{4}{\z@}{1sp}{-1em}{\normalfont\normalsize\bfseries}}%
+	{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}}
+\makeatother
+
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+
+% Fuente monoespaciada con caracteres de dibujo de cajas (═ ─ │ └) usados en los listados
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+% Fuente auxiliar para símbolos Unicode amplios
+\newfontfamily\unicodesymbols{FreeSerif}
+
+% Fuente para emoji (ajusta según tu sistema)
+\newfontfamily\emojiFont{Segoe UI Emoji}[
+UprightFont = {*},
+BoldFont = {*},
+ItalicFont = {*},
+BoldItalicFont = {*}
+]
+
+% Fuente para emojis
+\setemojifont{Segoe UI Emoji} % Windows
+% \setemojifont{Noto Color Emoji} % Linux
+% \setemojifont{Apple Color Emoji} % Mac
+
+\newtcolorbox{importantbox}{
+	colback=gray!5,
+	colframe=gray!70,
+	boxrule=0.8pt,
+	arc=4pt,
+	left=8pt,
+	right=8pt,
+	top=6pt,
+	bottom=6pt,
+	enhanced,
+	breakable
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\unisym}[1]{{\unicodesymbols #1}}
+\newcommand{\emojisym}[1]{{\emojiFont #1}}
+\newcommand{\AcadBubble}[2]{%
+	\begin{center}
+		\begin{tikzpicture}
+			
+			% Caja principal (texto)
+			\node[
+			draw=libroAzul!45,
+			fill=libroCeleste!35,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=10pt,
+			inner ysep=10pt,
+			text width=0.90\linewidth,
+			align=justify
+			] (B) {\ignorespaces #2\unskip};
+			
+			% Pestaña de título (FUERA de la caja, arriba)
+			\node[
+			draw=libroAzul,
+			fill=libroAzul,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=12pt,
+			inner ysep=6pt,
+			anchor=south west
+			] (T) at ([xshift=10pt,yshift=2pt]B.north west)
+			{\fuenteTitulos\bfseries\color{white}#1};
+			
+			% Ícono (círculo) a la izquierda de la pestaña, sin tapar texto
+			\node[
+			circle,
+			draw=libroAcento,
+			fill=libroAcento,
+			line width=0.8pt,
+			minimum size=7mm
+			] at ([xshift=-6mm]T.west)
+			{\scriptsize\bfseries\color{white}i};
+			
+		\end{tikzpicture}
+	\end{center}%
+}
+
+%=========================================================
+% DISEÑO EDITORIAL: paleta, títulos, encabezados, partes, capítulos y carátula
+%=========================================================
+\definecolor{libroAzul}{RGB}{0,51,102}
+\definecolor{libroAzulMedio}{RGB}{0,76,153}
+\definecolor{libroAcento}{RGB}{242,140,40}
+\definecolor{libroCeleste}{RGB}{214,228,244}
+\definecolor{libroGris}{RGB}{105,105,105}
+% Estilos de los diagramas UML del caso de mantenimiento (capítulo 1)
+\tikzset{
+	umlact/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=5pt, align=center, font=\footnotesize\singuiones, text width=#1, minimum height=0.8cm, inner sep=3pt},
+	umlact/.default=2.7cm,
+	umldec/.style={diamond, aspect=1.7, draw=libroAcento, line width=0.7pt, fill=libroAcento!12, align=center, font=\footnotesize, inner sep=0.5pt},
+	umlini/.style={circle, fill=libroAzul, minimum size=0.32cm, inner sep=0pt},
+	umlfin/.style={circle, draw=libroAzul, line width=0.7pt, fill=white, minimum size=0.42cm, inner sep=0pt, path picture={\fill[libroAzul] (path picture bounding box.center) circle (0.11cm);}},
+	umlflujo/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=libroAzul},
+	umlguarda/.style={font=\scriptsize\itshape\singuiones, text=libroGris, inner sep=1.5pt},
+	umlestado/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=8pt, minimum width=2.4cm, minimum height=0.9cm, font=\footnotesize\bfseries, text=libroAzul},
+	umlclase/.style={rectangle split, rectangle split parts=3, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,white,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlenum/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzulMedio,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlmodulo/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,libroCeleste!35}, font=\scriptsize\singuiones, align=left, inner sep=4pt, text width=#1},
+	umldep/.style={-{Stealth[open, length=2.4mm]}, dashed, line width=0.6pt, draw=libroGris}
+}
+% Caja con encabezado azul para las figuras explicativas: x, y superior, ancho, alto, encabezado, cuerpo
+\newcommand{\cajafig}[6]{%
+	\pgfmathsetmacro\anchocaja{#3-0.3}%
+	\fill[white, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\fill[libroAzul, rounded corners=3pt] (#1,#2) rectangle ++(#3,-0.42);
+	\fill[libroAzul] (#1,#2-0.25) rectangle ++(#3,-0.17);
+	\draw[libroAzul, line width=0.6pt, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\node[text=white, font=\scriptsize\bfseries\singuiones] at (#1+#3/2,#2-0.21) {#5};
+	\node[text width=\anchocaja cm, align=center, anchor=north, inner sep=0pt] at (#1+#3/2,#2-0.55) {#6};}
+\newfontfamily\fuenteTitulos{Latin Modern Sans}
+\newcommand{\motivobinario}{10100010 00011000 10000100 00110010\\00100001 11111100 00111110 01010110\\01111100 11001111 10110010 01001110\\01110111 11000000 00101100 11100111\\11011000 01001000 00100010 11110011\\11100011 10001001 01101010 00100110\\01110111 10000101 01011001 01011011\\10000001 01100000 01000101 01110011\\10001000 00100110 00010010 01101110\\10101011 10010010 01010100 11000111\\10110101 11011100 00011001 01110110\\10010100 10001010 11100000 10001101\\10110100 00101011 11001001 10000110\\00110101 00110111 10010100 11011000}
+
+\makeatletter
+% Títulos de sección: sans serif azul, número en color de acento
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\fuenteTitulos\color{libroAzulMedio}\raggedright}}
+\renewcommand\@seccntformat[1]{{\color{libroAcento}\csname the#1\endcsname}\hspace{0.7em}}
+
+% Pestaña lateral con el número de capítulo, en el borde exterior de la página
+\newcommand{\pestanacapitulo}{%
+	\if@mainmatter\ifnum\c@chapter>\z@
+	\begin{tikzpicture}[remember picture,overlay]
+		\pgfmathsetmacro{\posPestana}{mod(\c@chapter-1,10)}
+		\ifodd\c@page
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north east);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-1.0cm,0)$) rectangle ($(P)+(0.4cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(-0.5cm,-0.8cm)$) {\thechapter};
+		\else
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north west);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-0.4cm,0)$) rectangle ($(P)+(1.0cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(0.5cm,-0.8cm)$) {\thechapter};
+		\fi
+	\end{tikzpicture}%
+	\fi\fi}
+
+% Encabezado y pie: título en gris, línea de acento, número de página en el pie
+\fancyhf{}
+\fancyhead[RE]{\fuenteTitulos\small\color{libroGris}\nouppercase{\leftmark}\pestanacapitulo}
+\fancyhead[LO]{\fuenteTitulos\small\color{libroGris}\nouppercase{\rightmark}\pestanacapitulo}
+\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{libroAcento}\hrule\@height\headrulewidth\@width\headwidth}\vskip-\headrulewidth}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Apertura de capítulo: banda azul a sangre en la parte superior con número y título
+\newcommand{\singuiones}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\renewcommand{\@makechapterhead}[1]{%
+	\thispagestyle{plain}%
+	{\parindent\z@\noindent\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+		\fill[libroAcento] ([yshift=-8.4cm]current page.north west) rectangle ([yshift=-8.62cm]current page.north east);
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.08,font=\ttfamily\scriptsize] at ([xshift=-0.8cm,yshift=-8.0cm]current page.north east) {\motivobinario};
+		\node[anchor=north east,inner sep=0pt,text=libroAcento,font=\fontsize{120}{120}\selectfont\fuenteTitulos\bfseries] at ([xshift=-2.3cm,yshift=-2.0cm]current page.north east) {\thechapter};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (L) at ([xshift=3cm,yshift=-2.4cm]current page.north west) {\MakeUppercase{\@chapapp}};
+		\fill[libroAcento] ([yshift=-0.35cm]L.south west) rectangle ++(2.3cm,-0.1cm);
+		\node[anchor=north west,inner sep=0pt,text width=11.2cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{26}{32}\selectfont\singuiones] at ([yshift=-0.9cm]L.south west) {#1};
+	\end{tikzpicture}\par}%
+	\vspace*{5.6cm}\par}
+\renewcommand{\@makeschapterhead}[1]{%
+	{\parindent\z@\raggedright\normalfont
+	\noindent\begin{tikzpicture}
+		\node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left,font=\fuenteTitulos\bfseries\fontsize{26}{31}\selectfont\singuiones,text=libroAzul] (T) at (0,0) {#1};
+		\fill[libroAcento] ([yshift=-0.35cm]T.south west) rectangle ++(2.3cm,-0.09cm);
+		\draw[libroAzul!35,line width=0.6pt] ([xshift=2.5cm,yshift=-0.395cm]T.south west) -- ++(\textwidth-2.5cm,0);
+	\end{tikzpicture}\par
+	\vskip 24\p@}}
+
+% Página de parte: fondo azul a página completa, numeral grande, título y ruta de capítulos con su página
+\renewcommand\part{%
+	\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{empty}%
+	\null
+	\secdef\@part\@spart}
+\newcommand{\rutacapitulos}{%
+	\begingroup
+	\offinterlineskip\color{white}%
+	\etocsetnexttocdepth{chapter}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{}{}%
+	\etocsetstyle{chapter}{}{}{%
+		\noindent\begin{tikzpicture}
+			\useasboundingbox (-0.7,-0.9) rectangle (\textwidth-0.7cm,0.9);
+			\draw[libroAcento!80,line width=1.6pt] (0,0.9) -- (0,-0.9);
+			\node[circle,fill=libroAcento,draw=libroAzul,line width=2pt,text=white,minimum size=1.3cm,inner sep=0pt,font=\fuenteTitulos\bfseries\Large] at (0,0) {\etocnumber};
+			\node[anchor=west,inner sep=0pt,text width=\textwidth-4.6cm,align=left,text=white,font=\fuenteTitulos\large\singuiones] at (1.05,0) {\etocname};
+			\node[anchor=east,fill=white,rounded corners=7pt,text=libroAzul,minimum width=1.7cm,inner sep=4.5pt,font=\fuenteTitulos\bfseries\normalsize] at (\textwidth-0.7cm,0) {p.\,\etocpage};
+		\end{tikzpicture}\par}{}%
+	\localtableofcontents
+	\endgroup}
+\def\@part[#1]#2{%
+	\ifnum \c@secnumdepth >-2\relax
+		\refstepcounter{part}%
+		\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+	\else
+		\addcontentsline{toc}{part}{#1}%
+	\fi
+	\markboth{}{}%
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+		\fill[libroAcento] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+		\node[anchor=north east,inner sep=0pt,text=white,opacity=0.09,font=\fontsize{240}{240}\selectfont\fuenteTitulos\bfseries] at ([xshift=-1.2cm,yshift=-1.2cm]current page.north east) {\thepart};
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.06,font=\ttfamily\tiny] at ([xshift=-1.2cm,yshift=1.0cm]current page.south east) {\motivobinario};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\LARGE] (PL) at ([xshift=3cm,yshift=-4.2cm]current page.north west) {PARTE \thepart};
+		\fill[libroAcento] ([yshift=-0.5cm]PL.south west) rectangle ++(3cm,-0.15cm);
+		\node[anchor=north west,inner sep=0pt,text width=14.5cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{30}{36}\selectfont\singuiones] at ([yshift=-1.3cm]PL.south west) {#2};
+		\node[anchor=north west,inner sep=0pt,text=libroCeleste,font=\fuenteTitulos\bfseries\small] (CL) at ([xshift=3cm,yshift=-11.6cm]current page.north west) {CAPÍTULOS DE ESTA PARTE};
+		\draw[libroCeleste,opacity=0.5,line width=0.5pt] ([yshift=-0.25cm]CL.south west) -- ++(\textwidth,0);
+	\end{tikzpicture}%
+	\par\vspace*{8.6cm}%
+	\rutacapitulos
+	\@endpart}
+\makeatother
+
+\raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
+
+%---------------------------------------------------------
+% Inicio del documento
+%---------------------------------------------------------
+%---------------------------------------------------------
+% Nombres de listados, fuente de figuras y apertura de capítulos
+%---------------------------------------------------------
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% Fuente de una figura (se escribe debajo del caption)
+\newcommand{\fuente}[1]{%
+	\par\vspace{0.4ex}{\centering\footnotesize\textit{Fuente:} #1\par}}
+
+\usepackage{etoc}
+\usepackage{multicol}
+\definecolor{aperturaAzul}{RGB}{0,51,102}
+\definecolor{aperturaFondo}{RGB}{240,245,251}
+
+\newtcolorbox{cajaobjetivos}{
+	enhanced, breakable=false,
+	colback=aperturaFondo, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Objetivos del capítulo}
+}
+
+\newtcolorbox{cajaconceptos}{
+	enhanced, breakable=false,
+	colback=white, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Conceptos clave}
+}
+
+% Encabezado de capítulo más compacto para que la página de apertura quepa completa
+\makeatletter
+\makeatother
+
+% \aperturacapitulo{presentación}{objetivos como \item}{conceptos como \item}
+\newcommand{\aperturacapitulo}[3]{%
+	\begingroup
+	\singlespacing\small
+	\setlength{\parskip}{0pt}%
+	{\itshape #1\par}
+	\vfill
+	\begin{cajaobjetivos}
+		Al finalizar este capítulo, el lector será capaz de:
+		\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+			#2
+		\end{itemize}
+	\end{cajaobjetivos}
+	\vfill
+	{\large\bfseries\color{aperturaAzul}Contenido del capítulo\par}
+	\vspace{0.6ex}
+	{\color{aperturaAzul}\hrule height 0.6pt}
+	\vspace{0.8ex}
+	\begingroup
+	\etocsetnexttocdepth{section}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{\noindent\makebox[2.2em][l]{\etocnumber}\etocname\leaders\hbox to 0.8em{\hss.\hss}\hfill\etocpage\par\vspace{2pt}}{}%
+	\localtableofcontents
+	\endgroup
+	\vfill
+	\begin{cajaconceptos}
+		\begin{multicols}{3}
+			\begin{itemize}[leftmargin=1.2em, itemsep=0pt, topsep=0pt]
+				#3
+			\end{itemize}
+		\end{multicols}
+	\end{cajaconceptos}
+	\endgroup
+	\clearpage}
+
+% Páginas en orientación horizontal: márgenes reducidos para que las tablas extensas ocupen menos páginas
+\newcommand{\iniciohorizontal}{\newgeometry{a4paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm}\setlength{\headwidth}{\textwidth}\begin{landscape}\small}
+\newcommand{\finhorizontal}{\end{landscape}\restoregeometry\setlength{\headwidth}{\textwidth}}
+% Ancho de la etiqueta más larga de cada cuestionario (para que los números romanos no invadan el margen)
+\newlength{\anchoetiqueta}
+% Sangría: solo lleva sangría el párrafo que sigue a otro párrafo; no la llevan el primero tras un título
+% (opción es-noindentfirst de babel) ni el que sigue a un listado, figura, tabla o lista
+\usepackage{noindentafter}
+\NoIndentAfterEnv{lstlisting}
+\NoIndentAfterEnv{figure}
+\NoIndentAfterEnv{table}
+\NoIndentAfterEnv{longtable}
+\NoIndentAfterEnv{itemize}
+\NoIndentAfterEnv{enumerate}
+\NoIndentAfterEnv{description}
+\NoIndentAfterEnv{center}
+\NoIndentAfterEnv{verbatim}
+\NoIndentAfterEnv{tcolorbox}
+\makeatletter
+\newcommand{\sinsangriatras}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
+\makeatother
+\AfterEndEnvironment{table}{\sinsangriatras}
+\AfterEndEnvironment{figure}{\sinsangriatras}
+
+\begin{document}
+	
+	\frontmatter
+	
+	\title{Programación básica:\\
+		de los sistemas de información al código}
+	\author{Gleiston Guerrero Ulloa}
+	\date{}
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+			\fill[libroAzulMedio] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.35cm]current page.north east);
+			\node[anchor=north east,align=right,inner sep=0pt,text=white,opacity=0.12,font=\ttfamily\small] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {\motivobinario};
+			% Ventana de editor de código decorativa
+			\begin{scope}[shift={([xshift=-8.8cm,yshift=-27.3cm]current page.north east)}]
+				\fill[white,opacity=0.08,rounded corners=6pt] (0,0) rectangle (7.6cm,4.6cm);
+				\foreach \c [count=\k] in {libroAcento,libroCeleste,white} \fill[\c,opacity=0.6] (0.35cm+\k*0.4cm-0.4cm,4.2cm) circle (0.1cm);
+				\node[anchor=north west,inner sep=0pt,align=left,font=\ttfamily\footnotesize,text=libroCeleste] at (0.35cm,3.75cm) {%
+					{\color{libroAcento}public class} Lector \{\\
+					\hspace*{1.2em}{\color{libroAcento}public static void} main(String[] args) \{\\
+					\hspace*{2.4em}System.out.println({\color{white}"Hola, mundo"});\\
+					\hspace*{1.2em}\}\\
+					\}};
+			\end{scope}
+			\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (S) at ([xshift=2.5cm,yshift=-10.6cm]current page.north west) {FUNDAMENTOS DE PROGRAMACIÓN CON JAVA};
+			\node[anchor=north west,inner sep=0pt,text width=16cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{54}{60}\selectfont] (T) at ([yshift=-0.9cm]S.south west) {Programación\\básica};
+			\fill[libroAcento] ([yshift=-0.8cm]T.south west) rectangle ++(4cm,-0.22cm);
+			\node[anchor=north west,inner sep=0pt,text width=15cm,align=left,text=libroCeleste,font=\fuenteTitulos\fontsize{22}{28}\selectfont] at ([yshift=-1.6cm]T.south west) {De los sistemas de información al código};
+			\node[anchor=north west,inner sep=0pt,text=white,font=\fuenteTitulos\bfseries\LARGE] (A) at ([xshift=2.5cm,yshift=-22.3cm]current page.north west) {Gleiston Guerrero Ulloa};
+			\draw[libroAcento,line width=0.8pt] ([yshift=0.5cm]A.north west) -- ++(5cm,0);
+		\end{tikzpicture}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\chapter*{Prefacio}
+	% Propósito del libro, público objetivo,
+	% enfoque hacia los sistemas de información,
+	% qué logrará el lector al terminar el libro,
+	% recomendaciones de lectura y uso del material.
+	
+	\mainmatter
+\setcounter{chapter}{17}
+\setcounter{page}{849}
+		\chapter{Ejercicios de aplicación \label{ch:chapter18}}
+		\aperturacapitulo
+			{Este capítulo cierra el libro con un conjunto de juegos de consola. Cada juego exige combinar decisiones, ciclos, arreglos, métodos y manejo de archivos, y permite poner a prueba de forma integrada todo lo aprendido.}
+			{
+				\item Aplicar de forma integrada las estructuras de control, los arreglos y los métodos en programas completos.
+				\item Modelar las reglas de un juego como algoritmos y traducirlas a Java.
+				\item Utilizar números aleatorios, matrices y archivos dentro de una aplicación interactiva.
+				\item Organizar programas de mayor tamaño en métodos con responsabilidades claras.
+			}
+			{
+				\item Juego de consola
+				\item Número aleatorio
+				\item Tablero
+				\item Matriz
+				\item Turno
+				\item Regla del juego
+				\item Archivo de palabras
+				\item Interfaz textual
+			}
+			Los ejercicios de aplicación integran en programas completos las estructuras condicionales, las repeticiones, los arreglos, los métodos, las validaciones y la persistencia elemental estudiados en los capítulos anteriores. Su propósito no es únicamente reforzar la sintaxis de Java, sino resolver problemas concretos mediante programas que poseen reglas, estados, entradas, resultados y criterios de terminación, lo que obliga a decidir qué datos se necesitan, cómo se procesan, cómo se muestran los resultados y qué controles evitan errores de ejecución.
+			
+			Dentro de este marco, los juegos de consola representan un entorno especialmente adecuado. Su valor no debe interpretarse como meramente recreativo. En realidad, un juego obliga a modelar reglas, controlar decisiones, mantener estados internos, gestionar interacción humana y producir respuestas comprensibles. Estas características lo convierten en un escenario didáctico muy potente para desarrollar competencias de programación. Incluso los juegos más simples requieren entrada validada, comparación de valores, repetición controlada y mensajes significativos; los más avanzados, en cambio, incorporan tableros, archivos, listas, matrices y coordinación de varios módulos.
+			
+			En consecuencia, este capítulo organiza una serie de programas de consola construidos en Java con intención ilustrativa. Cada ejercicio se presenta con una explicación previa sobre los paquetes y clases utilizados, se introduce el listado correspondiente y, después del programa, se realiza una interpretación técnica de la solución. El objetivo no consiste solamente en mostrar un programa funcional, sino en ofrecer al lector una lectura guiada que le permita comprender por qué se han elegido determinadas clases, cómo se han distribuido las responsabilidades y de qué manera se relaciona cada bloque de código con el comportamiento global del juego.
+			
+			\section{Los juegos como ejercicios de programación}
+				Los juegos son una herramienta formativa particularmente útil porque concentran, en una escala manejable, varios de los problemas fundamentales del diseño de software. Un juego necesita reglas, una secuencia de acciones, condiciones que habilitan o prohíben determinadas jugadas, estados que cambian a lo largo del tiempo y resultados que deben comunicarse al usuario de manera comprensible. Estos elementos coinciden con muchos de los componentes básicos que aparecen también en aplicaciones informacionales de otra naturaleza. Por ello, programar juegos de consola no representa una actividad marginal dentro del aprendizaje, sino una vía concreta para ejercitar modelado, control de flujo, validación y organización modular.
+				
+				Otro aspecto importante es que los juegos favorecen el diseño incremental. Un ejercicio puede comenzar con una versión muy simple y luego enriquecerse con nuevas reglas, historial de partidas, persistencia de ganadores, inteligencia artificial elemental o representación más amigable del estado. Esa posibilidad de crecimiento es especialmente valiosa desde el punto de vista de la IS, pues muestra que una buena estructura inicial no solo resuelve el problema presente, sino que facilita extensiones posteriores sin necesidad de rehacer por completo el sistema.
+				
+				En todos los ejercicios de esta sección se utilizarán clases estándar del lenguaje Java. La clase \texttt{Scanner} será fundamental para capturar datos desde teclado. La clase \texttt{Random} se utilizará cuando el juego dependa de elecciones aleatorias. En problemas más elaborados se emplearán clases como \texttt{Files}, \texttt{Path} y \texttt{StandardOpenOption} para trabajar con archivos, así como arreglos, listas y matrices para modelar el estado interno de cada aplicación. A medida que avance el capítulo, el lector observará que la selección de clases y estructuras no es arbitraria, sino que responde a las necesidades específicas de cada problema.
+				
+			\section{Adivinar el número}
+				El juego de adivinar el número constituye uno de los ejercicios introductorios más eficaces para consolidar la relación entre entrada de datos, comparación, repetición y control del flujo. El programa genera un número secreto dentro de un rango determinado, y la persona usuaria debe descubrirlo mediante intentos sucesivos. Después de cada intento, el sistema informa si el número ingresado es mayor, menor o igual al valor oculto. Esta dinámica sencilla permite estudiar con claridad el papel de las condiciones, de los bucles y de las variables de control.
+				
+				Desde el punto de vista técnico, el programa utiliza principalmente dos clases del entorno estándar de Java. La clase \texttt{Scanner} permite leer los intentos del usuario desde el teclado, mientras que la clase \texttt{Random} genera el número secreto de manera aleatoria. Ambas clases son adecuadas para este problema porque articulan, de forma directa, la relación entre información ingresada por la persona usuaria y comportamiento no determinista del sistema. Además, el ejercicio incorpora contadores y variables booleanas, lo que refuerza la comprensión del estado interno de un programa sencillo.
+				
+				El Listado de código~\ref{lst:adivinarNumero} muestra una implementación del juego en la que cada línea va acompañada de un comentario explicativo, de modo que el código puede leerse como una explicación guiada de la intención algorítmica de cada instrucción. En un programa profesional esos comentarios serían más breves; aquí se amplían con fines didácticos.
+				
+				\begin{lstlisting}[style=javaStyle,caption={Juego de consola: adivinar el número (Java)},label={lst:adivinarNumero}]
+import java.util.Random; // Importa la clase Random para generar el número secreto.
+import java.util.Scanner; // Importa la clase Scanner para leer datos desde teclado.
+
+public class AdivinarNumero { // Declara la clase principal del programa.
+	public static void main(String[] args) { // Declara el método principal de ejecución.
+		Scanner entrada = new Scanner(System.in); // Crea el lector de teclado.
+		Random aleatorio = new Random(); // Crea el generador de números aleatorios.
+		boolean jugarDeNuevo = true; // Controla si el usuario desea repetir la partida.
+		
+		System.out.println("╔══════════════════════════════════════╗"); // Muestra el borde superior del título.
+		System.out.println("║      JUEGO: ADIVINAR EL NÚMERO       ║"); // Muestra el título del juego.
+		System.out.println("╚══════════════════════════════════════╝"); // Muestra el borde inferior del título.
+		
+		while (jugarDeNuevo) { // Repite el juego mientras el usuario quiera seguir jugando.
+			int numeroSecreto = aleatorio.nextInt(100) + 1; // Genera un número secreto entre 1 y 100.
+			int intento = 0; // Guarda el intento actual del jugador.
+			int cantidadIntentos = 0; // Cuenta cuántos intentos realiza el usuario.
+			boolean acertado = false; // Indica si el jugador ya acertó el número.
+			
+			System.out.println("\nHe pensado un número entre 1 y 100."); // Informa el rango del número.
+			System.out.println("Intenta descubrirlo siguiendo las pistas."); // Explica la dinámica del juego.
+			
+			while (!acertado) { // Repite intentos hasta que el jugador acierte.
+				System.out.print("Ingrese su intento: "); // Solicita un número al usuario.
+				
+				while (!entrada.hasNextInt()) { // Verifica que el dato ingresado sea un entero.
+					System.out.print("Entrada inválida. Ingrese un entero: "); // Solicita corrección.
+					entrada.next(); // Descarta el valor no válido.
+				}
+				
+				intento = entrada.nextInt(); // Lee el intento válido del usuario.
+				cantidadIntentos++; // Incrementa el contador de intentos.
+				
+				if (intento < numeroSecreto) { // Comprueba si el intento es menor al número secreto.
+					System.out.println("→ Demasiado bajo."); // Informa que el valor es inferior.
+				} else if (intento > numeroSecreto) { // Comprueba si el intento es mayor al número secreto.
+					System.out.println("→ Demasiado alto."); // Informa que el valor es superior.
+				} else { // Atiende el caso en que el jugador acierta.
+					acertado = true; // Marca que el número fue descubierto.
+					System.out.println("★ ¡Correcto! Descubrió el número en " + cantidadIntentos + " intento(s)."); // Felicita al jugador.
+				}
+			}
+			
+			System.out.print("¿Desea jugar otra vez? (s/n): "); // Pregunta si quiere otra partida.
+			String respuesta = entrada.next().trim().toLowerCase(); // Lee y normaliza la respuesta.
+			jugarDeNuevo = respuesta.equals("s"); // Determina si se repite el ciclo principal.
+		}
+		
+		System.out.println("Gracias por jugar."); // Muestra mensaje final.
+		entrada.close(); // Cierra el lector de teclado.
+	}
+} \end{lstlisting}
+				Después de examinar el Listado de código~\ref{lst:adivinarNumero}, se puede apreciar que la solución no solo resuelve la mecánica básica del juego, sino que además establece una estructura clara y extensible. El uso de un ciclo principal para repetir partidas, de un ciclo interno para gestionar intentos, y de validaciones explícitas para garantizar entradas enteras demuestra una organización adecuada incluso en un problema aparentemente simple.
+				
+				Cada respuesta intermedia del programa orienta el siguiente intento, y esa retroalimentación permite al jugador aplicar una búsqueda binaria: si siempre propone el punto medio del intervalo que aún es posible, descubre un número entre 1 y 100 en no más de siete intentos, porque cada respuesta descarta la mitad de los candidatos y $2^7 = 128 \geq 100$~\cite{Cormen2022Introduction}.
+					
+			\section{Piedra, papel o tijera}
+				Piedra, papel o tijera es un juego especialmente útil para trabajar con decisiones múltiples. A diferencia del ejercicio anterior, donde la lógica se apoya en comparaciones numéricas directas, aquí el sistema debe interpretar combinaciones posibles entre la elección del jugador y la elección generada por la máquina. Esto convierte al problema en un escenario adecuado para practicar estructuras condicionales compuestas y para reforzar la traducción de reglas del dominio a expresiones booleanas precisas.
+				
+				La solución utiliza nuevamente las clases \texttt{Scanner} y \texttt{Random}. \texttt{Scanner} se emplea para capturar la elección del usuario, que debe restringirse a un conjunto pequeño y bien definido de opciones. \texttt{Random}, por su parte, se utiliza para producir la jugada de la computadora. Además, el programa introduce métodos auxiliares para traducir valores numéricos a nombres más comprensibles, lo cual mejora la legibilidad del código y ejemplifica una pequeña pero significativa forma de modularidad.
+				
+				El Listado de código~\ref{lst:piedraPapelTijera} presenta una versión ilustrativa del juego con salida textual amigable, cuadro informativo y marcador acumulado. Cada línea incluye un comentario explicativo para que el lector observe con claridad cómo se articula la selección de jugadas, la evaluación del ganador y la actualización del marcador.
+				
+				\begin{lstlisting}[style=javaStyle,caption={Juego de consola: piedra, papel o tijera (Java)},label={lst:piedraPapelTijera}]
+import java.util.Random; // Importa Random para la elección de la computadora.
+import java.util.Scanner; // Importa Scanner para leer la opción del jugador.
+
+public class PiedraPapelTijera { // Declara la clase principal del juego.
+	public static void main(String[] args) { // Declara el punto de entrada del programa.
+		Scanner entrada = new Scanner(System.in); // Crea el lector de teclado.
+		Random aleatorio = new Random(); // Crea el generador para la jugada de la máquina.
+		boolean continuar = true; // Controla si el usuario desea seguir jugando.
+		int victoriasJugador = 0; // Cuenta victorias del jugador.
+		int victoriasMaquina = 0; // Cuenta victorias de la máquina.
+		int empates = 0; // Cuenta empates.
+		
+		while (continuar) { // Mantiene el juego activo.
+			// Menú dibujado con caracteres de caja
+			System.out.println("\n╔══════════════════════════════════════╗");
+			System.out.println("║         PIEDRA · PAPEL · TIJERA      ║");
+			System.out.println("╠══════════════════════════════════════╣");
+			System.out.println("║ 1) Piedra                            ║");
+			System.out.println("║ 2) Papel                             ║");
+			System.out.println("║ 3) Tijera                            ║");
+			System.out.println("╚══════════════════════════════════════╝");
+			System.out.print("Elija una opción: "); // Solicita la jugada del usuario.
+			
+			while (!entrada.hasNextInt()) { // Verifica que la entrada sea numérica.
+				System.out.print("Entrada inválida. Escriba 1, 2 o 3: "); // Solicita corrección.
+				entrada.next(); // Descarta el valor inválido.
+			}
+			
+			int jugadaJugador = entrada.nextInt(); // Lee la opción del jugador.
+			
+			if (jugadaJugador < 1 || jugadaJugador > 3) { // Comprueba rango permitido.
+				System.out.println("La opción debe estar entre 1 y 3."); // Informa error de rango.
+				continue; // Vuelve al inicio del ciclo.
+			}
+			
+			int jugadaMaquina = aleatorio.nextInt(3) + 1; // Genera la jugada de la máquina.
+			String nombreJugador = nombreJugada(jugadaJugador); // Traduce jugada del jugador.
+			String nombreMaquina = nombreJugada(jugadaMaquina); // Traduce jugada de la máquina.
+			
+			// Marco con las jugadas de la ronda
+			System.out.println("┌──────────────────────────────────────┐");
+			System.out.println("│ Tú eliges      : " + ajustar(nombreJugador) + " │");
+			System.out.println("│ Computadora    : " + ajustar(nombreMaquina) + " │");
+			System.out.println("└──────────────────────────────────────┘");
+			
+			if (jugadaJugador == jugadaMaquina) { // Atiende empate.
+				empates++; // Incrementa empates.
+				System.out.println("Resultado: empate."); // Informa empate.
+			} else if ((jugadaJugador == 1 && jugadaMaquina == 3) || // Evalúa victoria con piedra.
+			(jugadaJugador == 2 && jugadaMaquina == 1) || // Evalúa victoria con papel.
+			(jugadaJugador == 3 && jugadaMaquina == 2)) { // Evalúa victoria con tijera.
+				victoriasJugador++; // Incrementa victorias del jugador.
+				System.out.println("Resultado: gana el jugador."); // Informa resultado.
+			} else { // Atiende el caso restante.
+				victoriasMaquina++; // Incrementa victorias de la máquina.
+				System.out.println("Resultado: gana la computadora."); // Informa resultado.
+			}
+			
+			System.out.println("Marcador → Jugador: " + victoriasJugador + " | Máquina: " + victoriasMaquina + " | Empates: " + empates); // Muestra marcador.
+			System.out.print("¿Desea otra ronda? (s/n): "); // Consulta continuidad.
+			String respuesta = entrada.next().trim().toLowerCase(); // Lee respuesta.
+			continuar = respuesta.equals("s"); // Decide si continúa.
+		}
+		
+		System.out.println("Juego finalizado."); // Muestra despedida.
+		entrada.close(); // Cierra el lector.
+	}
+	
+	public static String nombreJugada(int opcion) { // Declara método que traduce números a jugadas.
+		switch (opcion) { // Selecciona el nombre según el valor.
+			case 1: return "Piedra"; // Devuelve Piedra para 1.
+			case 2: return "Papel"; // Devuelve Papel para 2.
+			default: return "Tijera"; // Devuelve Tijera para 3.
+		}
+	}
+	
+	public static String ajustar(String texto) { // Declara método auxiliar para alinear el texto.
+		return String.format("%-12s", texto); // Devuelve el texto con ancho fijo.
+	}
+} \end{lstlisting}
+				El Listado de código~\ref{lst:piedraPapelTijera} permite observar un aspecto importante del diseño de juegos de consola: la necesidad de mantener visible el estado acumulado de la interacción. El marcador no es un simple añadido estético, sino un ejemplo de cómo un programa conserva información entre rondas sucesivas. Esta permanencia del estado resulta fundamental en aplicaciones reales, donde el sistema debe recordar operaciones previas y no limitarse a responder únicamente a la acción presente.
+				
+				Además, el ejercicio ilustra con claridad que una solución didácticamente valiosa no es necesariamente la más breve posible. La presencia de métodos auxiliares, de validaciones explícitas y de una salida bien organizada amplía ligeramente el tamaño del programa, pero mejora de forma notable su legibilidad y su potencial de mantenimiento. En un libro de programación básica, esta elección es especialmente pertinente, porque enseña desde temprano que escribir software no significa solo lograr que el programa funcione, sino construir una solución comprensible y evolutiva.
+				
+				\section{Par o impar}
+				El juego de par o impar vincula de manera muy directa la interacción por teclado con el procesamiento aritmético elemental. La persona usuaria debe elegir una paridad esperada y luego proporcionar un número dentro de un rango permitido; la computadora genera otro valor, y la suma de ambos determina si el resultado final es par o impar. Este problema es especialmente adecuado para reforzar el uso del operador módulo, la validación de rangos y la formulación de condiciones booleanas sencillas pero significativas.
+				
+				Para resolverlo se recurre otra vez a \texttt{Scanner} y \texttt{Random}. La clase \texttt{Scanner} permite leer tanto la elección inicial como el número ingresado por el jugador, mientras que \texttt{Random} produce el valor de la máquina. La lógica central del programa descansa en la comprobación de la paridad de la suma, lo cual constituye una ocasión muy apropiada para insistir en la relación entre operadores aritméticos y condiciones lógicas. Además, el programa mantiene un marcador entre rondas, con lo que el ejercicio deja de ser una interacción aislada y se convierte en una secuencia organizada de partidas.
+				
+				El Listado de código~\ref{lst:parOImpar} muestra una implementación comentada línea por línea. En él se ha procurado que la salida textual sea clara y amigable, de forma que el lector pueda identificar fácilmente el número del usuario, el número generado por la computadora, la suma resultante y la paridad obtenida. Esta presentación contribuye a reforzar la estructura entrada--proceso--salida.
+		
+				\begin{lstlisting}[style=javaStyle,caption={Juego de consola: par o impar (Java)},label={lst:parOImpar}]
+import java.util.Random; // Importa Random para generar el número de la computadora.
+import java.util.Scanner; // Importa Scanner para leer datos del usuario.
+
+public class ParOImpar { // Declara la clase del juego.
+	public static void main(String[] args) { // Declara el método principal.
+		Scanner entrada = new Scanner(System.in); // Crea el lector de teclado.
+		Random aleatorio = new Random(); // Crea el generador aleatorio.
+		boolean seguir = true; // Controla si el jugador continúa.
+		int puntosJugador = 0; // Guarda la puntuación del jugador.
+		int puntosComputadora = 0; // Guarda la puntuación de la computadora.
+		
+		while (seguir) { // Repite rondas del juego.
+			System.out.println("\n╔══════════════════════════════════════╗"); // Imprime borde superior.
+			System.out.println("║              PAR O IMPAR             ║"); // Imprime título.
+			System.out.println("╚══════════════════════════════════════╝"); // Imprime borde inferior.
+			System.out.print("Elija [P]ar o [I]mpar: "); // Pide elección par/impar.
+			String eleccion = entrada.next().trim().toUpperCase(); // Lee y normaliza la elección.
+			if (!eleccion.equals("P") && !eleccion.equals("I")) { // Valida la elección.
+				System.out.println("Debe escribir P o I."); // Informa error.
+				continue; // Vuelve a pedir la entrada.
+			}
+			
+			System.out.print("Ingrese un número entre 0 y 5: "); // Solicita el número del jugador.
+			
+			while (!entrada.hasNextInt()) { // Verifica que sea entero.
+				System.out.print("Entrada inválida. Ingrese un entero entre 0 y 5: "); // Pide corrección.
+				entrada.next(); // Descarta el valor inválido.
+			}
+			
+			int numeroJugador = entrada.nextInt(); // Lee el número del jugador.
+			if (numeroJugador < 0 || numeroJugador > 5) { // Verifica el rango permitido.
+				System.out.println("El número debe estar entre 0 y 5."); // Informa el error.
+				continue; // Vuelve a comenzar la ronda.
+			}
+			
+			int numeroComputadora = aleatorio.nextInt(6); // Genera número de la computadora.
+			int suma = numeroJugador + numeroComputadora; // Calcula la suma de ambos números.
+			boolean esPar = suma % 2 == 0; // Determina si la suma es par.
+			
+			System.out.println("┌──────────────────────────────────────┐"); // Imprime borde.
+			System.out.println("│ Tu número        : " + String.format("%-16s", numeroJugador) + "│"); // Muestra número humano.
+			System.out.println("│ Número máquina   : " + String.format("%-16s", numeroComputadora) + "│"); // Muestra número máquina.
+			System.out.println("│ Suma total       : " + String.format("%-16s", suma) + "│"); // Muestra suma.
+			System.out.println("│ Resultado        : " + String.format("%-16s", esPar ? "PAR" : "IMPAR") + "│"); // Muestra paridad.
+			System.out.println("└──────────────────────────────────────┘"); // Cierra borde.
+			
+			if ((eleccion.equals("P") && esPar) || (eleccion.equals("I") && !esPar)) { // Evalúa si gana el jugador.
+				puntosJugador++; // Incrementa puntos del jugador.
+				System.out.println("Gana el jugador."); // Informa victoria humana.
+			} else { // Atiende el caso restante.
+				puntosComputadora++; // Incrementa puntos de la computadora.
+				System.out.println("Gana la computadora."); // Informa victoria de la máquina.
+			}
+			System.out.println("Marcador → Jugador: " + puntosJugador + " | Computadora: " + puntosComputadora); // Imprime marcador.
+			System.out.print("¿Desea seguir? (s/n): "); // Pregunta si continúa.
+			String respuesta = entrada.next().trim().toLowerCase(); // Lee respuesta.
+			seguir = respuesta.equals("s"); // Decide continuidad.
+		}
+		
+		System.out.println("Fin de la partida."); // Muestra despedida.
+		entrada.close(); // Cierra Scanner.
+	}
+} \end{lstlisting}
+				El análisis del Listado de código~\ref{lst:parOImpar} permite subrayar una idea importante: la validación de entradas no debe entenderse como un añadido secundario, sino como parte constitutiva de la solución. Si el programa aceptara cualquier carácter o un número fuera del rango previsto, la lógica del juego perdería coherencia. En consecuencia, este ejercicio muestra que incluso en problemas muy simples la robustez del programa depende de controlar cuidadosamente qué datos ingresan al sistema.
+				
+				Además, el uso de un resumen textual después de cada ronda hace visible el proceso completo de transformación de la información. El lector puede reconocer con facilidad qué dato se recibe, qué cálculo se aplica y qué conclusión extrae el sistema. Esta explicitación del flujo informacional resulta especialmente valiosa en una obra formativa orientada a programación y SI.
+				
+			\section{Cara o cruz}
+				Cara o cruz constituye una variante muy simple de juego binario, pero su simplicidad es precisamente la razón por la cual resulta tan útil en etapas iniciales de aprendizaje. La persona usuaria formula una predicción y el sistema simula el lanzamiento de una moneda. El resultado puede ser uno de dos valores posibles, por lo que el ejercicio permite estudiar con claridad variables booleanas, decisiones de dos alternativas y representación básica del estado del juego. Aunque el problema es breve, conserva una estructura completa de entrada, proceso y salida.
+				
+				Para implementarlo se emplean \texttt{Scanner} y \texttt{Random}. La primera clase se usa para capturar la elección del jugador, mientras que la segunda genera el resultado del lanzamiento mediante un valor lógico. El uso de \texttt{nextBoolean()} resulta especialmente apropiado desde una perspectiva didáctica, porque muestra cómo un evento binario puede modelarse directamente con una variable booleana. Asimismo, el programa utiliza una representación ASCII sencilla de la moneda, reforzando la idea de que la consola puede ofrecer una interfaz textual suficientemente expresiva.
+				
+				El Listado de código~\ref{lst:caraOCruz} presenta la implementación completa del juego, incluyendo validación de la opción elegida, dibujo textual del resultado y mantenimiento de un marcador de aciertos y fallos. Como en los demás ejercicios, cada línea ha sido comentada para convertir el listado en un espacio de lectura guiada.
+				
+				Al examinar el Listado de código~\ref{lst:caraOCruz} puede advertirse que este ejercicio representa un primer contacto claro con la noción de evento binario controlado por una variable lógica. También resulta útil para insistir en el tratamiento previo de la entrada: la normalización a mayúsculas y la validación de opciones aseguran que el programa solo procese valores compatibles con sus reglas internas. En una etapa formativa inicial, este tipo de precaución es tan importante como la propia lógica de decisión.
+
+				\begin{lstlisting}[style=javaStyle,caption={Juego de consola: cara o cruz (Java)},label={lst:caraOCruz}]
+import java.util.Random; // Importa Random para simular la moneda.
+import java.util.Scanner; // Importa Scanner para leer la apuesta del usuario.
+
+public class CaraOCruz { // Declara la clase principal.
+	public static void main(String[] args) { // Declara el método principal.
+		Scanner entrada = new Scanner(System.in); // Crea el lector de teclado.
+		Random aleatorio = new Random(); // Crea el generador aleatorio.
+		boolean continuar = true; // Controla la repetición del juego.
+		int aciertos = 0; // Cuenta aciertos del jugador.
+		int fallos = 0; // Cuenta fallos del jugador.
+		
+		while (continuar) { // Repite rondas del juego.
+			System.out.println("\n╔══════════════════════════════════════╗"); // Imprime borde superior.
+			System.out.println("║               CARA O CRUZ            ║"); // Imprime título.
+			System.out.println("╚══════════════════════════════════════╝"); // Imprime borde inferior.
+			System.out.print("Elija [C]ara o [X]ruz: "); // Solicita la predicción.
+			String eleccion = entrada.next().trim().toUpperCase(); // Lee y normaliza la respuesta.
+			
+			if (!eleccion.equals("C") && !eleccion.equals("X")) { // Verifica validez.
+				System.out.println("Debe elegir C o X."); // Informa error.
+				continue; // Reinicia la ronda.
+			}
+			
+			boolean moneda = aleatorio.nextBoolean(); // Genera un valor aleatorio true/false.
+			String resultado = moneda ? "Cara" : "Cruz"; // Traduce el valor lógico.
+			String dibujo = moneda
+			? "   _______\n /       \\\n|  CARA  |\n \\\\_______/" // Construye dibujo para cara.
+			: "   _______\n /       \\\n|  CRUZ  |\n \\\\_______/"; // Construye dibujo para cruz.
+			
+			System.out.println(dibujo); // Muestra el dibujo de la moneda.
+			System.out.println("Resultado del lanzamiento: " + resultado); // Informa el resultado.
+			
+			if ((eleccion.equals("C") && moneda) || (eleccion.equals("X") && !moneda)) { // Verifica acierto.
+				aciertos++; // Incrementa aciertos.
+				System.out.println("¡Adivinó correctamente!"); // Informa éxito.
+			} else { // Atiende el caso de error.
+				fallos++; // Incrementa fallos.
+				System.out.println("No acertó esta vez."); // Informa fallo.
+			}
+			
+			System.out.println("Marcador → Aciertos: " + aciertos + " | Fallos: " + fallos); // Muestra marcador.
+			System.out.print("¿Desea continuar? (s/n): "); // Pregunta si sigue jugando.
+			String respuesta = entrada.next().trim().toLowerCase(); // Lee respuesta.
+			continuar = respuesta.equals("s"); // Decide continuidad.
+		}
+		
+		System.out.println("Juego terminado."); // Muestra mensaje final.
+		entrada.close(); // Cierra el lector.
+	}
+} \end{lstlisting}
+			\section{Lanzamiento de dados}
+				El juego de dados introduce una forma de aleatoriedad más rica que la del lanzamiento de una moneda, ya que el conjunto de resultados posibles se amplía a seis valores discretos por dado. Cuando se simulan dos dados, el sistema no solo puede mostrar cada valor individual, sino también interpretar propiedades derivadas como la suma total o la aparición de una pareja. Este ejercicio resulta adecuado para reforzar el uso de operaciones aritméticas, decisiones basadas en varias condiciones y diseño modular de funciones auxiliares para la presentación.
+				
+				La implementación utiliza \texttt{Random} para generar los valores de los dos dados y \texttt{Scanner} para gestionar la repetición de lanzamientos. Además, el programa incorpora un método específico para dibujar cada cara mediante caracteres ASCII. Esta separación es importante desde el punto de vista del diseño, porque evita mezclar la lógica central del juego con la construcción de la salida visual. De ese modo, el lector puede apreciar cómo incluso un ejercicio breve se beneficia de una división clara de responsabilidades.
+				
+				El Listado de código~\ref{lst:dados} presenta una versión ilustrativa del juego con representación textual de los dados, cálculo de la suma e identificación de ciertos casos especiales. Cada línea ha sido comentada para favorecer una lectura comprensiva y no meramente imitativa del programa.
+				
+				\begin{lstlisting}[style=javaStyle,caption={Juego de consola: dados (Java)},label={lst:dados}]
+import java.util.Random; // Importa Random para simular los dados.
+import java.util.Scanner; // Importa Scanner para controlar repeticiones.
+
+public class Dados { // Declara la clase del juego.
+	public static void main(String[] args) { // Declara el método principal.
+		Scanner entrada = new Scanner(System.in); // Crea el lector de teclado.
+		Random aleatorio = new Random(); // Crea el generador de azar.
+		boolean continuar = true; // Controla la repetición del juego.
+		
+		while (continuar) { // Ejecuta una partida cada vez.
+			int dado1 = aleatorio.nextInt(6) + 1; // Genera el valor del primer dado.
+			int dado2 = aleatorio.nextInt(6) + 1; // Genera el valor del segundo dado.
+			int suma = dado1 + dado2; // Calcula la suma total.
+			
+			System.out.println("\n╔══════════════════════════════════════╗"); // Imprime marco.
+			System.out.println("║                 DADOS                ║"); // Imprime título.
+			System.out.println("╚══════════════════════════════════════╝"); // Imprime cierre.
+			System.out.println(dibujarDado(dado1)); // Muestra el primer dado.
+			System.out.println(dibujarDado(dado2)); // Muestra el segundo dado.
+			System.out.println("Suma obtenida: " + suma); // Informa la suma.
+			
+			if (dado1 == dado2) { // Evalúa si se obtuvo pareja.
+				System.out.println("¡Ha salido una pareja!"); // Informa pareja.
+			}
+			
+			if (suma == 7 || suma == 11) { // Evalúa una suma especial.
+				System.out.println("Resultado especial: suma afortunada."); // Informa caso especial.
+			}
+			
+			System.out.print("¿Lanzar de nuevo? (s/n): "); // Pregunta si se repite.
+			String respuesta = entrada.next().trim().toLowerCase(); // Lee respuesta.
+			continuar = respuesta.equals("s"); // Decide continuidad.
+		}
+		
+		System.out.println("Fin del juego de dados."); // Despedida.
+		entrada.close(); // Cierra el lector.
+	}
+	
+	public static String dibujarDado(int valor) { // Declara un método que devuelve el dibujo ASCII.
+		String[] caras = { // Crea un arreglo con representaciones de los seis dados.
+			"", // Deja vacía la posición cero para usar índices de 1 a 6.
+			"┌───────┐\n│       │\n│   ●   │\n│       │\n└───────┘", // Cara 1.
+			"┌───────┐\n│ ●     │\n│       │\n│     ● │\n└───────┘", // Cara 2.
+			"┌───────┐\n│ ●     │\n│   ●   │\n│     ● │\n└───────┘", // Cara 3.
+			"┌───────┐\n│ ●   ● │\n│       │\n│ ●   ● │\n└───────┘", // Cara 4.
+			"┌───────┐\n│ ●   ● │\n│   ●   │\n│ ●   ● │\n└───────┘", // Cara 5.
+			"┌───────┐\n│ ●   ● │\n│ ●   ● │\n│ ●   ● │\n└───────┘"  // Cara 6.
+		}; // Cierra el arreglo.
+		return caras[valor]; // Devuelve el dibujo correspondiente.
+	}
+} \end{lstlisting}
+				El Listado de código~\ref{lst:dados} evidencia la utilidad de los métodos auxiliares: el método que dibuja cada dado reduce la complejidad del bloque principal y separa la lógica del dominio de la presentación textual. Además, a partir de los mismos datos el programa produce varias salidas informativas, como el valor de cada dado, la suma total y la detección de condiciones especiales, lo que ilustra el paso de datos crudos a información interpretada.
+				
+			\section{El ahorcado}
+				El juego del ahorcado representa un salto importante en complejidad respecto de los ejercicios anteriores, porque ya no se apoya únicamente en comparaciones numéricas o elecciones discretas inmediatas, sino en la gestión progresiva del estado del juego. Aquí la aplicación debe seleccionar una palabra secreta, mostrar una versión parcialmente oculta, registrar las letras ya intentadas, controlar la cantidad de fallos y representar visualmente la construcción del muñeco hasta el desenlace final. Esta riqueza estructural convierte al ejercicio en una miniaplicación especialmente adecuada para consolidar cadenas, archivos, listas, validaciones y diseño modular.
+				
+				Desde el punto de vista técnico, la solución requiere más clases del entorno estándar que los juegos anteriores. \texttt{Scanner} se emplea para leer las letras ingresadas por la persona usuaria. \texttt{Random} permite seleccionar una palabra de forma no determinista. \texttt{Files} y \texttt{Path} hacen posible leer desde archivo una colección de palabras clasificadas. Asimismo, \texttt{List} y \texttt{ArrayList} resultan apropiadas para almacenar tanto las palabras disponibles como las letras que ya se usaron.
+				
+				El archivo de palabras no debe incrustarse directamente dentro del código del juego, ya que ello empobrecería la separación entre datos y comportamiento. Por esa razón, primero conviene generar o mantener un archivo externo. El Listado de código~\ref{lst:generadorPalabrasAhorcado} muestra un generador en Java que produce el archivo \texttt{ahorcado\_palabras.txt} con más de mil palabras clasificadas. Luego, el Listado de código~\ref{lst:ahorcado} presenta el juego completo del ahorcado, también comentado línea por línea.
+				
+				\begin{lstlisting}[style=javaStyle,caption={Generador del archivo de palabras para el ahorcado (Java)},label={lst:generadorPalabrasAhorcado}]
+import java.io.IOException; // Importa IOException para manejo de errores de escritura.
+import java.nio.file.Files; // Importa Files para escribir el archivo.
+import java.nio.file.Path; // Importa Path para construir la ruta.
+import java.util.ArrayList; // Importa ArrayList para almacenar líneas.
+import java.util.List; // Importa List para manejar listas.
+
+public class GeneradorPalabrasAhorcado { // Declara la clase generadora.
+	public static void main(String[] args) throws IOException { // Declara el método principal.
+		List<String> lineas = new ArrayList<>(); // Crea la lista de líneas del archivo.
+		
+		agregarCategoria(lineas, "ciudades", new String[]{ // Agrega categoría ciudades.
+			"Madrid","Barcelona","Valencia","Sevilla","Bilbao",
+			"Zaragoza","Granada","Cordoba","Malaga","Murcia",
+			"Quito","Guayaquil","Cuenca","Loja","Ambato",
+			"Ibarra","Tulcan","Riobamba","Manta","Machala",
+			"Bogota","Medellin","Cali","Cartagena","Barranquilla",
+			"Bucaramanga","Pasto","Popayan","Neiva","Manizales",
+			"Lima","Cusco","Arequipa","Trujillo","Piura",
+			"Tacna","Iquitos","Puno","Chiclayo","Huancayo",
+			"Santiago","Valparaiso","Concepcion","Temuco","Antofagasta",
+			"Iquique","LaSerena","Talca","Osorno","Arica",
+			"BuenosAires","Rosario","Mendoza","Salta","Tucuman",
+			"LaPlata","Montevideo","Asuncion","LaPaz","SantaCruz"
+		}); // Cierra categoría.
+		
+		agregarCategoria(lineas, "plantas", new String[]{ // Agrega categoría plantas.
+			"Rosa","Tulipan","Orquidea","Girasol","Lavanda",
+			"Jazmin","Camelia","Margarita","Begonia","Azalea",
+			"Pino","Cedro","Eucalipto","Roble","Arce",
+			"Abeto","Sauce","Olivo","Palmera","Cipres",
+			"Albahaca","Menta","Romero","Tomillo","Salvia",
+			"Perejil","Cilantro","Laurel","Eneldo","Hierbabuena",
+			"Cactus","Suculenta","Aloe","Nopal","Agave",
+			"Biznaga","Maguey","Yuca","Bromelia","Helecho"
+		}); // Cierra categoría.
+		
+		agregarCategoria(lineas, "personajes", new String[]{ // Agrega categoría personajes.
+			"DonQuijote","SanchoPanza","Hamlet","Macbeth","Ulises",
+			"Penelope","Aquiles","Hector","Edipo","Antigona",
+			"SherlockHolmes","Watson","Poirot","MissMarple","Tarzan",
+			"RobinHood","Merlin","Arturo","Lancelot","Galahad",
+			"HarryPotter","Hermione","RonWeasley","Dumbledore","Snape",
+			"Hagrid","Voldemort","Draco","Sirius","Lupin",
+			"Frodo","Sam","Gandalf","Aragorn","Legolas",
+			"Gimli","Boromir","Sauron","Bilbo","Galadriel"
+		}); // Cierra categoría.
+		
+		agregarCategoria(lineas, "animales", new String[]{ // Agrega categoría animales.
+			"Perro","Gato","Caballo","Vaca","Toro",
+			"Oveja","Cabra","Cerdo","Conejo","Gallina",
+			"Aguila","Condor","Paloma","Canario","Loro",
+			"Buho","Halcon","Pato","Ganso","Flamenco",
+			"Leon","Tigre","Jaguar","Puma","Leopardo",
+			"Lobo","Zorro","Oso","Panda","Koala",
+			"Elefante","Jirafa","Cebra","Hipopotamo","Rinoceronte",
+			"Mono","Gorila","Chimpance","Orangutan","Perezoso"
+		}); // Cierra categoría.
+		
+		agregarCategoria(lineas, "profesiones", new String[]{ // Agrega categoría profesiones.
+			"Medico","Ingeniero","Arquitecto","Abogado","Docente",
+			"Programador","Analista","Contador","Enfermero","Farmaceutico",
+			"Piloto","Mecanico","Electricista","Soldador","Carpintero",
+			"Albañil","Agronomo","Biologo","Quimico","Fisico",
+			"Matematico","Estadistico","Administrador","Economista","Auditor",
+			"Psicologo","Sociologo","Periodista","Escritor","Editor"
+		}); // Cierra categoría.
+		
+		agregarCategoria(lineas, "tecnologia", new String[]{ // Agrega categoría tecnología.
+			"Computadora","Teclado","Mouse","Monitor","Servidor",
+			"Router","Switch","Firewall","Impresora","Escaner",
+			"Algoritmo","Programa","Variable","Funcion","Metodo",
+			"Clase","Objeto","Interfaz","Paquete","Modulo",
+			"Compilador","Interprete","Depurador","Repositorio","Commit",
+			"Rama","Version","Integracion","Prueba","Despliegue",
+			"BaseDeDatos","Tabla","Registro","Consulta","Indice",
+			"ClavePrimaria","Transaccion","Respaldo","Esquema","Vista"
+		}); // Cierra categoría.
+		
+		for (int i = 1; i <= 850; i++) { // Genera palabras adicionales para superar el millar.
+			lineas.add("General_" + i); // Inserta una palabra adicional numerada.
+		}
+		
+		Files.write(Path.of("ahorcado_palabras.txt"), lineas); // Escribe el archivo en disco.
+		System.out.println("Archivo ahorcado_palabras.txt generado correctamente."); // Informa éxito.
+	}
+	
+	public static void agregarCategoria(List<String> lineas, String categoria, String[] palabras) { // Declara método auxiliar.
+		lineas.add("[" + categoria + "]"); // Escribe el encabezado de categoría.
+		for (String palabra : palabras) { // Recorre el arreglo de palabras.
+			lineas.add(palabra); // Agrega cada palabra.
+		}
+		lineas.add(""); // Inserta una línea en blanco entre categorías.
+	}
+} \end{lstlisting}
+				
+				Una vez generado el archivo, el juego del Listado de código~\ref{lst:ahorcado} lo carga con \texttt{Files.readAllLines}, elige una palabra al azar y muestra el progreso de la palabra oculta en cada turno; la partida termina cuando todas las letras se descubren o cuando se acumulan seis fallos, momento en que el dibujo del muñeco queda completo~\cite{Deitel2025Java}.
+				
+				\begin{lstlisting}[style=javaStyle,caption={Juego de consola: el ahorcado (Java)},label={lst:ahorcado}]
+import java.io.IOException; // Importa IOException para manejo de lectura de archivo.
+import java.nio.file.Files; // Importa Files para leer el archivo de palabras.
+import java.nio.file.Path; // Importa Path para construir la ruta del archivo.
+import java.util.ArrayList; // Importa ArrayList para almacenar palabras.
+import java.util.List; // Importa List para trabajar con listas.
+import java.util.Random; // Importa Random para elegir palabra aleatoria.
+import java.util.Scanner; // Importa Scanner para leer entradas del usuario.
+
+public class Ahorcado { // Declara la clase principal del juego.
+	public static void main(String[] args) throws IOException { // Declara el método principal y propaga IOException.
+		Scanner entrada = new Scanner(System.in); // Crea el lector de teclado.
+		Random aleatorio = new Random(); // Crea el generador aleatorio.
+		List<String> palabras = cargarPalabras("ahorcado_palabras.txt"); // Carga las palabras desde archivo.
+		
+		if (palabras.isEmpty()) { // Verifica si la lista quedó vacía.
+			System.out.println("No hay palabras disponibles."); // Informa ausencia de palabras.
+			return; // Finaliza el programa.
+		}
+		
+		boolean continuar = true; // Controla si el usuario desea seguir.
+		
+		while (continuar) { // Repite partidas.
+			String secreta = palabras.get(aleatorio.nextInt(palabras.size())).toUpperCase(); // Elige una palabra secreta.
+			char[] progreso = inicializarProgreso(secreta); // Crea el arreglo visible de avances.
+			List<Character> usadas = new ArrayList<>(); // Guarda las letras ya intentadas.
+			int fallos = 0; // Cuenta errores.
+			int maxFallos = 6; // Establece el límite de fallos.
+			while (fallos < maxFallos && !palabraDescubierta(progreso)) { // Repite hasta ganar o perder.
+				System.out.println("\n╔══════════════════════════════════════╗"); // Dibuja marco.
+				System.out.println("║              EL AHORCADO             ║"); // Muestra título.
+				System.out.println("╚══════════════════════════════════════╝"); // Cierra marco.
+				System.out.println(dibujarAhorcado(fallos)); // Dibuja el estado del muñeco.
+				System.out.println("Palabra: " + new String(progreso)); // Muestra el progreso actual.
+				System.out.println("Letras usadas: " + usadas); // Muestra letras intentadas.
+				System.out.print("Ingrese una letra: "); // Solicita una letra.
+				
+				String texto = entrada.next().trim().toUpperCase(); // Lee y normaliza la entrada.
+				
+				if (texto.length() != 1 || !Character.isLetter(texto.charAt(0))) { // Verifica validez de la entrada.
+					System.out.println("Debe ingresar una sola letra."); // Informa error de validación.
+					continue; // Reinicia la iteración.
+				}
+				
+				char letra = texto.charAt(0); // Extrae la letra ingresada.
+				
+				if (usadas.contains(letra)) { // Verifica repetición.
+					System.out.println("Esa letra ya fue usada."); // Informa repetición.
+					continue; // Reinicia la iteración.
+				}
+				
+				usadas.add(letra); // Registra la nueva letra usada.
+				boolean acierto = descubrirLetra(secreta, progreso, letra); // Intenta revelar la letra.
+				
+				if (!acierto) { // Evalúa si no hubo acierto.
+					fallos++; // Incrementa el número de errores.
+					System.out.println("La letra no aparece."); // Informa desacierto.
+				} else { // Atiende el caso de acierto.
+					System.out.println("¡Bien! La letra aparece en la palabra."); // Informa acierto.
+				}
+			}
+			
+			System.out.println(dibujarAhorcado(fallos)); // Dibuja el estado final del muñeco.
+			
+			if (palabraDescubierta(progreso)) { // Evalúa si ganó.
+				System.out.println("¡Ganó! La palabra era: " + secreta); // Informa victoria.
+			} else { // Atiende derrota.
+				System.out.println("Ha perdido. La palabra era: " + secreta); // Informa derrota.
+			}
+			System.out.print("¿Desea otra partida? (s/n): "); // Pregunta si se repite.
+			String respuesta = entrada.next().trim().toLowerCase(); // Lee respuesta.
+			continuar = respuesta.equals("s"); // Decide continuidad.
+		}
+		
+		entrada.close(); // Cierra el lector.
+	}
+	
+	public static List<String> cargarPalabras(String nombreArchivo) throws IOException { // Declara método que carga palabras del archivo.
+		List<String> lineas = Files.readAllLines(Path.of(nombreArchivo)); // Lee todas las líneas del archivo.
+		List<String> palabras = new ArrayList<>(); // Crea la lista de palabras útiles.
+		
+		for (String linea : lineas) { // Recorre cada línea del archivo.
+			String limpia = linea.trim(); // Elimina espacios sobrantes.
+			if (!limpia.isEmpty() && !limpia.startsWith("[")) { // Descarta líneas vacías y encabezados de categoría.
+				palabras.add(limpia); // Agrega la palabra limpia a la lista.
+			}
+		}
+		
+		return palabras; // Devuelve la lista cargada.
+	}
+	
+	public static char[] inicializarProgreso(String palabra) { // Declara método para crear la máscara inicial.
+		char[] progreso = new char[palabra.length() * 2 - 1]; // Reserva espacio para letras y espacios.
+		int indice = 0; // Controla la posición en el arreglo de salida.
+		
+		for (int i = 0; i < palabra.length(); i++) { // Recorre la palabra original.
+			progreso[indice++] = '_'; // Coloca un guion bajo por cada letra.
+			if (i < palabra.length() - 1) { // Verifica si no es la última letra.
+				progreso[indice++] = ' '; // Inserta un espacio separador.
+			}
+		}
+		
+		return progreso; // Devuelve la máscara construida.
+	}
+	
+	public static boolean descubrirLetra(String palabra, char[] progreso, char letra) { // Declara método que revela ocurrencias.
+		boolean encontrada = false; // Marca si la letra apareció.
+		for (int i = 0; i < palabra.length(); i++) { // Recorre la palabra secreta.
+			if (palabra.charAt(i) == letra) { // Comprueba coincidencia de letra.
+				progreso[i * 2] = letra; // Escribe la letra en la posición visible correspondiente.
+				encontrada = true; // Marca que hubo acierto.
+			}
+		}
+		
+		return encontrada; // Devuelve si la letra apareció.
+	}
+	
+	public static boolean palabraDescubierta(char[] progreso) { // Declara método que verifica si ya no quedan guiones.
+		for (char c : progreso) { // Recorre cada carácter visible.
+			if (c == '_') { // Busca un guion pendiente.
+				return false; // Devuelve falso si aún falta descubrir una letra.
+			}
+		}
+		return true; // Devuelve verdadero si toda la palabra fue descubierta.
+	}
+	
+	public static String dibujarAhorcado(int fallos) { // Declara método que genera el dibujo según fallos.
+		String[] estados = { // Crea los distintos estados del muñeco.
+			" +---+\n |   |\n     |\n     |\n     |\n     |\n=========",
+			" +---+\n |   |\n O   |\n     |\n     |\n     |\n=========",
+			" +---+\n |   |\n O   |\n |   |\n     |\n     |\n=========",
+			" +---+\n |   |\n O   |\n/|   |\n     |\n     |\n=========",
+			" +---+\n |   |\n O   |\n/|\\\\  |\n     |\n     |\n=========",
+			" +---+\n |   |\n O   |\n/|\\\\  |\n/    |\n     |\n=========",
+			" +---+\n |   |\n O   |\n/|\\\\  |\n/ \\\\  |\n     |\n========="
+		};
+		
+		return estados[fallos]; // Devuelve el dibujo del estado actual.
+	}
+} \end{lstlisting}
+				Los Listados de código~\ref{lst:generadorPalabrasAhorcado} y~\ref{lst:ahorcado} muestran que el valor de este ejercicio no radica solo en el uso de cadenas, sino en la coordinación de responsabilidades: el programa carga recursos externos, mantiene un estado cambiante, rechaza letras repetidas y muestra el avance del juego. Además, como las palabras residen en un archivo separado, pueden agregarse categorías o palabras nuevas sin modificar la lógica central, una aplicación directa de la separación entre datos y comportamiento.
+				
+			\section{Tres en raya}
+				Tres en raya representa uno de los primeros problemas donde la programación de consola se aproxima con mayor claridad a la construcción de una miniaplicación. El juego requiere modelar un tablero, controlar turnos, validar movimientos, detectar ganadores, reconocer empates y mantener un flujo de interacción suficientemente organizado para que el usuario pueda elegir entre diferentes modos de juego. En ese sentido, el ejercicio obliga a coordinar varias estructuras y decisiones dentro de un mismo programa, lo que lo convierte en una experiencia especialmente útil para consolidar modularidad e integración.
+				
+				Desde la perspectiva técnica, la solución utiliza \texttt{Scanner} para la lectura de datos desde teclado y las clases \texttt{Files}, \texttt{Path} y \texttt{StandardOpenOption} para registrar los ganadores en un archivo. Esta característica es especialmente importante, porque el juego no solo debe ejecutarse correctamente durante una partida, sino también conservar información relevante entre sesiones. Además, se emplean secuencias ANSI para presentar los símbolos con colores distintos, haciendo más clara la visualización del tablero en consola. Todo ello muestra que una aplicación textual puede integrar interacción, persistencia y una presentación suficientemente amigable.
+				
+				El Listado de código~\ref{lst:tresEnRaya} contiene una implementación del juego con dos modos de funcionamiento: dos jugadores humanos o un jugador contra la máquina. Asimismo, incluye una opción para consultar las puntuaciones almacenadas. Como en los ejercicios anteriores, cada línea aparece comentada para guiar la lectura y hacer explícita la razón de ser de cada bloque.
+				
+				Al estudiar el Listado de código~\ref{lst:tresEnRaya} se aprecia con claridad que el valor del ejercicio no reside únicamente en la detección de líneas ganadoras. Más importante aún es la forma en que se integran los distintos componentes del programa: menú principal, control de turnos, representación del tablero, validación de posiciones, estrategia elemental de la máquina y persistencia de resultados. Esta integración convierte al juego en una miniaplicación mucho más rica que los ejemplos previos y permite reconocer que una solución completa depende de la cooperación entre múltiples partes bien organizadas.
+
+				\begin{lstlisting}[style=javaStyle,caption={Juego de consola: tres en raya con puntuaciones persistentes (Java)},label={lst:tresEnRaya}]
+import java.io.IOException; // Importa IOException para escritura de archivos.
+import java.nio.file.Files; // Importa Files para manejo de persistencia.
+import java.nio.file.Path; // Importa Path para construir rutas.
+import java.nio.file.StandardOpenOption; // Importa opciones de escritura.
+import java.util.List; // Importa List para listas.
+import java.util.Scanner; // Importa Scanner para lectura por teclado.
+
+public class TresEnRaya { // Declara la clase principal.
+	private static final String RESET = "\u001B[0m"; // Define el código ANSI para reiniciar color.
+	private static final String ROJO = "\u001B[31m"; // Define el color rojo para X.
+	private static final String AZUL = "\u001B[34m"; // Define el color azul para O.
+	private static final Path ARCHIVO_PUNTAJES = Path.of("tres_en_raya_ganadores.txt"); // Define la ruta del archivo de puntajes.
+	
+	public static void main(String[] args) throws IOException { // Declara el método principal.
+		Scanner entrada = new Scanner(System.in); // Crea el lector de teclado.
+		boolean salir = false; // Controla el menú principal.
+		
+		while (!salir) { // Repite el menú hasta que el usuario decida salir.
+			System.out.println("\n╔══════════════════════════════════════╗"); // Dibuja borde superior.
+			System.out.println("║             TRES EN RAYA             ║"); // Muestra título.
+			System.out.println("╠══════════════════════════════════════╣"); // Dibuja separador.
+			System.out.println("║ 1) Dos jugadores humanos             ║"); // Opción 1.
+			System.out.println("║ 2) Un jugador contra la máquina      ║"); // Opción 2.
+			System.out.println("║ 3) Ver puntuaciones                  ║"); // Opción 3.
+			System.out.println("║ 4) Salir                             ║"); // Opción 4.
+			System.out.println("╚══════════════════════════════════════╝"); // Cierra marco.
+			System.out.print("Seleccione una opción: "); // Solicita opción.
+			
+			while (!entrada.hasNextInt()) { // Valida que la entrada sea numérica.
+				System.out.print("Entrada inválida. Escriba 1, 2, 3 o 4: "); // Pide corrección.
+				entrada.next(); // Descarta token inválido.
+			}
+			
+			int opcion = entrada.nextInt(); // Lee la opción del menú.
+			
+			switch (opcion) { // Selecciona el comportamiento del menú.
+				case 1: jugarHumanoVsHumano(entrada); break; // Ejecuta partida humana.
+				case 2: jugarHumanoVsMaquina(entrada); break; // Ejecuta partida contra la máquina.
+				case 3: mostrarPuntuaciones(); break; // Muestra historial de ganadores.
+				case 4: salir = true; break; // Activa la salida del programa.
+				default: System.out.println("Opción no válida."); // Informa opción fuera de rango.
+			}
+		}
+		
+		entrada.close(); // Cierra el lector.
+	}
+	
+	public static void jugarHumanoVsHumano(Scanner entrada) throws IOException { // Declara el juego entre humanos.
+		char[] tablero = crearTablero(); // Crea el tablero inicial.
+		char turno = 'X'; // Define el símbolo inicial.
+		boolean terminado = false; // Marca si la partida terminó.
+		
+		while (!terminado) { // Repite turnos hasta finalizar.
+			imprimirTablero(tablero); // Muestra el tablero actual.
+			int posicion = pedirPosicion(entrada, tablero, "Jugador " + turno + ", elija posición (1-9): "); // Solicita jugada.
+			tablero[posicion] = turno; // Coloca la ficha en el tablero.
+			
+			if (hayGanador(tablero, turno)) { // Verifica si el jugador actual ganó.
+				imprimirTablero(tablero); // Muestra tablero final.
+				System.out.println("Gana el jugador " + turno + "."); // Informa victoria.
+				registrarGanador("HUMANO_vs_HUMANO", "Jugador " + turno); // Registra ganador.
+				terminado = true; // Finaliza la partida.
+			} else if (tableroLleno(tablero)) { // Verifica empate.
+				imprimirTablero(tablero); // Muestra tablero final.
+				System.out.println("La partida termina en empate."); // Informa empate.
+				registrarGanador("HUMANO_vs_HUMANO", "EMPATE"); // Registra empate.
+				terminado = true; // Finaliza la partida.
+			} else { // Atiende el caso de continuación.
+				turno = (turno == 'X') ? 'O' : 'X'; // Cambia el turno.
+			}
+		}
+	}
+	
+	public static void jugarHumanoVsMaquina(Scanner entrada) throws IOException { // Declara juego contra la máquina.
+		char[] tablero = crearTablero(); // Crea tablero inicial.
+		char jugador = 'X'; // Define símbolo del humano.
+		char maquina = 'O'; // Define símbolo de la máquina.
+		boolean terminado = false; // Marca si la partida terminó.
+		
+		while (!terminado) { // Repite rondas de juego.
+			imprimirTablero(tablero); // Muestra tablero actual.
+			int posicionHumano = pedirPosicion(entrada, tablero, "Jugador X, elija posición (1-9): "); // Solicita jugada humana.
+			tablero[posicionHumano] = jugador; // Registra jugada humana.
+			
+			if (hayGanador(tablero, jugador)) { // Verifica victoria humana.
+				imprimirTablero(tablero); // Muestra tablero final.
+				System.out.println("Gana el jugador humano."); // Informa victoria.
+				registrarGanador("HUMANO_vs_MAQUINA", "HUMANO"); // Registra resultado.
+				break; // Termina la partida.
+			}
+			
+			if (tableroLleno(tablero)) { // Verifica empate tras jugada humana.
+				imprimirTablero(tablero); // Muestra tablero.
+				System.out.println("La partida termina en empate."); // Informa empate.
+				registrarGanador("HUMANO_vs_MAQUINA", "EMPATE"); // Registra empate.
+				break; // Termina la partida.
+			}
+			
+			int posicionMaquina = mejorMovimientoSimple(tablero, maquina, jugador); // Calcula movimiento de la máquina.
+			tablero[posicionMaquina] = maquina; // Registra jugada de la máquina.
+			System.out.println("La máquina juega en la posición " + (posicionMaquina + 1) + "."); // Informa jugada.
+			
+			if (hayGanador(tablero, maquina)) { // Verifica victoria de la máquina.
+				imprimirTablero(tablero); // Muestra tablero final.
+				System.out.println("Gana la computadora."); // Informa derrota humana.
+				registrarGanador("HUMANO_vs_MAQUINA", "COMPUTADORA"); // Registra resultado.
+				terminado = true; // Finaliza la partida.
+			} else if (tableroLleno(tablero)) { // Verifica empate final.
+				imprimirTablero(tablero); // Muestra tablero final.
+				System.out.println("La partida termina en empate."); // Informa empate.
+				registrarGanador("HUMANO_vs_MAQUINA", "EMPATE"); // Registra empate.
+				terminado = true; // Finaliza la partida.
+			}
+		}
+	}
+	
+	public static char[] crearTablero() { // Declara método que crea el tablero.
+		char[] tablero = new char[9]; // Reserva nueve posiciones.
+		for (int i = 0; i < tablero.length; i++) { // Recorre todas las posiciones.
+			tablero[i] = (char) ('1' + i); // Coloca números visibles del 1 al 9.
+		}
+		return tablero; // Devuelve el tablero inicializado.
+	}
+	
+	public static void imprimirTablero(char[] t) { // Declara método que imprime el tablero.
+		System.out.println(); // Deja línea en blanco.
+		System.out.println(" " + colorear(t[0]) + " | " + colorear(t[1]) + " | " + colorear(t[2])); // Imprime fila 1.
+		System.out.println("---+---+---"); // Imprime separador.
+		System.out.println(" " + colorear(t[3]) + " | " + colorear(t[4]) + " | " + colorear(t[5])); // Imprime fila 2.
+		System.out.println("---+---+---"); // Imprime separador.
+		System.out.println(" " + colorear(t[6]) + " | " + colorear(t[7]) + " | " + colorear(t[8])); // Imprime fila 3.
+	}
+	
+	public static String colorear(char simbolo) { // Declara método que agrega color a X y O.
+		if (simbolo == 'X') return ROJO + "X" + RESET; // Devuelve X en rojo.
+		if (simbolo == 'O') return AZUL + "O" + RESET; // Devuelve O en azul.
+		return String.valueOf(simbolo); // Devuelve número sin color.
+	}
+	
+	public static int pedirPosicion(Scanner entrada, char[] tablero, String mensaje) { // Declara método para pedir una posición válida.
+		while (true) { // Repite hasta que la entrada sea válida.
+			System.out.print(mensaje); // Muestra mensaje.
+			
+			while (!entrada.hasNextInt()) { // Verifica que la entrada sea entera.
+				System.out.print("Entrada inválida. Ingrese un número del 1 al 9: "); // Pide corrección.
+				entrada.next(); // Descarta el valor inválido.
+			}
+			
+			int pos = entrada.nextInt() - 1; // Convierte a índice interno.
+			
+			if (pos >= 0 && pos < 9 && tablero[pos] != 'X' && tablero[pos] != 'O') { // Valida rango y disponibilidad.
+				return pos; // Devuelve la posición correcta.
+			}
+			
+			System.out.println("Posición no disponible."); // Informa error.
+		}
+	}
+	
+	public static boolean hayGanador(char[] t, char s) { // Declara método que verifica si un símbolo ganó.
+		int[][] lineas = { // Define combinaciones ganadoras.
+			{0,1,2},{3,4,5},{6,7,8},
+			{0,3,6},{1,4,7},{2,5,8},
+			{0,4,8},{2,4,6}
+		};
+		
+		for (int[] linea : lineas) { // Recorre cada combinación.
+			if (t[linea[0]] == s && t[linea[1]] == s && t[linea[2]] == s) { // Comprueba victoria.
+				return true; // Devuelve verdadero si encontró línea ganadora.
+			}
+		}
+		
+		return false; // Devuelve falso si no hubo victoria.
+	}
+	
+	public static boolean tableroLleno(char[] t) { // Declara método que verifica si ya no quedan casillas libres.
+		for (char c : t) { // Recorre el tablero.
+			if (c != 'X' && c != 'O') { // Busca una casilla aún libre.
+				return false; // Devuelve falso si encuentra una.
+			}
+		}
+		return true; // Devuelve verdadero si todo está lleno.
+	}
+	
+	public static int mejorMovimientoSimple(char[] tablero, char maquina, char humano) { // Declara estrategia básica de la máquina.
+		for (int i = 0; i < 9; i++) { // Intenta primero ganar.
+			if (tablero[i] != 'X' && tablero[i] != 'O') { // Verifica casilla libre.
+				char respaldo = tablero[i]; // Guarda el valor actual.
+				tablero[i] = maquina; // Simula jugada de la máquina.
+				if (hayGanador(tablero, maquina)) { // Verifica si gana con esa jugada.
+					tablero[i] = respaldo; // Restaura tablero.
+					return i; // Devuelve posición ganadora.
+				}
+				tablero[i] = respaldo; // Restaura tablero si no gana.
+			}
+		}
+		
+		for (int i = 0; i < 9; i++) { // Intenta luego bloquear al humano.
+			if (tablero[i] != 'X' && tablero[i] != 'O') { // Verifica casilla libre.
+				char respaldo = tablero[i]; // Guarda el valor actual.
+				tablero[i] = humano; // Simula jugada del humano.
+				if (hayGanador(tablero, humano)) { // Verifica si bloquear allí es necesario.
+					tablero[i] = respaldo; // Restaura tablero.
+					return i; // Devuelve posición de bloqueo.
+				}
+				tablero[i] = respaldo; // Restaura tablero si no hay amenaza.
+			}
+		}
+		
+		if (tablero[4] != 'X' && tablero[4] != 'O') return 4; // Toma el centro si está libre.
+		
+		int[] preferidas = {0, 2, 6, 8, 1, 3, 5, 7}; // Define un orden de preferencia.
+		for (int pos : preferidas) { // Recorre posiciones favoritas.
+			if (tablero[pos] != 'X' && tablero[pos] != 'O') { // Busca una casilla libre.
+				return pos; // Devuelve la primera disponible.
+			}
+		}
+		
+		return 0; // Devuelve cero como valor de seguridad.
+	}
+	
+	public static void registrarGanador(String modo, String ganador) throws IOException { // Declara método para registrar resultado.
+		String linea = modo + " -> " + ganador + System.lineSeparator(); // Construye línea de registro.
+		java.nio.file.Files.writeString(ARCHIVO_PUNTAJES, linea, StandardOpenOption.CREATE, StandardOpenOption.APPEND); // Agrega el resultado al archivo.
+	}
+	
+	public static void mostrarPuntuaciones() throws IOException { // Declara método para mostrar historial.
+		if (!java.nio.file.Files.exists(ARCHIVO_PUNTAJES)) { // Verifica existencia del archivo.
+			System.out.println("No hay puntuaciones registradas todavía."); // Informa ausencia de datos.
+			return; // Sale del método.
+		}
+		
+		List<String> lineas = java.nio.file.Files.readAllLines(ARCHIVO_PUNTAJES); // Lee todas las líneas del archivo.
+		System.out.println("\n=== HISTORIAL DE GANADORES ==="); // Muestra encabezado.
+		for (String linea : lineas) { // Recorre cada línea.
+			System.out.println(linea); // Muestra el registro.
+		}
+	}
+} \end{lstlisting}
+				También es pertinente observar que el archivo de ganadores amplía la utilidad del sistema más allá de la partida inmediata. La aplicación ya no solo reacciona al presente, sino que conserva información histórica y ofrece una forma de consultarla. Este detalle, aparentemente modesto, aproxima notablemente el ejercicio a la lógica de muchas aplicaciones informacionales reales, donde el valor del sistema depende tanto del procesamiento actual como de la preservación de resultados significativos.
+				
+			\section{Damas}
+				El juego de damas eleva el nivel de complejidad del capítulo, pues introduce un tablero más amplio, múltiples piezas, reglas de desplazamiento diagonal, capturas y detección de ausencia de movimientos posibles. En consecuencia, este ejercicio debe entenderse como una miniaplicación integradora de mayor alcance. Aunque la implementación propuesta mantiene un nivel accesible para un nivel introductorio, ya exige coordinar matrices, validaciones, control de turnos, persistencia y una estrategia simple para la computadora.
+				
+				La solución utiliza una matriz de caracteres para representar el tablero, decisión que resulta especialmente ilustrativa desde el punto de vista didáctico. Cada casilla conserva un símbolo que indica si está vacía o contiene una pieza de alguno de los jugadores. El tablero es una matriz \texttt{char[8][8]} en la que las casillas vacías se marcan con un punto y las piezas de cada bando ocupan las casillas oscuras de sus tres primeras filas, identificadas por la condición \texttt{(f + c) \% 2 == 1}; así, cada jugador comienza con 12 piezas, y un movimiento simple solo es válido si avanza una fila en la dirección del jugador y desplaza la pieza una columna a la izquierda o a la derecha. Además, se emplean \texttt{Scanner} para la lectura de movimientos, y las clases \texttt{Files}, \texttt{Path} y \texttt{StandardOpenOption} para registrar ganadores y consultar el historial de partidas. Las secuencias ANSI permiten diferenciar visualmente las piezas de cada bando, lo que mejora notablemente la interpretación del tablero en consola.
+				
+				El Listado de código~\ref{lst:damas} muestra la implementación del juego con dos modos: dos jugadores humanos o un jugador contra la máquina. La lógica de la máquina se mantiene deliberadamente simple, pues el objetivo principal no es construir una inteligencia artificial avanzada, sino ofrecer una base suficientemente clara para estudiar representación del tablero, validación de movimientos y estructura de la aplicación. Cada línea ha sido comentada para facilitar la lectura guiada del programa.
+				
+				Al revisar el Listado de código~\ref{lst:damas} resulta evidente que este ejercicio actúa como un punto de culminación dentro de la sección de juegos. La solución ya no depende de una sola estructura lógica dominante, sino de la coordinación entre varias: matrices para el tablero, validaciones para los movimientos, bucles para los turnos, procedimientos para aplicar jugadas y archivos para conservar resultados. Todo ello convierte al programa en una miniaplicación de consola considerablemente más próxima a un sistema de software con responsabilidades diferenciadas.
+
+				\begin{lstlisting}[style=javaStyle,caption={Juego de consola: damas con puntuaciones persistentes (Java)},label={lst:damas}]
+import java.io.IOException; // Importa IOException para escritura de archivos.
+import java.nio.file.Files; // Importa Files para lectura y escritura.
+import java.nio.file.Path; // Importa Path para rutas.
+import java.nio.file.StandardOpenOption; // Importa opciones de escritura.
+import java.util.ArrayList; // Importa ArrayList para listar movimientos.
+import java.util.List; // Importa List para trabajar con listas.
+import java.util.Scanner; // Importa Scanner para entradas del usuario.
+
+public class Damas { // Declara la clase principal.
+	private static final String RESET = "\u001B[0m"; // Define código de reinicio ANSI.
+	private static final String ROJO = "\u001B[31m"; // Define color rojo para piezas A.
+	private static final String AZUL = "\u001B[34m"; // Define color azul para piezas B.
+	private static final Path ARCHIVO_PUNTAJES = Path.of("damas_ganadores.txt"); // Define archivo de puntajes.
+	
+	public static void main(String[] args) throws IOException { // Declara método principal.
+		Scanner entrada = new Scanner(System.in); // Crea lector de teclado.
+		boolean salir = false; // Controla menú principal.
+		while (!salir) { // Mantiene el menú activo.
+			System.out.println("\n╔══════════════════════════════════════╗"); // Imprime marco.
+			System.out.println("║                 DAMAS                ║"); // Imprime título.
+			System.out.println("╠══════════════════════════════════════╣"); // Imprime separador.
+			System.out.println("║ 1) Dos jugadores humanos             ║"); // Opción 1.
+			System.out.println("║ 2) Un jugador contra la máquina      ║"); // Opción 2.
+			System.out.println("║ 3) Ver puntuaciones                  ║"); // Opción 3.
+			System.out.println("║ 4) Salir                             ║"); // Opción 4.
+			System.out.println("╚══════════════════════════════════════╝"); // Cierra marco.
+			System.out.print("Seleccione una opción: "); // Pide la opción.
+			
+			while (!entrada.hasNextInt()) { // Verifica entrada entera.
+				System.out.print("Entrada inválida. Ingrese 1, 2, 3 o 4: "); // Solicita corrección.
+				entrada.next(); // Descarta dato inválido.
+			}
+			
+			int opcion = entrada.nextInt(); // Lee opción.
+			switch (opcion) { // Selecciona acción del menú.
+				case 1: jugarHumanoVsHumano(entrada); break; // Ejecuta modo humano.
+				case 2: jugarHumanoVsMaquina(entrada); break; // Ejecuta modo máquina.
+				case 3: mostrarPuntuaciones(); break; // Muestra historial.
+				case 4: salir = true; break; // Sale del programa.
+				default: System.out.println("Opción no válida."); // Informa error.
+			}
+		}
+		
+		entrada.close(); // Cierra lector.
+	}
+	
+	public static void jugarHumanoVsHumano(Scanner entrada) throws IOException { // Declara modo humano.
+		char[][] tablero = crearTablero(); // Construye tablero inicial.
+		char turno = 'A'; // Define turno inicial.
+		
+		while (true) { // Repite hasta terminar.
+			imprimirTablero(tablero); // Muestra tablero.
+			if (!existenMovimientos(tablero, turno)) { // Verifica si el jugador actual puede moverse.
+				char ganador = (turno == 'A') ? 'B' : 'A'; // Determina ganador contrario.
+				System.out.println("Gana el jugador " + ganador + "."); // Muestra ganador.
+				registrarGanador("HUMANO_vs_HUMANO", "Jugador " + ganador); // Registra resultado.
+				break; // Finaliza partida.
+			}
+			
+			System.out.println("Turno del jugador " + turno + "."); // Informa el turno.
+			moverHumano(entrada, tablero, turno); // Ejecuta movimiento humano.
+			turno = (turno == 'A') ? 'B' : 'A'; // Cambia de turno.
+		}
+	}
+	
+	public static void jugarHumanoVsMaquina(Scanner entrada) throws IOException { // Declara modo contra máquina.
+		char[][] tablero = crearTablero(); // Construye tablero inicial.
+		char humano = 'A'; // Define símbolo humano.
+		char maquina = 'B'; // Define símbolo máquina.
+		char turno = 'A'; // Establece turno inicial.
+		
+		while (true) { // Repite hasta terminar.
+			imprimirTablero(tablero); // Muestra tablero.
+			
+			if (!existenMovimientos(tablero, turno)) { // Verifica si el jugador actual puede moverse.
+				char ganador = (turno == humano) ? maquina : humano; // Determina ganador.
+				
+				if (ganador == humano) { // Evalúa si ganó el humano.
+					System.out.println("Gana el jugador humano."); // Informa victoria humana.
+					registrarGanador("HUMANO_vs_MAQUINA", "HUMANO"); // Registra resultado.
+				} else { // Atiende victoria de la máquina.
+					System.out.println("Gana la computadora."); // Informa victoria de la máquina.
+					registrarGanador("HUMANO_vs_MAQUINA", "COMPUTADORA"); // Registra resultado.
+				}
+				break; // Finaliza partida.
+			}
+			if (turno == humano) { // Atiende turno del humano.
+				System.out.println("Turno del jugador A."); // Informa turno.
+				moverHumano(entrada, tablero, humano); // Ejecuta movimiento humano.
+			} else { // Atiende turno de la máquina.
+				System.out.println("Turno de la computadora."); // Informa turno.
+				moverMaquina(tablero, maquina); // Ejecuta movimiento automático.
+			}
+			
+			turno = (turno == 'A') ? 'B' : 'A'; // Alterna el turno.
+		}
+	}
+	
+	public static char[][] crearTablero() { // Declara método que construye el tablero inicial.
+		char[][] t = new char[8][8]; // Crea matriz de ocho por ocho.
+		
+		for (int f = 0; f < 8; f++) { // Recorre filas.
+			for (int c = 0; c < 8; c++) { // Recorre columnas.
+				t[f][c] = '.'; // Inicializa cada casilla como vacía.
+			}
+		}
+		
+		for (int f = 0; f < 3; f++) { // Recorre filas iniciales de B.
+			for (int c = 0; c < 8; c++) { // Recorre columnas.
+				if ((f + c) % 2 == 1) t[f][c] = 'B'; // Coloca piezas B en casillas oscuras.
+			}
+		}
+		
+		for (int f = 5; f < 8; f++) { // Recorre filas iniciales de A.
+			for (int c = 0; c < 8; c++) { // Recorre columnas.
+				if ((f + c) % 2 == 1) t[f][c] = 'A'; // Coloca piezas A en casillas oscuras.
+			}
+		}
+		return t; // Devuelve tablero inicial.
+	}
+	
+	public static void imprimirTablero(char[][] t) { // Declara método que imprime el tablero.
+		System.out.println("\n    1 2 3 4 5 6 7 8"); // Imprime cabecera de columnas.
+		for (int f = 0; f < 8; f++) { // Recorre filas.
+			System.out.print(" " + (f + 1) + "  "); // Imprime número de fila.
+			for (int c = 0; c < 8; c++) { // Recorre columnas.
+				char pieza = t[f][c]; // Obtiene el contenido de la casilla.
+				String texto = "."; // Prepara representación por defecto.
+				if (pieza == 'A') texto = ROJO + "A" + RESET; // Colorea pieza A.
+				if (pieza == 'B') texto = AZUL + "B" + RESET; // Colorea pieza B.
+				System.out.print(texto + " "); // Imprime la casilla.
+			}
+			System.out.println(); // Salta de línea al final de la fila.
+		}
+	}
+	
+	public static void moverHumano(Scanner entrada, char[][] t, char jugador) { // Declara método para movimiento humano.
+		while (true) { // Repite hasta lograr un movimiento válido.
+			System.out.print("Ingrese filaOrigen columnaOrigen filaDestino columnaDestino: "); // Pide coordenadas.
+			
+			while (!entrada.hasNextInt()) { // Verifica que se ingresen enteros.
+				System.out.print("Entrada inválida. Ingrese cuatro enteros: "); // Solicita corrección.
+				entrada.next(); // Descarta token inválido.
+			}
+			
+			int fo = entrada.nextInt() - 1; // Lee fila de origen y la convierte a índice.
+			int co = entrada.nextInt() - 1; // Lee columna de origen.
+			int fd = entrada.nextInt() - 1; // Lee fila de destino.
+			int cd = entrada.nextInt() - 1; // Lee columna de destino.
+			if (movimientoValido(t, jugador, fo, co, fd, cd)) { // Verifica si el movimiento es válido.
+				aplicarMovimiento(t, fo, co, fd, cd); // Ejecuta el movimiento.
+				break; // Sale del bucle.
+			}
+			System.out.println("Movimiento inválido."); // Informa error.
+		}
+	}
+	
+	public static void moverMaquina(char[][] t, char jugador) { // Declara método para turno automático.
+		List<int[]> movimientos = obtenerMovimientos(t, jugador); // Reúne movimientos disponibles.
+		int[] m = movimientos.get(0); // Toma el primero disponible como estrategia simple.
+		aplicarMovimiento(t, m[0], m[1], m[2], m[3]); // Aplica el movimiento elegido.
+		System.out.println("La computadora mueve de (" + (m[0] + 1) + "," + (m[1] + 1) + ") a (" + (m[2] + 1) + "," + (m[3] + 1) + ")."); // Informa jugada.
+	}
+	
+	public static boolean movimientoValido(char[][] t, char jugador, int fo, int co, int fd, int cd) { // Declara método de validación.
+		if (fo < 0 || fo >= 8 || co < 0 || co >= 8 || fd < 0 || fd >= 8 || cd < 0 || cd >= 8) return false; // Verifica rangos.
+		if (t[fo][co] != jugador) return false; // Verifica que la pieza de origen pertenezca al jugador.
+		if (t[fd][cd] != '.') return false; // Verifica que la casilla destino esté vacía.
+		
+		int direccion = (jugador == 'A') ? -1 : 1; // Define la dirección de avance del jugador.
+		int df = fd - fo; // Calcula desplazamiento vertical.
+		int dc = cd - co; // Calcula desplazamiento horizontal.
+		
+		if (df == direccion && Math.abs(dc) == 1) return true; // Permite movimiento simple en diagonal.
+		
+		if (df == 2 * direccion && Math.abs(dc) == 2) { // Verifica posible captura.
+			int fm = (fo + fd) / 2; // Calcula fila intermedia.
+			int cm = (co + cd) / 2; // Calcula columna intermedia.
+			char rival = (jugador == 'A') ? 'B' : 'A'; // Determina símbolo rival.
+			return t[fm][cm] == rival; // Permite captura si la casilla intermedia contiene rival.
+		}
+		return false; // Devuelve falso si no cumple reglas.
+	}
+	
+	public static void aplicarMovimiento(char[][] t, int fo, int co, int fd, int cd) { // Declara método que actualiza el tablero.
+		char pieza = t[fo][co]; // Guarda la pieza de origen.
+		t[fo][co] = '.'; // Vacía la casilla original.
+		t[fd][cd] = pieza; // Coloca la pieza en el destino.
+		
+		if (Math.abs(fd - fo) == 2) { // Verifica si hubo captura.
+			int fm = (fo + fd) / 2; // Calcula fila de la pieza capturada.
+			int cm = (co + cd) / 2; // Calcula columna de la pieza capturada.
+			t[fm][cm] = '.'; // Elimina la pieza rival capturada.
+		}
+	}
+	
+	public static boolean existenMovimientos(char[][] t, char jugador) { // Declara método para saber si hay jugadas posibles.
+		return !obtenerMovimientos(t, jugador).isEmpty(); // Devuelve verdadero si la lista no está vacía.
+	}
+	public static List<int[]> obtenerMovimientos(char[][] t, char jugador) { // Declara método que lista movimientos válidos.
+		List<int[]> movimientos = new ArrayList<>(); // Crea lista de movimientos.
+		
+		for (int fo = 0; fo < 8; fo++) { // Recorre filas origen.
+			for (int co = 0; co < 8; co++) { // Recorre columnas origen.
+				if (t[fo][co] == jugador) { // Verifica que haya pieza del jugador.
+					for (int fd = 0; fd < 8; fd++) { // Recorre filas destino.
+						for (int cd = 0; cd < 8; cd++) { // Recorre columnas destino.
+							if (movimientoValido(t, jugador, fo, co, fd, cd)) { // Verifica movimiento válido.
+								movimientos.add(new int[]{fo, co, fd, cd}); // Agrega movimiento.
+							}
+						}
+					}
+				}
+			}
+		}
+		
+		return movimientos; // Devuelve lista de movimientos.
+	}
+	public static void registrarGanador(String modo, String ganador) throws IOException { // Declara método que registra el ganador.
+		String linea = modo + " -> " + ganador + System.lineSeparator(); // Construye línea.
+		Files.writeString(ARCHIVO_PUNTAJES, linea, StandardOpenOption.CREATE, StandardOpenOption.APPEND); // Escribe línea al archivo.
+	}
+	
+	public static void mostrarPuntuaciones() throws IOException { // Declara método para mostrar historial.
+		if (!Files.exists(ARCHIVO_PUNTAJES)) { // Verifica si el archivo existe.
+			System.out.println("No hay puntuaciones registradas todavía."); // Informa ausencia.
+			return; // Finaliza el método.
+		}
+		
+		List<String> lineas = Files.readAllLines(ARCHIVO_PUNTAJES); // Lee registros.
+		System.out.println("\n=== HISTORIAL DE GANADORES ==="); // Muestra encabezado.
+		for (String linea : lineas) { // Recorre cada línea.
+			System.out.println(linea); // Muestra el registro.
+		}
+	}
+} \end{lstlisting}
+				Asimismo, el ejercicio muestra que la dificultad creciente de un problema no debe resolverse con improvisación, sino con una organización más rigurosa. El tablero, los movimientos, la verificación de capturas y la persistencia de ganadores son aspectos que exigen estructura. Por esa razón, este juego no solo sirve como práctica de matrices y control de flujo, sino también como una demostración concreta de que la calidad interna del programa se vuelve cada vez más importante a medida que aumenta la complejidad del dominio.
+				
+	%=============================
+\end{document}

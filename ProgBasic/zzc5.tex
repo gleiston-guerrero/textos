@@ -1,0 +1,1979 @@
+\documentclass[12pt,twoside,openright]{book}
+
+%---------------------------------------------------------
+% Idioma español, con soporte de caracteres modernos
+%---------------------------------------------------------
+\usepackage[spanish, es-noquoting, es-noshorthands, es-tabla, es-noindentfirst]{babel}
+
+\usepackage{booktabs}
+\usepackage{emoji}
+
+\usepackage{eurosym}
+\usepackage{listings}
+
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{microtype}      % Mejora espaciado y legibilidad
+\microtypesetup{protrusion=true, expansion=true}
+\usepackage{multirow}
+%---------------------------------------------------------
+% Matemáticas y símbolos
+%---------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{comment}
+\usepackage{csquotes}
+%---------------------------------------------------------
+% Paquetes gráficos y figuras
+%---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs-imgs/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% Rótulos: cuerpo menor que el texto (10 pt frente a 12 pt), interlineado sencillo, etiqueta en negrita sans azul;
+% separación explícita entre rótulo y objeto (tablas: rótulo arriba; figuras: rótulo abajo)
+\DeclareCaptionFont{azulrotulo}{\color{libroAzul}}
+\captionsetup{
+	font={footnotesize,singlespacing},
+	labelfont={bf,sf,azulrotulo},
+	labelsep=period,
+	justification=justified,
+	singlelinecheck=true,
+	margin=0.5cm
+}
+\captionsetup[table]{position=top,skip=7.5pt}
+\captionsetup[figure]{position=bottom,skip=9pt}
+\captionsetup[lstlisting]{position=bottom,skip=6pt}
+
+\usepackage{tabularx}
+% TikZ y librerías necesarias para tus figuras
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes, backgrounds}
+
+%---------------------------------------------------------
+% Encabezados y pies de página
+%---------------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+% Partes y capítulos inician en página impar; la página en blanco previa queda sin encabezado ni número
+\makeatletter
+\renewcommand{\cleardoublepage}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% Ajuste recomendado por fancyhdr
+\setlength{\headheight}{15.21004pt}
+\addtolength{\topmargin}{-0.21004pt}
+
+%---------------------------------------------------------
+% Hipervínculos y navegación en PDF
+%---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+% Tolerancia adicional para evitar líneas que sobresalgan del margen
+\setlength{\emergencystretch}{3em}
+
+%---------------------------------------------------------
+% Listas mejoradas
+%---------------------------------------------------------
+\usepackage{enumitem}
+
+%---------------------------------------------------------
+% Bibliografía BibLaTeX con estilo IEEE
+%---------------------------------------------------------
+\usepackage[
+backend=biber,
+bibstyle=ieee,
+citestyle=numeric-comp,
+sortcites=true,
+sorting=none
+]{biblatex}
+
+
+
+\addbibresource{refs.bib}
+% Citas compactas: [1,2], [1--4], [1,2,5--10]
+\renewcommand*{\multicitedelim}{\addcomma}
+
+%---------------------------------------------------------
+% Espaciado y formato del documento
+%---------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+% Espacio vertical reducido e igual (arriba y abajo, normal y corto) alrededor de las expresiones destacadas con \[ \]
+\appto\normalsize{\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}}
+% Separación entre párrafos: ligeramente mayor que el interlineado (sin sangría adicional)
+\setlength{\parskip}{0.45em plus 0.15em minus 0.05em}
+% Separación uniforme (12 pt) entre el texto y cualquier figura, tabla o listado
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\setlength{\LTpre}{12pt}
+\setlength{\LTpost}{6pt}
+
+%---------------------------------------------------------
+% Ajuste de tablas (tamaño y espaciado académico)
+%---------------------------------------------------------
+\usepackage{etoolbox}
+
+% Tablas: cuerpo de 10 pt (texto de 12 pt), igual que los rótulos, con interlineado sencillo
+\AtBeginEnvironment{tabular}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{table}{\footnotesize\setstretch{1}\setlength{\parskip}{0pt}}
+% Tablas largas y tablas de ancho fijo con el mismo cuerpo e interlineado que las demás tablas
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{figure}{\setlength{\parskip}{0pt}}
+% Tras un rótulo o el borde de una tabla, la separación con el elemento siguiente es cerca de 1,5 veces la separación entre párrafos:
+% en las figuras y tablas fijas [H] se descuenta del \intextsep inferior el \parskip que añade el párrafo siguiente;
+% en las flotantes arriba o abajo de la página rige \textfloatsep
+% Encabezado de las páginas siguientes de una tabla larga: sin número, con un rótulo reducido
+\newcommand{\continuaciontabla}[1]{\caption*{\textit{Viene de la página anterior.} #1}}
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep
+	\if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+	\box\@currbox\vskip\dimexpr\intextsep-7pt\relax}
+\makeatother
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	left=3cm,
+	right=2.5cm,
+	top=3cm,
+	bottom=3cm
+}
+% El pie se baja 0.25 cm respecto del valor por defecto para separar el número de página del texto
+\addtolength{\footskip}{0.25cm}
+% El encabezado (texto y línea) ocupa exactamente el ancho entre los márgenes izquierdo y derecho
+\setlength{\headwidth}{\textwidth}
+\fancyheadoffset{0pt}
+% Las páginas que solo contienen figuras o tablas se llenan desde arriba (sin centrado vertical)
+\makeatletter
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{fontspec}
+
+%========================================================
+% Listados UPSAM 2.0 con colores (lstlisting)
+%========================================================
+% Requiere en el preámbulo:
+\usepackage[table]{xcolor}
+% \usepackage{listings}
+%
+% (Opcional pero recomendable para acentos en comentarios/strings)
+% \usepackage[T1]{fontenc}
+% \usepackage[utf8]{inputenc} % si NO compila con LuaLaTeX/XeLaTeX
+%========================================================
+
+%========================================================
+% LISTADOS DE CÓDIGO CON ESTILO EDITORIAL Y COLORES
+%========================================================
+\usepackage{listings}
+\usepackage[table]{xcolor}
+
+%--------------------------------------------------------
+% Paleta de colores general
+%--------------------------------------------------------
+\definecolor{codebg}{RGB}{250,250,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codekeyword}{RGB}{0,76,153}
+\definecolor{codetype}{RGB}{128,0,128}
+\definecolor{codecomment}{RGB}{100,100,100}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codechar}{RGB}{180,60,20}
+\definecolor{codenumberliteral}{RGB}{156,101,0}
+\definecolor{codeidentifier}{RGB}{0,70,0}
+\definecolor{codeoperator}{RGB}{0,0,0}
+\definecolor{codeannotation}{RGB}{43,145,175}
+\definecolor{codepreproc}{RGB}{128,64,0}
+
+% Paleta específica UPSAM ya compatible con tu texto
+\definecolor{upsamKeyword}{RGB}{0,76,153}
+\definecolor{upsamType}{RGB}{128,0,128}
+\definecolor{upsamId}{RGB}{0,70,0}
+\definecolor{upsamInt}{RGB}{153,76,0}
+\definecolor{upsamReal}{RGB}{153,0,76}
+\definecolor{upsamString}{RGB}{163,21,21}
+\definecolor{upsamComment}{RGB}{120,120,120}
+\definecolor{upsamOp}{RGB}{0,0,0}
+\definecolor{upsamBg}{RGB}{250,250,250}
+\definecolor{upsamFrame}{RGB}{220,220,220}
+
+% Colores para tablas ya existentes
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisencabezado}{RGB}{220,230,242}
+% Encabezados de tabla: recuadro negro (arriba, abajo y a los lados) alrededor del fondo
+% del encabezado, sin franjas blancas, y primera fila de datos sombreada.
+% Los filetes se dibujan solo sobre las columnas de la tabla; las alturas
+% coinciden con las de \toprule, \cmidrule y \midrule de booktabs.
+\makeatletter
+\newdimen\cabw \cabw=0pt
+% Margen superior e inferior de cada fila del encabezado de las tablas (pedido del autor: unos 6 pt).
+\newdimen\cabmargen \cabmargen=6pt
+\newif\ifcabfila
+\protected\def\cabizq{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\protected\def\cabder{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\def\cabL{\vrule\@width\cabw}
+\def\@cabregla#1#2{\multispan{#1}{\CT@arc@\leaders\hrule\@height#2\hfill}\cr}
+\def\@cabfranja#1#2{\multispan{#1}\cabL{\color{grisencabezado}\leaders\hrule\@height#2\hfill}\cabL\cr}
+\def\@cabgris#1#2{\multispan{#1}\hskip\cabw{\color{grisclaro}\leaders\hrule\@height#2\hfill}\hskip\cabw\cr}
+\def\cabsegm#1#2#3{\multispan{#1}#2{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}{\CT@arc@\leaders\hrule\@height\cmidrulewidth\hfill}{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}#3}
+\def\cabsegb#1#2#3{\multispan{#1}#2{\color{grisencabezado}\leaders\hrule\@height\cmidrulewidth\hfill}#3}
+\newcommand{\iniciocab}[1]{\noalign{\vskip\abovetopsep}\@cabregla{#1}{\heavyrulewidth}\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\cabcmid}[2]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}#2\cr\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\fincab}[1]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}\@cabregla{#1}{\heavyrulewidth}%
+  \@cabgris{#1}{\ifdim\belowrulesep>\dimexpr\heavyrulewidth-\lightrulewidth\relax\dimexpr\belowrulesep-\heavyrulewidth+\lightrulewidth\relax\else\z@\fi}%
+  \noalign{\global\rownum=\ifx\@currenvir\@cabLT\z@\else\@ne\fi}\showrowcolors}
+\def\@cabLT{longtable}
+\newcommand{\iniciodatos}{\noalign{\global\rownum=\@ne}\showrowcolors}
+% Fondo de celda solapado 0.3pt con la celda vecina: evita la franja blanca vertical que algunos visores muestran entre celdas coloreadas (el ancho de la tabla no cambia).
+\def\CT@@do@color{\global\let\CT@do@color\relax\advance\@tempdimc.3\p@\@tempdima\wd\z@\advance\@tempdima\@tempdimb\advance\@tempdima\@tempdimc\kern-\@tempdimb\leaders\vrule\hskip\@tempdima\@plus1fill\kern-\@tempdimc\hskip-\wd\z@\@plus-1fill}
+\makeatother
+
+%--------------------------------------------------------
+% Estilo base común para todos los lenguajes
+%--------------------------------------------------------
+\lstdefinestyle{basecode}{
+	aboveskip=14pt,
+	backgroundcolor=\color{codebg},
+	basicstyle=\ttfamily\small,
+	belowskip=3.5pt,
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	columns=fullflexible,
+	commentstyle=\color{codecomment}\itshape,
+	extendedchars=true,
+	frame=single,
+	frameround=ffff,
+	framesep=6pt,
+	framexleftmargin=0.45cm,
+	identifierstyle=\color{codeidentifier},
+	inputencoding=utf8,
+	keepspaces=true,
+	keywordstyle=\color{codekeyword}\bfseries,
+	numbers=left,
+	numberstyle=\scriptsize\color{codenumbers},
+	numbersep=8pt,
+	rulecolor=\color{codeframe},
+	showstringspaces=false,
+	showspaces=false,
+	showtabs=false,
+	stepnumber=1,
+	stringstyle=\color{codestring},
+	tabsize=4,
+	upquote=true,
+	xleftmargin=0.6cm,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+	{<-}{{$\leftarrow$}}2
+}
+
+%--------------------------------------------------------
+% UPSAM
+%--------------------------------------------------------
+\lstdefinelanguage{UPSAM}{
+	alsoletter={.},
+	commentstyle=\color{upsamComment}\itshape,
+	keywordstyle=[2]\color{upsamType}\bfseries,
+	keywordstyle=[3]\color{upsamOp}\bfseries,
+	morecomment=[s]{\{}{\}},
+	morekeywords=[1]{
+		Algoritmo,Programa,Var,Inicio,Fin,InicioAlgoritmo,FinAlgoritmo,
+		Si,si,Entonces,entonces,sino,Sino,SiNo,FinSi,Fin_Si,
+		Mientras,Haga,FinMientras,Fin_Mientras,
+		Para,Hasta,Con,Paso,FinPara,Fin_Para,
+		Repetir,HastaQue,Hasta_Que,
+		Funcion,Function,Retornar,Devolver,retornar,devolver,
+		FinFuncion,Fin_Funcion,FinFunction,Fin_Function
+	},
+	morekeywords=[2]{
+		entero,ENTERO,real,REAL,cadena,CADENA,
+		logico,LOGICO,LÓGICO,verdadero,VERDADERO,falso,FALSO
+	},
+	morekeywords=[3]{MOD,DIV,AND,OR,NOT},
+	morestring=[b]",
+	sensitive=true,
+	stringstyle=\color{upsamString},
+		keywordstyle=[1]\color{upsamKeyword}\bfseries,
+	literate=
+	{0.0}{{\textcolor{upsamReal}{0.0}}}3
+	{0.1}{{\textcolor{upsamReal}{0.1}}}3
+	{0.2}{{\textcolor{upsamReal}{0.2}}}3
+	{0.3}{{\textcolor{upsamReal}{0.3}}}3
+	{0.4}{{\textcolor{upsamReal}{0.4}}}3
+	{0.5}{{\textcolor{upsamReal}{0.5}}}3
+	{0.6}{{\textcolor{upsamReal}{0.6}}}3
+	{0.7}{{\textcolor{upsamReal}{0.7}}}3
+	{0.8}{{\textcolor{upsamReal}{0.8}}}3
+	{0.9}{{\textcolor{upsamReal}{0.9}}}3
+	{<-}{{\textcolor{upsamOp}{$\leftarrow$}}}2
+	{<=}{{\textcolor{upsamOp}{$\leq$}}}2
+	{>=}{{\textcolor{upsamOp}{$\geq$}}}2
+	{<>}{{\textcolor{upsamOp}{$\neq$}}}2
+	{:=}{{\textcolor{upsamOp}{:=}}}2
+	{||}{{\textcolor{upsamOp}{\textbar\textbar}}}2
+	{|}{{\textcolor{upsamOp}{\textbar}}}1
+	{&}{{\textcolor{upsamOp}{\&}}}1
+	{^}{{\textcolor{upsamOp}{\textasciicircum}}}1
+	{<<}{{\textcolor{upsamOp}{\textless\textless}}}2
+	{>>}{{\textcolor{upsamOp}{\textgreater\textgreater}}}2
+}
+
+\lstdefinestyle{upsam}{
+	backgroundcolor=\color{upsamBg},
+	identifierstyle=\color{upsamId},
+	language=UPSAM,
+	numbers=left,
+	rulecolor=\color{upsamFrame},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Java
+%--------------------------------------------------------
+\lstdefinestyle{javaStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords=[2]{String,Integer,Double,Boolean,Character,Long,Short,Float,Byte,Void},
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	style=basecode,
+	literate=
+	{0}{{\textcolor{codenumberliteral}{0}}}1
+	{1}{{\textcolor{codenumberliteral}{1}}}1
+	{2}{{\textcolor{codenumberliteral}{2}}}1
+	{3}{{\textcolor{codenumberliteral}{3}}}1
+	{4}{{\textcolor{codenumberliteral}{4}}}1
+	{5}{{\textcolor{codenumberliteral}{5}}}1
+	{6}{{\textcolor{codenumberliteral}{6}}}1
+	{7}{{\textcolor{codenumberliteral}{7}}}1
+	{8}{{\textcolor{codenumberliteral}{8}}}1
+	{9}{{\textcolor{codenumberliteral}{9}}}1
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+}
+
+%--------------------------------------------------------
+% C
+%--------------------------------------------------------
+\lstdefinestyle{cStyle}{
+	commentstyle=[2]\color{codepreproc}\bfseries,
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C,
+	morekeywords=[2]{size_t,int,char,float,double,void,long,short,unsigned,signed,struct,enum,union},
+	morecomment=[l]{\#},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% C++
+%--------------------------------------------------------
+\lstdefinestyle{cppStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C++,
+	morekeywords=[2]{string,vector,map,set,list,queue,stack,pair,auto,bool},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% Python
+%--------------------------------------------------------
+\lstdefinestyle{pythonStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Python,
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	morekeywords=[2]{self,True,False,None,int,float,str,list,dict,set,tuple},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% JavaScript
+%--------------------------------------------------------
+\lstdefinestyle{jsStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords={
+		break,case,catch,class,const,continue,debugger,default,delete,do,else,
+		export,extends,finally,for,function,if,import,in,instanceof,let,new,
+		of,return,super,switch,this,throw,try,typeof,var,void,while,with,yield
+	},
+	morekeywords=[2]{true,false,null,undefined,Number,String,Boolean,Array,Object,Promise,Map,Set},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% SQL
+%--------------------------------------------------------
+\lstdefinestyle{sqlStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=SQL,
+	morekeywords=[2]{INT,VARCHAR,CHAR,DATE,DATETIME,DECIMAL,FLOAT,DOUBLE,BOOLEAN,TEXT,INTEGER,PRIMARY,KEY,NOT,NULL,VARCHAR,AND,CREATE,NUMERIC,INSERT INTO,},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Pascal
+%--------------------------------------------------------
+\lstdefinestyle{pascalStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Pascal,
+	morekeywords=[2]{integer,real,string,boolean,char,array,record,set,file},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Go
+%--------------------------------------------------------
+\lstdefinelanguage{Go}{
+	morekeywords={
+		break,default,func,interface,select,case,defer,go,map,struct,chan,
+		else,goto,package,switch,const,fallthrough,if,range,type,continue,
+		for,import,return,var
+	},
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]`,
+	sensitive=true
+}
+
+\lstdefinestyle{goStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Go,
+	morekeywords=[2]{int,int8,int16,int32,int64,uint,float32,float64,string,bool,byte,rune,error},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Haskell
+%--------------------------------------------------------
+\lstdefinelanguage{HaskellCustom}{
+	morecomment=[l]{--},
+	morecomment=[n]{\{-}{-\}},
+	morekeywords={
+		case,of,class,data,default,deriving,do,else,if,import,in,infix,infixl,
+		infixr,instance,let,module,newtype,then,type,where
+	},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{haskellStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=HaskellCustom,
+	morekeywords=[2]{Int,Integer,Float,Double,Bool,String,Char,Maybe,Either,IO},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Prolog
+%--------------------------------------------------------
+\lstdefinelanguage{PrologCustom}{
+	morekeywords={is,not,fail,true,false},
+	morecomment=[l]{\%},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{prologStyle}{
+	language=PrologCustom,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Ensamblador x86 básico
+%--------------------------------------------------------
+\lstdefinelanguage{ASMx86}{
+	morecomment=[l]{;},
+	morekeywords={
+		mov,add,sub,mul,div,inc,dec,cmp,jmp,je,jne,jg,jl,jge,jle,
+		push,pop,call,ret,int,xor,and,or,not,section,global
+	},
+	morestring=[b]",
+	sensitive=false
+}
+
+\lstdefinestyle{asmStyle}{
+	language=ASMx86,
+	morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,esp,ebp,ax,bx,cx,dx,al,ah,bl,bh},
+	keywordstyle=[2]\color{codetype}\bfseries,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Alias de estilos para mantener compatibilidad
+%--------------------------------------------------------
+\lstdefinestyle{bashStyle}{
+	style=basecode,
+	language=bash,
+	morekeywords={git,cd},
+	morecomment=[l]{\#},
+}
+
+%\lstdefinestyle{Java}{style=javaStyle}
+%\lstdefinestyle{C}{style=cStyle}
+
+%--------------------------------------------------------
+% Estilo por defecto global
+%--------------------------------------------------------
+% Interlineado del código algo menor que el del texto (≈15 pt frente a ≈18 pt)
+\AtBeginEnvironment{lstlisting}{\par\setstretch{1.1}}
+\lstset{
+	style=basecode,
+	breaklines=true,
+	breakautoindent=true,
+	postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+	columns=fullflexible
+}
+% Evita que el borde superior del marco de un listado quede solo al pie de una página (activo en los capítulos 2 y 3)
+\makeatletter
+\newif\ifmarcounido
+\lst@AddToHook{Init}{\ifmarcounido\ifvmode\nobreak\fi\fi}
+\makeatother
+% Rótulo de \paragraph inmediatamente después de un listado: no añade más espacio que el que separa
+% el rótulo del listado de un párrafo normal
+\makeatletter
+\newif\if@traslistado
+\AfterEndEnvironment{lstlisting}{\global\@traslistadotrue}
+\AddToHook{para/begin}{\global\@traslistadofalse}
+\renewcommand\paragraph{\if@traslistado\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+	{\@startsection{paragraph}{4}{\z@}{1sp}{-1em}{\normalfont\normalsize\bfseries}}%
+	{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}}
+\makeatother
+
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+
+% Fuente monoespaciada con caracteres de dibujo de cajas (═ ─ │ └) usados en los listados
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+% Fuente auxiliar para símbolos Unicode amplios
+\newfontfamily\unicodesymbols{FreeSerif}
+
+% Fuente para emoji (ajusta según tu sistema)
+\newfontfamily\emojiFont{Segoe UI Emoji}[
+UprightFont = {*},
+BoldFont = {*},
+ItalicFont = {*},
+BoldItalicFont = {*}
+]
+
+% Fuente para emojis
+\setemojifont{Segoe UI Emoji} % Windows
+% \setemojifont{Noto Color Emoji} % Linux
+% \setemojifont{Apple Color Emoji} % Mac
+
+\newtcolorbox{importantbox}{
+	colback=gray!5,
+	colframe=gray!70,
+	boxrule=0.8pt,
+	arc=4pt,
+	left=8pt,
+	right=8pt,
+	top=6pt,
+	bottom=6pt,
+	enhanced,
+	breakable
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\unisym}[1]{{\unicodesymbols #1}}
+\newcommand{\emojisym}[1]{{\emojiFont #1}}
+\newcommand{\AcadBubble}[2]{%
+	\begin{center}
+		\begin{tikzpicture}
+			
+			% Caja principal (texto)
+			\node[
+			draw=libroAzul!45,
+			fill=libroCeleste!35,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=10pt,
+			inner ysep=10pt,
+			text width=0.90\linewidth,
+			align=justify
+			] (B) {\ignorespaces #2\unskip};
+			
+			% Pestaña de título (FUERA de la caja, arriba)
+			\node[
+			draw=libroAzul,
+			fill=libroAzul,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=12pt,
+			inner ysep=6pt,
+			anchor=south west
+			] (T) at ([xshift=10pt,yshift=2pt]B.north west)
+			{\fuenteTitulos\bfseries\color{white}#1};
+			
+			% Ícono (círculo) a la izquierda de la pestaña, sin tapar texto
+			\node[
+			circle,
+			draw=libroAcento,
+			fill=libroAcento,
+			line width=0.8pt,
+			minimum size=7mm
+			] at ([xshift=-6mm]T.west)
+			{\scriptsize\bfseries\color{white}i};
+			
+		\end{tikzpicture}
+	\end{center}%
+}
+
+%=========================================================
+% DISEÑO EDITORIAL: paleta, títulos, encabezados, partes, capítulos y carátula
+%=========================================================
+\definecolor{libroAzul}{RGB}{0,51,102}
+\definecolor{libroAzulMedio}{RGB}{0,76,153}
+\definecolor{libroAcento}{RGB}{242,140,40}
+\definecolor{libroCeleste}{RGB}{214,228,244}
+\definecolor{libroGris}{RGB}{105,105,105}
+% Estilos de los diagramas UML del caso de mantenimiento (capítulo 1)
+\tikzset{
+	umlact/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=5pt, align=center, font=\footnotesize\singuiones, text width=#1, minimum height=0.8cm, inner sep=3pt},
+	umlact/.default=2.7cm,
+	umldec/.style={diamond, aspect=1.7, draw=libroAcento, line width=0.7pt, fill=libroAcento!12, align=center, font=\footnotesize, inner sep=0.5pt},
+	umlini/.style={circle, fill=libroAzul, minimum size=0.32cm, inner sep=0pt},
+	umlfin/.style={circle, draw=libroAzul, line width=0.7pt, fill=white, minimum size=0.42cm, inner sep=0pt, path picture={\fill[libroAzul] (path picture bounding box.center) circle (0.11cm);}},
+	umlflujo/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=libroAzul},
+	umlguarda/.style={font=\scriptsize\itshape\singuiones, text=libroGris, inner sep=1.5pt},
+	umlestado/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=8pt, minimum width=2.4cm, minimum height=0.9cm, font=\footnotesize\bfseries, text=libroAzul},
+	umlclase/.style={rectangle split, rectangle split parts=3, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,white,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlenum/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzulMedio,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlmodulo/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,libroCeleste!35}, font=\scriptsize\singuiones, align=left, inner sep=4pt, text width=#1},
+	umldep/.style={-{Stealth[open, length=2.4mm]}, dashed, line width=0.6pt, draw=libroGris}
+}
+% Caja con encabezado azul para las figuras explicativas: x, y superior, ancho, alto, encabezado, cuerpo
+\newcommand{\cajafig}[6]{%
+	\pgfmathsetmacro\anchocaja{#3-0.3}%
+	\fill[white, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\fill[libroAzul, rounded corners=3pt] (#1,#2) rectangle ++(#3,-0.42);
+	\fill[libroAzul] (#1,#2-0.25) rectangle ++(#3,-0.17);
+	\draw[libroAzul, line width=0.6pt, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\node[text=white, font=\scriptsize\bfseries\singuiones] at (#1+#3/2,#2-0.21) {#5};
+	\node[text width=\anchocaja cm, align=center, anchor=north, inner sep=0pt] at (#1+#3/2,#2-0.55) {#6};}
+\newfontfamily\fuenteTitulos{Latin Modern Sans}
+\newcommand{\motivobinario}{10100010 00011000 10000100 00110010\\00100001 11111100 00111110 01010110\\01111100 11001111 10110010 01001110\\01110111 11000000 00101100 11100111\\11011000 01001000 00100010 11110011\\11100011 10001001 01101010 00100110\\01110111 10000101 01011001 01011011\\10000001 01100000 01000101 01110011\\10001000 00100110 00010010 01101110\\10101011 10010010 01010100 11000111\\10110101 11011100 00011001 01110110\\10010100 10001010 11100000 10001101\\10110100 00101011 11001001 10000110\\00110101 00110111 10010100 11011000}
+
+\makeatletter
+% Títulos de sección: sans serif azul, número en color de acento
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\fuenteTitulos\color{libroAzulMedio}\raggedright}}
+\renewcommand\@seccntformat[1]{{\color{libroAcento}\csname the#1\endcsname}\hspace{0.7em}}
+
+% Pestaña lateral con el número de capítulo, en el borde exterior de la página
+\newcommand{\pestanacapitulo}{%
+	\if@mainmatter\ifnum\c@chapter>\z@
+	\begin{tikzpicture}[remember picture,overlay]
+		\pgfmathsetmacro{\posPestana}{mod(\c@chapter-1,10)}
+		\ifodd\c@page
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north east);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-1.0cm,0)$) rectangle ($(P)+(0.4cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(-0.5cm,-0.8cm)$) {\thechapter};
+		\else
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north west);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-0.4cm,0)$) rectangle ($(P)+(1.0cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(0.5cm,-0.8cm)$) {\thechapter};
+		\fi
+	\end{tikzpicture}%
+	\fi\fi}
+
+% Encabezado y pie: título en gris, línea de acento, número de página en el pie
+\fancyhf{}
+\fancyhead[RE]{\fuenteTitulos\small\color{libroGris}\nouppercase{\leftmark}\pestanacapitulo}
+\fancyhead[LO]{\fuenteTitulos\small\color{libroGris}\nouppercase{\rightmark}\pestanacapitulo}
+\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{libroAcento}\hrule\@height\headrulewidth\@width\headwidth}\vskip-\headrulewidth}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Apertura de capítulo: banda azul a sangre en la parte superior con número y título
+\newcommand{\singuiones}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\renewcommand{\@makechapterhead}[1]{%
+	\thispagestyle{plain}%
+	{\parindent\z@\noindent\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+		\fill[libroAcento] ([yshift=-8.4cm]current page.north west) rectangle ([yshift=-8.62cm]current page.north east);
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.08,font=\ttfamily\scriptsize] at ([xshift=-0.8cm,yshift=-8.0cm]current page.north east) {\motivobinario};
+		\node[anchor=north east,inner sep=0pt,text=libroAcento,font=\fontsize{120}{120}\selectfont\fuenteTitulos\bfseries] at ([xshift=-2.3cm,yshift=-2.0cm]current page.north east) {\thechapter};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (L) at ([xshift=3cm,yshift=-2.4cm]current page.north west) {\MakeUppercase{\@chapapp}};
+		\fill[libroAcento] ([yshift=-0.35cm]L.south west) rectangle ++(2.3cm,-0.1cm);
+		\node[anchor=north west,inner sep=0pt,text width=11.2cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{26}{32}\selectfont\singuiones] at ([yshift=-0.9cm]L.south west) {#1};
+	\end{tikzpicture}\par}%
+	\vspace*{5.6cm}\par}
+\renewcommand{\@makeschapterhead}[1]{%
+	{\parindent\z@\raggedright\normalfont
+	\noindent\begin{tikzpicture}
+		\node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left,font=\fuenteTitulos\bfseries\fontsize{26}{31}\selectfont\singuiones,text=libroAzul] (T) at (0,0) {#1};
+		\fill[libroAcento] ([yshift=-0.35cm]T.south west) rectangle ++(2.3cm,-0.09cm);
+		\draw[libroAzul!35,line width=0.6pt] ([xshift=2.5cm,yshift=-0.395cm]T.south west) -- ++(\textwidth-2.5cm,0);
+	\end{tikzpicture}\par
+	\vskip 24\p@}}
+
+% Página de parte: fondo azul a página completa, numeral grande, título y ruta de capítulos con su página
+\renewcommand\part{%
+	\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{empty}%
+	\null
+	\secdef\@part\@spart}
+\newcommand{\rutacapitulos}{%
+	\begingroup
+	\offinterlineskip\color{white}%
+	\etocsetnexttocdepth{chapter}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{}{}%
+	\etocsetstyle{chapter}{}{}{%
+		\noindent\begin{tikzpicture}
+			\useasboundingbox (-0.7,-0.9) rectangle (\textwidth-0.7cm,0.9);
+			\draw[libroAcento!80,line width=1.6pt] (0,0.9) -- (0,-0.9);
+			\node[circle,fill=libroAcento,draw=libroAzul,line width=2pt,text=white,minimum size=1.3cm,inner sep=0pt,font=\fuenteTitulos\bfseries\Large] at (0,0) {\etocnumber};
+			\node[anchor=west,inner sep=0pt,text width=\textwidth-4.6cm,align=left,text=white,font=\fuenteTitulos\large\singuiones] at (1.05,0) {\etocname};
+			\node[anchor=east,fill=white,rounded corners=7pt,text=libroAzul,minimum width=1.7cm,inner sep=4.5pt,font=\fuenteTitulos\bfseries\normalsize] at (\textwidth-0.7cm,0) {p.\,\etocpage};
+		\end{tikzpicture}\par}{}%
+	\localtableofcontents
+	\endgroup}
+\def\@part[#1]#2{%
+	\ifnum \c@secnumdepth >-2\relax
+		\refstepcounter{part}%
+		\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+	\else
+		\addcontentsline{toc}{part}{#1}%
+	\fi
+	\markboth{}{}%
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+		\fill[libroAcento] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+		\node[anchor=north east,inner sep=0pt,text=white,opacity=0.09,font=\fontsize{240}{240}\selectfont\fuenteTitulos\bfseries] at ([xshift=-1.2cm,yshift=-1.2cm]current page.north east) {\thepart};
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.06,font=\ttfamily\tiny] at ([xshift=-1.2cm,yshift=1.0cm]current page.south east) {\motivobinario};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\LARGE] (PL) at ([xshift=3cm,yshift=-4.2cm]current page.north west) {PARTE \thepart};
+		\fill[libroAcento] ([yshift=-0.5cm]PL.south west) rectangle ++(3cm,-0.15cm);
+		\node[anchor=north west,inner sep=0pt,text width=14.5cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{30}{36}\selectfont\singuiones] at ([yshift=-1.3cm]PL.south west) {#2};
+		\node[anchor=north west,inner sep=0pt,text=libroCeleste,font=\fuenteTitulos\bfseries\small] (CL) at ([xshift=3cm,yshift=-11.6cm]current page.north west) {CAPÍTULOS DE ESTA PARTE};
+		\draw[libroCeleste,opacity=0.5,line width=0.5pt] ([yshift=-0.25cm]CL.south west) -- ++(\textwidth,0);
+	\end{tikzpicture}%
+	\par\vspace*{8.6cm}%
+	\rutacapitulos
+	\@endpart}
+\makeatother
+
+\raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
+
+%---------------------------------------------------------
+% Inicio del documento
+%---------------------------------------------------------
+%---------------------------------------------------------
+% Nombres de listados, fuente de figuras y apertura de capítulos
+%---------------------------------------------------------
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% Fuente de una figura (se escribe debajo del caption)
+\newcommand{\fuente}[1]{%
+	\par\vspace{0.4ex}{\centering\footnotesize\textit{Fuente:} #1\par}}
+
+\usepackage{etoc}
+\usepackage{multicol}
+\definecolor{aperturaAzul}{RGB}{0,51,102}
+\definecolor{aperturaFondo}{RGB}{240,245,251}
+
+\newtcolorbox{cajaobjetivos}{
+	enhanced, breakable=false,
+	colback=aperturaFondo, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Objetivos del capítulo}
+}
+
+\newtcolorbox{cajaconceptos}{
+	enhanced, breakable=false,
+	colback=white, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Conceptos clave}
+}
+
+% Encabezado de capítulo más compacto para que la página de apertura quepa completa
+\makeatletter
+\makeatother
+
+% \aperturacapitulo{presentación}{objetivos como \item}{conceptos como \item}
+\newcommand{\aperturacapitulo}[3]{%
+	\begingroup
+	\singlespacing\small
+	\setlength{\parskip}{0pt}%
+	{\itshape #1\par}
+	\vfill
+	\begin{cajaobjetivos}
+		Al finalizar este capítulo, el lector será capaz de:
+		\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+			#2
+		\end{itemize}
+	\end{cajaobjetivos}
+	\vfill
+	{\large\bfseries\color{aperturaAzul}Contenido del capítulo\par}
+	\vspace{0.6ex}
+	{\color{aperturaAzul}\hrule height 0.6pt}
+	\vspace{0.8ex}
+	\begingroup
+	\etocsetnexttocdepth{section}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{\noindent\makebox[2.2em][l]{\etocnumber}\etocname\leaders\hbox to 0.8em{\hss.\hss}\hfill\etocpage\par\vspace{2pt}}{}%
+	\localtableofcontents
+	\endgroup
+	\vfill
+	\begin{cajaconceptos}
+		\begin{multicols}{3}
+			\begin{itemize}[leftmargin=1.2em, itemsep=0pt, topsep=0pt]
+				#3
+			\end{itemize}
+		\end{multicols}
+	\end{cajaconceptos}
+	\endgroup
+	\clearpage}
+
+% Páginas en orientación horizontal: márgenes reducidos para que las tablas extensas ocupen menos páginas
+\newcommand{\iniciohorizontal}{\newgeometry{a4paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm}\setlength{\headwidth}{\textwidth}\begin{landscape}\small}
+\newcommand{\finhorizontal}{\end{landscape}\restoregeometry\setlength{\headwidth}{\textwidth}}
+% Ancho de la etiqueta más larga de cada cuestionario (para que los números romanos no invadan el margen)
+\newlength{\anchoetiqueta}
+% Sangría: solo lleva sangría el párrafo que sigue a otro párrafo; no la llevan el primero tras un título
+% (opción es-noindentfirst de babel) ni el que sigue a un listado, figura, tabla o lista
+\usepackage{noindentafter}
+\NoIndentAfterEnv{lstlisting}
+\NoIndentAfterEnv{figure}
+\NoIndentAfterEnv{table}
+\NoIndentAfterEnv{longtable}
+\NoIndentAfterEnv{itemize}
+\NoIndentAfterEnv{enumerate}
+\NoIndentAfterEnv{description}
+\NoIndentAfterEnv{center}
+\NoIndentAfterEnv{verbatim}
+\NoIndentAfterEnv{tcolorbox}
+\makeatletter
+\newcommand{\sinsangriatras}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
+\makeatother
+\AfterEndEnvironment{table}{\sinsangriatras}
+\AfterEndEnvironment{figure}{\sinsangriatras}
+
+\begin{document}
+	
+	\frontmatter
+	
+	\title{Programación básica:\\
+		de los sistemas de información al código}
+	\author{Gleiston Guerrero Ulloa}
+	\date{}
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+			\fill[libroAzulMedio] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.35cm]current page.north east);
+			\node[anchor=north east,align=right,inner sep=0pt,text=white,opacity=0.12,font=\ttfamily\small] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {\motivobinario};
+			% Ventana de editor de código decorativa
+			\begin{scope}[shift={([xshift=-8.8cm,yshift=-27.3cm]current page.north east)}]
+				\fill[white,opacity=0.08,rounded corners=6pt] (0,0) rectangle (7.6cm,4.6cm);
+				\foreach \c [count=\k] in {libroAcento,libroCeleste,white} \fill[\c,opacity=0.6] (0.35cm+\k*0.4cm-0.4cm,4.2cm) circle (0.1cm);
+				\node[anchor=north west,inner sep=0pt,align=left,font=\ttfamily\footnotesize,text=libroCeleste] at (0.35cm,3.75cm) {%
+					{\color{libroAcento}public class} Lector \{\\
+					\hspace*{1.2em}{\color{libroAcento}public static void} main(String[] args) \{\\
+					\hspace*{2.4em}System.out.println({\color{white}"Hola, mundo"});\\
+					\hspace*{1.2em}\}\\
+					\}};
+			\end{scope}
+			\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (S) at ([xshift=2.5cm,yshift=-10.6cm]current page.north west) {FUNDAMENTOS DE PROGRAMACIÓN CON JAVA};
+			\node[anchor=north west,inner sep=0pt,text width=16cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{54}{60}\selectfont] (T) at ([yshift=-0.9cm]S.south west) {Programación\\básica};
+			\fill[libroAcento] ([yshift=-0.8cm]T.south west) rectangle ++(4cm,-0.22cm);
+			\node[anchor=north west,inner sep=0pt,text width=15cm,align=left,text=libroCeleste,font=\fuenteTitulos\fontsize{22}{28}\selectfont] at ([yshift=-1.6cm]T.south west) {De los sistemas de información al código};
+			\node[anchor=north west,inner sep=0pt,text=white,font=\fuenteTitulos\bfseries\LARGE] (A) at ([xshift=2.5cm,yshift=-22.3cm]current page.north west) {Gleiston Guerrero Ulloa};
+			\draw[libroAcento,line width=0.8pt] ([yshift=0.5cm]A.north west) -- ++(5cm,0);
+		\end{tikzpicture}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\chapter*{Prefacio}
+	% Propósito del libro, público objetivo,
+	% enfoque hacia los sistemas de información,
+	% qué logrará el lector al terminar el libro,
+	% recomendaciones de lectura y uso del material.
+	
+	\mainmatter
+\setcounter{chapter}{4}
+\setcounter{page}{421}
+		\chapter{Lenguajes de programación y desarrollo de aplicaciones \label{ch:chapter05}}
+		\aperturacapitulo
+			{Existen muchos lenguajes de programación y cada uno responde a una forma de pensar los problemas. Este capítulo clasifica los lenguajes, presenta los paradigmas imperativo, orientado a objetos, funcional y declarativo, y resuelve un mismo problema con cada uno de ellos.}
+			{
+				\item Clasificar los lenguajes de programación según su nivel de abstracción y su forma de ejecución.
+				\item Describir las características de los paradigmas imperativo, orientado a objetos, funcional y declarativo.
+				\item Comparar soluciones de un mismo problema escritas en distintos lenguajes y paradigmas.
+				\item Justificar la elección de Java como lenguaje para el aprendizaje de la programación aplicada.
+			}
+			{
+				\item Lenguaje de programación
+				\item Compilador
+				\item Intérprete
+				\item Paradigma imperativo
+				\item Orientación a objetos
+				\item Paradigma funcional
+				\item Paradigma declarativo
+				\item Nivel de abstracción
+			}
+		%---------------------------------------------------------
+			El aprendizaje de la programación orientada a los SI no se limita al aprendizaje de la sintaxis de un lenguaje o a la construcción de pequeños programas aislados. En el contexto profesional, el objetivo es comprender cómo las soluciones algorítmicas se convierten en aplicaciones que apoyan procesos organizacionales, gestionan datos y contribuyen a la toma de decisiones. Por esta razón, el tránsito desde el algoritmo hacia el desarrollo de aplicaciones constituye un paso fundamental en la formación técnica del lector como futuro desarrollador de SI, según documentan \textcite{Pressman2019Software,Sommerville2015Software,Laudon2020Management}.
+			
+			En capítulos anteriores se ha trabajado con algoritmos, diagramas de flujo y razonamientos paso a paso que permiten resolver problemas de manera estructurada. Sin embargo, en un entorno organizacional real, estas soluciones deben implementarse en lenguajes de programación concretos, ejecutarse en plataformas tecnológicas específicas y manejar datos provenientes de usuarios, archivos o bases de datos. En consecuencia, aprender a programar implica comprender tanto la lógica algorítmica como los mecanismos técnicos mediante los cuales dicha lógica se transforma en software funcional dentro de un SI~\cite{SWEBOK2025Guide,ISOIECIEEE2018Requirements,Kendall2014Systems}.
+			
+			Desde la perspectiva de la IS, los programas no son únicamente artefactos computacionales que realizan cálculos. Constituyen componentes de sistemas más amplios que integran interfaces de usuario, servicios, bases de datos y reglas de negocio. Por ello, la programación debe abordarse desde una visión sistemática que conecte el diseño algorítmico con el desarrollo de aplicaciones organizacionales, manteniendo principios de claridad, mantenibilidad y confiabilidad~\cite{Pressman2019Software,Sommerville2015Software,Martin2008Clean,McConnell2004Code}.
+			
+			Los lenguajes de programación constituyen sistemas formales diseñados para expresar algoritmos, estructuras de datos y reglas de transformación de información de manera que una máquina pueda ejecutar, interpretar o traducir dichas descripciones. En términos conceptuales, un lenguaje no solo aporta un vocabulario sintáctico, sino también una manera de modelar problemas, organizar instrucciones y representar procesos computacionales. Esta distinción resulta fundamental, porque el aprendizaje de la programación no depende únicamente de memorizar palabras reservadas, sino de comprender cómo un determinado lenguaje permite descomponer una situación, identificar datos, establecer operaciones válidas y producir resultados verificables~\cite{Sebesta2018Concepts,Scott2025Programming,Robins2003Learning}.
+			
+			La diversidad de lenguajes de programación no obedece a una proliferación arbitraria, sino a la evolución histórica de necesidades técnicas distintas. Algunas aplicaciones requieren cercanía al hardware, otras privilegian la legibilidad, otras buscan robustez para grandes sistemas, mientras que otras priorizan el manejo declarativo de datos o el razonamiento matemático sobre funciones. Por ello, compararlos permite reconocer que programar no equivale a escribir instrucciones de una sola manera, sino a seleccionar una representación adecuada para cada clase de problema, según documentan \textcite{Sebesta2018Concepts,Scott2025Programming,VanRoy2004Concepts}.
+			
+			Con el fin de mantener la comparación conceptual bajo un mismo referente, se empleará a lo largo del capítulo un problema común: procesar las calificaciones de un curso, calcular el promedio, identificar la nota máxima y mínima, contar el número de aprobaciones y emitir un reporte final. Este problema se conservará deliberadamente en todos los enfoques, de modo que las diferencias observables provengan del paradigma y del lenguaje utilizados, y no de cambios en el dominio del problema. De esta forma, el análisis permitirá reconocer cómo una misma necesidad puede expresarse mediante secuencias imperativas, objetos colaborativos, funciones puras o consultas declarativas, tal como describen \textcite{Pierce2002Types,Robins2003Learning,Dietrich2020Teaching}.
+			
+			\section{Clasificación general de los lenguajes de programación}
+				La clasificación de los lenguajes de programación puede realizarse según diversos criterios: nivel de abstracción, paradigma dominante, estrategia de ejecución, dominio de aplicación o cercanía con la arquitectura física del computador. En una introducción sistemática resulta especialmente útil distinguir, en primer lugar, entre lenguajes de bajo nivel y lenguajes de alto nivel. Esta separación permite comprender que algunos lenguajes se aproximan al funcionamiento interno del procesador, mientras que otros operan en un plano de abstracción más cercano a los conceptos del problema que se desea resolver, lejos de registros y direcciones de memoria, de acuerdo con lo señalado por \textcite{Tanenbaum2021Structured,Stallings2021Computer,Sebesta2018Concepts}.
+				
+				La diferencia entre bajo y alto nivel no implica una jerarquía de calidad, sino una diferencia de propósito. Un lenguaje de bajo nivel permite control preciso sobre registros, memoria e instrucciones, lo cual resulta indispensable en sistemas embebidos, controladores, firmware y partes críticas de sistemas operativos. Un lenguaje de alto nivel, en cambio, permite describir reglas de negocio, procesos administrativos, cálculos científicos o aplicaciones interactivas con una sintaxis más expresiva y con un esfuerzo cognitivo menor respecto de los detalles físicos de la máquina. Ambos tipos son necesarios; lo importante es comprender qué problemas resuelven mejor y qué exigencias imponen en el proceso de programación~\cite{Tanenbaum2021Structured,Scott2025Programming,Stallings2021Computer}. Por eso, elegir un lenguaje es, ante todo, decidir qué detalles se desea controlar.
+					
+				Esta clasificación permite aclarar por qué algunos lenguajes exigen describir operaciones elementales de forma casi mecánica, mientras que otros permiten concentrarse en la estructura lógica del problema. Cuando se comprende esta diferencia, resulta más fácil interpretar por qué un programa escrito en ensamblador suele ser más extenso y detallado que uno escrito en Java o Python, o por qué una misma tarea puede resolverse mediante pocas instrucciones declarativas en SQL y, sin embargo, requerir múltiples ciclos, condiciones y variables acumuladoras en un enfoque imperativo clásico, según lo planteado por \textcite{Tanenbaum2021Structured,Stallings2021Computer,VanRoy2004Concepts}.
+						
+				\subsection{Lenguajes de bajo nivel}
+					Los lenguajes de bajo nivel se caracterizan por su proximidad con la máquina física. En este tipo de lenguajes, las operaciones representadas se corresponden de manera mucho más directa con instrucciones ejecutables por el procesador. Esta cercanía proporciona un control detallado sobre memoria, registros, direccionamiento y flujo de instrucciones, pero también incrementa la complejidad de la escritura, lectura y mantenimiento del programa. En otras palabras, cuanto menor es la abstracción, mayor es la responsabilidad de describir de forma explícita aspectos que en otros lenguajes son resueltos automáticamente por compiladores o entornos de ejecución~\cite{Tanenbaum2021Structured,Stallings2021Computer,Sebesta2018Concepts}.
+					
+					En este nivel, cada decisión del programa suele estar fuertemente vinculada con la arquitectura sobre la cual se ejecutará. Eso significa que las instrucciones válidas, los registros disponibles y hasta el orden en que ciertos datos deben ubicarse en memoria dependen de la familia de procesadores utilizada. Por esa razón, los lenguajes de bajo nivel no suelen emplearse para aplicaciones informacionales generales, sino para contextos donde el rendimiento, el control de hardware o la interacción con dispositivos requieren precisión extrema~\cite{Tanenbaum2021Structured,Stallings2021Computer}.
+					
+					\subsubsection{Lenguaje máquina}
+						El lenguaje máquina es la forma más básica de representación de un programa. Cada instrucción se expresa directamente como una secuencia binaria que el procesador puede decodificar y ejecutar. Estas secuencias no contienen palabras comprensibles para la escritura ordinaria, sino combinaciones de bits que representan códigos de operación y operandos. Por esta razón, el lenguaje máquina resulta difícil de leer y escribir, ya que cada cambio de valor o de instrucción implica manipular patrones binarios precisos, como exponen \textcite{Tanenbaum2021Structured,Stallings2021Computer}.
+						
+						Un programa en lenguaje máquina puede concebirse como una sucesión de bloques binarios, donde una parte de los bits indica la operación a realizar y otra parte el dato o la dirección sobre la cual se aplica esa operación. Este hecho permite comprender una idea fundamental: el procesador no ``entiende'' palabras, sino patrones binarios. Todo lenguaje de mayor nivel termina siendo traducido, directa o indirectamente, a este tipo de representación.
+						
+						A manera de ejemplo conceptual, puede considerarse un programa extremadamente simple cuyo objetivo sea cargar un valor numérico en un registro y luego detener la ejecución. Una representación binaria simplificada podría escribirse de la siguiente manera (Listado de código~\ref{lst:lenguajeMaquinaEjemplo}):
+						
+						\begin{lstlisting}[style=basecode,morecomment={[l]{;}},caption={Ejemplo conceptual de instrucciones en lenguaje máquina (código máquina x86 con comentarios)},label={lst:lenguajeMaquinaEjemplo}]
+10110000 00000101   ; Cargar el valor 5 en el registro AL (MOV AL, 5)
+11110100            ; Detener la ejecución del procesador (HLT) \end{lstlisting}
+						
+						En esta representación conceptual, la primera línea puede interpretarse como ``cargar el valor 5 en un registro'' y la segunda como ``detener la ejecución''. No se trata aquí de memorizar una arquitectura específica, sino de reconocer que el programa se escribe literalmente como un conjunto de bits. La escritura, por tanto, no se realiza mediante palabras clave como \texttt{if}, \texttt{while} o \texttt{class}, sino mediante secuencias binarias cuya semántica depende del conjunto de instrucciones del procesador~\cite{Tanenbaum2021Structured,Stallings2021Computer}.
+						
+						Para relacionar este nivel con el problema común de las calificaciones, basta advertir que operaciones aparentemente sencillas, como sumar notas o comparar si una nota supera un umbral, requerirían múltiples instrucciones binarias: cargar datos desde memoria, compararlos, saltar a otra dirección si se cumple una condición y almacenar resultados intermedios. Esto demuestra por qué el lenguaje máquina, aunque fundamental para comprender la base material de la computación, no es adecuado para expresar problemas de negocio o algoritmos de mediana complejidad en forma directa.
+						
+					\subsubsection{Lenguaje ensamblador}
+						El lenguaje ensamblador representa un paso de abstracción respecto del lenguaje máquina. En lugar de escribir secuencias de bits de manera directa, se emplean mnemónicos simbólicos que representan instrucciones del procesador, como \texttt{MOV}, \texttt{ADD}, \texttt{CMP} o \texttt{JMP}. Esto no elimina la dependencia con la arquitectura, pero sí mejora sustancialmente la legibilidad del programa~\cite{Tanenbaum2021Structured,Stallings2021Computer,Sebesta2018Concepts}.
+						
+						El valor explicativo del ensamblador reside en que permite ver con relativa claridad cómo las operaciones abstractas terminan convirtiéndose en acciones concretas sobre registros y memoria. Mientras que en un lenguaje de alto nivel basta escribir una asignación como \texttt{total = total + nota;}, en ensamblador dicha operación requiere cargar el valor de \texttt{total}, sumar \texttt{nota}, y volver a almacenar el resultado. Cada paso se vuelve explícito.
+						
+						Entre los lenguajes ensambladores más representativos se encuentran los siguientes:
+						\begin{itemize}
+							\item \textbf{x86 Assembly}: utilizado históricamente en computadores personales basados en procesadores Intel y AMD.
+							\item \textbf{ARM Assembly}: dominante en dispositivos móviles, sistemas embebidos y numerosos entornos contemporáneos.
+							\item \textbf{MIPS Assembly}: ampliamente usado en contextos educativos para explicar organización de computadores.
+							\item \textbf{RISC-V Assembly}: cada vez más relevante en investigación, enseñanza y diseños abiertos de arquitectura.
+						\end{itemize}
+						
+						El Listado de código~\ref{lst:ensambladorEjemplo} presenta un ejemplo simplificado en ensamblador que consiste en leer dos valores almacenados en memoria, sumarlos y guardar el resultado:
+						
+						\begin{lstlisting}[style=asmStyle,caption={Ejemplo simple en ensamblador x86},label={lst:ensambladorEjemplo}]
+section .data
+	notaUno db 8
+	notaDos db 7
+	total db 0
+
+section .text
+	global _start
+
+_start:
+	mov al, [notaUno]   ; cargar la primera nota
+	add al, [notaDos]   ; sumar la segunda nota
+	mov [total], al   ; guardar el resultado
+	
+	mov eax, 1        ; llamada al sistema para finalizar
+	xor ebx, ebx
+	int 0x80 \end{lstlisting}
+					
+					En este programa, la línea \texttt{mov al, [notaUno]} indica que el valor almacenado en la posición \texttt{notaUno} se copia al registro \texttt{AL}. Luego, \texttt{add al, [notaDos]} suma al contenido del registro el valor almacenado en \texttt{notaDos}. Por último, \texttt{mov [total], al} devuelve el resultado a memoria. El ejemplo muestra con claridad que el ensamblador obliga a pensar en registros, celdas de memoria y pasos elementales de cálculo, lo que explica tanto su potencia como su dificultad para programas extensos~\cite{Tanenbaum2021Structured,Stallings2021Computer}.
+					
+					Si el mismo problema común de las calificaciones se escribiera íntegramente en ensamblador, sería necesario definir regiones de memoria para almacenar notas, contadores y resultados, usar instrucciones de comparación como \texttt{CMP}, emplear saltos condicionales como \texttt{JG} o \texttt{JL}, e implementar bucles mediante etiquetas y saltos. Esto aclara por qué el ensamblador es útil para comprender el funcionamiento interno del computador, pero no suele ser la opción apropiada para aplicaciones administrativas o académicas.
+					
+				\subsection{Lenguajes de alto nivel}
+					Los lenguajes de alto nivel se diseñan para expresar soluciones de forma más cercana al razonamiento humano y más alejada de los detalles eléctricos o arquitectónicos del procesador. En ellos, la sintaxis se construye mediante estructuras más legibles, palabras reservadas comprensibles, tipos de datos abstractos, mecanismos de modularización y bibliotecas reutilizables. Esta abstracción reduce drásticamente la cantidad de detalles operativos que deben describirse manualmente~\cite{Sebesta2018Concepts,Scott2025Programming,VanRoy2004Concepts}.
+					
+					El paso a un lenguaje de alto nivel permite concentrar la atención en preguntas sustanciales: qué datos se necesitan, qué transformaciones deben aplicarse, cómo estructurar la lógica de la solución y qué formato debe tener la salida. De este modo, la programación deja de ser una sucesión de manipulaciones de registros y se convierte en una actividad de modelado de problemas. Por ello, los lenguajes de alto nivel dominan en el desarrollo de sistemas empresariales, aplicaciones web, aplicaciones móviles, análisis de datos, software científico y entornos de automatización~\cite{Sebesta2018Concepts,Scott2025Programming}.
+					
+					Conviene destacar que ``alto nivel'' no significa ``simple'' en sentido absoluto. Significa, más bien, que el lenguaje abstrae muchos detalles de bajo nivel y ofrece construcciones más expresivas. Aun así, cada lenguaje de alto nivel adopta decisiones de diseño propias: algunos enfatizan la orientación a objetos, otros la sencillez sintáctica, otros la concurrencia, otros la seguridad de tipos, y otros la escritura declarativa de consultas o transformaciones. Por esa razón, dos lenguajes de alto nivel pueden resolver el mismo problema con programas muy distintos, como muestra el ejemplo de las calificaciones a lo largo del capítulo.
+			
+					\paragraph{Lenguajes representativos de alto nivel.}
+						Los lenguajes de alto nivel no forman un conjunto homogéneo, sino una familia amplia de herramientas diseñadas para atender necesidades distintas dentro del desarrollo de software. Algunos priorizan la eficiencia y la cercanía relativa al sistema, otros favorecen la expresividad sintáctica, otros se orientan a ecosistemas empresariales, científicos o web, y otros destacan por sus mecanismos de seguridad, tipado o concurrencia. Por ello, antes de enumerarlos conviene advertir que su comparación no debe hacerse únicamente por popularidad o facilidad aparente, sino por el tipo de problemas que permiten modelar con mayor claridad, por las abstracciones que ofrecen y por el contexto técnico en el que suelen emplearse~\cite{Sebesta2018Concepts,Scott2025Programming,VanRoy2004Concepts}. 
+					
+						\begin{itemize}
+							\item \textbf{C}: lenguaje de alto nivel cercano al sistema, ampliamente utilizado en compiladores, sistemas operativos y software de infraestructura. Para una comprensión inicial del manejo de memoria y estructuras básicas, el lector puede revisar obras introductorias como la de \textcite{Deitel2023CHowToProgram}. Asimismo, resulta conveniente explorar ejemplos prácticos sobre punteros y gestión de memoria dinámica para consolidar los fundamentos.
+							
+							\item \textbf{Pascal}: lenguaje históricamente asociado a la enseñanza de programación estructurada por su sintaxis organizada. Se recomienda consultar textos clásicos como el de \textcite{Wirth1976Algorithms} para comprender los principios de diseño estructurado. Este lenguaje permite afianzar conceptos como control de flujo y modularidad de manera clara.
+							
+							\item \textbf{Java}: lenguaje orientado a objetos, fuertemente tipado y muy utilizado en sistemas empresariales, servicios y aplicaciones Android. Para profundizar en sus fundamentos, el lector puede apoyarse en la obra de \textcite{Deitel2025Java}. También es recomendable estudiar conceptos como clases, herencia y manejo de excepciones mediante ejemplos prácticos.
+							
+							\item \textbf{Python}: lenguaje multiparadigma que privilegia la legibilidad y la rapidez de desarrollo. Para iniciar, se sugiere revisar obras como la de \textcite{Srivastava2024UltimatePython}, que presentan el lenguaje de forma progresiva. Además, explorar scripts sencillos ayuda a comprender estructuras de control y tipos de datos dinámicos.
+							
+							\item \textbf{C{\#}}: lenguaje moderno de la plataforma .NET, con amplio uso en aplicaciones empresariales, servicios y desarrollo de interfaces. El lector puede apoyarse en la obra de \textcite{Skeet2019CSharpInDepth} para comprender su sintaxis y características. Se aconseja practicar con aplicaciones simples para familiarizarse con el entorno .NET.
+							
+							\item \textbf{JavaScript}: lenguaje central en el desarrollo web del lado del cliente y, con Node.js, también del lado del servidor. Para ampliar su comprensión, se puede revisar~\cite{Svekis2021JavaScriptBeginnerProfessional}. Es recomendable experimentar con ejemplos en el navegador para entender el modelo de ejecución y los eventos.
+							
+							\item \textbf{Kotlin}: lenguaje moderno de la máquina virtual de Java (JVM), con fuerte presencia en desarrollo Android. Para iniciarse, el lector puede consultar la documentación oficial y guías prácticas como la de \textcite{Aigner2024KotlinInAction}. Resulta útil comparar su sintaxis con Java para identificar mejoras en seguridad y concisión.
+							
+							\item \textbf{Swift}: lenguaje orientado a plataformas Apple, con énfasis en seguridad y expresividad. Se sugiere revisar la obra de \textcite{Hoffman2025MasteringSwift} como referencia. Explorar pequeños proyectos permite comprender conceptos como opcionales y tipado seguro.
+							
+							\item \textbf{Ruby}: lenguaje orientado a objetos, reconocido por su sintaxis expresiva y su empleo en desarrollo web. Para comprender su filosofía, el lector puede apoyarse en la obra de \textcite{Metzler2020RubyBeginners}. Es recomendable analizar ejemplos en Ruby on Rails para observar su aplicación práctica.
+							
+							\item \textbf{Go}: lenguaje compilado de sintaxis sobria, orientado a concurrencia y herramientas de infraestructura. Para profundizar, se sugiere revisar~\cite{Summerfield2012ProgrammingGo}. Asimismo, resulta pertinente estudiar el uso de goroutines y canales para comprender su modelo concurrente.
+						\end{itemize}
+						
+						La comprensión de estos lenguajes mejora cuando se observa cómo un mismo problema puede implementarse en diferentes estilos manteniendo el mismo objetivo computacional. A continuación se presentan dos ejemplos de alto nivel sobre el problema común de las calificaciones. El primero se formula en Python, con énfasis en la legibilidad y el trabajo directo con listas. El segundo se formula en JavaScript, mostrando un estilo ampliamente utilizado en aplicaciones web y automatización.
+						
+					\subsubsection{Ejemplo en Python}
+						Python ofrece una sintaxis directa y una colección de funciones integradas que permiten expresar con claridad operaciones frecuentes sobre secuencias. En el problema de las calificaciones, la lista de notas puede almacenarse como una estructura homogénea y luego procesarse mediante recorridos simples y funciones como \texttt{sum()}, \texttt{max()} y \texttt{min()}. Esta combinación hace visible la lógica del problema sin exigir demasiada sintaxis accesoria~\cite{PythonTutorial2026,PythonFunctionalHowto,VanRossum2009Python}. El Listado de código~\ref{lst:pythonCalificaciones} presenta un ejemplo de procesamiento de calificaciones en Python. En Python, la sangría forma parte de la sintaxis y delimita los bloques que otros lenguajes encierran entre llaves~\cite{PythonTutorial2026}: el \texttt{return} que termina la función cuando la lista está vacía debe tener la misma sangría que el \texttt{print} anterior, porque con una sangría menor quedaría fuera del \texttt{if} y la función terminaría siempre en ese punto.
+
+						\begin{lstlisting}[style=pythonStyle,caption={Procesamiento de calificaciones en Python},label={lst:pythonCalificaciones}]
+def procesar_calificaciones(notas):
+	if not notas:
+		print("No existen calificaciones registradas.")
+		return
+
+	promedio = sum(notas) / len(notas)
+	maxima = max(notas)
+	minima = min(notas)
+	aprobados = len([n for n in notas if n >= 7.0])
+	
+	print("=== REPORTE DE CALIFICACIONES ===")
+	print(f"Notas registradas: {notas}")
+	print(f"Promedio: {promedio:.2f}")
+	print(f"Nota maxima: {maxima:.2f}")
+	print(f"Nota minima: {minima:.2f}")
+	print(f"Cantidad de aprobados: {aprobados}")
+	print(f"Cantidad de reprobados: {len(notas) - aprobados}")
+	
+notas_curso = [8.5, 6.2, 9.1, 5.8, 7.4, 10.0, 6.9]
+
+procesar_calificaciones(notas_curso) \end{lstlisting}
+						
+						En este código, la expresión \texttt{sum(notas) / len(notas)} sintetiza en una línea una idea que en lenguajes más cercanos al hardware requeriría un acumulador y un contador explícitos. De forma análoga, la construcción \texttt{[n for n in notas if n >= 7.0]} permite contar aprobaciones mediante una lista filtrada. Estas características hacen de Python un lenguaje idóneo para introducir procesamiento de colecciones y reglas simples de negocio.
+			
+					\subsubsection{Ejemplo en JavaScript}
+						JavaScript combina un modelo de programación flexible con amplio soporte para arreglos, funciones y objetos. Su presencia en navegadores y servidores lo convierte en un lenguaje particularmente relevante para el desarrollo actual. Sobre el mismo problema, es posible construir una solución apoyada en recorridos y acumulaciones, pero con una sintaxis diferente a la de Python~\cite{JavaScriptGuide2026,Scott2025Programming}. El Listado de código~\ref{lst:javascriptCalificaciones} presenta un ejemplo de procesamiento de calificaciones en JavaScript. Las variables se declaran con \texttt{let}, que las limita al bloque donde aparecen, o con \texttt{const} cuando su valor no debe reasignarse, y la comparación \texttt{===} exige que coincidan el valor y el tipo~\cite{JavaScriptGuide2026}.
+
+						\begin{lstlisting}[style=jsStyle,caption={Procesamiento de calificaciones en JavaScript},label={lst:javascriptCalificaciones}]
+function procesarCalificaciones(notas) {
+	if (notas.length === 0) {
+		console.log("No existen calificaciones registradas.");
+		return;
+	}
+	let suma = 0;
+	let maxima = notas[0];
+	let minima = notas[0];
+	let aprobados = 0;
+	
+	for (let i = 0; i < notas.length; i++) {
+		suma += notas[i];
+		if (notas[i] > maxima) {
+			maxima = notas[i];
+		}
+		if (notas[i] < minima) {
+			minima = notas[i];
+		}
+		if (notas[i] >= 7.0) {
+			aprobados++;
+		}
+	}
+	let promedio = suma / notas.length;
+	console.log("=== REPORTE DE CALIFICACIONES ===");
+	console.log("Notas registradas:", notas);
+	console.log("Promedio:", promedio.toFixed(2));
+	console.log("Nota maxima:", maxima.toFixed(2));
+	console.log("Nota minima:", minima.toFixed(2));
+	console.log("Cantidad de aprobados:", aprobados);
+	console.log("Cantidad de reprobados:", notas.length - aprobados);
+}
+
+const notasCurso = [8.5, 6.2, 9.1, 5.8, 7.4, 10.0, 6.9];
+procesarCalificaciones(notasCurso); \end{lstlisting}
+						La instrucción \texttt{for (let i = 0; i < notas.length; i++)} expresa el recorrido de la colección, mientras que la condición \texttt{if (notas[i] >= 7.0)} incorpora una regla simple de aprobación. El ejemplo permite apreciar que los lenguajes de alto nivel pueden compartir estructuras de pensamiento semejantes, aunque su sintaxis y sus bibliotecas difieran. Esta constatación resulta importante porque aclara que el aprendizaje sólido no depende de una sola notación, sino del dominio de ideas computacionales transferibles.
+			
+			\section{Paradigma imperativo}
+				El paradigma imperativo organiza la solución como una secuencia de instrucciones que modifican un estado. Su rasgo distintivo es que el programa avanza mediante órdenes explícitas: asignar, comparar, repetir, sumar, decrementar, detener. En este enfoque, la solución se concibe como un proceso que transforma el contenido de variables a lo largo del tiempo hasta alcanzar un resultado final. Por ello, gran parte de la claridad del programa depende de la correcta gestión del estado y del orden de ejecución, según documentan \textcite{Sebesta2018Concepts,Scott2025Programming,Mehlhorn2022ImperativeDeclarative}.
+				
+				El enfoque imperativo conserva gran relevancia porque muchas arquitecturas mentales iniciales sobre la programación se construyen precisamente a partir de la idea de ejecutar pasos en orden. La noción de variable como contenedor de datos, el uso de ciclos para recorrer estructuras y el empleo de condiciones para decidir caminos de ejecución forman parte del núcleo de este paradigma. En consecuencia, una comprensión rigurosa del mismo resulta decisiva incluso cuando posteriormente se adopten estilos orientados a objetos, funcionales o declarativos.
+			
+				\subsection{Idea central}
+					La esencia del paradigma imperativo consiste en expresar \emph{cómo} debe ejecutarse una tarea. En lugar de describir únicamente el resultado deseado, se especifica la secuencia concreta de operaciones que lo hará posible. Esta secuencia puede incluir la lectura de datos, la inicialización de variables, la actualización paso a paso de acumuladores, la comparación de valores, la repetición de operaciones dentro de bucles y la presentación del resultado final~\cite{Sebesta2018Concepts,Scott2025Programming}.
+					
+					La importancia de esta idea no radica únicamente en su uso práctico, sino en que ofrece un modelo claro de causalidad computacional. Cada instrucción produce un efecto concreto sobre el estado del programa, y ese efecto condiciona las instrucciones siguientes. Por ello, el paradigma imperativo permite comprender con especial nitidez conceptos como trazabilidad, flujo de control y dependencia entre operaciones.
+					
+					En este paradigma pueden distinguirse tres patrones fundamentales: \textbf{inicialización}, \textbf{actualización} y \textbf{verificación}. La inicialización es indispensable porque todo cálculo requiere un punto de partida definido. Sin una suma inicial, no puede existir acumulación; sin un índice inicial, no puede existir recorrido; sin una variable base para máximo o mínimo, no puede existir comparación significativa. La actualización es fundamental porque los resultados parciales deben cambiar conforme el programa procesa nuevos datos. Finalmente, la verificación resulta necesaria porque el programa necesita decidir si debe continuar, cambiar de camino o finalizar. Estos tres patrones son esenciales porque permiten estructurar prácticamente cualquier algoritmo imperativo de forma coherente y predecible~\cite{Sorva2013NotionalMachines,Robins2003Learning}.
+					
+				\subsection{Cómo abordar un problema en el paradigma imperativo}
+					Abordar un problema en el paradigma imperativo exige partir de una descomposición ordenada. Primero se identifica con claridad qué datos entran al programa y qué resultados deben producirse. Después se determinan las variables necesarias para almacenar estados intermedios. A continuación se decide el orden de las operaciones: qué debe calcularse primero, qué debe repetirse y qué condiciones alteran el flujo normal. Solo después de esa planificación conviene escribir el código~\cite{Sebesta2018Concepts,Scott2025Programming}.
+					
+					En términos generales, este abordaje puede formularse en una secuencia de razonamiento: identificar entradas, definir variables de control y de resultado, establecer valores iniciales, diseñar la estructura de repetición adecuada, introducir verificaciones dentro del recorrido y consolidar los resultados finales. Este procedimiento no depende de un lenguaje concreto; constituye una manera de pensar propia del paradigma.
+					
+					Particularizando el problema de las calificaciones, el razonamiento imperativo puede describirse así. Se parte de una colección de notas. Se declara una variable para la suma total, otra para el conteo de aprobaciones y otras dos para conservar la nota máxima y mínima. Se inicializan dichos valores de manera coherente. Luego se recorre la colección. En cada iteración se actualiza la suma, se compara la nota actual con los extremos y se verifica si la nota cumple la condición de aprobación. Al concluir el recorrido, se calcula el promedio y se presenta el reporte. Este esquema permite ver con claridad cómo un problema general se convierte en una serie ordenada de transformaciones de estado. Cada transformación puede comprobarse por separado durante la depuración.
+						
+				\subsection{Lenguajes representativos del paradigma imperativo}
+					Históricamente, el paradigma imperativo ha estado en la base de numerosos lenguajes de programación. Su expansión está estrechamente relacionada con los primeros compiladores y con la necesidad de expresar algoritmos secuenciales de manera comprensible y verificable. Muchos lenguajes posteriores incorporaron otros paradigmas, pero conservaron una base imperativa debido a su utilidad para describir cálculos paso a paso y controlar flujos de ejecución~\cite{Sebesta2018Concepts,Scott2025Programming}.
+					
+					Entre los lenguajes imperativos clásicos y contemporáneos se encuentran los siguientes:
+					
+					\begin{itemize}
+						\item \textbf{Pascal}: diseñado con fines de claridad estructural y ampliamente asociado a la enseñanza de algoritmos.
+						\item \textbf{Fortran}: uno de los lenguajes más influyentes en cálculo científico y computación numérica.
+						\item \textbf{Ada}: lenguaje con fuerte énfasis en robustez, tipado y sistemas críticos.
+						\item \textbf{Basic / Visual Basic}: históricamente empleado en entornos educativos y aplicaciones de oficina.
+						\item \textbf{Go}: aunque más moderno y multipropósito, conserva una base fuertemente imperativa y procedural.
+					\end{itemize}
+					
+					A continuación se emplearán dos lenguajes distintos de C para resolver el problema común: \textbf{Pascal} y \textbf{Go}. Esta elección permite observar tanto una formulación imperativa clásica como una contemporánea: ambos lenguajes comparten con C la ejecución secuencial de instrucciones y la modificación explícita de variables, pero difieren en su sintaxis, en su sistema de tipos y en la época de su diseño. Conocer varios de ellos ayuda a separar los conceptos de la notación.
+						
+					\subsubsection{Ejemplo en Pascal}
+						Pascal fue diseñado por Niklaus Wirth y publicado en 1970 con el propósito de enseñar programación estructurada, y su influencia se aprecia en lenguajes posteriores como Modula-2 y Ada~\cite{Sebesta2018Concepts}. Su sintaxis es explícita: toda variable se declara con su tipo en una sección \texttt{var} antes de usarse, la asignación se escribe \texttt{:=} para distinguirla de la comparación \texttt{=}, y las palabras \texttt{begin} y \texttt{end} delimitan los bloques del programa. En el problema de las calificaciones, esa estructura facilita identificar dónde se inicializan variables, dónde se realiza el recorrido y dónde se consolida el reporte. El Listado de código~\ref{lst:pascalImperativo} presenta un ejemplo de resolución imperativa del problema de calificaciones en Pascal.
+
+						\begin{lstlisting}[style=pascalStyle,caption={Resolución imperativa del problema de calificaciones en Pascal}, label={lst:pascalImperativo}]
+program ReporteCalificaciones;
+
+var
+	notas: array[1..7] of real = (8.5, 6.2, 9.1, 5.8, 7.4, 10.0, 6.9);
+	i, aprobados: integer;
+	suma, promedio, maxima, minima: real;
+
+begin
+	suma := 0;
+	aprobados := 0;
+	maxima := notas[1];
+	minima := notas[1];
+	for i := 1 to 7 do
+	begin
+		suma := suma + notas[i];
+		if notas[i] > maxima then
+			maxima := notas[i];
+		if notas[i] < minima then
+			minima := notas[i];
+		if notas[i] >= 7.0 then
+			aprobados := aprobados + 1;
+	end;
+	
+	promedio := suma / 7;
+	writeln('=== REPORTE DE CALIFICACIONES ===');
+	writeln('Promedio: ', promedio:0:2);
+	writeln('Nota maxima: ', maxima:0:2);
+	writeln('Nota minima: ', minima:0:2);
+	writeln('Aprobados: ', aprobados);
+	writeln('Reprobados: ', 7 - aprobados);
+end. \end{lstlisting}
+						
+						La línea \texttt{suma := suma + notas[i];} muestra de forma muy clara el principio de acumulación, mientras que las condiciones \texttt{if notas[i] > maxima then} y \texttt{if notas[i] >= 7.0 then} ilustran la doble función de la verificación: comparar para actualizar un extremo y evaluar una regla de negocio. La sintaxis de Pascal favorece una lectura secuencial muy limpia, lo cual explica su valor histórico en la enseñanza de programación estructurada.
+						
+					\subsubsection{Ejemplo en Go}
+						Go ofrece una sintaxis más compacta que Pascal, pero conserva una lógica imperativa nítida. Su relevancia actual en servicios, herramientas de infraestructura y software concurrente lo convierte en un lenguaje útil para mostrar que el paradigma imperativo no pertenece únicamente a la historia de la computación, sino que sigue vigente en entornos modernos. El Listado de código~\ref{lst:goImperativo} presenta un ejemplo de resolución imperativa del problema de calificaciones en Go.
+
+						\begin{lstlisting}[style=goStyle,caption={Resolución imperativa del problema de calificaciones en Go},label={lst:goImperativo}]
+package main
+import "fmt"
+
+func main() {
+	notas := []float64{8.5, 6.2, 9.1, 5.8, 7.4, 10.0, 6.9}
+	suma := 0.0
+	aprobados := 0
+	maxima := notas[0]
+	minima := notas[0]
+	
+	for _, nota := range notas {
+		suma += nota
+		if nota > maxima {
+			maxima = nota
+		}
+		if nota < minima {
+			minima = nota
+		}
+		if nota >= 7.0 {
+			aprobados++
+		}
+	}
+	
+	promedio := suma / float64(len(notas))
+	fmt.Println("=== REPORTE DE CALIFICACIONES ===")
+	fmt.Printf("Promedio: %.2f\n", promedio)
+	fmt.Printf("Nota maxima: %.2f\n", maxima)
+	fmt.Printf("Nota minima: %.2f\n", minima)
+	fmt.Printf("Aprobados: %d\n", aprobados)
+	fmt.Printf("Reprobados: %d\n", len(notas)-aprobados)
+} \end{lstlisting}
+						
+						La instrucción \texttt{for \_, nota := range notas} representa el recorrido de la colección, mientras que operadores como \texttt{+=} y \texttt{++} muestran formas abreviadas de actualización del estado. Aunque el estilo es distinto al de Pascal, la lógica subyacente es la misma: inicializar, recorrer, actualizar y verificar. Esta coincidencia permite confirmar que el paradigma se mantiene aun cuando la notación concreta cambie. Lo que varía es solo la forma de escribir cada paso.
+						
+				\subsection{Análisis del enfoque imperativo}
+					El paradigma imperativo posee una gran fortaleza explicativa porque permite seguir la trayectoria exacta de cada dato durante la ejecución. En el ejemplo de Pascal, la variable \texttt{suma} comienza en cero y se modifica en cada iteración. En el ejemplo de Go, la variable \texttt{aprobados} cambia únicamente cuando se satisface la condición \texttt{nota >= 7.0}. Esta visibilidad del estado convierte al paradigma imperativo en un entorno apropiado para aprender trazado de algoritmos, depuración y validación de pasos intermedios, tal como describen \textcite{Sorva2013NotionalMachines,Robins2003Learning}.
+					
+					Su principal limitación aparece cuando la solución crece en tamaño y complejidad. Si demasiadas variables comparten responsabilidades o si múltiples procedimientos modifican estados comunes sin disciplina de diseño, el razonamiento se vuelve más difícil. Por ello, aunque el enfoque imperativo es excelente para consolidar la lógica procedural, suele complementarse posteriormente con abstracciones orientadas a objetos, funcionales o declarativas.
+						
+			\section{Paradigma orientado a objetos}
+				La programación orientada a objetos organiza la solución en entidades que reúnen estado y comportamiento. La documentación oficial de Java presenta este enfoque a través de nociones como clase, objeto, campo, método y constructor, mostrando que una clase funciona como un molde para crear objetos con características y operaciones definidas~\cite{OracleJavaObjects2024,OracleJavaClasses2024,OracleJavaSummary2024}. Esta forma de estructurar el software modifica profundamente el modo de abordar un problema, porque desplaza la atención desde una simple secuencia de pasos hacia la identificación de responsabilidades y relaciones entre componentes.
+				
+				En este paradigma, el programa se entiende como una red de colaboraciones entre objetos. Cada objeto tiene información propia y ofrece servicios concretos mediante métodos. La solución deja de residir en un solo bloque de instrucciones y pasa a distribuirse entre entidades con propósitos diferenciados. Esta distribución mejora la organización, facilita el mantenimiento y hace posible extender el sistema con menor impacto sobre el resto del código~\cite{Sebesta2018Concepts,Scott2025Programming,OracleJavaObjects2024}.
+				
+				\subsection{Idea central}
+					La idea central del paradigma orientado a objetos consiste en modelar el dominio del problema mediante clases y objetos. Una clase describe qué atributos y comportamientos comparte un conjunto de entidades semejantes. Un objeto, en cambio, es una instancia concreta de esa clase, con valores propios para sus atributos. Esta distinción permite traducir conceptos del problema a componentes del programa de forma más organizada.
+					
+					El principio resulta especialmente poderoso cuando el problema posee entidades claramente diferenciables. En el caso de las calificaciones, aparecen de inmediato nociones como curso, estudiante, nota y reporte. En lugar de construir una única secuencia de cálculos, la orientación a objetos permite decidir qué parte del trabajo corresponde a cada entidad. El curso puede agrupar estudiantes; el estudiante puede conservar nombre y nota; el reporte puede condensar resultados estadísticos.
+					
+					Además, este paradigma incorpora principios de diseño de gran relevancia. La \textbf{encapsulación} protege los datos internos de una clase y obliga a interactuar mediante métodos definidos; la \textbf{abstracción} permite mostrar solo los aspectos relevantes de una entidad; la \textbf{herencia} posibilita extender comportamientos comunes; y el \textbf{polimorfismo} admite distintas implementaciones para una misma interfaz conceptual. Aunque no todos esos mecanismos sean necesarios en un ejemplo simple, forman parte del marco conceptual que otorga potencia al paradigma~\cite{OracleJavaObjects2024,OracleJavaClasses2024,Sebesta2018Concepts}.
+					
+				\subsection{Cómo abordar un problema en orientación a objetos}
+					Abordar un problema en orientación a objetos exige comenzar por las entidades del dominio, no por las instrucciones sueltas. El primer paso consiste en identificar qué cosas del problema merecen convertirse en clases. Después debe determinarse qué datos conserva cada clase y qué operaciones realiza. Finalmente, se define cómo interactúan esas clases para producir el resultado final.
+					
+					Particularizando el problema de las calificaciones, el razonamiento puede describirse así. Una clase \texttt{Estudiante} representa una entidad con nombre y nota. Una clase \texttt{Curso} conserva un conjunto de estudiantes y ofrece operaciones para agregarlos y calcular estadísticas. Una clase principal coordina la creación de objetos y solicita la emisión del reporte. Esta estructura distribuye el problema en partes más coherentes: la nota deja de ser un número aislado y pasa a formar parte de una entidad; el cálculo del promedio deja de ser una operación suelta y se convierte en responsabilidad del curso.
+					
+					Este enfoque no solo organiza mejor el código, sino que facilita su evolución. Si en una etapa posterior se incorpora asistencia, evaluación por parciales o categorías de aprobación, la estructura orientada a objetos permite añadir atributos y métodos con menos reescritura global. Por ello, la orientación a objetos resulta particularmente apropiada para sistemas que crecen con el tiempo o que representan dominios con entidades y reglas relativamente estables. Un sistema de matrículas, por ejemplo, puede añadir nuevos tipos de estudiante sin reescribir las clases existentes.
+					
+				\subsection{Lenguajes representativos del paradigma orientado a objetos}
+					
+					La orientación a objetos adquirió gran proyección histórica debido a su capacidad para estructurar sistemas extensos. Muchos lenguajes contemporáneos la incorporan como paradigma central o como parte importante de su diseño. Entre los más representativos se encuentran los siguientes:
+					
+					\begin{itemize}
+						\item \textbf{Java}: referencia central para sistemas empresariales, servicios y aplicaciones multiplataforma.
+						\item \textbf{C\#}: lenguaje moderno del ecosistema .NET con soporte robusto para programación orientada a objetos.
+						\item \textbf{C++}: combina elementos de programación procedural y orientación a objetos con gran control de recursos.
+						\item \textbf{Kotlin}: lenguaje moderno sobre la JVM, con fuerte énfasis en expresividad y seguridad.
+						\item \textbf{Ruby}: lenguaje de sintaxis expresiva donde prácticamente todo se modela como objeto.
+						\item \textbf{Swift}: lenguaje orientado a plataformas Apple con mecanismos modernos de diseño y seguridad.
+					\end{itemize}
+					
+					Para mostrar la aplicación del paradigma se emplearán dos lenguajes con sintaxis muy próxima, \textbf{Java} y \textbf{C\#}, de modo que las diferencias entre ambas versiones se deban al lenguaje y no al enfoque. Así, el lector puede comparar ambos listados línea por línea y reconocer las equivalencias.
+						
+					\subsubsection{Ejemplo en Java}
+						
+						El Listado de código~\ref{lst:javaOOCalificaciones} resuelve el problema de calificaciones con el paradigma orientado a objetos en Java; conviene compararlo después con la versión en C\# para identificar qué elementos dependen del paradigma y cuáles del lenguaje.
+
+						\begin{lstlisting}[style=javaStyle,caption={Resolución orientada a objetos del problema de calificaciones en Java},label={lst:javaOOCalificaciones}]
+import java.util.ArrayList;
+import java.util.List;
+
+class Estudiante {
+	private String nombre;
+	private double nota;
+	
+	public Estudiante(String nombre, double nota) {
+		this.nombre = nombre;
+		this.nota = nota;
+	}
+	
+	public String getNombre() {
+		return nombre;
+	}
+	
+	public double getNota() {
+		return nota;
+	}
+	
+	public boolean aprobo() {
+		return nota >= 7.0;
+	}
+}
+
+class Curso {
+	private String nombreCurso;
+	private List<Estudiante> estudiantes;
+	
+	public Curso(String nombreCurso) {
+		this.nombreCurso = nombreCurso;
+		this.estudiantes = new ArrayList<>();
+	}
+	
+	public void agregarEstudiante(Estudiante estudiante) {
+		estudiantes.add(estudiante);
+	}
+	
+	public double calcularPromedio() {
+		double suma = 0.0;
+		for (Estudiante e : estudiantes) {
+			suma += e.getNota();
+		}
+		return estudiantes.isEmpty() ? 0.0 : suma / estudiantes.size();
+	}
+	
+	public double calcularMaxima() {
+		double maxima = Double.NEGATIVE_INFINITY;
+		for (Estudiante e : estudiantes) {
+			if (e.getNota() > maxima) {
+				maxima = e.getNota();
+			}
+		}
+		return maxima;
+	}
+	
+	public double calcularMinima() {
+		double minima = Double.POSITIVE_INFINITY;
+		for (Estudiante e : estudiantes) {
+			if (e.getNota() < minima) {
+				minima = e.getNota();
+			}
+		}
+		return minima;
+	}
+	
+	public int contarAprobados() {
+		int contador = 0;
+		for (Estudiante e : estudiantes) {
+			if (e.aprobo()) {
+				contador++;
+			}
+		}
+		return contador;
+	}
+	
+	public void mostrarReporte() {
+		System.out.println("=== REPORTE DEL CURSO " + nombreCurso + " ===");
+		System.out.println("Promedio: " + calcularPromedio());
+		System.out.println("Nota maxima: " + calcularMaxima());
+		System.out.println("Nota minima: " + calcularMinima());
+		System.out.println("Aprobados: " + contarAprobados());
+		
+		for (Estudiante e : estudiantes) {
+			System.out.println(e.getNombre() + " -> " + e.getNota());
+		}
+	}
+}
+
+public class GestionCurso {
+	public static void main(String[] args) {
+		Curso curso = new Curso("Programacion");
+		
+		curso.agregarEstudiante(new Estudiante("Ana", 8.5));
+		curso.agregarEstudiante(new Estudiante("Luis", 6.2));
+		curso.agregarEstudiante(new Estudiante("Maria", 9.1));
+		curso.agregarEstudiante(new Estudiante("Carlos", 5.8));
+		curso.agregarEstudiante(new Estudiante("Elena", 7.4));
+		
+		curso.mostrarReporte();
+	}
+} \end{lstlisting}
+						
+						La línea \texttt{private double nota;} muestra la encapsulación del estado interno del objeto, mientras que el método \texttt{public boolean aprobo()} convierte una regla del dominio en una operación propia de la clase. A su vez, la clase \texttt{Curso} asume responsabilidades agregadas, como calcular el promedio o contar aprobaciones. Esta separación expresa con claridad el principio de distribución de responsabilidades.
+						
+					\subsubsection{Ejemplo en C\#}
+						
+						El Listado de código~\ref{lst:csharpOOCalificaciones} resuelve el mismo problema en C\#; la estructura de clases y métodos es prácticamente la misma que en Java, lo que confirma que ambas versiones responden a un mismo modo de pensar la solución. Las diferencias son de lenguaje y de convención. En C\#, los métodos y las propiedades se nombran con inicial mayúscula (\texttt{CalcularPromedio} en lugar de \texttt{calcularPromedio}), y los métodos de acceso de Java se sustituyen por propiedades como \texttt{Nota}, que se usan con la sintaxis de un atributo, \texttt{e.Nota}, aunque internamente sean métodos. Además, la biblioteca estándar ofrece LINQ, un conjunto de operaciones sobre colecciones; por eso, \texttt{CalcularPromedio} y \texttt{ContarAprobados} se resuelven en una sola línea con \texttt{Average} y \texttt{Count}, sin escribir el ciclo~\cite{Skeet2019CSharpInDepth}. Java ofrece operaciones equivalentes desde su versión 8 mediante la API de flujos (\emph{streams}), por ejemplo con \texttt{estudiantes.stream().mapToDouble(Estudiante::getNota).average()}~\cite{Deitel2025Java}.
+
+						\begin{lstlisting}[language={[Sharp]C},caption={Resolución orientada a objetos del problema de calificaciones en C\#},label={lst:csharpOOCalificaciones}]
+using System;
+using System.Collections.Generic;
+using System.Linq;
+class Estudiante
+{
+	public string Nombre { get; set; }
+	public double Nota { get; set; }
+	public Estudiante(string nombre, double nota)
+	{
+		Nombre = nombre;
+		Nota = nota;
+	}
+	public bool Aprobo()
+	{
+		return Nota >= 7.0;
+	}
+}
+
+class Curso
+{
+	public string NombreCurso { get; set; }
+	private List<Estudiante> estudiantes = new List<Estudiante>();
+	public Curso(string nombreCurso)
+	{
+		NombreCurso = nombreCurso;
+	}
+	public void AgregarEstudiante(Estudiante estudiante)
+	{
+		estudiantes.Add(estudiante);
+	}
+	public double CalcularPromedio()
+	{
+		return estudiantes.Average(e => e.Nota);
+	}
+	public double CalcularMaxima()
+	{
+		return estudiantes.Max(e => e.Nota);
+	}
+	
+	public double CalcularMinima()
+	{
+		return estudiantes.Min(e => e.Nota);
+	}
+	public int ContarAprobados()
+	{
+		return estudiantes.Count(e => e.Aprobo());
+	}
+	public void MostrarReporte()
+	{
+		Console.WriteLine("=== REPORTE DEL CURSO " + NombreCurso + " ===");
+		Console.WriteLine("Promedio: " + CalcularPromedio());
+		Console.WriteLine("Nota maxima: " + CalcularMaxima());
+		Console.WriteLine("Nota minima: " + CalcularMinima());
+		Console.WriteLine("Aprobados: " + ContarAprobados());
+		foreach (var e in estudiantes)
+		{
+			Console.WriteLine(e.Nombre + " -> " + e.Nota);
+		}
+	}
+}
+class Programa
+{
+	static void Main()
+	{
+		Curso curso = new Curso("Programacion");
+		
+		curso.AgregarEstudiante(new Estudiante("Ana", 8.5));
+		curso.AgregarEstudiante(new Estudiante("Luis", 6.2));
+		curso.AgregarEstudiante(new Estudiante("Maria", 9.1));
+		curso.AgregarEstudiante(new Estudiante("Carlos", 5.8));
+		curso.AgregarEstudiante(new Estudiante("Elena", 7.4));
+		curso.MostrarReporte();
+	}
+} \end{lstlisting}
+						
+					En C\#, las propiedades \texttt{Nombre} y \texttt{Nota} muestran una forma idiomática de exponer atributos con control de acceso. Además, expresiones como \texttt{Average(e => e.Nota)} o \texttt{Count(e => e.Aprobo())} condensan recorridos comunes sin abandonar el paradigma orientado a objetos. Esto muestra cómo un mismo enfoque conceptual puede expresarse con estilos más tradicionales o con bibliotecas modernas que elevan el nivel de expresividad. Por ejemplo, la clase que representa un curso puede calcular su promedio recorriendo una lista de estudiantes con un ciclo o mediante un flujo de datos de la biblioteca estándar, sin que cambie la responsabilidad que el objeto asume. Lo esencial del paradigma reside en esa asignación de responsabilidades.
+						
+				\subsection{Análisis del enfoque orientado a objetos}
+					La fortaleza principal de este paradigma radica en su capacidad para organizar problemas complejos en partes coherentes. Mientras que el paradigma imperativo tiende a reunir la lógica en secuencias de pasos, la orientación a objetos obliga a decidir qué entidad debe hacer qué cosa. Esa exigencia conduce a soluciones con mejor separación de responsabilidades y con mayor facilidad de extensión~\cite{OracleJavaObjects2024,OracleJavaSummary2024,Sebesta2018Concepts}.
+					
+					Además, la orientación a objetos resulta especialmente pertinente en lenguajes como Java, donde la biblioteca estándar y las estructuras fundamentales del ecosistema presuponen ese modo de organización. Por ello, una comprensión sólida del paradigma no solo mejora la calidad del código, sino que facilita el uso correcto de colecciones, clases auxiliares, interfaces y arquitecturas modulares.
+					
+			\section{Paradigma funcional}
+				El paradigma funcional se fundamenta en la idea de construir programas como composiciones de funciones. La documentación de Python reconoce explícitamente que el lenguaje dispone de rasgos aptos para programación en estilo funcional, mientras que Haskell se define oficialmente como un lenguaje puramente funcional, basado en cálculo lambda, transparencia referencial, inmutabilidad y evaluación perezosa~\cite{PythonFunctionalHowto,HaskellOfficial2026,HaskellReportPreface}. Esta caracterización convierte al paradigma funcional en una forma particularmente rigurosa de pensar la programación como transformación de datos.
+				
+				A diferencia del enfoque imperativo, donde el interés principal recae en cómo cambia el estado, el enfoque funcional privilegia la relación entre entrada y salida. Una función recibe argumentos y produce un resultado sin necesidad de alterar variables globales o estructuras compartidas. Esta forma de modelado favorece el razonamiento matemático, reduce ciertos tipos de errores asociados al estado mutable y hace visibles patrones de composición muy poderosos~\cite{VanRoy2004Concepts,Scott2025Programming,HaskellOfficial2026}. Su aprendizaje requiere, sin embargo, abandonar hábitos propios del estilo imperativo.
+						
+				\subsection{Idea central}
+					La idea central del paradigma funcional consiste en considerar que una gran parte de los problemas computacionales puede expresarse como composición de funciones pequeñas y bien definidas. Cada función realiza una transformación concreta y, al combinarse con otras, contribuye a construir la solución total. En lugar de pensar primero en ciclos y asignaciones, se piensa en operaciones como transformar, filtrar, agrupar, reducir y componer.
+					
+					Esta perspectiva resulta especialmente útil cuando el problema involucra colecciones de datos. Por ejemplo, calcular el promedio de un conjunto de notas puede verse como la combinación de dos operaciones: sumar la colección y dividir entre su longitud. Contar aprobaciones puede entenderse como filtrar los elementos que satisfacen una condición y medir cuántos quedaron. Hallar un máximo o un mínimo puede expresarse como una reducción sobre la colección. Estas ideas permiten observar el problema desde una lógica menos procedimental y más algebraica.
+					
+					También debe destacarse el papel de la \textbf{inmutabilidad}. Cuando una estructura no cambia de manera destructiva, el razonamiento sobre el comportamiento del programa se simplifica, porque una función aplicada a los mismos argumentos siempre produce el mismo resultado. Esta propiedad, conocida como transparencia referencial, es uno de los rasgos más característicos del enfoque funcional puro~\cite{HaskellOfficial2026,HaskellReportPreface,VanRoy2004Concepts}. Esta propiedad simplifica las pruebas: cada función se verifica de forma aislada.
+						
+				\subsection{Cómo abordar un problema en el paradigma funcional}
+					Abordar un problema en el paradigma funcional requiere comenzar por identificar transformaciones de datos y no variables de estado. El primer paso consiste en preguntarse qué función representa el resultado buscado. El segundo paso es descomponer ese resultado en subfunciones más simples. El tercero es determinar cómo se combinan dichas funciones sobre entradas o colecciones. En el promedio de un curso, por ejemplo, basta combinar una suma y un conteo.
+					
+					Particularizando el problema de las calificaciones, el promedio puede modelarse como una función \texttt{promedio(notas)}, el conteo de aprobados como una función que filtra y cuenta, y el reporte como una composición de transformaciones sobre la misma colección. En lugar de pensar ``recorrer y actualizar'', se piensa ``tomar una lista y obtener de ella una nueva información derivada''. La colección original permanece intacta y puede reutilizarse en otros cálculos.
+					
+					Las buenas prácticas más importantes en este enfoque consisten en definir funciones de propósito claro, evitar dependencias laterales innecesarias, usar transformaciones expresivas sobre colecciones y conservar consistencia semántica en la composición. Cuando este paradigma se aplica con disciplina, la solución tiende a ser más modular y más fácil de verificar conceptualmente.
+						
+				\subsection{Lenguajes representativos del paradigma funcional}
+					El paradigma funcional ha dado origen a varios lenguajes emblemáticos y también ha influido en lenguajes multiparadigma contemporáneos. Entre los más representativos se encuentran:
+					
+					\begin{itemize}
+						\item \textbf{Haskell}: referencia principal del paradigma funcional puro.
+						\item \textbf{Lisp}: familia histórica de lenguajes fuertemente vinculada a la manipulación simbólica y a la programación funcional.
+						\item \textbf{Scheme}: variante de Lisp de gran influencia académica.
+						\item \textbf{F\#}: lenguaje funcional sobre la plataforma .NET.
+						\item \textbf{OCaml}: lenguaje funcional con sistema de tipos expresivo.
+						\item \textbf{Scala}: lenguaje multiparadigma con soporte muy sólido para composición funcional.
+						\item \textbf{Elixir}: lenguaje funcional moderno construido sobre la máquina virtual de Erlang.
+					\end{itemize}
+					
+					A continuación se desarrollará el problema común en \textbf{Haskell} y \textbf{Scala}. Esta elección permite comparar un lenguaje funcional puro con otro multiparadigma donde el estilo funcional ocupa una posición central.
+						
+					\subsubsection{Ejemplo en Haskell}
+						
+						El Listado de código~\ref{lst:haskellFuncional} resuelve el problema de calificaciones en Haskell, expresando la solución como una composición de funciones sin variables que cambien de valor. Cada función va precedida de su firma de tipo; por ejemplo, \texttt{promedio :: [Nota] -> Double} declara que recibe una lista de notas y devuelve un número real. Como el compilador infiere los tipos, las firmas son opcionales, pero escribirlas documenta la intención de cada función y hace más claros los mensajes de error. En Haskell, como en Python, la sangría es significativa: las alternativas de \texttt{estado}, introducidas con \texttt{|}, y las instrucciones del bloque \texttt{do} deben quedar alineadas para que el compilador las reconozca como parte de la misma definición~\cite{HaskellReportPreface}. Las funciones que solo calculan, como \texttt{promedio}, no pueden mostrar nada en pantalla; esa tarea se reserva a las funciones de tipo \texttt{IO}, como \texttt{main} y \texttt{mostrarDetalle}, lo que separa en el propio sistema de tipos el cálculo de la interacción con el exterior.
+
+						\begin{lstlisting}[style=haskellStyle,caption={Resolución funcional del problema de calificaciones en Haskell},label={lst:haskellFuncional}]
+type Nombre = String
+type Nota = Double
+
+promedio :: [Nota] -> Double
+promedio xs = sum xs / fromIntegral (length xs)
+
+maxima :: [Nota] -> Nota
+maxima = maximum
+
+minima :: [Nota] -> Nota
+minima = minimum
+
+cantidadAprobados :: [Nota] -> Int
+cantidadAprobados xs = length (filter (>= 7.0) xs)
+
+estado :: Nota -> String
+estado n
+  | n >= 7.0  = "Aprobado"
+  | otherwise = "Reprobado"
+
+mostrarDetalle :: [(Nombre, Nota)] -> IO ()
+mostrarDetalle = mapM_ linea
+  where
+    linea (nom, nota) =
+      putStrLn (nom ++ " -> " ++ show nota ++ " (" ++ estado nota ++ ")")
+
+main :: IO ()
+main = do
+  let estudiantes =
+        [ ("Ana", 8.5)
+        , ("Luis", 6.2)
+        , ("Maria", 9.1)
+        , ("Carlos", 5.8)
+        , ("Elena", 7.4)
+        ]
+      notas = map snd estudiantes
+  putStrLn "=== REPORTE FUNCIONAL EN HASKELL ==="
+  putStrLn ("Promedio: " ++ show (promedio notas))
+  putStrLn ("Nota maxima: " ++ show (maxima notas))
+  putStrLn ("Nota minima: " ++ show (minima notas))
+  putStrLn ("Aprobados: " ++ show (cantidadAprobados notas))
+  mostrarDetalle estudiantes \end{lstlisting}
+						
+						La función \texttt{cantidadAprobados xs = length (filter (>= 7.0) xs)} resume con notable precisión una idea que, en un enfoque imperativo, requeriría varias líneas de recorrido, condición y contador. De igual modo, \texttt{map snd estudiantes} extrae la segunda componente de cada par, es decir, las notas, sin modificar la colección original. Esta forma de escribir destaca la expresividad del paradigma funcional cuando se trabaja con listas y transformaciones bien definidas.
+						
+					\subsubsection{Ejemplo en Scala}
+						
+						El Listado de código~\ref{lst:scalaFuncional} resuelve el mismo problema en Scala, donde métodos de colección como \texttt{sum}, \texttt{max}, \texttt{min} y \texttt{count} sustituyen los recorridos explícitos con contadores y acumuladores.
+
+						\begin{lstlisting}[style=javaStyle,caption={Resolución funcional del problema de calificaciones en Scala},label={lst:scalaFuncional}]
+object ReporteCalificacionesScala {
+	case class Estudiante(nombre: String, nota: Double)
+
+	def promedio(notas: List[Double]): Double = notas.sum / notas.length
+	def maxima(notas: List[Double]): Double = notas.max
+	def minima(notas: List[Double]): Double = notas.min
+	def cantidadAprobados(notas: List[Double]): Int = notas.count(_ >= 7.0)
+
+	def main(args: Array[String]): Unit = {
+		val estudiantes = List(
+			Estudiante("Ana", 8.5), Estudiante("Luis", 6.2), Estudiante("Maria", 9.1),
+			Estudiante("Carlos", 5.8), Estudiante("Elena", 7.4))
+		val notas = estudiantes.map(_.nota)
+
+		println("=== REPORTE FUNCIONAL EN SCALA ===")
+		println(s"Promedio: ${promedio(notas)}")
+		println(s"Nota maxima: ${maxima(notas)}")
+		println(s"Nota minima: ${minima(notas)}")
+		println(s"Aprobados: ${cantidadAprobados(notas)}")
+		estudiantes.foreach { e =>
+			val estado = if (e.nota >= 7.0) "Aprobado" else "Reprobado"
+			println(s"${e.nombre} -> ${e.nota} ($estado)")
+		}
+	}
+} \end{lstlisting}
+						
+						En Scala, expresiones como \texttt{notas.count(\_ >= 7.0)} y \texttt{estudiantes.map(\_.nota)} muestran la integración de operaciones funcionales sobre colecciones dentro de un lenguaje multiparadigma. El uso de \texttt{case class} también evidencia cómo el estilo funcional puede convivir con nociones estructuradas de modelado de datos. Así, ambos enfoques se combinan en un mismo programa sin conflicto.
+						
+				\subsection{Análisis del enfoque funcional}
+					La mayor fortaleza del paradigma funcional consiste en que expresa la solución como un conjunto de relaciones de transformación bien delimitadas. Esto reduce la necesidad de rastrear manualmente cambios de estado y hace posible razonar sobre partes del programa con mayor independencia. Además, las soluciones funcionales suelen ser altamente composables: una función que hoy calcula aprobaciones puede reutilizarse mañana dentro de un reporte más amplio sin necesidad de reestructurar la lógica~\cite{HaskellOfficial2026,PythonFunctionalHowto,VanRoy2004Concepts}.
+					
+					La dificultad principal radica en que este enfoque exige un cambio de perspectiva. La ausencia de acumuladores explícitos y la preferencia por funciones sobre datos inmutables pueden parecer menos intuitivas al comienzo. Sin embargo, una vez consolidado, este estilo proporciona herramientas muy valiosas para el diseño de software confiable y expresivo. Su adopción gradual, por ejemplo en el procesamiento de colecciones, es un buen punto de partida.
+			
+			\section{Paradigma declarativo}
+			
+			El paradigma declarativo se distingue por describir el resultado buscado sin detallar paso a paso el procedimiento de ejecución. En este enfoque, el centro del programa no es una secuencia explícita de instrucciones, sino una especificación de condiciones, relaciones o consultas. Esta forma de programación resulta especialmente poderosa en contextos donde el motor subyacente puede encargarse del orden, la optimización y la estrategia concreta para producir el resultado~\cite{Mehlhorn2022ImperativeDeclarative,PPDP2004Principles,VanRoy2004Concepts}. SQL es el ejemplo más difundido de este enfoque.
+			
+			La diferencia con el paradigma imperativo es profunda. Mientras el enfoque imperativo responde a la pregunta ``cómo se hace'', el declarativo se orienta a la pregunta ``qué se desea obtener''. Esta distinción no implica que desaparezca la lógica, sino que la lógica se traslada a la especificación del objetivo, a las restricciones y a las relaciones entre datos. Bases de datos, motores de inferencia y lenguajes lógicos constituyen escenarios paradigmáticos para esta forma de programación. En ellos, el programador declara hechos y reglas, y el motor deduce las respuestas.
+			
+			\subsection{Idea central}
+			
+			La idea central del paradigma declarativo consiste en formular propiedades del resultado deseado y delegar la estrategia de resolución al sistema. En SQL, por ejemplo, se indica qué columnas se desean, qué condiciones deben cumplirse y cómo deben agruparse los datos; el motor de base de datos decide los planes de ejecución concretos. En Prolog, se expresan hechos y reglas, y el motor de inferencia determina qué respuestas satisfacen las consultas.
+			
+			Esta forma de trabajo obliga a razonar con precisión sobre la semántica del problema. En lugar de pensar primero en contadores o bucles, conviene identificar relaciones, criterios, restricciones y condiciones de pertenencia. Así, el problema de las calificaciones puede expresarse como una consulta de promedio, una consulta de máximos y mínimos, o una regla que define cuándo una calificación constituye una aprobación.
+			
+			\subsection{Cómo abordar un problema en el paradigma declarativo}
+			
+			El abordaje general comienza por decidir cuál es la unidad declarativa adecuada: una consulta, una regla o una restricción. Luego se determina qué datos de base o hechos son necesarios. Finalmente se formulan las expresiones que permiten obtener el resultado deseado. Esta estrategia requiere especial claridad semántica, ya que una especificación ambigua o incompleta puede conducir a resultados inesperados.
+			
+			Aplicando esta lógica al problema común, la pregunta no es ``cómo recorrer las calificaciones'', sino ``qué consulta devuelve el promedio'', ``qué condición separa aprobados de reprobados'' o ``qué regla define el estado de cada registro''. Esta reorganización conceptual resulta muy útil para problemas centrados en información tabular, relaciones lógicas o recuperación de conocimiento a partir de hechos declarados.
+			
+			\subsection{Lenguajes representativos del paradigma declarativo}
+			
+			El paradigma declarativo reúne varios lenguajes con propósitos distintos, pero con una misma idea de base: expresar resultados y relaciones en lugar de secuencias detalladas de control. Entre los más representativos se encuentran:
+			
+			\begin{itemize}
+				\item \textbf{SQL}: lenguaje de consulta y manipulación de datos relacionales.
+				\item \textbf{Prolog}: lenguaje lógico basado en hechos y reglas.
+				\item \textbf{Datalog}: variante lógica especializada en consultas y reglas sobre datos.
+				\item \textbf{XQuery}: orientado a consulta y transformación de documentos XML.
+				\item \textbf{Mercury}: lenguaje lógico/declarativo con fuerte énfasis en tipos y modos.
+			\end{itemize}
+			
+			A continuación se desarrollará el problema común en \textbf{SQL} y \textbf{Prolog}, pues ambos muestran con claridad dos variantes del enfoque declarativo: la consulta sobre tablas y la inferencia basada en reglas.
+			
+			\subsubsection{Ejemplo en SQL}
+			
+			El Listado de código~\ref{lst:sqlDeclarativo} resuelve el problema de calificaciones en SQL; las consultas describen qué datos se desean obtener y dejan al motor la decisión de cómo recorrerlos.
+
+			\begin{lstlisting}[style=sqlStyle,caption={Resolución declarativa del problema de calificaciones en SQL},label={lst:sqlDeclarativo}]
+CREATE TABLE calificaciones (
+	id_estudiante INT PRIMARY KEY,
+	nombre VARCHAR(80),
+	nota DECIMAL(4,2)
+);
+INSERT INTO calificaciones (id_estudiante, nombre, nota) VALUES
+	(1, 'Ana', 8.50),
+	(2, 'Luis', 6.20),
+	(3, 'Maria', 9.10),
+	(4, 'Carlos', 5.80),
+	(5, 'Elena', 7.40);
+SELECT AVG(nota) AS promedio,
+	MAX(nota) AS nota_maxima,
+	MIN(nota) AS nota_minima
+FROM calificaciones;
+SELECT COUNT(*) AS aprobados
+FROM calificaciones
+WHERE nota >= 7.0;
+SELECT nombre, nota,
+	CASE
+		WHEN nota >= 7.0 THEN 'Aprobado'
+		ELSE 'Reprobado'
+	END AS estado
+FROM calificaciones
+ORDER BY nota DESC; \end{lstlisting}
+			
+			Aquí no aparece ninguna instrucción que recorra explícitamente fila por fila. El motor de base de datos se encarga de ello. La cláusula \texttt{WHERE nota >= 7.0} define un criterio de selección; \texttt{AVG(nota)} expresa un agregado; \texttt{CASE} formula una regla de clasificación. El estilo declarativo se evidencia precisamente en esa ausencia de control paso a paso.
+			
+			\subsubsection{Ejemplo en Prolog}
+			
+			El Listado de código~\ref{lst:prologDeclarativo} resuelve el mismo problema en Prolog mediante hechos y reglas, a partir de los cuales el intérprete deduce qué personas aprueban.
+
+			\begin{lstlisting}[style=prologStyle,caption={Resolución declarativa del problema de calificaciones en Prolog},label={lst:prologDeclarativo}]
+calificacion(ana, 8.5).
+calificacion(luis, 6.2).
+calificacion(maria, 9.1).
+calificacion(carlos, 5.8).
+calificacion(elena, 7.4).
+
+aprobado(Estudiante) :-
+calificacion(Estudiante, Nota),
+Nota >= 7.0.
+
+reprobado(Estudiante) :-
+calificacion(Estudiante, Nota),
+Nota < 7.0.
+
+estado(Estudiante, aprobado) :-
+aprobado(Estudiante).
+
+estado(Estudiante, reprobado) :-
+reprobado(Estudiante). \end{lstlisting}
+			
+			En Prolog, las líneas iniciales representan hechos. Las reglas posteriores describen condiciones lógicas. Una consulta como \texttt{aprobado(X).} permite obtener todas las entidades que satisfacen la regla de aprobación. El valor explicativo de este ejemplo reside en que la programación aparece aquí como formulación de conocimiento y no como descripción de una secuencia de ejecución.
+			
+			\subsection{Análisis del enfoque declarativo}
+			
+			El paradigma declarativo es especialmente poderoso cuando el problema se expresa mejor como una relación entre datos que como una secuencia de pasos. Esta cualidad lo hace muy apropiado para bases de datos, motores de reglas, validaciones complejas y consultas sobre estructuras ya organizadas. Además, fortalece la capacidad de especificar con precisión condiciones y resultados~\cite{Mehlhorn2022ImperativeDeclarative,VanRoy2004Concepts}.
+			
+			Su principal exigencia conceptual consiste en pensar el problema con claridad semántica. Una especificación deficiente no suele manifestarse como un error sintáctico evidente, sino como una consulta o una regla que produce resultados erróneos o incompletos. Por ello, el paradigma declarativo desarrolla una disciplina de precisión en la formulación del problema.
+			
+			\section{Paradigmas y estrategias de resolución del mismo problema}
+			
+			Comparar paradigmas sobre un mismo problema permite observar que la diferencia entre lenguajes no se agota en la apariencia del código. Cada paradigma selecciona qué aspectos del problema deben hacerse explícitos y cuáles se delegan al lenguaje, al compilador o al motor de ejecución. Esta comparación es especialmente valiosa porque muestra que la programación no es una habilidad monolítica, sino una familia de formas de modelado con fortalezas propias, de acuerdo con lo señalado por \textcite{Dietrich2020Teaching,Mehlhorn2022ImperativeDeclarative,VanRoy2004Concepts}.
+			
+			\subsection{Diferencia de enfoque}
+			
+			En el paradigma imperativo, la atención se concentra en la evolución del estado. La solución se evalúa por la corrección del orden de las instrucciones y por la consistencia con que las variables cambian a lo largo del tiempo. En consecuencia, los errores más frecuentes suelen relacionarse con inicializaciones incorrectas, condiciones defectuosas o actualizaciones omitidas. El valor de este enfoque consiste en que hace visibles las operaciones elementales que producen el resultado.
+			
+			En el paradigma orientado a objetos, la diferencia esencial reside en la distribución de responsabilidades. El mismo problema deja de verse como una única secuencia de pasos y pasa a entenderse como una colaboración entre entidades. La calidad de la solución depende entonces menos de una traza lineal y más de la coherencia entre clases, atributos y métodos. Este enfoque aporta una visión estructural del software: importa no solo qué se calcula, sino también dónde debe residir cada parte de la lógica. Ambas preguntas guían el diseño de clases.
+			
+			En el paradigma funcional, la diferencia surge de la prioridad otorgada a las transformaciones y a la composición. El problema común deja de formularse como una serie de cambios sobre variables y se expresa como una relación entre colecciones y funciones. Este enfoque favorece la modularidad fina, la reutilización de transformaciones y la separación entre definición de operaciones y efectos de ejecución.
+			
+			En el paradigma declarativo, la diferencia más profunda se encuentra en que el procedimiento se vuelve implícito. La pregunta dominante ya no es qué paso sigue, ni qué objeto asume la responsabilidad, ni qué función transforma una entrada, sino qué propiedad debe cumplir el resultado. Esta forma de resolución resulta especialmente adecuada cuando el dominio se expresa naturalmente mediante consultas, relaciones o reglas.
+			
+			\subsection{Buenas prácticas para aprender a resolver problemas desde diferentes paradigmas}
+			
+			Una práctica valiosa consiste en formular primero el problema en lenguaje natural con total precisión antes de elegir un paradigma. Si el problema no está claramente delimitado, ningún lenguaje compensará esa deficiencia. Conviene explicitar entradas, salidas, restricciones, reglas y posibles casos límite. Una vez definido ese marco, la elección del paradigma se vuelve más consciente, porque ya no depende de la costumbre sintáctica, sino de la estructura del problema.
+			
+			Otra práctica importante consiste en resolver el mismo problema en más de un paradigma y comparar después las decisiones tomadas. Esta comparación permite identificar qué partes del problema permanecen invariantes y cuáles dependen del estilo de modelado. Tal contraste mejora la comprensión profunda, porque obliga a distinguir entre la esencia algorítmica del problema y su forma de codificación.
+			
+			También resulta recomendable conservar una disciplina de refinamiento progresivo. En un primer nivel conviene expresar la solución de manera simple, aunque aún no sea la más elegante. Después puede reorganizarse según el paradigma: extrayendo funciones en el enfoque funcional, distribuyendo responsabilidades en orientación a objetos, o reformulando reglas y consultas en el enfoque declarativo. Este refinamiento gradual fortalece la calidad conceptual de la solución sin perder de vista el problema original.
+			
+			Finalmente, conviene revisar cada solución preguntándose no solo si produce el resultado correcto, sino también qué tipo de razonamiento exige para ser entendida y mantenida. Una solución imperativa puede ser correcta pero difícil de extender; una orientada a objetos puede estar bien estructurada pero ser innecesariamente compleja; una funcional puede ser elegante pero demasiado condensada; una declarativa puede ser expresiva pero exigir conocimiento detallado del dominio de consulta. Reconocer estas tensiones forma parte esencial del aprendizaje riguroso de la programación.
+			
+			\subsection{Síntesis comparativa de los paradigmas}
+				Las secciones anteriores resolvieron un mismo problema, el procesamiento de calificaciones, con cuatro enfoques distintos. Aunque las cuatro soluciones producen el mismo resultado, cada una obliga a pensar el problema desde un punto de partida diferente. Conviene, por tanto, reunir esas diferencias en una vista de conjunto que permita compararlas de manera ordenada y recordar qué aporta cada paradigma.
+				
+				La Tabla~\ref{tab:diferenciasParadigmas} organiza esa comparación en tres criterios. La columna \emph{Pregunta dominante} expresa la pregunta que el programador se formula primero al abordar el problema en cada paradigma. La columna \emph{Unidad principal de construcción} indica con qué elementos se arma la solución: instrucciones y variables en el enfoque imperativo, clases y objetos en el orientado a objetos, funciones en el funcional, y consultas o reglas en el declarativo. Por último, la columna \emph{Riesgo conceptual más frecuente} señala el tipo de error que con mayor facilidad aparece cuando el paradigma se aplica sin la debida atención.
+				
+				Leída por filas, la tabla muestra que ningún paradigma es superior en todos los casos. El enfoque imperativo ofrece control detallado sobre cada paso, pero exige cuidar la inicialización y la actualización de las variables; el orientado a objetos organiza bien sistemas grandes, aunque puede volverse complejo si las responsabilidades se reparten mal; el funcional produce soluciones breves y fáciles de verificar, siempre que las transformaciones no se condensen en exceso; y el declarativo permite describir el resultado sin detallar el procedimiento, a condición de que la especificación sea completa y precisa. Leída por columnas, la tabla ayuda a reconocer qué pregunta conviene hacerse antes de escribir código y qué errores revisar después.
+			
+			\begingroup\small\singlespacing
+			\rowcolors{1}{grisclaro}{white}
+			\begin{longtable}{!{\cabizq}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{4.2cm}!{\cabder}}
+				\hiderowcolors\caption{Diferencias entre paradigmas de programación en la resolución de un mismo problema}
+				\label{tab:diferenciasParadigmas} \\
+				\iniciocab{4}
+				\rowcolor{grisencabezado}
+				\textbf{Paradigma} & \textbf{Pregunta dominante} & \textbf{Unidad principal de construcción} & \textbf{Riesgo conceptual más frecuente} \\
+				\fincab{4}
+				\endfirsthead
+				
+				\hiderowcolors\continuaciontabla{Diferencias entre paradigmas de programación}\\
+				\iniciocab{4}
+				\rowcolor{grisencabezado}
+				\textbf{Paradigma} & \textbf{Pregunta dominante} & \textbf{Unidad principal de construcción} & \textbf{Riesgo conceptual más frecuente} \\
+				\fincab{4}
+				\endhead
+				
+				\midrule
+				\multicolumn{4}{r}{\footnotesize\textit{Continúa en la página siguiente}} \\
+				\endfoot
+				
+				\bottomrule
+				\endlastfoot\iniciodatos
+				
+				Imperativo & ¿Qué pasos deben ejecutarse y en qué orden? & Variables, asignaciones, condiciones y ciclos & Inicialización incorrecta, actualización defectuosa o control de flujo inconsistente \\
+				
+				Orientado a objetos & ¿Qué entidades existen y qué responsabilidad corresponde a cada una? & Clases, objetos, atributos y métodos & Distribución deficiente de responsabilidades o exceso de complejidad estructural \\
+				
+				Funcional & ¿Qué transformaciones deben aplicarse a los datos? & Funciones, composición, mapeo, filtrado y reducción & Abstracciones demasiado condensadas o pérdida de claridad para transformaciones complejas \\
+				
+				Declarativo & ¿Qué resultado o relación debe satisfacerse? & Consultas, reglas y restricciones & Especificaciones incompletas, ambiguas o semánticamente incorrectas \\
+			\end{longtable}
+			\endgroup
+			
+			\section{Conclusión}
+				El estudio de los lenguajes de programación adquiere mayor profundidad cuando se entiende que cada paradigma no solo introduce una sintaxis diferente, sino una manera distinta de organizar el pensamiento computacional. Los lenguajes de bajo nivel revelan cómo los programas se materializan en instrucciones concretas para el procesador; los lenguajes de alto nivel trasladan la atención hacia la lógica del problema; el paradigma imperativo hace visible la transformación del estado; la orientación a objetos organiza la solución en entidades con responsabilidades; el paradigma funcional expresa transformaciones y composiciones; y el paradigma declarativo privilegia la especificación del resultado~\cite{Sebesta2018Concepts,Scott2025Programming,VanRoy2004Concepts}.
+				
+				La comparación del mismo problema en varios enfoques permite distinguir con nitidez entre \emph{problema} y \emph{forma de representación}. Esa distinción constituye una de las bases más sólidas para aprender programación con rigor, porque impide reducir el conocimiento a un conjunto de instrucciones memorizadas y favorece la comprensión de principios transferibles entre lenguajes. Cuando se domina esa diferencia, resulta más sencillo analizar nuevos entornos de programación, adaptar estrategias y seleccionar herramientas con criterio técnico~\cite{Robins2003Learning,Dietrich2020Teaching,Sorva2013NotionalMachines}.
+			
+			\section*{Cuestionario de autoevaluación}
+				
+				\settowidth{\anchoetiqueta}{\textbf{V.10.}}
+				\begin{enumerate}[labelwidth=\anchoetiqueta, labelsep=0.6em, leftmargin=\dimexpr\anchoetiqueta+0.6em\relax, align=left]
+					
+					\item[\textbf{V.1.}] Según el capítulo, los lenguajes de programación constituyen:
+					\begin{enumerate}
+						\item[a)] sistemas físicos para almacenar datos
+						\item[b)] sistemas formales diseñados para expresar algoritmos, estructuras de datos y reglas de transformación de información
+						\item[c)] únicamente colecciones de símbolos sin semántica
+						\item[d)] dispositivos electrónicos de entrada y salida
+					\end{enumerate}
+					
+					\item[\textbf{V.2.}] El capítulo sostiene que un lenguaje de programación no solo aporta sintaxis, sino también:
+					\begin{enumerate}
+						\item[a)] una forma de modelar problemas y organizar procesos computacionales
+						\item[b)] un reemplazo completo del hardware
+						\item[c)] una técnica exclusiva de compresión de archivos
+						\item[d)] una notación reservada únicamente para bases de datos
+					\end{enumerate}
+					
+					\item[\textbf{V.3.}] La diversidad histórica de lenguajes de programación se explica principalmente por:
+					\begin{enumerate}
+						\item[a)] una proliferación arbitraria sin fines técnicos
+						\item[b)] la evolución de necesidades técnicas distintas
+						\item[c)] la eliminación de paradigmas previos
+						\item[d)] la imposición de un único modelo computacional
+					\end{enumerate}
+					
+					\item[\textbf{V.4.}] Para mantener una comparación conceptual constante, el capítulo utiliza como problema común:
+					\begin{enumerate}
+						\item[a)] el control de inventarios de una bodega industrial
+						\item[b)] la gestión de préstamos bancarios con interés compuesto
+						\item[c)] el procesamiento de calificaciones de un curso
+						\item[d)] la simulación de tráfico vehicular urbano
+					\end{enumerate}
+					
+					\item[\textbf{V.5.}] La clasificación general de los lenguajes de programación puede realizarse según:
+					\begin{enumerate}
+						\item[a)] color, tamaño y fabricante
+						\item[b)] nivel de abstracción, paradigma dominante, estrategia de ejecución y dominio de aplicación
+						\item[c)] únicamente la longitud del programa fuente
+						\item[d)] solo el sistema operativo en que se ejecutan
+					\end{enumerate}
+					
+					\item[\textbf{V.6.}] La diferencia entre lenguajes de bajo nivel y de alto nivel no implica:
+					\begin{enumerate}
+						\item[a)] una diferencia de propósito
+						\item[b)] una cercanía distinta con el procesador
+						\item[c)] una jerarquía absoluta de calidad
+						\item[d)] exigencias cognitivas distintas para programar
+					\end{enumerate}
+					
+					\item[\textbf{V.7.}] Un lenguaje de bajo nivel resulta especialmente adecuado para:
+					\begin{enumerate}
+						\item[a)] describir únicamente reglas de negocio abstractas
+						\item[b)] sistemas embebidos, firmware y partes críticas de sistemas operativos
+						\item[c)] redactar documentación organizacional
+						\item[d)] evitar todo contacto con la arquitectura física
+					\end{enumerate}
+					
+					\item[\textbf{V.8.}] Un lenguaje de alto nivel se caracteriza por:
+					\begin{enumerate}
+						\item[a)] exigir manipulación directa de registros para toda aplicación
+						\item[b)] aproximarse más a los conceptos del problema que a los detalles físicos de la máquina
+						\item[c)] eliminar toda necesidad de compiladores o intérpretes
+						\item[d)] ser exclusivo del paradigma declarativo
+					\end{enumerate}
+					
+					\item[\textbf{V.9.}] En el paradigma imperativo, la pregunta dominante es:
+					\begin{enumerate}
+						\item[a)] ¿Qué entidades existen y qué responsabilidad corresponde a cada una?
+						\item[b)] ¿Qué transformaciones deben aplicarse a los datos?
+						\item[c)] ¿Qué pasos deben ejecutarse y en qué orden?
+						\item[d)] ¿Qué resultado o relación debe satisfacerse?
+					\end{enumerate}
+					
+					\item[\textbf{V.10.}] Según la tabla comparativa del capítulo, la unidad principal de construcción del paradigma imperativo está formada por:
+					\begin{enumerate}
+						\item[a)] variables, asignaciones, condiciones y ciclos
+						\item[b)] clases, objetos, atributos y métodos
+						\item[c)] funciones puras y reducción
+						\item[d)] consultas, reglas y restricciones
+					\end{enumerate}
+					
+					\item[\textbf{V.11.}] En el paradigma orientado a objetos, la pregunta dominante es:
+					\begin{enumerate}
+						\item[a)] ¿Qué resultado o relación debe satisfacerse?
+						\item[b)] ¿Qué entidades existen y qué responsabilidad corresponde a cada una?
+						\item[c)] ¿Qué pasos deben ejecutarse y en qué orden?
+						\item[d)] ¿Qué registro de memoria debe modificarse primero?
+					\end{enumerate}
+					
+					\item[\textbf{V.12.}] La fortaleza principal del paradigma orientado a objetos radica en:
+					\begin{enumerate}
+						\item[a)] evitar toda abstracción de alto nivel
+						\item[b)] organizar problemas complejos en partes coherentes con separación de responsabilidades
+						\item[c)] eliminar por completo el uso de estructuras de datos
+						\item[d)] reducir toda solución a una única secuencia lineal
+					\end{enumerate}
+					
+					\item[\textbf{V.13.}] El capítulo señala que la orientación a objetos resulta especialmente pertinente en lenguajes como:
+					\begin{enumerate}
+						\item[a)] Java
+						\item[b)] ensamblador
+						\item[c)] SQL puro
+						\item[d)] código máquina
+					\end{enumerate}
+					
+					\item[\textbf{V.14.}] El paradigma funcional se fundamenta en:
+					\begin{enumerate}
+						\item[a)] la composición de funciones y la transformación de datos
+						\item[b)] la manipulación directa de registros del procesador
+						\item[c)] la construcción exclusiva de interfaces gráficas
+						\item[d)] el uso obligatorio de objetos mutables
+					\end{enumerate}
+					
+					\item[\textbf{V.15.}] Según la tabla comparativa del capítulo, una unidad principal de construcción del enfoque funcional es:
+					\begin{enumerate}
+						\item[a)] punteros, registros y saltos
+						\item[b)] clases, herencia y eventos
+						\item[c)] funciones, composición, mapeo, filtrado y reducción
+						\item[d)] consultas visuales y reportes impresos
+					\end{enumerate}
+					
+					\item[\textbf{V.16.}] En el paradigma declarativo, la pregunta dominante es:
+					\begin{enumerate}
+						\item[a)] ¿Qué pasos deben ejecutarse y en qué orden?
+						\item[b)] ¿Qué entidades existen y qué responsabilidad corresponde a cada una?
+						\item[c)] ¿Qué transformaciones deben aplicarse a los datos?
+						\item[d)] ¿Qué resultado o relación debe satisfacerse?
+					\end{enumerate}
+					
+					\item[\textbf{V.17.}] La unidad principal de construcción del paradigma declarativo está compuesta por:
+					\begin{enumerate}
+						\item[a)] consultas, reglas y restricciones
+						\item[b)] punteros y direcciones físicas
+						\item[c)] ensambladores y compiladores
+						\item[d)] clases abstractas y eventos
+					\end{enumerate}
+					
+					\item[\textbf{V.18.}] Un riesgo conceptual frecuente del paradigma imperativo, según el capítulo, es:
+					\begin{enumerate}
+						\item[a)] especificaciones semánticamente incorrectas
+						\item[b)] abstracciones demasiado condensadas
+						\item[c)] inicialización incorrecta, actualización defectuosa o control de flujo inconsistente
+						\item[d)] exceso inevitable de consultas relacionales
+					\end{enumerate}
+					
+					\item[\textbf{V.19.}] Una práctica recomendada para aprender a resolver problemas desde distintos paradigmas consiste en:
+					\begin{enumerate}
+						\item[a)] resolver siempre problemas diferentes para evitar comparaciones
+						\item[b)] resolver el mismo problema en más de un paradigma y comparar las decisiones tomadas
+						\item[c)] elegir un único paradigma y no modificar nunca la solución
+						\item[d)] evitar el refinamiento progresivo para no alterar la idea inicial
+					\end{enumerate}
+					
+					\item[\textbf{V.20.}] La conclusión del capítulo afirma que comparar un mismo problema en varios enfoques permite:
+					\begin{enumerate}
+						\item[a)] reducir el aprendizaje a la memorización de sintaxis
+						\item[b)] distinguir entre problema y forma de representación
+						\item[c)] demostrar que todos los paradigmas son idénticos
+						\item[d)] eliminar la necesidad de análisis conceptual
+					\end{enumerate}
+					
+				\end{enumerate}
+		
+			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
+			\markright{Guía para el uso de la IA generativa}
+				Un asistente de IA traduce una solución de un lenguaje a otro en segundos, y esa capacidad convierte el estudio de los paradigmas en un terreno propicio para experimentar: el lector puede ver el mismo problema resuelto en estilo imperativo, orientado a objetos, funcional y declarativo, y concentrarse en comparar las ideas. Lo que el asistente no puede hacer por el lector es formarse el criterio para elegir entre esas soluciones, que es el objetivo del capítulo~\cite{Prather2023Robots}.
+				
+				\subsection*{Qué pedirle a la IA en este capítulo}
+					Conviene pedirle versiones de un mismo problema en distintos paradigmas, acompañadas de una explicación breve del rasgo que cada una ilustra, y luego compararlas con los ejemplos de este capítulo. También es útil pedirle que explique qué ocurre al compilar o interpretar un programa en distintos lenguajes, qué archivos se generan y quién los ejecuta.
+					
+					Para repasar, el asistente puede formular preguntas de opción múltiple con distractores plausibles sobre los paradigmas y las formas de ejecución, siempre que se le indique que muestre la respuesta correcta solo después de que el lector conteste.
+				
+				\subsection*{Instrucciones sugeridas}
+					Las tres instrucciones siguientes ayudan a comparar paradigmas y formas de ejecución.
+					
+					\AcadBubble{Instrucción sugerida 1}{Escribe la solución de este problema, sumar los montos de las ventas mayores a 100 dólares, en cuatro estilos: Java imperativo con un ciclo, Java orientado a objetos con una clase Venta, Java con flujos (streams) y SQL. Debajo de cada versión explica en dos líneas qué rasgo del paradigma muestra.}
+					
+					\AcadBubble{Instrucción sugerida 2}{Explícame la diferencia entre compilar y ejecutar un programa en C, en Java y en Python, indicando qué archivo se genera en cada caso y qué programa lo ejecuta.}
+					
+					\AcadBubble{Instrucción sugerida 3}{Hazme cinco preguntas de opción múltiple sobre los paradigmas de programación, con distractores plausibles. Muéstrame la respuesta correcta y su explicación solo después de que yo responda cada pregunta.}
+				
+				\subsection*{Riesgos de las traducciones automáticas}
+					El código que el asistente traduce de un lenguaje a otro suele ejecutarse, pero no siempre es el que escribiría un programador experto en el lenguaje de destino: puede conservar el estilo del lenguaje de origen o usar construcciones de una versión distinta de la instalada. Antes de dar por buena una traducción a Java conviene revisar la versión disponible con la orden \texttt{java -version}, compilar y ejecutar el programa, y comparar sus resultados con los de la versión original usando los mismos datos de entrada.
+					
+					Las comparaciones entre lenguajes que ofrecen los asistentes también pueden reflejar opiniones difundidas en internet más que criterios técnicos. Las afirmaciones sobre rendimiento, seguridad o popularidad deben contrastarse con este capítulo, con la documentación oficial de cada lenguaje y con fuentes que indiquen cómo obtuvieron sus datos.
+				
+		%=========================================================
+\end{document}

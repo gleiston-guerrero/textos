@@ -1,0 +1,2057 @@
+\documentclass[12pt,twoside,openright]{book}
+
+%---------------------------------------------------------
+% Idioma español, con soporte de caracteres modernos
+%---------------------------------------------------------
+\usepackage[spanish, es-noquoting, es-noshorthands, es-tabla, es-noindentfirst]{babel}
+
+\usepackage{booktabs}
+\usepackage{emoji}
+
+\usepackage{eurosym}
+\usepackage{listings}
+
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{microtype}      % Mejora espaciado y legibilidad
+\microtypesetup{protrusion=true, expansion=true}
+\usepackage{multirow}
+%---------------------------------------------------------
+% Matemáticas y símbolos
+%---------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{comment}
+\usepackage{csquotes}
+%---------------------------------------------------------
+% Paquetes gráficos y figuras
+%---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs-imgs/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% Rótulos: cuerpo menor que el texto (10 pt frente a 12 pt), interlineado sencillo, etiqueta en negrita sans azul;
+% separación explícita entre rótulo y objeto (tablas: rótulo arriba; figuras: rótulo abajo)
+\DeclareCaptionFont{azulrotulo}{\color{libroAzul}}
+\captionsetup{
+	font={footnotesize,singlespacing},
+	labelfont={bf,sf,azulrotulo},
+	labelsep=period,
+	justification=justified,
+	singlelinecheck=true,
+	margin=0.5cm
+}
+\captionsetup[table]{position=top,skip=7.5pt}
+\captionsetup[figure]{position=bottom,skip=9pt}
+\captionsetup[lstlisting]{position=bottom,skip=6pt}
+
+\usepackage{tabularx}
+% TikZ y librerías necesarias para tus figuras
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes, backgrounds}
+
+%---------------------------------------------------------
+% Encabezados y pies de página
+%---------------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+% Partes y capítulos inician en página impar; la página en blanco previa queda sin encabezado ni número
+\makeatletter
+\renewcommand{\cleardoublepage}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% Ajuste recomendado por fancyhdr
+\setlength{\headheight}{15.21004pt}
+\addtolength{\topmargin}{-0.21004pt}
+
+%---------------------------------------------------------
+% Hipervínculos y navegación en PDF
+%---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+% Tolerancia adicional para evitar líneas que sobresalgan del margen
+\setlength{\emergencystretch}{3em}
+
+%---------------------------------------------------------
+% Listas mejoradas
+%---------------------------------------------------------
+\usepackage{enumitem}
+
+%---------------------------------------------------------
+% Bibliografía BibLaTeX con estilo IEEE
+%---------------------------------------------------------
+\usepackage[
+backend=biber,
+bibstyle=ieee,
+citestyle=numeric-comp,
+sortcites=true,
+sorting=none
+]{biblatex}
+
+
+
+\addbibresource{refs.bib}
+% Citas compactas: [1,2], [1--4], [1,2,5--10]
+\renewcommand*{\multicitedelim}{\addcomma}
+
+%---------------------------------------------------------
+% Espaciado y formato del documento
+%---------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+% Espacio vertical reducido e igual (arriba y abajo, normal y corto) alrededor de las expresiones destacadas con \[ \]
+\appto\normalsize{\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}}
+% Separación entre párrafos: ligeramente mayor que el interlineado (sin sangría adicional)
+\setlength{\parskip}{0.45em plus 0.15em minus 0.05em}
+% Separación uniforme (12 pt) entre el texto y cualquier figura, tabla o listado
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\setlength{\LTpre}{12pt}
+\setlength{\LTpost}{6pt}
+
+%---------------------------------------------------------
+% Ajuste de tablas (tamaño y espaciado académico)
+%---------------------------------------------------------
+\usepackage{etoolbox}
+
+% Tablas: cuerpo de 10 pt (texto de 12 pt), igual que los rótulos, con interlineado sencillo
+\AtBeginEnvironment{tabular}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{table}{\footnotesize\setstretch{1}\setlength{\parskip}{0pt}}
+% Tablas largas y tablas de ancho fijo con el mismo cuerpo e interlineado que las demás tablas
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{figure}{\setlength{\parskip}{0pt}}
+% Tras un rótulo o el borde de una tabla, la separación con el elemento siguiente es cerca de 1,5 veces la separación entre párrafos:
+% en las figuras y tablas fijas [H] se descuenta del \intextsep inferior el \parskip que añade el párrafo siguiente;
+% en las flotantes arriba o abajo de la página rige \textfloatsep
+% Encabezado de las páginas siguientes de una tabla larga: sin número, con un rótulo reducido
+\newcommand{\continuaciontabla}[1]{\caption*{\textit{Viene de la página anterior.} #1}}
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep
+	\if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+	\box\@currbox\vskip\dimexpr\intextsep-7pt\relax}
+\makeatother
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	left=3cm,
+	right=2.5cm,
+	top=3cm,
+	bottom=3cm
+}
+% El pie se baja 0.25 cm respecto del valor por defecto para separar el número de página del texto
+\addtolength{\footskip}{0.25cm}
+% El encabezado (texto y línea) ocupa exactamente el ancho entre los márgenes izquierdo y derecho
+\setlength{\headwidth}{\textwidth}
+\fancyheadoffset{0pt}
+% Las páginas que solo contienen figuras o tablas se llenan desde arriba (sin centrado vertical)
+\makeatletter
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{fontspec}
+
+%========================================================
+% Listados UPSAM 2.0 con colores (lstlisting)
+%========================================================
+% Requiere en el preámbulo:
+\usepackage[table]{xcolor}
+% \usepackage{listings}
+%
+% (Opcional pero recomendable para acentos en comentarios/strings)
+% \usepackage[T1]{fontenc}
+% \usepackage[utf8]{inputenc} % si NO compila con LuaLaTeX/XeLaTeX
+%========================================================
+
+%========================================================
+% LISTADOS DE CÓDIGO CON ESTILO EDITORIAL Y COLORES
+%========================================================
+\usepackage{listings}
+\usepackage[table]{xcolor}
+
+%--------------------------------------------------------
+% Paleta de colores general
+%--------------------------------------------------------
+\definecolor{codebg}{RGB}{250,250,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codekeyword}{RGB}{0,76,153}
+\definecolor{codetype}{RGB}{128,0,128}
+\definecolor{codecomment}{RGB}{100,100,100}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codechar}{RGB}{180,60,20}
+\definecolor{codenumberliteral}{RGB}{156,101,0}
+\definecolor{codeidentifier}{RGB}{0,70,0}
+\definecolor{codeoperator}{RGB}{0,0,0}
+\definecolor{codeannotation}{RGB}{43,145,175}
+\definecolor{codepreproc}{RGB}{128,64,0}
+
+% Paleta específica UPSAM ya compatible con tu texto
+\definecolor{upsamKeyword}{RGB}{0,76,153}
+\definecolor{upsamType}{RGB}{128,0,128}
+\definecolor{upsamId}{RGB}{0,70,0}
+\definecolor{upsamInt}{RGB}{153,76,0}
+\definecolor{upsamReal}{RGB}{153,0,76}
+\definecolor{upsamString}{RGB}{163,21,21}
+\definecolor{upsamComment}{RGB}{120,120,120}
+\definecolor{upsamOp}{RGB}{0,0,0}
+\definecolor{upsamBg}{RGB}{250,250,250}
+\definecolor{upsamFrame}{RGB}{220,220,220}
+
+% Colores para tablas ya existentes
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisencabezado}{RGB}{220,230,242}
+% Encabezados de tabla: recuadro negro (arriba, abajo y a los lados) alrededor del fondo
+% del encabezado, sin franjas blancas, y primera fila de datos sombreada.
+% Los filetes se dibujan solo sobre las columnas de la tabla; las alturas
+% coinciden con las de \toprule, \cmidrule y \midrule de booktabs.
+\makeatletter
+\newdimen\cabw \cabw=0pt
+% Margen superior e inferior de cada fila del encabezado de las tablas (pedido del autor: unos 6 pt).
+\newdimen\cabmargen \cabmargen=6pt
+\newif\ifcabfila
+\protected\def\cabizq{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\protected\def\cabder{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\def\cabL{\vrule\@width\cabw}
+\def\@cabregla#1#2{\multispan{#1}{\CT@arc@\leaders\hrule\@height#2\hfill}\cr}
+\def\@cabfranja#1#2{\multispan{#1}\cabL{\color{grisencabezado}\leaders\hrule\@height#2\hfill}\cabL\cr}
+\def\@cabgris#1#2{\multispan{#1}\hskip\cabw{\color{grisclaro}\leaders\hrule\@height#2\hfill}\hskip\cabw\cr}
+\def\cabsegm#1#2#3{\multispan{#1}#2{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}{\CT@arc@\leaders\hrule\@height\cmidrulewidth\hfill}{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}#3}
+\def\cabsegb#1#2#3{\multispan{#1}#2{\color{grisencabezado}\leaders\hrule\@height\cmidrulewidth\hfill}#3}
+\newcommand{\iniciocab}[1]{\noalign{\vskip\abovetopsep}\@cabregla{#1}{\heavyrulewidth}\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\cabcmid}[2]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}#2\cr\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\fincab}[1]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}\@cabregla{#1}{\heavyrulewidth}%
+  \@cabgris{#1}{\ifdim\belowrulesep>\dimexpr\heavyrulewidth-\lightrulewidth\relax\dimexpr\belowrulesep-\heavyrulewidth+\lightrulewidth\relax\else\z@\fi}%
+  \noalign{\global\rownum=\ifx\@currenvir\@cabLT\z@\else\@ne\fi}\showrowcolors}
+\def\@cabLT{longtable}
+\newcommand{\iniciodatos}{\noalign{\global\rownum=\@ne}\showrowcolors}
+% Fondo de celda solapado 0.3pt con la celda vecina: evita la franja blanca vertical que algunos visores muestran entre celdas coloreadas (el ancho de la tabla no cambia).
+\def\CT@@do@color{\global\let\CT@do@color\relax\advance\@tempdimc.3\p@\@tempdima\wd\z@\advance\@tempdima\@tempdimb\advance\@tempdima\@tempdimc\kern-\@tempdimb\leaders\vrule\hskip\@tempdima\@plus1fill\kern-\@tempdimc\hskip-\wd\z@\@plus-1fill}
+\makeatother
+
+%--------------------------------------------------------
+% Estilo base común para todos los lenguajes
+%--------------------------------------------------------
+\lstdefinestyle{basecode}{
+	aboveskip=14pt,
+	backgroundcolor=\color{codebg},
+	basicstyle=\ttfamily\small,
+	belowskip=3.5pt,
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	columns=fullflexible,
+	commentstyle=\color{codecomment}\itshape,
+	extendedchars=true,
+	frame=single,
+	frameround=ffff,
+	framesep=6pt,
+	framexleftmargin=0.45cm,
+	identifierstyle=\color{codeidentifier},
+	inputencoding=utf8,
+	keepspaces=true,
+	keywordstyle=\color{codekeyword}\bfseries,
+	numbers=left,
+	numberstyle=\scriptsize\color{codenumbers},
+	numbersep=8pt,
+	rulecolor=\color{codeframe},
+	showstringspaces=false,
+	showspaces=false,
+	showtabs=false,
+	stepnumber=1,
+	stringstyle=\color{codestring},
+	tabsize=4,
+	upquote=true,
+	xleftmargin=0.6cm,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+	{<-}{{$\leftarrow$}}2
+}
+
+%--------------------------------------------------------
+% UPSAM
+%--------------------------------------------------------
+\lstdefinelanguage{UPSAM}{
+	alsoletter={.},
+	commentstyle=\color{upsamComment}\itshape,
+	keywordstyle=[2]\color{upsamType}\bfseries,
+	keywordstyle=[3]\color{upsamOp}\bfseries,
+	morecomment=[s]{\{}{\}},
+	morekeywords=[1]{
+		Algoritmo,Programa,Var,Inicio,Fin,InicioAlgoritmo,FinAlgoritmo,
+		Si,si,Entonces,entonces,sino,Sino,SiNo,FinSi,Fin_Si,
+		Mientras,Haga,FinMientras,Fin_Mientras,
+		Para,Hasta,Con,Paso,FinPara,Fin_Para,
+		Repetir,HastaQue,Hasta_Que,
+		Funcion,Function,Retornar,Devolver,retornar,devolver,
+		FinFuncion,Fin_Funcion,FinFunction,Fin_Function
+	},
+	morekeywords=[2]{
+		entero,ENTERO,real,REAL,cadena,CADENA,
+		logico,LOGICO,LÓGICO,verdadero,VERDADERO,falso,FALSO
+	},
+	morekeywords=[3]{MOD,DIV,AND,OR,NOT},
+	morestring=[b]",
+	sensitive=true,
+	stringstyle=\color{upsamString},
+		keywordstyle=[1]\color{upsamKeyword}\bfseries,
+	literate=
+	{0.0}{{\textcolor{upsamReal}{0.0}}}3
+	{0.1}{{\textcolor{upsamReal}{0.1}}}3
+	{0.2}{{\textcolor{upsamReal}{0.2}}}3
+	{0.3}{{\textcolor{upsamReal}{0.3}}}3
+	{0.4}{{\textcolor{upsamReal}{0.4}}}3
+	{0.5}{{\textcolor{upsamReal}{0.5}}}3
+	{0.6}{{\textcolor{upsamReal}{0.6}}}3
+	{0.7}{{\textcolor{upsamReal}{0.7}}}3
+	{0.8}{{\textcolor{upsamReal}{0.8}}}3
+	{0.9}{{\textcolor{upsamReal}{0.9}}}3
+	{<-}{{\textcolor{upsamOp}{$\leftarrow$}}}2
+	{<=}{{\textcolor{upsamOp}{$\leq$}}}2
+	{>=}{{\textcolor{upsamOp}{$\geq$}}}2
+	{<>}{{\textcolor{upsamOp}{$\neq$}}}2
+	{:=}{{\textcolor{upsamOp}{:=}}}2
+	{||}{{\textcolor{upsamOp}{\textbar\textbar}}}2
+	{|}{{\textcolor{upsamOp}{\textbar}}}1
+	{&}{{\textcolor{upsamOp}{\&}}}1
+	{^}{{\textcolor{upsamOp}{\textasciicircum}}}1
+	{<<}{{\textcolor{upsamOp}{\textless\textless}}}2
+	{>>}{{\textcolor{upsamOp}{\textgreater\textgreater}}}2
+}
+
+\lstdefinestyle{upsam}{
+	backgroundcolor=\color{upsamBg},
+	identifierstyle=\color{upsamId},
+	language=UPSAM,
+	numbers=left,
+	rulecolor=\color{upsamFrame},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Java
+%--------------------------------------------------------
+\lstdefinestyle{javaStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords=[2]{String,Integer,Double,Boolean,Character,Long,Short,Float,Byte,Void},
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	style=basecode,
+	literate=
+	{0}{{\textcolor{codenumberliteral}{0}}}1
+	{1}{{\textcolor{codenumberliteral}{1}}}1
+	{2}{{\textcolor{codenumberliteral}{2}}}1
+	{3}{{\textcolor{codenumberliteral}{3}}}1
+	{4}{{\textcolor{codenumberliteral}{4}}}1
+	{5}{{\textcolor{codenumberliteral}{5}}}1
+	{6}{{\textcolor{codenumberliteral}{6}}}1
+	{7}{{\textcolor{codenumberliteral}{7}}}1
+	{8}{{\textcolor{codenumberliteral}{8}}}1
+	{9}{{\textcolor{codenumberliteral}{9}}}1
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+}
+
+%--------------------------------------------------------
+% C
+%--------------------------------------------------------
+\lstdefinestyle{cStyle}{
+	commentstyle=[2]\color{codepreproc}\bfseries,
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C,
+	morekeywords=[2]{size_t,int,char,float,double,void,long,short,unsigned,signed,struct,enum,union},
+	morecomment=[l]{\#},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% C++
+%--------------------------------------------------------
+\lstdefinestyle{cppStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C++,
+	morekeywords=[2]{string,vector,map,set,list,queue,stack,pair,auto,bool},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% Python
+%--------------------------------------------------------
+\lstdefinestyle{pythonStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Python,
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	morekeywords=[2]{self,True,False,None,int,float,str,list,dict,set,tuple},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% JavaScript
+%--------------------------------------------------------
+\lstdefinestyle{jsStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords={
+		break,case,catch,class,const,continue,debugger,default,delete,do,else,
+		export,extends,finally,for,function,if,import,in,instanceof,let,new,
+		of,return,super,switch,this,throw,try,typeof,var,void,while,with,yield
+	},
+	morekeywords=[2]{true,false,null,undefined,Number,String,Boolean,Array,Object,Promise,Map,Set},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% SQL
+%--------------------------------------------------------
+\lstdefinestyle{sqlStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=SQL,
+	morekeywords=[2]{INT,VARCHAR,CHAR,DATE,DATETIME,DECIMAL,FLOAT,DOUBLE,BOOLEAN,TEXT,INTEGER,PRIMARY,KEY,NOT,NULL,VARCHAR,AND,CREATE,NUMERIC,INSERT INTO,},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Pascal
+%--------------------------------------------------------
+\lstdefinestyle{pascalStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Pascal,
+	morekeywords=[2]{integer,real,string,boolean,char,array,record,set,file},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Go
+%--------------------------------------------------------
+\lstdefinelanguage{Go}{
+	morekeywords={
+		break,default,func,interface,select,case,defer,go,map,struct,chan,
+		else,goto,package,switch,const,fallthrough,if,range,type,continue,
+		for,import,return,var
+	},
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]`,
+	sensitive=true
+}
+
+\lstdefinestyle{goStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Go,
+	morekeywords=[2]{int,int8,int16,int32,int64,uint,float32,float64,string,bool,byte,rune,error},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Haskell
+%--------------------------------------------------------
+\lstdefinelanguage{HaskellCustom}{
+	morecomment=[l]{--},
+	morecomment=[n]{\{-}{-\}},
+	morekeywords={
+		case,of,class,data,default,deriving,do,else,if,import,in,infix,infixl,
+		infixr,instance,let,module,newtype,then,type,where
+	},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{haskellStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=HaskellCustom,
+	morekeywords=[2]{Int,Integer,Float,Double,Bool,String,Char,Maybe,Either,IO},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Prolog
+%--------------------------------------------------------
+\lstdefinelanguage{PrologCustom}{
+	morekeywords={is,not,fail,true,false},
+	morecomment=[l]{\%},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{prologStyle}{
+	language=PrologCustom,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Ensamblador x86 básico
+%--------------------------------------------------------
+\lstdefinelanguage{ASMx86}{
+	morecomment=[l]{;},
+	morekeywords={
+		mov,add,sub,mul,div,inc,dec,cmp,jmp,je,jne,jg,jl,jge,jle,
+		push,pop,call,ret,int,xor,and,or,not,section,global
+	},
+	morestring=[b]",
+	sensitive=false
+}
+
+\lstdefinestyle{asmStyle}{
+	language=ASMx86,
+	morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,esp,ebp,ax,bx,cx,dx,al,ah,bl,bh},
+	keywordstyle=[2]\color{codetype}\bfseries,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Alias de estilos para mantener compatibilidad
+%--------------------------------------------------------
+\lstdefinestyle{bashStyle}{
+	style=basecode,
+	language=bash,
+	morekeywords={git,cd},
+	morecomment=[l]{\#},
+}
+
+%\lstdefinestyle{Java}{style=javaStyle}
+%\lstdefinestyle{C}{style=cStyle}
+
+%--------------------------------------------------------
+% Estilo por defecto global
+%--------------------------------------------------------
+% Interlineado del código algo menor que el del texto (≈15 pt frente a ≈18 pt)
+\AtBeginEnvironment{lstlisting}{\par\setstretch{1.1}}
+\lstset{
+	style=basecode,
+	breaklines=true,
+	breakautoindent=true,
+	postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+	columns=fullflexible
+}
+% Evita que el borde superior del marco de un listado quede solo al pie de una página (activo en los capítulos 2 y 3)
+\makeatletter
+\newif\ifmarcounido
+\lst@AddToHook{Init}{\ifmarcounido\ifvmode\nobreak\fi\fi}
+\makeatother
+% Rótulo de \paragraph inmediatamente después de un listado: no añade más espacio que el que separa
+% el rótulo del listado de un párrafo normal
+\makeatletter
+\newif\if@traslistado
+\AfterEndEnvironment{lstlisting}{\global\@traslistadotrue}
+\AddToHook{para/begin}{\global\@traslistadofalse}
+\renewcommand\paragraph{\if@traslistado\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+	{\@startsection{paragraph}{4}{\z@}{1sp}{-1em}{\normalfont\normalsize\bfseries}}%
+	{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}}
+\makeatother
+
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+
+% Fuente monoespaciada con caracteres de dibujo de cajas (═ ─ │ └) usados en los listados
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+% Fuente auxiliar para símbolos Unicode amplios
+\newfontfamily\unicodesymbols{FreeSerif}
+
+% Fuente para emoji (ajusta según tu sistema)
+\newfontfamily\emojiFont{Segoe UI Emoji}[
+UprightFont = {*},
+BoldFont = {*},
+ItalicFont = {*},
+BoldItalicFont = {*}
+]
+
+% Fuente para emojis
+\setemojifont{Segoe UI Emoji} % Windows
+% \setemojifont{Noto Color Emoji} % Linux
+% \setemojifont{Apple Color Emoji} % Mac
+
+\newtcolorbox{importantbox}{
+	colback=gray!5,
+	colframe=gray!70,
+	boxrule=0.8pt,
+	arc=4pt,
+	left=8pt,
+	right=8pt,
+	top=6pt,
+	bottom=6pt,
+	enhanced,
+	breakable
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\unisym}[1]{{\unicodesymbols #1}}
+\newcommand{\emojisym}[1]{{\emojiFont #1}}
+\newcommand{\AcadBubble}[2]{%
+	\begin{center}
+		\begin{tikzpicture}
+			
+			% Caja principal (texto)
+			\node[
+			draw=libroAzul!45,
+			fill=libroCeleste!35,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=10pt,
+			inner ysep=10pt,
+			text width=0.90\linewidth,
+			align=justify
+			] (B) {\ignorespaces #2\unskip};
+			
+			% Pestaña de título (FUERA de la caja, arriba)
+			\node[
+			draw=libroAzul,
+			fill=libroAzul,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=12pt,
+			inner ysep=6pt,
+			anchor=south west
+			] (T) at ([xshift=10pt,yshift=2pt]B.north west)
+			{\fuenteTitulos\bfseries\color{white}#1};
+			
+			% Ícono (círculo) a la izquierda de la pestaña, sin tapar texto
+			\node[
+			circle,
+			draw=libroAcento,
+			fill=libroAcento,
+			line width=0.8pt,
+			minimum size=7mm
+			] at ([xshift=-6mm]T.west)
+			{\scriptsize\bfseries\color{white}i};
+			
+		\end{tikzpicture}
+	\end{center}%
+}
+
+%=========================================================
+% DISEÑO EDITORIAL: paleta, títulos, encabezados, partes, capítulos y carátula
+%=========================================================
+\definecolor{libroAzul}{RGB}{0,51,102}
+\definecolor{libroAzulMedio}{RGB}{0,76,153}
+\definecolor{libroAcento}{RGB}{242,140,40}
+\definecolor{libroCeleste}{RGB}{214,228,244}
+\definecolor{libroGris}{RGB}{105,105,105}
+% Estilos de los diagramas UML del caso de mantenimiento (capítulo 1)
+\tikzset{
+	umlact/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=5pt, align=center, font=\footnotesize\singuiones, text width=#1, minimum height=0.8cm, inner sep=3pt},
+	umlact/.default=2.7cm,
+	umldec/.style={diamond, aspect=1.7, draw=libroAcento, line width=0.7pt, fill=libroAcento!12, align=center, font=\footnotesize, inner sep=0.5pt},
+	umlini/.style={circle, fill=libroAzul, minimum size=0.32cm, inner sep=0pt},
+	umlfin/.style={circle, draw=libroAzul, line width=0.7pt, fill=white, minimum size=0.42cm, inner sep=0pt, path picture={\fill[libroAzul] (path picture bounding box.center) circle (0.11cm);}},
+	umlflujo/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=libroAzul},
+	umlguarda/.style={font=\scriptsize\itshape\singuiones, text=libroGris, inner sep=1.5pt},
+	umlestado/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=8pt, minimum width=2.4cm, minimum height=0.9cm, font=\footnotesize\bfseries, text=libroAzul},
+	umlclase/.style={rectangle split, rectangle split parts=3, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,white,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlenum/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzulMedio,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlmodulo/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,libroCeleste!35}, font=\scriptsize\singuiones, align=left, inner sep=4pt, text width=#1},
+	umldep/.style={-{Stealth[open, length=2.4mm]}, dashed, line width=0.6pt, draw=libroGris}
+}
+% Caja con encabezado azul para las figuras explicativas: x, y superior, ancho, alto, encabezado, cuerpo
+\newcommand{\cajafig}[6]{%
+	\pgfmathsetmacro\anchocaja{#3-0.3}%
+	\fill[white, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\fill[libroAzul, rounded corners=3pt] (#1,#2) rectangle ++(#3,-0.42);
+	\fill[libroAzul] (#1,#2-0.25) rectangle ++(#3,-0.17);
+	\draw[libroAzul, line width=0.6pt, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\node[text=white, font=\scriptsize\bfseries\singuiones] at (#1+#3/2,#2-0.21) {#5};
+	\node[text width=\anchocaja cm, align=center, anchor=north, inner sep=0pt] at (#1+#3/2,#2-0.55) {#6};}
+\newfontfamily\fuenteTitulos{Latin Modern Sans}
+\newcommand{\motivobinario}{10100010 00011000 10000100 00110010\\00100001 11111100 00111110 01010110\\01111100 11001111 10110010 01001110\\01110111 11000000 00101100 11100111\\11011000 01001000 00100010 11110011\\11100011 10001001 01101010 00100110\\01110111 10000101 01011001 01011011\\10000001 01100000 01000101 01110011\\10001000 00100110 00010010 01101110\\10101011 10010010 01010100 11000111\\10110101 11011100 00011001 01110110\\10010100 10001010 11100000 10001101\\10110100 00101011 11001001 10000110\\00110101 00110111 10010100 11011000}
+
+\makeatletter
+% Títulos de sección: sans serif azul, número en color de acento
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\fuenteTitulos\color{libroAzulMedio}\raggedright}}
+\renewcommand\@seccntformat[1]{{\color{libroAcento}\csname the#1\endcsname}\hspace{0.7em}}
+
+% Pestaña lateral con el número de capítulo, en el borde exterior de la página
+\newcommand{\pestanacapitulo}{%
+	\if@mainmatter\ifnum\c@chapter>\z@
+	\begin{tikzpicture}[remember picture,overlay]
+		\pgfmathsetmacro{\posPestana}{mod(\c@chapter-1,10)}
+		\ifodd\c@page
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north east);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-1.0cm,0)$) rectangle ($(P)+(0.4cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(-0.5cm,-0.8cm)$) {\thechapter};
+		\else
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north west);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-0.4cm,0)$) rectangle ($(P)+(1.0cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(0.5cm,-0.8cm)$) {\thechapter};
+		\fi
+	\end{tikzpicture}%
+	\fi\fi}
+
+% Encabezado y pie: título en gris, línea de acento, número de página en el pie
+\fancyhf{}
+\fancyhead[RE]{\fuenteTitulos\small\color{libroGris}\nouppercase{\leftmark}\pestanacapitulo}
+\fancyhead[LO]{\fuenteTitulos\small\color{libroGris}\nouppercase{\rightmark}\pestanacapitulo}
+\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{libroAcento}\hrule\@height\headrulewidth\@width\headwidth}\vskip-\headrulewidth}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Apertura de capítulo: banda azul a sangre en la parte superior con número y título
+\newcommand{\singuiones}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\renewcommand{\@makechapterhead}[1]{%
+	\thispagestyle{plain}%
+	{\parindent\z@\noindent\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+		\fill[libroAcento] ([yshift=-8.4cm]current page.north west) rectangle ([yshift=-8.62cm]current page.north east);
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.08,font=\ttfamily\scriptsize] at ([xshift=-0.8cm,yshift=-8.0cm]current page.north east) {\motivobinario};
+		\node[anchor=north east,inner sep=0pt,text=libroAcento,font=\fontsize{120}{120}\selectfont\fuenteTitulos\bfseries] at ([xshift=-2.3cm,yshift=-2.0cm]current page.north east) {\thechapter};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (L) at ([xshift=3cm,yshift=-2.4cm]current page.north west) {\MakeUppercase{\@chapapp}};
+		\fill[libroAcento] ([yshift=-0.35cm]L.south west) rectangle ++(2.3cm,-0.1cm);
+		\node[anchor=north west,inner sep=0pt,text width=11.2cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{26}{32}\selectfont\singuiones] at ([yshift=-0.9cm]L.south west) {#1};
+	\end{tikzpicture}\par}%
+	\vspace*{5.6cm}\par}
+\renewcommand{\@makeschapterhead}[1]{%
+	{\parindent\z@\raggedright\normalfont
+	\noindent\begin{tikzpicture}
+		\node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left,font=\fuenteTitulos\bfseries\fontsize{26}{31}\selectfont\singuiones,text=libroAzul] (T) at (0,0) {#1};
+		\fill[libroAcento] ([yshift=-0.35cm]T.south west) rectangle ++(2.3cm,-0.09cm);
+		\draw[libroAzul!35,line width=0.6pt] ([xshift=2.5cm,yshift=-0.395cm]T.south west) -- ++(\textwidth-2.5cm,0);
+	\end{tikzpicture}\par
+	\vskip 24\p@}}
+
+% Página de parte: fondo azul a página completa, numeral grande, título y ruta de capítulos con su página
+\renewcommand\part{%
+	\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{empty}%
+	\null
+	\secdef\@part\@spart}
+\newcommand{\rutacapitulos}{%
+	\begingroup
+	\offinterlineskip\color{white}%
+	\etocsetnexttocdepth{chapter}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{}{}%
+	\etocsetstyle{chapter}{}{}{%
+		\noindent\begin{tikzpicture}
+			\useasboundingbox (-0.7,-0.9) rectangle (\textwidth-0.7cm,0.9);
+			\draw[libroAcento!80,line width=1.6pt] (0,0.9) -- (0,-0.9);
+			\node[circle,fill=libroAcento,draw=libroAzul,line width=2pt,text=white,minimum size=1.3cm,inner sep=0pt,font=\fuenteTitulos\bfseries\Large] at (0,0) {\etocnumber};
+			\node[anchor=west,inner sep=0pt,text width=\textwidth-4.6cm,align=left,text=white,font=\fuenteTitulos\large\singuiones] at (1.05,0) {\etocname};
+			\node[anchor=east,fill=white,rounded corners=7pt,text=libroAzul,minimum width=1.7cm,inner sep=4.5pt,font=\fuenteTitulos\bfseries\normalsize] at (\textwidth-0.7cm,0) {p.\,\etocpage};
+		\end{tikzpicture}\par}{}%
+	\localtableofcontents
+	\endgroup}
+\def\@part[#1]#2{%
+	\ifnum \c@secnumdepth >-2\relax
+		\refstepcounter{part}%
+		\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+	\else
+		\addcontentsline{toc}{part}{#1}%
+	\fi
+	\markboth{}{}%
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+		\fill[libroAcento] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+		\node[anchor=north east,inner sep=0pt,text=white,opacity=0.09,font=\fontsize{240}{240}\selectfont\fuenteTitulos\bfseries] at ([xshift=-1.2cm,yshift=-1.2cm]current page.north east) {\thepart};
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.06,font=\ttfamily\tiny] at ([xshift=-1.2cm,yshift=1.0cm]current page.south east) {\motivobinario};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\LARGE] (PL) at ([xshift=3cm,yshift=-4.2cm]current page.north west) {PARTE \thepart};
+		\fill[libroAcento] ([yshift=-0.5cm]PL.south west) rectangle ++(3cm,-0.15cm);
+		\node[anchor=north west,inner sep=0pt,text width=14.5cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{30}{36}\selectfont\singuiones] at ([yshift=-1.3cm]PL.south west) {#2};
+		\node[anchor=north west,inner sep=0pt,text=libroCeleste,font=\fuenteTitulos\bfseries\small] (CL) at ([xshift=3cm,yshift=-11.6cm]current page.north west) {CAPÍTULOS DE ESTA PARTE};
+		\draw[libroCeleste,opacity=0.5,line width=0.5pt] ([yshift=-0.25cm]CL.south west) -- ++(\textwidth,0);
+	\end{tikzpicture}%
+	\par\vspace*{8.6cm}%
+	\rutacapitulos
+	\@endpart}
+\makeatother
+
+\raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
+
+%---------------------------------------------------------
+% Inicio del documento
+%---------------------------------------------------------
+%---------------------------------------------------------
+% Nombres de listados, fuente de figuras y apertura de capítulos
+%---------------------------------------------------------
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% Fuente de una figura (se escribe debajo del caption)
+\newcommand{\fuente}[1]{%
+	\par\vspace{0.4ex}{\centering\footnotesize\textit{Fuente:} #1\par}}
+
+\usepackage{etoc}
+\usepackage{multicol}
+\definecolor{aperturaAzul}{RGB}{0,51,102}
+\definecolor{aperturaFondo}{RGB}{240,245,251}
+
+\newtcolorbox{cajaobjetivos}{
+	enhanced, breakable=false,
+	colback=aperturaFondo, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Objetivos del capítulo}
+}
+
+\newtcolorbox{cajaconceptos}{
+	enhanced, breakable=false,
+	colback=white, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Conceptos clave}
+}
+
+% Encabezado de capítulo más compacto para que la página de apertura quepa completa
+\makeatletter
+\makeatother
+
+% \aperturacapitulo{presentación}{objetivos como \item}{conceptos como \item}
+\newcommand{\aperturacapitulo}[3]{%
+	\begingroup
+	\singlespacing\small
+	\setlength{\parskip}{0pt}%
+	{\itshape #1\par}
+	\vfill
+	\begin{cajaobjetivos}
+		Al finalizar este capítulo, el lector será capaz de:
+		\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+			#2
+		\end{itemize}
+	\end{cajaobjetivos}
+	\vfill
+	{\large\bfseries\color{aperturaAzul}Contenido del capítulo\par}
+	\vspace{0.6ex}
+	{\color{aperturaAzul}\hrule height 0.6pt}
+	\vspace{0.8ex}
+	\begingroup
+	\etocsetnexttocdepth{section}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{\noindent\makebox[2.2em][l]{\etocnumber}\etocname\leaders\hbox to 0.8em{\hss.\hss}\hfill\etocpage\par\vspace{2pt}}{}%
+	\localtableofcontents
+	\endgroup
+	\vfill
+	\begin{cajaconceptos}
+		\begin{multicols}{3}
+			\begin{itemize}[leftmargin=1.2em, itemsep=0pt, topsep=0pt]
+				#3
+			\end{itemize}
+		\end{multicols}
+	\end{cajaconceptos}
+	\endgroup
+	\clearpage}
+
+% Páginas en orientación horizontal: márgenes reducidos para que las tablas extensas ocupen menos páginas
+\newcommand{\iniciohorizontal}{\newgeometry{a4paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm}\setlength{\headwidth}{\textwidth}\begin{landscape}\small}
+\newcommand{\finhorizontal}{\end{landscape}\restoregeometry\setlength{\headwidth}{\textwidth}}
+% Ancho de la etiqueta más larga de cada cuestionario (para que los números romanos no invadan el margen)
+\newlength{\anchoetiqueta}
+% Sangría: solo lleva sangría el párrafo que sigue a otro párrafo; no la llevan el primero tras un título
+% (opción es-noindentfirst de babel) ni el que sigue a un listado, figura, tabla o lista
+\usepackage{noindentafter}
+\NoIndentAfterEnv{lstlisting}
+\NoIndentAfterEnv{figure}
+\NoIndentAfterEnv{table}
+\NoIndentAfterEnv{longtable}
+\NoIndentAfterEnv{itemize}
+\NoIndentAfterEnv{enumerate}
+\NoIndentAfterEnv{description}
+\NoIndentAfterEnv{center}
+\NoIndentAfterEnv{verbatim}
+\NoIndentAfterEnv{tcolorbox}
+\makeatletter
+\newcommand{\sinsangriatras}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
+\makeatother
+\AfterEndEnvironment{table}{\sinsangriatras}
+\AfterEndEnvironment{figure}{\sinsangriatras}
+
+\begin{document}
+	
+	\frontmatter
+	
+	\title{Programación básica:\\
+		de los sistemas de información al código}
+	\author{Gleiston Guerrero Ulloa}
+	\date{}
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+			\fill[libroAzulMedio] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.35cm]current page.north east);
+			\node[anchor=north east,align=right,inner sep=0pt,text=white,opacity=0.12,font=\ttfamily\small] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {\motivobinario};
+			% Ventana de editor de código decorativa
+			\begin{scope}[shift={([xshift=-8.8cm,yshift=-27.3cm]current page.north east)}]
+				\fill[white,opacity=0.08,rounded corners=6pt] (0,0) rectangle (7.6cm,4.6cm);
+				\foreach \c [count=\k] in {libroAcento,libroCeleste,white} \fill[\c,opacity=0.6] (0.35cm+\k*0.4cm-0.4cm,4.2cm) circle (0.1cm);
+				\node[anchor=north west,inner sep=0pt,align=left,font=\ttfamily\footnotesize,text=libroCeleste] at (0.35cm,3.75cm) {%
+					{\color{libroAcento}public class} Lector \{\\
+					\hspace*{1.2em}{\color{libroAcento}public static void} main(String[] args) \{\\
+					\hspace*{2.4em}System.out.println({\color{white}"Hola, mundo"});\\
+					\hspace*{1.2em}\}\\
+					\}};
+			\end{scope}
+			\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (S) at ([xshift=2.5cm,yshift=-10.6cm]current page.north west) {FUNDAMENTOS DE PROGRAMACIÓN CON JAVA};
+			\node[anchor=north west,inner sep=0pt,text width=16cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{54}{60}\selectfont] (T) at ([yshift=-0.9cm]S.south west) {Programación\\básica};
+			\fill[libroAcento] ([yshift=-0.8cm]T.south west) rectangle ++(4cm,-0.22cm);
+			\node[anchor=north west,inner sep=0pt,text width=15cm,align=left,text=libroCeleste,font=\fuenteTitulos\fontsize{22}{28}\selectfont] at ([yshift=-1.6cm]T.south west) {De los sistemas de información al código};
+			\node[anchor=north west,inner sep=0pt,text=white,font=\fuenteTitulos\bfseries\LARGE] (A) at ([xshift=2.5cm,yshift=-22.3cm]current page.north west) {Gleiston Guerrero Ulloa};
+			\draw[libroAcento,line width=0.8pt] ([yshift=0.5cm]A.north west) -- ++(5cm,0);
+		\end{tikzpicture}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\chapter*{Prefacio}
+	% Propósito del libro, público objetivo,
+	% enfoque hacia los sistemas de información,
+	% qué logrará el lector al terminar el libro,
+	% recomendaciones de lectura y uso del material.
+	
+	\mainmatter
+\setcounter{chapter}{5}
+\setcounter{page}{465}
+		\chapter{Del algoritmo a la aplicación organizacional \label{ch:chapter06}}
+		\aperturacapitulo
+			{Un algoritmo se convierte en aplicación cuando se escribe, compila y ejecuta en un entorno real. Este capítulo presenta la estructura mínima de un programa en Java, los errores más frecuentes del desarrollo inicial, el uso de un entorno de desarrollo y la gestión de la entrada y salida de datos.}
+			{
+				\item Reconocer la estructura mínima de un programa en Java y la función de cada una de sus partes.
+				\item Distinguir entre errores de sintaxis, de ejecución y de lógica, y aplicar estrategias para corregirlos.
+				\item Utilizar un entorno de desarrollo integrado para editar, compilar, ejecutar y depurar programas.
+				\item Implementar la entrada y salida de datos por consola, archivos y otros medios.
+			}
+			{
+				\item Clase y método main
+				\item Compilación
+				\item Máquina virtual de Java
+				\item Error de sintaxis
+				\item Error lógico
+				\item Entorno de desarrollo integrado
+				\item Entrada estándar
+				\item Salida formateada
+			}
+		%=========================================================
+			El paso del algoritmo a la aplicación constituye uno de los procesos más importantes en la formación de un ingeniero en SI. Mientras que un algoritmo describe de manera abstracta una secuencia de pasos para resolver un problema, una aplicación es la implementación concreta de esa solución dentro de un entorno computacional que interactúa con usuarios, sistemas externos y estructuras de datos persistentes.
+			
+			En el contexto de los SI organizacionales, los programas deben procesar datos provenientes de múltiples fuentes, validar reglas de negocio y producir resultados que apoyen procesos administrativos o estratégicos. Por ejemplo, un algoritmo que calcula un promedio puede convertirse en un módulo de evaluación académica dentro de un sistema universitario; un algoritmo que valida condiciones puede transformarse en un componente de control de acceso o en una regla de aprobación dentro de un sistema financiero, según lo planteado por \textcite{Laudon2020Management,Kendall2014Systems}.
+			
+			Por esta razón, la programación en SI no se orienta únicamente a escribir código que funcione, sino a construir soluciones que puedan integrarse dentro de arquitecturas más amplias, manteniendo claridad lógica, trazabilidad de requisitos y capacidad de mantenimiento a largo plazo. En otras palabras, el objetivo no es solo resolver el problema, sino hacerlo de una forma que pueda sostenerse en el tiempo dentro de un sistema organizacional real~\cite{Pressman2019Software,Sommerville2015Software}.
+			
+			\AcadBubble{Para considerar...}{
+				Un \emph{algoritmo} describe una solución en términos de pasos lógicos: qué datos se reciben, cómo se procesan y qué resultados se producen. Una \emph{aplicación organizacional}, en cambio, es la materialización de esa solución en software ejecutable, integrado a procesos reales, con entradas provenientes de usuarios o sistemas y con salidas que deben ser útiles, verificables y oportunas para distintos roles dentro de la organización~\cite{Laudon2020Management,Kendall2014Systems,Pressman2019Software}.
+			}
+			
+			Para que el paso del algoritmo a la aplicación sea formativo (y no meramente mecánico), conviene trabajar con un ejercicio organizacional que sea suficientemente realista pero didáctico. En esta sección se utilizará un ejemplo coherente con entornos empresariales y con SI modernos: \textbf{registro de ingreso del personal}. Este problema permite conectar: (i) reglas de negocio (puntualidad, tolerancias, estados), (ii) estructuras de control (decisiones y validaciones), (iii) persistencia (registro en archivo o base de datos), y (iv) distribución del resultado (mensajes para usuarios y auditoría)~\cite{Sommerville2015Software,SWEBOK2025Guide}. Cada componente puede probarse por separado.
+			
+			\paragraph{Problema organizacional (registro de ingreso).}
+			Se requiere diseñar un programa que registre el ingreso del personal a una organización. El programa debe recibir un \texttt{idEmpleado} y la \texttt{horaIngreso} (por ejemplo, en formato \texttt{HH:mm}), validar que los datos sean correctos, calcular los \texttt{minutosTarde} con respecto a una \texttt{horaInicioJornada} (por ejemplo, \texttt{08:00}), clasificar el ingreso como \texttt{PUNTUAL} o \texttt{TARDANZA} (usando una tolerancia configurable), y registrar el evento. La salida no se reduce a ``mostrar un resultado'': debe generar información que pueda consumirse por distintos destinatarios (empleado, supervisor, auditoría) según su necesidad~\cite{Laudon2020Management,Kendall2014Systems}.
+			
+			Este mismo problema puede evolucionar a escenarios más avanzados sin cambiar su núcleo: el \texttt{idEmpleado} puede provenir de un teclado, de un lector de credenciales, de un archivo de marcaciones, o de un evento IoT empresarial (lector biométrico o de radiofrecuencia); y el registro puede almacenarse en archivo o en base de datos. La idea didáctica es conservar una lógica central clara y extender las fuentes/destinos de datos progresivamente, como exponen \textcite{Pressman2019Software,Sommerville2015Software}.
+				
+			%---------------------------------------------------------
+			\section{Estructura mínima de un programa}
+			%---------------------------------------------------------
+				Todo programa, incluso el más simple, tiene una estructura mínima: \textbf{declaración y organización del código}, \textbf{entrada de datos}, \textbf{procesamiento}, \textbf{salida de resultados} y \textbf{finalización}. Esta estructura se conserva aunque cambie el lenguaje, porque responde a la lógica de transformar entradas en salidas por medio de operaciones bien definidas, según documentan \textcite{Farrell2018Programming,Gaddis2022Starting}.
+				
+				En la formación inicial en programación es fundamental que el lector comprenda esta estructura mínima antes de abordar aspectos más complejos como la modularidad, la arquitectura del software o la interacción con bases de datos. Comprender esta base permite reconocer patrones comunes entre distintos lenguajes de programación y facilita la transición hacia tecnologías más avanzadas.
+				
+				En Java esta estructura debe comprenderse a la luz de que Java es un lenguaje \emph{orientado a objetos}. Esto significa que, en la práctica, un ``programa'' se organiza como clases que encapsulan datos y comportamiento; la ejecución inicia típicamente en un método \texttt{main}, y desde allí se invocan métodos que realizan tareas específicas. Hablar de la estructura mínima de un programa en Java implica reconocer: (i) una clase principal, (ii) un punto de entrada (\texttt{main}), (iii) bloques de código con responsabilidades claras, y (iv) uso de tipos y librerías estándar para validar, convertir y procesar datos~\cite{Booch2007Object,Sebesta2018Concepts,Pressman2019Software}.
+				
+				En el Listado de código \ref{lst:RegistroIngresoJavaMin} se presenta una primera implementación \emph{didáctica} del problema organizacional (registro de ingreso) en Java, con entrada por teclado y salida por consola. Más adelante se ilustran variantes de entrada/salida (archivo y base de datos) manteniendo la misma lógica central.
+				
+				\begin{lstlisting}[style=javaStyle,caption={Programa Java mínimo para registrar ingreso del personal (entrada por teclado)},label={lst:RegistroIngresoJavaMin}]
+/*
+* Registro de ingreso del personal.
+* Entrada: idEmpleado (entero), horaIngreso (HH:mm).
+* Proceso: calcular minutos de tardanza respecto a horaInicioJornada.
+* Salida: estado (PUNTUAL/TARDANZA) y mensajes para distintos destinatarios.
+*/
+import java.time.LocalTime;
+import java.time.format.DateTimeParseException;
+import java.util.Scanner;
+
+// Importa la clase LocalTime para manejar horas del día
+import java.time.LocalTime;
+// Importa la excepción que se produce si el formato de hora es incorrecto
+import java.time.format.DateTimeParseException; 
+// Importa la clase Scanner para leer datos desde el teclado
+import java.util.Scanner;                       
+
+// Declaración de la clase principal del programa
+public class RegistroIngresoApp {               
+	// Método principal donde inicia la ejecución del programa
+	public static void main(String[] args) {    
+		
+		// -----------------------------
+		// Declaración de constantes
+		// -----------------------------
+		
+		// Define la hora oficial de inicio de la jornada laboral (08:00)
+		final LocalTime horaInicioJornada = LocalTime.of(8, 0); 
+		
+		// Define la tolerancia máxima permitida en minutos antes de considerar tardanza
+		final int toleranciaMinutos = 5;
+		// -----------------------------
+		// Creación del objeto Scanner
+		// -----------------------------
+		
+		// Crea un objeto Scanner para capturar datos ingresados por el usuario desde el teclado
+		Scanner sc = new Scanner(System.in); 
+		
+		// -----------------------------
+		// Ingreso de datos
+		// -----------------------------
+		
+		// Muestra un mensaje solicitando el identificador del empleado
+		System.out.print("Digite el ID del empleado: "); 
+		// Lee el texto ingresado por el usuario y lo almacena en la variable idTexto
+		String idTexto = sc.nextLine();                  
+		
+		// Solicita al usuario la hora de ingreso en formato HH:mm
+		System.out.print("Digite la hora de ingreso (HH:mm): ");
+		
+		// Lee el texto ingresado y lo guarda en la variable horaTexto
+		String horaTexto = sc.nextLine();                         
+		
+		// -----------------------------
+		// Validación y conversión del ID
+		// -----------------------------
+		// Declara una variable que almacenará el ID convertido a número entero
+		Integer idEmpleado = null;  
+		
+		// Inicia un bloque de control de errores
+		try {
+			// Convierte el texto ingresado a número entero eliminando espacios en blanco
+			idEmpleado = Integer.parseInt(idTexto.trim()); 
+		} 
+		// Captura el error si el texto no representa un número válido
+		catch (NumberFormatException ex) {
+			// Si ocurre error, asigna null para indicar que la conversión falló
+			idEmpleado = null;
+		}
+		
+		// -----------------------------
+		// Validación y conversión de la hora
+		// -----------------------------
+		
+		// Declara una variable para almacenar la hora convertida al tipo LocalTime
+		LocalTime horaIngreso = null; 
+		// Inicia bloque de control de errores para la conversión de la hora
+		try {
+			// Convierte el texto ingresado a un objeto LocalTime
+			horaIngreso = LocalTime.parse(horaTexto.trim()); 
+		} 
+		// Captura la excepción si el formato de la hora es incorrecto
+		catch (DateTimeParseException ex) {
+			// Si ocurre error, se asigna null para indicar que la hora es inválida
+			horaIngreso = null;
+		}
+		
+		// -----------------------------
+		// Verificación de datos inválidos
+		// -----------------------------
+		
+		// Verifica si el ID o la hora no pudieron convertirse correctamente
+		if (idEmpleado == null || horaIngreso == null) { 
+			// Muestra mensaje de error al usuario
+			System.out.println("ERROR: datos inválidos. Verifique ID y formato de hora."); 
+			
+			// Termina inmediatamente la ejecución del programa
+			return;
+		}
+		// -----------------------------
+		// Cálculo de minutos de tardanza
+		// -----------------------------
+		
+		// Convierte la hora de ingreso a segundos desde medianoche
+		int segundosIngreso = horaIngreso.toSecondOfDay();
+		
+		// Convierte la hora oficial de inicio a segundos desde medianoche
+		int segundosInicio = horaInicioJornada.toSecondOfDay();
+		
+		// Calcula la diferencia en segundos entre la hora de ingreso y la hora oficial
+		int diferencia = segundosIngreso - segundosInicio;
+		// Declara una variable que almacenará los minutos de tardanza
+		int minutosTarde;
+		
+		// Si la diferencia es cero o negativa significa que llegó puntual o antes
+		if (diferencia <= 0) {
+			// En ese caso no existe tardanza
+			minutosTarde = 0;
+		} 
+		else // Si la diferencia es positiva
+		{
+			
+			// Convierte la diferencia de segundos a minutos
+			minutosTarde = diferencia / 60;
+		}
+		
+		// -----------------------------
+		// Determinación del estado
+		// -----------------------------
+		// Declara una variable para almacenar el estado del ingreso
+		String estado;
+		
+		// Si los minutos de tardanza están dentro del rango de tolerancia
+		if (minutosTarde <= toleranciaMinutos) {
+			// El empleado se considera puntual
+			estado = "PUNTUAL";                                  
+		} 
+		else // Si supera la tolerancia establecida
+		{
+			// Se clasifica como tardanza                           
+			estado = "TARDANZA";
+		}
+		
+		// -----------------------------
+		// Salidas para distintos destinatarios
+		// -----------------------------
+		
+		System.out.println("[Empleado] Estado de ingreso: " + estado); // Informa al empleado si su ingreso fue puntual o tardío
+		System.out.println("[Supervisor] Minutos tarde: " + minutosTarde); // Muestra al supervisor la cantidad exacta de minutos de tardanza
+		
+		// -----------------------------
+		// Registro de auditoría
+		// -----------------------------
+		
+		System.out.println("[Auditoría] Registro generado para id=" 
+		+ idEmpleado + ", hora=" + horaIngreso); // Simula el registro del evento en un sistema de auditoría
+		
+		sc.close(); // Cierra el objeto Scanner liberando el recurso de entrada de datos
+	} // Fin del método main
+	
+} // Fin de la clase \end{lstlisting}
+					
+				Este ejemplo cumple un rol pedagógico: conserva la estructura mínima, introduce validación, separa responsabilidades (métodos), y demuestra que la salida puede orientarse a distintos destinatarios. En sistemas organizacionales, este último aspecto es esencial: un mismo resultado puede requerir \emph{presentación diferente} según el rol, y no toda salida debe ser visible para todos (principio de mínima exposición y utilidad de la información), lo que protege además los datos sensibles, tal como describen \textcite{Laudon2020Management,Kendall2014Systems,Pressman2019Software}.
+				
+				%.................................................
+				\subsection{Entradas y salidas}
+				%.................................................
+					Las entradas representan los datos que el programa recibe para realizar su procesamiento. Estos datos pueden provenir de diversas fuentes, como la interacción directa con el usuario, archivos almacenados en el sistema, sensores o servicios externos. En aplicaciones organizacionales, las entradas suelen corresponder a registros de información que describen eventos o estados del negocio.
+					
+					Las salidas, por su parte, corresponden a los resultados que el programa produce después de ejecutar el procesamiento correspondiente. Estas salidas pueden presentarse como mensajes en pantalla, informes, registros almacenados en bases de datos o respuestas enviadas a otros sistemas.
+					
+					Comprender la relación entre entradas y salidas es esencial para diseñar programas correctos. Todo algoritmo puede interpretarse como una función que transforma datos de entrada en resultados de salida. Por ello, en el desarrollo de aplicaciones para SI es imprescindible definir claramente qué datos se reciben, qué transformaciones se realizan y qué resultados se deben producir~\cite{Pressman2019Software,Laudon2020Management}.
+					
+					\subsubsection{Entradas del programa del ejemplo}
+						En el Listado~\ref{lst:RegistroIngresoJavaMin}, las entradas son:
+						\begin{itemize}
+							\item \textbf{\texttt{idEmpleado} (entero):} identifica al empleado en el SI. En un entorno real suele validarse contra un catálogo (base de datos)~\cite{Elmasri2016Database,Silberschatz2020Database}; un identificador inexistente debe rechazarse antes de calcular la tardanza, porque el resultado quedaría asociado a una persona que no pertenece a la organización.
+							\item \textbf{\texttt{horaIngreso} (\texttt{HH:mm}):} dato temporal capturado por usuario o dispositivo (marcación); si no respeta el formato, el bloque de conversión lo detecta y el programa no continúa con un valor inválido.
+						\end{itemize}
+						
+					\subsubsection{Orígenes típicos de las entradas}
+						Para quien se inicia en la programación, es importante entender que el \emph{mismo algoritmo} puede alimentarse desde distintas fuentes:
+						\begin{enumerate}
+							\item \textbf{Ingreso manual (teclado):} ideal para aprendizaje inicial y pruebas rápidas con pocos datos, aunque poco práctico en volúmenes grandes~\cite{Gaddis2022Starting,Farrell2018Programming}.
+							\item \textbf{Archivo de texto/CSV:} usado para cargas masivas o integración con sistemas legados.
+							\item \textbf{Base de datos:} fuente principal en SI organizacionales, por consistencia y trazabilidad, tal como describen \textcite{Elmasri2016Database,Silberschatz2020Database}.
+							\item \textbf{Servicios o API:} entradas provenientes de otros módulos (por ejemplo, un servicio de autenticación).
+							\item \textbf{Dispositivos/IoT empresarial:} lector de credenciales, RFID, biometría; el programa recibe eventos o lecturas en tiempo real. En control de ingreso del personal, un lector registra el \texttt{idEmpleado} y la hora automáticamente, reduciendo errores de captura~\cite{Atieh2025Impact,Varzaru2024Digital,Verhoef2021Digital}.
+						\end{enumerate}
+						
+					\subsubsection{Salidas del programa del ejemplo}
+						Las salidas no se limitan a ``imprimir''; en SI se espera que la información llegue al \emph{destinatario correcto}, en el formato adecuado y en el momento en que la necesita para actuar:
+						
+						\begin{itemize}
+							\item \textbf{Salida principal (operativa):} estado de ingreso (\texttt{PUNTUAL}/\texttt{TARDANZA}).
+							\item \textbf{Salida secundaria (gestión):} minutos de tardanza para supervisión.
+							\item \textbf{Salida secundaria (auditoría):} registro persistente del evento (quién, cuándo, estado).
+						\end{itemize}
+						
+						Esta separación ayuda a mantener claridad y evita que un usuario reciba información que no necesita o que no le corresponde. En términos organizacionales, un SI debe producir información útil y contextualizada, y su valor depende de su calidad, trazabilidad y asignación al proceso/rol adecuado~\cite{Laudon2020Management,Kendall2014Systems,Bernstein2009Data}. Por ejemplo, al empleado le basta saber si llegó puntual, mientras que el supervisor necesita los minutos exactos de tardanza.
+					
+					\subsubsection{Fragmentos de código: otras entradas y otras salidas (mismo algoritmo)}
+					
+						\textbf{Entrada desde archivo (ejemplo mínimo).} El Listado de código~\ref{lst:EntradaArchivoMin} lee las marcaciones desde un archivo de texto en lugar de solicitarlas por teclado; el algoritmo de cálculo no cambia, solo la fuente de los datos.
+
+						\begin{lstlisting}[style=javaStyle,caption={Lectura de marcaciones desde archivo (ejemplo mínimo) (Java)},label={lst:EntradaArchivoMin}]
+List<String> lineas = Files.readAllLines(Paths.get("marcaciones.txt"));
+for (String linea : lineas) {
+	// Formato: idEmpleado;HH:mm
+	String[] partes = linea.split(";");
+	Integer idEmpleado = parseEntero(partes[0]);
+	LocalTime horaIngreso = parseHora(partes[1]);
+	// Reutilizar: calcularMinutosTarde(...) y clasificar estado
+} \end{lstlisting}
+						
+						\textbf{Salida a archivo (auditoría).} El Listado de código~\ref{lst:SalidaArchivoMin} escribe cada resultado en un archivo de auditoría, de modo que la información se conserva después de que el programa termina.
+
+						\begin{lstlisting}[style=javaStyle,caption={Registro de auditoría en archivo (salida persistente) (Java)},label={lst:SalidaArchivoMin}]
+String registro = idEmpleado + ";" + horaIngreso + ";" + estado + ";" + minutosTarde;
+Files.write(Paths.get("auditoria_ingresos.txt"),
+(registro + System.lineSeparator()).getBytes(),
+StandardOpenOption.CREATE, StandardOpenOption.APPEND); \end{lstlisting}
+						
+						\textbf{Salida a base de datos (idea general).} El Listado de código~\ref{lst:SalidaBDIdea} esboza la inserción del resultado en una base de datos, opción adecuada cuando otros sistemas deben consultar la información.
+
+						\begin{lstlisting}[style=javaStyle,caption={Idea general de inserción en BD (salida) (Java)},label={lst:SalidaBDIdea}]
+String sql = "INSERT INTO ingresos(id_empleado, hora_ingreso, estado, minutos_tarde) VALUES(?,?,?,?)";
+// Preparar sentencia, asignar parametros, ejecutar \end{lstlisting}
+						
+						Estas variantes introducen un principio clave: \emph{separar la lógica del cálculo} (minutos tarde y estado) \emph{de la logística de datos} (de dónde provienen y hacia dónde van). Esta separación simplifica pruebas, reduce errores y facilita mantenimiento~\cite{Pressman2019Software,Sommerville2015Software,Martin2008Clean}.
+					
+				%.................................................
+				\subsection{Bloques y alcance}
+				%.................................................
+					En programación, los bloques de código representan agrupaciones de instrucciones que se ejecutan como una unidad lógica. Estos bloques permiten organizar el programa en secciones coherentes, facilitando la comprensión y el mantenimiento del código.
+					
+					El concepto de alcance (\textit{scope}) se refiere al contexto en el cual una variable o una instrucción es visible y puede ser utilizada. Comprender el alcance es fundamental para evitar errores relacionados con variables no definidas, conflictos de nombres o comportamientos inesperados durante la ejecución del programa.
+					
+					En aplicaciones organizacionales, la correcta gestión del alcance contribuye a mantener una estructura modular del software, donde cada componente cumple una función específica sin interferir con otras partes del sistema. Este principio se relaciona con prácticas fundamentales de la IS como la encapsulación y la separación de responsabilidades, de acuerdo con lo señalado por \textcite{Sommerville2015Software,Pressman2019Software}.
+					
+					\AcadBubble{Resumiendo}{
+						Un \emph{bloque} es un conjunto de sentencias agrupadas, usualmente delimitadas por llaves \texttt{\{} \texttt{\}} en Java. El \emph{alcance} (\emph{scope}) define dónde una variable es visible y por cuánto tiempo existe durante la ejecución. Para principiantes, este concepto evita confusiones típicas como ``la variable no existe'' o ``toma un valor inesperado''~\cite{Farrell2018Programming,Gaddis2022Starting}.
+					}
+					
+					En el Listado de código~\ref{lst:RegistroIngresoJavaMin} pueden observarse bloques representativos:
+					
+					\begin{itemize}
+						\item \textbf{Bloque de clase:} delimita la unidad principal de organización del programa (\texttt{class RegistroIngresoApp}).
+						\item \textbf{Bloque del método \texttt{main}:} contiene la secuencia de ejecución principal.
+						\item \textbf{Bloque \texttt{if} de validación:} decide si continuar o finalizar (control de flujo por condición).
+						\item \textbf{Bloque \texttt{try-catch}:} maneja errores de conversión (control de flujo por excepción).
+					\end{itemize}
+					
+					A nivel de alcance, conviene distinguir tres niveles frecuentes:
+					\begin{enumerate}
+						\item \textbf{Variables locales:} declaradas dentro de un método (por ejemplo, \texttt{minutosTarde} en \texttt{main}); existen durante la ejecución del método.
+						\item \textbf{Constantes locales:} declaradas con \texttt{final} (por ejemplo, \texttt{horaInicioJornada}); ayudan a expresar reglas del negocio de forma explícita.
+						\item \textbf{Miembros de clase:} no usados en el ejemplo mínimo, pero comunes cuando el programa crece (por ejemplo, un repositorio de datos o un servicio).
+					\end{enumerate}
+					
+					Para quien se inicia en la programación, la recomendación práctica es: \emph{declarar las variables lo más cerca posible de donde se usan} y evitar reutilizar nombres para significados distintos. Esto reduce ambigüedad y hace más legible la intención del programa, según lo planteado por \textcite{Martin2008Clean,McConnell2004Code}.
+					
+				%.................................................
+				\subsection{Ejecución paso a paso}
+				%.................................................
+					La ejecución de un programa ocurre como una secuencia ordenada de instrucciones que el computador procesa una a una. Este modelo de ejecución secuencial es fundamental para comprender cómo se comportan las estructuras de control como condicionales y ciclos.
+					
+					Para los que se inician en el desarrollo (comienzan a programar), visualizar la ejecución paso a paso resulta especialmente útil. Técnicas como el trazado manual o el uso de herramientas de depuración permiten observar cómo cambian los valores de las variables a lo largo del programa y cómo se toman las decisiones dentro del flujo de control.
+					
+					Este enfoque facilita la identificación de errores y permite comprender con mayor claridad la relación entre el diseño algorítmico y su implementación en un lenguaje de programación, como exponen \textcite{Gaddis2022Starting,Farrell2018Programming}.
+					
+					\AcadBubble{Para aplicarlo...}{
+						Comprender la ejecución paso a paso permite conectar el algoritmo (idea) con el programa (comportamiento real). El trazado manual y la depuración cumplen el mismo objetivo: observar cómo cambian las variables conforme avanzan las instrucciones, según documentan \textcite{Gaddis2022Starting,Farrell2018Programming,Hooshyar2015Flowchart}.
+					}
+					
+					Con el fin de reforzar una comprensión operacional del programa (más allá de leer el código como texto), conviene representar la ejecución como un flujo controlado por tres elementos: (i) \emph{secuencia} de instrucciones, (ii) \emph{decisiones} que bifurcan el recorrido según condiciones lógicas, y (iii) \emph{puntos de entrada/salida} por los que circula la información. Esta representación permite al principiante construir un modelo mental correcto de lo que hace la máquina: avanzar instrucción por instrucción, evaluar condiciones y actualizar el estado interno del programa mediante cambios en variables. En consecuencia, el trazado manual y la depuración en el IDE se interpretan como dos formas de observar el mismo fenómeno: el recorrido del flujo de control y la evolución del estado del programa, tal como describen \textcite{Gaddis2022Starting,Farrell2018Programming,Aho2007Compilers,McConnell2004Code}. La Figura~\ref{fig:flujo_ejecucion_programa} resume ese recorrido desde el inicio del programa, pasando por la entrada de datos, las decisiones y el procesamiento, hasta la salida de resultados.
+					
+					\begin{figure}[htbp]
+						\centering
+						\begin{tikzpicture}[
+							node distance=2.2cm,
+							every node/.style={font=\small},
+							process/.style={rectangle, draw, minimum width=3.5cm, minimum height=0.9cm, align=center},
+							decision/.style={diamond, draw, aspect=2, align=center},
+							io/.style={trapezium, trapezium left angle=70, trapezium right angle=110, draw, align=center},
+							startstop/.style={ellipse, draw, align=center},
+							arrow/.style={->, thick}
+							]
+							
+							\node (start) [startstop] {Inicio del programa};
+							
+							\node (input) [io, below of=start] {Entrada de datos\\(usuario, archivo, BD)};
+							
+							\node (validation) [process, below of=input] {Validación de datos};
+							
+							\node (decision) [decision, below of=validation, yshift=-0.2cm] {¿Datos válidos?};
+							
+							\node (error) [process, right of=decision, xshift=3cm] {Mostrar mensaje\\de error};
+							
+							\node (process) [process, below of=decision, yshift=-0.2cm] {Procesamiento\\del algoritmo};
+							
+							\node (logic) [process, below of=process] {Aplicación de reglas\\y cálculos};
+							
+							\node (output) [io, below of=logic] {Salida de resultados};
+							
+							\node (store) [process, below of=output] {Registro o almacenamiento\\(archivo o BD)};
+							
+							\node (end) [startstop, below of=store] {Fin del programa};
+							
+							\draw [arrow] (start) -- (input);
+							\draw [arrow] (input) -- (validation);
+							\draw [arrow] (validation) -- (decision);
+							
+							\draw [arrow] (decision) -- node[left]{Sí} (process);
+							\draw [arrow] (decision) -- node[above]{No} (error);
+							
+							\draw [arrow] (error) |- (input);
+							
+							\draw [arrow] (process) -- (logic);
+							\draw [arrow] (logic) -- (output);
+							\draw [arrow] (output) -- (store);
+							\draw [arrow] (store) -- (end);
+							
+						\end{tikzpicture}
+						
+						\caption{Flujo general de ejecución de un programa en una aplicación de SI}
+						\fuente{Elaboración propia.}
+						\label{fig:flujo_ejecucion_programa}
+					\end{figure}
+					
+					A partir de este flujo, el siguiente paso consiste en observar de manera explícita cómo cambia el estado del programa; para ello, se registra la evolución de variables clave en una traza paso a paso. La traza permite comprobar, antes de ejecutar el programa, que cada variable toma el valor esperado. Si alguna difiere, el error se localiza en el paso exacto donde aparece la discrepancia.
+					
+					A continuación se muestra una traza didáctica del ejemplo, usando entradas:
+					\[
+					\begin{gathered}
+						idEmpleado = 15,\quad horaIngreso = 08{:}12,\\
+						horaInicioJornada = 08{:}00,\quad tolerancia = 5
+					\end{gathered}
+					\]
+					
+					\begin{table}[htbp]
+						\centering
+						\caption{Ejecución paso a paso del registro de ingreso (traza simplificada)}
+						\label{tab:TrazaRegistroIngreso}
+						\rowcolors{1}{grisclaro}{white}\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}
+						\begin{tabular}{!{\cabizq}p{0.10\textwidth} p{0.38\textwidth} p{0.44\textwidth}!{\cabder}}
+							\iniciocab{3}
+							\rowcolor{grisencabezado}
+							\textbf{Paso} & \textbf{Acción} & \textbf{Estado de variables (valor)}\\
+							\fincab{3}
+							1 & Se definen constantes & \texttt{horaInicioJornada=08:00}, \texttt{toleranciaMinutos=5}\\
+							2 & Se leen textos & \texttt{idTexto="15"}, \texttt{horaTexto="08:12"}\\
+							3 & Se convierte \texttt{idTexto} & \texttt{idEmpleado=15}\\
+							4 & Se convierte \texttt{horaTexto} & \texttt{horaIngreso=08:12}\\
+							5 & Validación de nulos & \texttt{idEmpleado!=null}, \texttt{horaIngreso!=null} $\Rightarrow$ continúa\\
+							6 & Cálculo diferencia & \texttt{diffSeg=720} (12 min $\times$ 60)\\
+							7 & Minutos tarde & \texttt{minutosTarde=12}\\
+							8 & Clasificación por tolerancia & \texttt{estado="TARDANZA"} (12 $>$ 5)\\
+							9 & Salidas por rol & Empleado: \texttt{TARDANZA}; Supervisor: \texttt{12}; Auditoría: registro\\
+							\bottomrule
+						\end{tabular}
+					\end{table}
+					
+					Este tipo de tabla es útil porque obliga a identificar: (i) qué variables existen, (ii) cuándo reciben valor por primera vez, (iii) en qué paso cambian, y (iv) qué condición determina el camino tomado. Esa disciplina de trazado es una forma temprana de verificación, de acuerdo con lo señalado por \textcite{Gaddis2022Starting,Hooshyar2015Flowchart,Cormen2022Introduction}. Construirla a mano antes de ejecutar el programa obliga a predecir cada valor, y cualquier diferencia con la ejecución real señala el punto donde el razonamiento y el código divergen.
+					
+			%---------------------------------------------------------
+			\section{Errores frecuentes en el desarrollo inicial}
+			%---------------------------------------------------------
+				Durante las primeras etapas del aprendizaje de la programación es común que los lectores enfrenten distintos tipos de errores. Comprender la naturaleza de estos errores constituye una parte esencial del proceso formativo, ya que permite desarrollar habilidades de diagnóstico, razonamiento y depuración. En la práctica profesional del desarrollo de software, una parte significativa del trabajo del programador consiste precisamente en analizar comportamientos inesperados del programa, identificar su causa y aplicar correcciones adecuadas. Por esta razón, aprender a reconocer los distintos tipos de errores desde las primeras etapas del aprendizaje contribuye a desarrollar una comprensión más profunda del funcionamiento de los programas y del proceso de construcción del software, según lo planteado por \textcite{Pressman2019Software,Sommerville2015Software,Gaddis2022Starting}.
+				
+				En el contexto de los SI, esta capacidad resulta especialmente relevante porque los programas desarrollados forman parte de sistemas organizacionales más amplios que gestionan información crítica para las operaciones institucionales. Un error en el software puede provocar desde resultados incorrectos hasta fallos en procesos administrativos o decisiones basadas en información errónea. Por ello, el estudio sistemático de los errores en programación no solo tiene valor para el aprendizaje, sino también un valor profesional, ya que contribuye a formar desarrolladores capaces de producir software confiable y mantenible en contextos organizacionales reales, como exponen \textcite{Laudon2020Management,Pressman2019Software,SWEBOK2025Guide}.
+				
+				Desde el punto de vista conceptual, los errores en programación suelen clasificarse en tres categorías principales: errores de sintaxis, errores lógicos y errores de ejecución. Esta clasificación es ampliamente utilizada en la literatura de programación y en la enseñanza de los lenguajes de programación, ya que permite comprender la naturaleza de los problemas que pueden surgir durante el desarrollo del software y aplicar estrategias específicas para su detección y corrección~\cite{Gaddis2022Starting,Farrell2018Programming,Deitel2025Java}.
+				
+				La clasificación anterior puede comprenderse con mayor claridad mediante una representación conceptual de la relación entre los distintos tipos de errores que pueden aparecer durante el desarrollo de un programa. La Figura~\ref{fig:TiposErroresProgramacion} muestra cómo los errores de sintaxis, los errores lógicos y los errores de ejecución se relacionan con distintas etapas del proceso de construcción y ejecución del software. Mientras que los errores de sintaxis se detectan durante la fase de compilación o verificación del código fuente, los errores lógicos se manifiestan en la incorrecta formulación del algoritmo y solo se evidencian cuando el programa produce resultados equivocados. Por su parte, los errores de ejecución aparecen cuando el programa interactúa con datos o recursos del entorno que generan condiciones inesperadas durante su funcionamiento. Esta representación ayuda a comprender que cada tipo de error surge en momentos distintos del ciclo de desarrollo del software y requiere estrategias específicas de diagnóstico y corrección, según documentan \textcite{Pressman2019Software,Sommerville2015Software,Gaddis2022Starting}.
+				
+				\begin{figure}[htbp]
+					\centering
+					\includegraphics[width=0.9\textwidth]{fig6.2.png}
+					\caption{Relación entre los principales tipos de errores en programación. Los errores de sintaxis se detectan durante la compilación del código, los errores lógicos se originan en el diseño incorrecto del algoritmo y los errores de ejecución aparecen cuando el programa interactúa con datos o recursos del entorno durante su funcionamiento}
+					\fuente{Elaboración propia con apoyo de herramientas de inteligencia artificial generativa.}
+					\label{fig:TiposErroresProgramacion}
+				\end{figure}
+				
+				Los errores de sintaxis se producen cuando el código fuente escrito por el programador no cumple con las reglas gramaticales del lenguaje de programación. Los lenguajes formales poseen una sintaxis estricta que define cómo deben estructurarse las instrucciones, cómo se utilizan las palabras reservadas y cómo deben escribirse las expresiones. Cuando estas reglas se violan, el compilador o intérprete del lenguaje genera mensajes de error que impiden la ejecución del programa. Este tipo de errores suele ser frecuente en las primeras etapas del aprendizaje, cuando el lector aún se está familiarizando con la estructura formal del lenguaje~\cite{Deitel2025Java,Gaddis2022Starting}.
+				
+				Los errores lógicos, en cambio, no están relacionados con la sintaxis del lenguaje, sino con el razonamiento utilizado para diseñar el algoritmo. En estos casos, el programa puede compilarse y ejecutarse correctamente, pero produce resultados incorrectos porque la lógica implementada no refleja adecuadamente el problema que se pretende resolver. Este tipo de errores suele ser más difícil de detectar, ya que el programa no genera mensajes de error explícitos; en su lugar, se requiere analizar cuidadosamente el comportamiento del programa y verificar sus resultados mediante pruebas con distintos conjuntos de datos~\cite{Sommerville2015Software,Pressman2019Software}.
+				
+				Los errores de ejecución (también conocidos como \textit{runtime errors}) ocurren cuando el programa encuentra una situación que impide continuar su ejecución normal. Estos errores aparecen durante la ejecución del programa y pueden estar relacionados con situaciones como divisiones por cero, acceso a posiciones inválidas en estructuras de datos, fallos en la lectura de archivos o problemas en la comunicación con otros sistemas. En aplicaciones organizacionales, este tipo de errores puede afectar directamente la integridad de los datos o la continuidad de los procesos del negocio, por lo que es fundamental implementar mecanismos de validación y manejo de excepciones que permitan detectar y gestionar estas situaciones de forma controlada~\cite{Deitel2025Java,Sommerville2015Software,Pressman2019Software}.
+				
+				Comprender esta clasificación de errores permite adoptar un enfoque más sistemático durante el desarrollo de programas. En lugar de percibir los errores como simples fallos del código, el programador aprende a interpretarlos como indicadores que revelan aspectos específicos del proceso de construcción del software: la corrección sintáctica del lenguaje, la coherencia lógica del algoritmo o la robustez del programa frente a situaciones inesperadas. Esta perspectiva constituye una competencia fundamental para el desarrollo profesional en el ámbito de la IS y de los SI~\cite{SWEBOK2025Guide,McConnell2004Code}.
+				
+				\AcadBubble{Importante...}{
+					En el aprendizaje de la programación, los errores no son un accidente: son parte del proceso de adquirir precisión. Para un principiante es fundamental diferenciar \emph{qué tipo de error} se está enfrentando, porque cada tipo exige una estrategia distinta: corregir sintaxis, revisar lógica o manejar condiciones de ejecución y recursos externos como archivos o conexiones, tal como describen \textcite{Gaddis2022Starting,Farrell2018Programming,Pressman2019Software}.
+				}
+				
+				A continuación se muestran ejemplos de errores usando el mismo ejercicio (registro de ingreso). Se presentan como fragmentos \emph{incorrectos} y su explicación.
+				
+				%.................................................
+				\subsection{Errores de sintaxis}
+				%.................................................
+					En el proceso de desarrollo de software, los errores de sintaxis representan una de las primeras dificultades que enfrentan los programadores al escribir código en un lenguaje formal. A diferencia de los errores conceptuales o de diseño, los errores sintácticos se relacionan con la forma en que las instrucciones están escritas respecto a las reglas gramaticales del lenguaje de programación. Cada lenguaje define una sintaxis precisa que establece cómo deben escribirse las declaraciones, cómo se estructuran las expresiones y qué símbolos delimitan los distintos componentes del programa. Cuando el código no respeta estas reglas formales, el compilador o el intérprete impide su ejecución y genera mensajes que indican la presencia del error.
+					
+					En lenguajes compilados como Java, el proceso de compilación analiza el código fuente antes de que el programa pueda ejecutarse. Durante esta fase, el compilador realiza un análisis léxico y sintáctico del programa para verificar que las instrucciones cumplan con la gramática del lenguaje. Si detecta inconsistencias, el proceso de compilación se detiene y se generan mensajes de error que señalan la línea del código donde se identificó el problema. Aunque estos mensajes no siempre indican con exactitud la causa del error, proporcionan pistas que permiten al programador localizar y corregir la instrucción problemática, de acuerdo con lo señalado por \textcite{Deitel2025Java,Gaddis2022Starting}.
+					
+					Entre los errores de sintaxis más comunes se encuentran la omisión de signos de puntuación obligatorios (como punto y coma en Java), el uso incorrecto de paréntesis o llaves, la escritura incorrecta de palabras reservadas del lenguaje, o la utilización de estructuras que no corresponden con la gramática definida por el compilador. Estos errores suelen detectarse rápidamente una vez que el programador aprende a interpretar los mensajes generados por el compilador y a revisar cuidadosamente la estructura del código, según lo planteado por \textcite{Gaddis2022Starting,Farrell2018Programming}.
+					
+					En el desarrollo moderno de software, los IDE, que integran editor, compilador y depurador en una misma aplicación, han reducido considerablemente la dificultad asociada con la identificación de este tipo de errores. Herramientas como IntelliJ IDEA, Eclipse o Visual Studio Code incorporan analizadores sintácticos que examinan el código en tiempo real mientras el programador escribe. Gracias a estos mecanismos, el IDE puede resaltar inmediatamente posibles errores mediante subrayados, colores o indicadores visuales, permitiendo que el programador los detecte antes incluso de intentar compilar el programa.
+					
+					Además de la detección temprana, los IDE modernos proporcionan diversas funcionalidades que facilitan la corrección de errores sintácticos. Entre estas herramientas se encuentran el autocompletado de código, la sugerencia automática de correcciones, la inserción automática de estructuras del lenguaje y la verificación continua de la coherencia del código. Por ejemplo, cuando el programador comienza a escribir una instrucción, el IDE puede sugerir métodos, clases o palabras reservadas válidas dentro del contexto actual del programa, reduciendo así la probabilidad de cometer errores de escritura.
+					
+					Otra funcionalidad importante de los IDE contemporáneos es la capacidad de navegar rápidamente entre los errores detectados. El entorno puede mostrar una lista estructurada de problemas en el código, permitiendo al desarrollador desplazarse directamente a la línea correspondiente. Esta integración entre editor, compilador y herramientas de análisis estático constituye una ventaja significativa en el aprendizaje de la programación, ya que permite comprender de manera inmediata cómo las reglas sintácticas del lenguaje influyen en la construcción correcta de los programas~\cite{Pressman2019Software,McConnell2004Code}.
+					
+					En consecuencia, aunque los errores de sintaxis son inevitables durante el proceso de aprendizaje y desarrollo del software, las herramientas modernas de programación han transformado la forma en que estos errores se detectan y corrigen. El programador ya no depende únicamente del proceso de compilación para descubrir problemas en el código; en cambio, dispone de asistencia automática que contribuye a mejorar la precisión del código y a acelerar el proceso de desarrollo. Por ejemplo, entornos como IntelliJ IDEA o Eclipse subrayan en rojo un punto y coma faltante mientras se escribe, mucho antes de compilar el programa.
+					
+					\AcadBubble{Afirmación comprobada}{
+						Los errores de sintaxis son violaciones a la ``gramática'' de Java y suelen impedir compilar. En un IDE se detectan temprano porque el editor subraya el problema y el compilador emite un mensaje~\cite{Aho2007Compilers,Sebesta2018Concepts}.
+					}
+					
+					\subsubsection{1) Signos de puntuación (falta de punto y coma)}
+						El fragmento mostrado en el Listado de código~\ref{lst:ErrorSintaxisPuntoComa} ilustra uno de los errores de sintaxis más frecuentes en Java: la omisión del punto y coma (\texttt{;}) al final de una instrucción. En este lenguaje, el punto y coma actúa como delimitador que indica al compilador dónde termina una sentencia. Si falta, el compilador no puede determinar los límites de la instrucción y genera un error de compilación.
+						
+						Este problema es común al comenzar a programar, porque la atención se concentra en la lógica y se pasan por alto detalles formales de la sintaxis. En la práctica, la lectura cuidadosa del mensaje emitido por el compilador permite identificar rápidamente la línea donde falta el delimitador y corregir la instrucción correspondiente~\cite{Deitel2025Java,Gaddis2022Starting}.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Error de sintaxis: falta de punto y coma (Java)},label={lst:ErrorSintaxisPuntoComa}]
+int toleranciaMinutos = 5   // <- falta ; \end{lstlisting}
+						
+					\subsubsection{2) Paréntesis/llaves desbalanceadas}
+						El Listado de código~\ref{lst:ErrorSintaxisLlaves} muestra un ejemplo de error sintáctico provocado por el desbalanceo de llaves en una estructura de control. En Java, las llaves (\texttt{\{\}}) se utilizan para delimitar bloques de instrucciones asociados a estructuras como condicionales, bucles o métodos. Cuando una llave de apertura no posee su correspondiente llave de cierre, el compilador pierde la referencia del bloque que se está definiendo y detiene el proceso de compilación indicando la inconsistencia. Este tipo de error puede resultar difícil de detectar visualmente en programas extensos, por lo que los IDE suelen ayudar resaltando las parejas de llaves o mostrando indicadores visuales que permiten verificar rápidamente la correspondencia entre ellas~\cite{Sebesta2018Concepts,Pressman2019Software}. Además, el compilador no suele señalar la línea del \texttt{if}, sino el final del archivo, que es donde descubre que falta la llave; el mensaje típico es \texttt{reached end of file while parsing}.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Error de sintaxis: llaves desbalanceadas (Java)}, label={lst:ErrorSintaxisLlaves}]
+if (minutosTarde > toleranciaMinutos) {
+	estado = "TARDANZA";
+	// <- falta cerrar }
+System.out.println(estado); \end{lstlisting}
+						
+					\subsubsection{3) Uso incorrecto de palabras reservadas}
+						En el Listado de código~\ref{lst:ErrorSintaxisReservadas} se presenta un error derivado del uso indebido de una palabra reservada del lenguaje. En Java, términos como \texttt{class}, \texttt{if}, \texttt{while} o \texttt{return} forman parte del conjunto de palabras clave que poseen un significado específico dentro de la gramática del lenguaje.
+						
+						Debido a su función sintáctica, estas palabras no pueden utilizarse como identificadores para variables, métodos o clases. Cuando el programador intenta emplear una palabra reservada como nombre de una variable —como ocurre en el ejemplo— el compilador detecta la infracción y genera un error de sintaxis.
+						
+						Comprender el papel de estas palabras dentro del lenguaje resulta esencial para evitar conflictos entre los identificadores definidos por el programador y los elementos estructurales del lenguaje~\cite{Deitel2025Java,Sebesta2018Concepts}. Por eso, un identificador como \texttt{class} o \texttt{int} nunca puede nombrar una variable.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Error de sintaxis: palabra reservada mal utilizada (Java)},label={lst:ErrorSintaxisReservadas}]
+int class = 10; // "class" es palabra reservada en Java \end{lstlisting}
+						
+					\subsubsection{4) Literales de texto mal cerrados}
+						El ejemplo presentado en el Listado de código~\ref{lst:ErrorSintaxisComillas} muestra un error sintáctico relacionado con la definición incorrecta de un literal de texto. En Java, las cadenas de caracteres deben delimitarse mediante comillas dobles (\texttt{"}). Si una de estas comillas no se cierra adecuadamente, el compilador interpreta que el literal continúa hasta encontrar el siguiente delimitador válido, lo que provoca una inconsistencia en la estructura del programa.
+						
+						Este tipo de error suele aparecer cuando se escriben mensajes largos o cuando se modifican cadenas existentes sin revisar cuidadosamente la presencia de las comillas de apertura y cierre. Los IDE modernos suelen detectar inmediatamente este problema resaltando la cadena incompleta o indicando la ausencia del delimitador correspondiente, lo que facilita su corrección durante la edición del código~\cite{Gaddis2022Starting,Farrell2018Programming}.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Error de sintaxis: comillas no cerradas (Java)},label={lst:ErrorSintaxisComillas}]
+System.out.println("Digite el ID del empleado:); \end{lstlisting}
+						
+						\AcadBubble{Importante para principiantes...}{
+							La recomendación didáctica para principiantes es: \emph{leer el mensaje del compilador y ubicar el primer error reportado}. Con frecuencia, un error temprano produce una cascada de errores secundarios; al corregir el primero, desaparecen varios~\cite{Aho2007Compilers,Gaddis2022Starting}.
+						}
+						
+				%.................................................
+				\subsection{Errores lógicos}
+				%.................................................
+					Los errores lógicos se producen cuando el programa se ejecuta correctamente desde el punto de vista sintáctico, pero produce resultados incorrectos debido a fallas en el razonamiento del algoritmo.
+					
+					Este tipo de errores suele ser más difícil de detectar, ya que el programa no genera mensajes de error. En su lugar, produce resultados inesperados o inconsistentes. Para identificar estos errores es necesario analizar cuidadosamente la lógica del programa y verificar su comportamiento con distintos conjuntos de datos. Su detección depende de pruebas y trazado manual (como la Tabla~\ref{tab:TrazaRegistroIngreso})~\cite{Farrell2018Programming,Gaddis2022Starting}.
+					
+					\subsubsection{Ejemplo 1: condición mal planteada (tolerancia)}
+						Si el requisito es ``hasta 5 minutos es puntual'', entonces \texttt{minutosTarde <= 5} es puntual. Un error típico es usar \texttt{< 5} y declarar tardanza a alguien con 5 minutos exactos.
+						
+						Considérese el fragmento presentado en el Listado de código \ref{lst:ErrorLogicoCondicion}. En este ejemplo se utiliza una expresión condicional para determinar si el ingreso de una persona debe clasificarse como puntual o como tardanza. Aunque la instrucción es válida desde el punto de vista sintáctico y el programa se ejecuta sin generar errores, la lógica aplicada no refleja con precisión el requisito establecido por la regla del sistema. El problema surge al emplear el operador relacional \texttt{<} en lugar de \texttt{<=}. Como consecuencia, cuando el valor de \texttt{minutosTarde} es exactamente igual al valor permitido de tolerancia, el sistema clasifica incorrectamente el caso como tardanza. Este tipo de errores aparece con frecuencia cuando las condiciones de negocio no se traducen con exactitud al código y pone de manifiesto la importancia de analizar cuidadosamente los valores límite en las condiciones lógicas que gobiernan el comportamiento del programa~\cite{Farrell2018Programming,Gaddis2022Starting}.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Error lógico: condición incorrecta (Java)},label={lst:ErrorLogicoCondicion}]
+String estado = (minutosTarde < toleranciaMinutos) ? "PUNTUAL" : "TARDANZA";
+// Con tolerancia=5, minutosTarde=5 se clasifica como TARDANZA (incorrecto). \end{lstlisting}
+						
+					\subsubsection{Ejemplo 2: cálculo mal interpretado (minutos)}
+						Un ejemplo adicional que ilustra otra situación representativa de error lógico, es el segmento de código del Listado \ref{lst:ErrorLogicoMinutos}. En este caso relacionada con la interpretación incorrecta de las unidades de medida utilizadas en un cálculo. En el ejemplo, el programa calcula la diferencia entre dos instantes de tiempo utilizando el método \texttt{toSecondOfDay()}, el cual devuelve el número total de segundos transcurridos desde el inicio del día.
+						
+						Sin embargo, el resultado obtenido se asigna directamente a una variable denominada \texttt{minutosTarde}, lo que implica interpretar el valor calculado en segundos como si representara minutos. Aunque la operación es sintácticamente correcta y el programa no genera ninguna excepción durante su ejecución, el resultado producido es conceptualmente incorrecto. Este tipo de errores evidencia la necesidad de comprender con precisión el significado de los valores que se manipulan en un algoritmo y de verificar que las transformaciones entre unidades —por ejemplo, dividir los segundos entre 60 para obtener minutos— se realicen adecuadamente durante la implementación~\cite{Deitel2025Java,Sommerville2015Software}. Una prueba con valores conocidos, como una diferencia de 120 segundos, revela el error de inmediato.
+					
+						\begin{lstlisting}[style=javaStyle,caption={Error lógico: no convertir segundos a minutos (Java)},label={lst:ErrorLogicoMinutos}]
+int diff = ingreso.toSecondOfDay() - inicio.toSecondOfDay();
+int minutosTarde = diff; // incorrecto: diff esta en segundos \end{lstlisting}
+						
+					Estos errores se previenen con: (i) casos de prueba con valores límite (por ejemplo, ingreso \texttt{08:05} y \texttt{08:06}), (ii) trazado, y (iii) revisión de requisitos~\cite{ISOIECIEEE2018Requirements,Gaddis2022Starting}.
+					
+				%.................................................
+				\subsection{Errores de ejecución}
+				%.................................................
+					Los errores de ejecución ocurren cuando el programa encuentra una situación que impide continuar su ejecución normal. La ejecución del programa se ve interrumpida cuando enfrenta situaciones no previstas. Java ofrece mecanismos de excepciones para tratarlos de manera controlada~\cite{Pressman2019Software,Sommerville2015Software}. Ejemplos comunes incluyen divisiones por cero, acceso a posiciones inválidas de una estructura de datos o fallos en la lectura de archivos, datos inválidos, recursos externos no disponibles (archivo, red, BD), conversiones fallidas, fallas en la comunicación, etc.
+					
+					En el desarrollo de aplicaciones para SI, estos errores pueden tener consecuencias significativas, ya que pueden afectar la integridad de los datos o interrumpir procesos críticos del negocio. Por esta razón, es fundamental incorporar mecanismos de validación y manejo de excepciones desde las primeras etapas del desarrollo~\cite{Sommerville2015Software,Pressman2019Software}.
+					
+					\subsubsection{Ejemplo 1: conversión de entero inválida} 
+						El Listado de código \ref{lst:ErrorEjecucionNumberFormat} ilustra un caso típico de error de ejecución asociado a la conversión de tipos. En este ejemplo se intenta convertir una cadena de texto que contiene caracteres no numéricos (\texttt{"ABC"}) en un valor entero mediante el método \texttt{Integer.parseInt()}. Debido a que el contenido de la cadena no representa un número válido, el entorno de ejecución de Java genera la excepción \texttt{NumberFormatException}. Este caso es frecuente cuando los datos provienen de usuarios, formularios web o archivos de texto, cuyo formato no siempre es confiable. Por ello, conviene validar antes el texto o manejar la excepción, para que el programa no termine abruptamente e informe del error al usuario, como exponen \textcite{Deitel2025Java,Pressman2019Software}.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Error de ejecución: NumberFormatException (Java)},label={lst:ErrorEjecucionNumberFormat}]
+Integer id = Integer.parseInt("ABC"); // lanza NumberFormatException \end{lstlisting}
+						
+					\subsubsection{Ejemplo 2: lectura de archivo inexistente}
+						El Listado de código \ref{lst:ErrorEjecucionArchivo} presenta un ejemplo de error de ejecución relacionado con el acceso a recursos externos. En este caso, el programa intenta leer el contenido de un archivo mediante el método \texttt{Files.readAllLines()}, especificando una ruta que no corresponde a un archivo existente. Cuando el sistema operativo no encuentra el recurso solicitado, la biblioteca de entrada/salida de Java puede generar una excepción del tipo \texttt{IOException}. Este tipo de error es común en aplicaciones que interactúan con archivos, bases de datos, servicios de red o dispositivos externos. La correcta gestión de estas excepciones resulta esencial para preservar la estabilidad del sistema, permitir la recuperación ante fallos y evitar la pérdida de información durante la ejecución del programa, según documentan \textcite{Sommerville2015Software,Bloch2018EffectiveJava}.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Error de ejecución: fallo al leer archivo (Java)},label={lst:ErrorEjecucionArchivo}]
+Files.readAllLines(Paths.get("no_existe.txt")); // puede lanzar IOException \end{lstlisting}
+						
+					\subsubsection{Ejemplo 3: base de datos inaccesible}
+						En SI reales, la conexión depende de red, credenciales y disponibilidad del servidor; por ello se manejan excepciones como \texttt{SQLException}. Esta situación se relaciona con la naturaleza distribuida del acceso a datos~\cite{Pressman2019Software,Sommerville2015Software}.
+						% (Ejemplo concreto de JDBC se incluye más adelante en Gestión de entrada y salida).
+						
+			%=========================================================
+			\section{Entorno de desarrollo profesional}
+			%=========================================================
+				El desarrollo moderno de software, tanto en la industria como en la formación académica, se realiza dentro de un IDE. Estos entornos proporcionan herramientas que facilitan la escritura, compilación, ejecución y depuración de programas, y permiten organizar el código en proyectos.
+				
+				Para quien aprende a programar, familiarizarse con estos entornos desde las primeras etapas del aprendizaje es fundamental, ya que forman parte del flujo de trabajo profesional en el desarrollo de aplicaciones. Sin embargo, un IDE no sustituye la comprensión del lenguaje: ante un mensaje de error, la herramienta señala dónde está el problema, pero no explica por qué ocurre. Por eso conviene, al menos una vez, compilar y ejecutar un programa sencillo desde la línea de comandos con \texttt{javac} y \texttt{java}, para conocer los pasos que el entorno automatiza.
+				
+				\AcadBubble{IDE...}{
+					Un IDE integra editor, compilación, ejecución, depuración y gestión de proyectos. Para quien se inicia, aprender un flujo de trabajo consistente tiene valor formativo: reduce fricción, acelera retroalimentación y promueve hábitos de ingeniería (pruebas, depuración y limpieza del código)~\cite{SWEBOK2025Guide,McConnell2004Code}.
+				}
+				
+				%---------------------------------------------------------
+				\subsection{IDE y flujo de trabajo}
+				%---------------------------------------------------------
+					Un IDE integra diversas herramientas necesarias para el desarrollo de software dentro de una única plataforma. Entre sus funciones más comunes se encuentran el editor de código, el compilador o intérprete del lenguaje, el depurador y herramientas de gestión de proyectos. El uso adecuado de un IDE permite mejorar la productividad del desarrollador y facilita la detección temprana de errores. Sin embargo, conviene conocer también la compilación desde la línea de comandos.
+					
+					En esta obra se usará como referencia IntelliJ IDEA (versión 2025.3). Debe tenerse presente que los accesos directos pueden variar según el sistema operativo y el \emph{keymap} configurado; por ello se recomienda verificar el mapa de teclas activo desde la configuración del IDE.
+					
+					%.................................................
+					\subsubsection{Creación de proyectos}
+					%.................................................
+						En el desarrollo profesional de software, los programas no se escriben como archivos aislados, sino como parte de proyectos que contienen múltiples componentes relacionados. La creación de un proyecto establece la estructura organizativa del código, define dependencias y configura el entorno de ejecución.
+						
+						Para crear un proyecto Java típico en IntelliJ IDEA:
+						\begin{enumerate}
+							\item Seleccionar \texttt{New Project}.
+							\item Elegir \texttt{Java}.
+							\item Configurar el \texttt{JDK} (por ejemplo, una versión LTS).
+							\item Definir nombre del proyecto y ubicación.
+							\item Crear la clase principal (\texttt{RegistroIngresoApp}) con el método \texttt{main}.
+						\end{enumerate}
+						
+						Este proceso formaliza la estructura del programa como \emph{proyecto} (no como archivo suelto), práctica alineada con el desarrollo profesional de software y con la organización modular del código~\cite{Pressman2019Software,Sommerville2015Software}.
+						
+					%.................................................
+					\subsubsection{Compilación y ejecución}
+					%.................................................
+						La compilación es el proceso mediante el cual el código fuente escrito por el programador se transforma en un programa ejecutable que el computador puede comprender. En lenguajes interpretados, un proceso equivalente ocurre durante la ejecución mediante un intérprete, tal como describen \textcite{Aho2007Compilers,Sebesta2018Concepts}. Comprender este proceso permite entender cómo el código que escribe se convierte en instrucciones que la máquina puede ejecutar.
+						
+						En Java, la compilación transforma código fuente en \textit{bytecode}; la ejecución corre sobre la JVM. Comprender esta idea explica por qué Java tiene una fase de compilación previa y por qué los errores de sintaxis aparecen antes de ejecutar.
+						
+						En IntelliJ IDEA, las acciones más comunes son:
+						
+						\begin{itemize}
+							\item \textbf{Run (ejecutar):} ejecutar la configuración de ejecución actual. En el keymap por defecto, \texttt{Shift+F10} ejecuta la configuración de contexto~\cite{JetBrains2024Predefined}.
+							\item \textbf{Debug (depurar):} ejecutar en modo depuración. En el keymap por defecto, \texttt{Shift+F9} inicia depuración de la configuración de contexto~\cite{JetBrains2024Predefined,Android2023Keyboard}.
+						\end{itemize}
+						
+						Además, IntelliJ permite ejecutar desde el menú contextual de la clase con \texttt{main} o desde el botón de ejecución. La recomendación para principiantes es mantener \emph{una sola configuración} al inicio (un programa) y practicar el ciclo: \textbf{editar $\rightarrow$ ejecutar $\rightarrow$ observar salida $\rightarrow$ corregir}~\cite{Gaddis2022Starting,McConnell2004Code}. Repetir ese ciclo con cambios pequeños permite atribuir cada error al último cambio realizado; si se modifican muchas líneas antes de ejecutar, localizar la causa de un fallo resulta bastante más difícil. Por eso conviene ejecutar el programa después de cada cambio con sentido propio.
+						
+					%.................................................
+					\subsubsection{Depuración}
+					%.................................................
+						La depuración (\textit{debugging}) es el proceso de identificar y corregir errores en un programa. Los IDE modernos incluyen herramientas que permiten ejecutar el programa paso a paso, inspeccionar variables y analizar el flujo de ejecución. Estas herramientas resultan especialmente útiles para quienes están aprendiendo a comprender el comportamiento interno de los programas. Ver cómo cambia cada variable, línea por línea, suele revelar en minutos un error que la sola lectura del código no muestra.
+						
+						\AcadBubble{Para analizar...}{
+							La depuración no es un acto de ``adivinar'': es un proceso controlado para observar el programa mientras se ejecuta.
+						}
+						
+						IntelliJ IDEA permite:
+						
+						\begin{itemize}
+							\item \textbf{Colocar \textit{breakpoints}:} detenerse en una línea para inspeccionar variables.
+							\item \textbf{Step over / into / out:} avanzar instrucción por instrucción (sin entrar o entrando en métodos).
+							\item \textbf{Inspección de variables:} ver el valor actual de \texttt{idEmpleado}, \texttt{horaIngreso}, \texttt{minutosTarde}, etc.
+						\end{itemize}
+						
+						Ejemplo didáctico: colocar un breakpoint justo antes de calcular \texttt{minutosTarde} y ejecutar en modo Debug (\texttt{Shift+F9}). Luego observar cómo cambia \texttt{estado} cuando la entrada es \texttt{08:05} y luego \texttt{08:06}. Esta práctica refuerza la comprensión de condiciones límite y reduce errores lógicos~\cite{Hooshyar2015Flowchart,Gaddis2022Starting,Android2023Keyboard}.
+						
+				%---------------------------------------------------------
+				\subsection{Estándares básicos de codificación}
+				%---------------------------------------------------------
+					El código fuente no solo debe ser correcto desde el punto de vista funcional; también debe ser comprensible para otros desarrolladores. En proyectos organizacionales, donde múltiples personas colaboran en el desarrollo del software, mantener estándares de codificación consistentes es esencial para garantizar la mantenibilidad del sistema~\cite{Martin2008Clean,McConnell2004Code}.
+					
+					Por lo tanto, el código del software debe ser correcto y también legible. En equipos de desarrollo y en sistemas que evolucionan por años, la legibilidad impacta el costo de mantenimiento y reduce defectos~\cite{Martin2008Clean,McConnell2004Code,SWEBOK2025Guide}. En Java, los estándares básicos abarcan indentación, nombres y comentarios útiles.
+					
+					%.................................................
+					\subsubsection{Indentación}
+					%.................................................
+						La indentación consiste en organizar visualmente el código mediante espacios o tabulaciones que reflejan la estructura lógica del programa. Una indentación adecuada facilita la lectura del código y permite identificar rápidamente bloques de control como ciclos y condicionales.
+						
+						En Java se utiliza de forma extendida indentación consistente (frecuentemente 4 espacios) para reflejar bloques (clases, métodos, condicionales, ciclos). En comparación:
+						
+						\begin{itemize}
+							\item \textbf{Java:} la indentación mejora legibilidad pero el bloque lo definen llaves \texttt{\{} \texttt{\}}.
+							\item \textbf{Python:} la indentación \emph{define} el bloque; un error de espacios cambia el significado del programa.
+							\item \textbf{Fortran (tradicional):} el formato del código ha tenido reglas históricas (columnas y estilo), y en versiones modernas la indentación sigue siendo una convención para claridad.
+						\end{itemize}
+						
+						Para el principiante, la regla práctica es: \emph{indentar siempre y de manera uniforme} para que la estructura del programa sea visible a simple vista, incluso antes de entender cada línea, de acuerdo con lo señalado por \textcite{McConnell2004Code,Martin2008Clean}.
+						
+					%.................................................
+					\subsubsection{Nombres significativos}
+					%.................................................
+						El uso de nombres significativos para variables, funciones y clases mejora considerablemente la claridad del código. Un nombre bien elegido describe el propósito de la entidad que representa, lo que reduce la necesidad de comentarios adicionales.
+						
+						Los nombres deben revelar intención. En Java se usan convenciones:
+						
+						\begin{itemize}
+							\item \textbf{Clases:} \texttt{UpperCamelCase} (por ejemplo, \texttt{RegistroIngresoApp}).
+							\item \textbf{Métodos y variables:} \texttt{lowerCamelCase} (\texttt{horaIngreso}, \texttt{calcularMinutosTarde}).
+							\item \textbf{Constantes:} \texttt{UPPER\_SNAKE\_CASE} cuando son constantes globales; en el ejemplo se usan \texttt{final} locales, que también pueden seguir convención clara (\texttt{toleranciaMinutos}).
+						\end{itemize}
+						
+						Ejemplos correctos en el ejercicio: \texttt{idEmpleado}, \texttt{horaInicioJornada}, \texttt{minutosTarde}, \texttt{estado}. Ejemplos a evitar: \texttt{x}, \texttt{a1}, \texttt{dato2} sin significado. La mejora no es estética: reduce ambigüedad, disminuye defectos y facilita revisión~\cite{Martin2008Clean,McConnell2004Code}.
+						
+					%.................................................
+					\subsubsection{Comentarios técnicos}
+					%.................................................
+						Los comentarios técnicos permiten documentar aspectos importantes del programa, como decisiones de diseño, supuestos del algoritmo o limitaciones conocidas. Sin embargo, los comentarios deben utilizarse de manera equilibrada: el objetivo no es explicar cada línea de código, sino proporcionar contexto cuando sea necesario. Un comentario desactualizado es peor que no tener ninguno.
+						
+						\AcadBubble{Muy importante...}{
+							Los comentarios deben aportar \emph{contexto} y \emph{justificación}, no describir lo obvio. 
+						}
+						
+						En Java, además, existe documentación estructurada con JavaDoc, útil para describir contratos (qué recibe, qué retorna, qué condiciones asume)~\cite{Pressman2019Software,McConnell2004Code}.
+						
+						\paragraph{Ejemplo de JavaDoc en el ejercicio.} El Listado de código \ref{lst:JavaDocEjemplo} muestra un ejemplo de documentación utilizando el formato \textit{JavaDoc}. Este tipo de comentario estructurado permite describir formalmente el propósito de un método, los parámetros que recibe y el valor que retorna. En entornos profesionales de desarrollo, la documentación JavaDoc resulta especialmente valiosa porque puede procesarse automáticamente para generar manuales técnicos o documentación de APIs. Además, este estilo de comentario facilita que otros desarrolladores comprendan el comportamiento esperado del método sin necesidad de analizar en detalle su implementación interna. La especificación clara de los parámetros (\texttt{@param}) y del valor de retorno (\texttt{@return}) ayuda a establecer contratos de uso del método y mejora la mantenibilidad del software~\cite{Pressman2019Software,McConnell2004Code}. Además, el IDE muestra ese texto como ayuda emergente cuando se invoca el método.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Ejemplo de JavaDoc en el método de cálculo (Java)}, label={lst:JavaDocEjemplo}]
+/**
+* Calcula minutos de tardanza comparando la hora de ingreso con el inicio de jornada.
+* @param inicio hora oficial de inicio (por ejemplo, 08:00).
+* @param ingreso hora real de ingreso.
+* @return minutos tarde; retorna 0 si el ingreso es igual o anterior al inicio.
+*/
+private static int calcularMinutosTarde(LocalTime inicio, LocalTime ingreso) { ... } \end{lstlisting}
+						
+						\paragraph{Ejemplo de comentario técnico (regla de negocio).} El Listado de código \ref{lst:ComentarioReglaNegocio} ilustra un comentario técnico que documenta una regla de negocio incorporada en el programa. En este caso, el comentario explica el significado de la constante \texttt{toleranciaMinutos}, indicando que una tardanza de hasta cinco minutos se considera aceptable dentro del sistema. Este tipo de comentario resulta útil cuando el código refleja decisiones organizacionales, políticas institucionales o restricciones específicas del dominio del problema. Al registrar estas reglas directamente en el código, se facilita la comprensión del sistema por parte de futuros desarrolladores y se reduce el riesgo de modificar accidentalmente valores que representan decisiones de negocio relevantes~\cite{Pressman2019Software,McConnell2004Code}.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Comentario técnico sobre regla de negocio (Java)}, label={lst:ComentarioReglaNegocio}]
+// Regla de negocio: hasta 5 minutos se considera puntual. 
+final int toleranciaMinutos = 5; \end{lstlisting}
+						
+			%=========================================================
+			\section{Gestión de entrada y salida de datos}
+			%=========================================================
+				En aplicaciones organizacionales, la gestión de datos constituye una de las responsabilidades más importantes del software. Los programas deben ser capaces de recibir información, validarla, procesarla y presentar resultados de manera comprensible. Una gestión adecuada de entrada y salida contribuye a garantizar la confiabilidad del sistema y la calidad de la información generada.
+				
+				En SI, la confiabilidad del resultado depende tanto del algoritmo como de la calidad de los datos. Por ello, la gestión de entrada/salida incluye validación, conversión, manejo de errores y presentación de resultados. Estas prácticas reducen fallas, mejoran trazabilidad y sostienen el valor de la información en el proceso organizacional~\cite{Laudon2020Management,Kendall2014Systems,Pressman2019Software}.
+				
+				%---------------------------------------------------------
+				\subsection{Lectura y validación}
+				%---------------------------------------------------------
+					La lectura de datos debe realizarse siempre considerando la posibilidad de que la información recibida no sea válida. Los usuarios pueden cometer errores al ingresar datos, o los datos provenientes de sistemas externos pueden contener inconsistencias.
+					
+					Por esta razón, los programas deben incorporar mecanismos de validación que permitan detectar y manejar estas situaciones. Validar en la entrada evita que un dato incorrecto contamine los cálculos posteriores, cuyo error sería mucho más difícil de rastrear.
+					
+					%.................................................
+					\subsubsection{Validación de entrada}
+					%.................................................
+						La validación de entrada consiste en verificar que los datos recibidos cumplan con las condiciones necesarias para ser procesados correctamente.
+						
+						Buenas prácticas para entradas válidas en Java (especialmente para principiantes):
+						\begin{enumerate}
+							\item \textbf{Validar presencia:} no aceptar vacío (\texttt{""}) ni espacios.
+							\item \textbf{Validar formato:} hora \texttt{HH:mm}, enteros con \texttt{parseInt}.
+							\item \textbf{Validar dominio:} \texttt{idEmpleado > 0}; tolerancia no negativa; hora dentro de un rango razonable.
+							\item \textbf{Validar consistencia:} si el empleado no existe en el catálogo, rechazar o solicitar corrección.
+							\item \textbf{Responder con mensajes accionables:} indicar qué se espera y cómo corregir.
+						\end{enumerate}
+						
+						Estas prácticas se alinean con la idea de prevenir errores de ejecución y mejorar la interacción usuario-sistema en aplicaciones introductorias~\cite{Gaddis2022Starting,Farrell2018Programming,Pressman2019Software}. El Listado de código~\ref{lst:ValidacionDominioId} presenta un ejemplo de validación simple de dominio para idEmpleado.
+
+						\begin{lstlisting}[style=javaStyle,caption={Validación simple de dominio para idEmpleado (Java)},label={lst:ValidacionDominioId}]
+if (idEmpleado <= 0) {
+	System.out.println("ERROR: el ID debe ser un entero positivo.");
+	return;
+} \end{lstlisting}
+						
+					%.................................................
+					\subsubsection{Conversión de tipos}
+					%.................................................
+						Con frecuencia, los datos deben transformarse de un tipo a otro antes de usarse en cálculos, comparaciones o almacenamiento. Este proceso se denomina \textit{conversión de tipos} (\textit{type conversion})~\cite{Gosling2014JavaLanguageSpec,Deitel2025Java}. Un número leído desde un formulario, por ejemplo, llega como texto y debe convertirse en un valor numérico para operar con él; a la inversa, un resultado numérico se convierte en texto para mostrarlo o registrarlo en un archivo~\cite{Bloch2018EffectiveJava}.
+						
+						En Java, algunas conversiones se realizan automáticamente, cuando el lenguaje puede garantizar que no se perderá información, y otras requieren una indicación explícita del programador; además, es frecuente convertir entre texto y valores numéricos~\cite{Gosling2014JavaLanguageSpec}.
+						
+						\paragraph{1) Conversión automática (\textit{widening}).}
+						La conversión automática ocurre cuando un valor de un tipo numérico con menor capacidad se asigna a una variable de un tipo con mayor capacidad. Como no existe riesgo de perder la parte entera del valor, el lenguaje la realiza sin intervención del programador; se denomina \textit{widening conversion} (conversión por ampliación) y está definida en la especificación del lenguaje Java~\cite{Gosling2014JavaLanguageSpec}. El Listado de código~\ref{lst:ConversionAutomatica} muestra dos casos: los minutos de tardanza de un empleado, que pasan de \texttt{int} a \texttt{long} y a \texttt{double}, y la edad de una persona. La conversión ocurre también dentro de las expresiones: al sumar un \texttt{int} y un \texttt{double}, el entero se convierte primero a \texttt{double}, de modo que \texttt{5 + 2.0} produce \texttt{7.0}. Esta promoción explica por qué basta un solo operando real para que toda la expresión se calcule con decimales, aunque los demás operandos sean enteros.
+
+						\begin{lstlisting}[style=javaStyle,caption={Conversión automática de int a long y double (Java)},label={lst:ConversionAutomatica}]
+// Minutos de tardanza: de int a tipos de mayor capacidad
+int minutos = 12;
+long minutosLargos = minutos;
+double minutosDouble = minutos;
+System.out.println(minutosLargos);   // 12
+System.out.println(minutosDouble);   // 12.0
+
+// Edad: de int a double
+int edad = 25;
+double edadDouble = edad;
+System.out.println(edadDouble);      // 25.0 \end{lstlisting}
+
+						Todo valor \texttt{int} tiene una representación exacta en \texttt{long} y en \texttt{double}, por eso estas conversiones son seguras. No ocurre lo mismo con todas las conversiones automáticas: al pasar de \texttt{long} a \texttt{double}, los valores mayores que \(2^{53}\) pueden perder sus últimas cifras, porque la mantisa de un \texttt{double} tiene 53 bits~\cite{Gosling2014JavaLanguageSpec,IEEE2019Standard754}.
+
+						\paragraph{2) Conversión explícita (\textit{narrowing}).}
+						La conversión explícita se produce cuando un valor de un tipo con mayor capacidad se transforma en un tipo con menor capacidad. Como puede perderse información, el programador debe indicarla explícitamente mediante una operación denominada \textit{cast}; se conoce como \textit{narrowing conversion} (conversión por reducción)~\cite{Gosling2014JavaLanguageSpec}. El Listado de código~\ref{lst:ConversionExplicita} convierte a entero una tardanza de 12.9 minutos y un promedio de 8.75. El riesgo de esta conversión es que el compilador la acepta sin advertencias, de modo que la pérdida de precisión solo se detecta al revisar los resultados.
+
+						\begin{lstlisting}[style=javaStyle,caption={Conversión explícita de double a int mediante cast (Java)},label={lst:ConversionExplicita}]
+double tardanza = 12.9;
+int tardanzaEntera = (int) tardanza;          // 12: se pierden los decimales
+
+double promedio = 8.75;
+int promedioEntero = (int) promedio;          // 8: el cast trunca
+long promedioRedondeado = Math.round(promedio);  // 9: redondea
+
+System.out.println(tardanzaEntera + " " + promedioEntero + " " + promedioRedondeado); \end{lstlisting}
+
+						El cast no redondea, sino que descarta la parte fraccionaria: 12.9 se convierte en 12 y 8.75 en 8. Si se requiere el entero más cercano, debe aplicarse antes un método de redondeo como \texttt{Math.round}, que en el ejemplo devuelve 9. Este comportamiento de la conversión se denomina truncamiento hacia cero.
+
+						\paragraph{3) Conversión desde texto (\texttt{String}) a valores numéricos.}
+						En numerosos programas, los datos ingresados por el usuario se reciben inicialmente como texto. Para poder realizar operaciones matemáticas con estos valores, es necesario convertir la cadena de caracteres en un tipo numérico. Java proporciona diversos métodos estáticos en clases como \texttt{Integer} y \texttt{Double} que permiten realizar estas conversiones~\cite{Deitel2025Java}.
+
+						El Listado de código~\ref{lst:ConversionDesdeString} presenta ejemplos de conversión desde texto a valores numéricos con los métodos de las clases envoltorio.
+
+						\begin{lstlisting}[style=javaStyle,caption={Conversión desde String a valores numéricos (Java)},label={lst:ConversionDesdeString}]
+String idTexto = " 25 ";
+int id = Integer.parseInt(idTexto.trim());          // 25
+double salario = Double.parseDouble("1200.50");     // 1200.5
+double temperatura = Double.parseDouble("23.5");     // 23.5
+System.out.println(id + " " + salario + " " + temperatura); \end{lstlisting}
+
+						Los métodos \texttt{parseInt()} y \texttt{parseDouble()} interpretan el contenido de la cadena como un número y devuelven el valor convertido. Si el texto no tiene un formato numérico válido, lanzan la excepción \texttt{NumberFormatException}~\cite{OracleNumberFormatException}. Un caso habitual en países que usan la coma decimal es \texttt{Double.parseDouble("1200,50")}, que falla porque el método espera un punto; por eso, en aplicaciones reales el contenido introducido por el usuario se valida o se normaliza antes de convertirlo. La clase \texttt{NumberFormat} permite, en cambio, interpretar números escritos según la configuración regional.
+
+						\paragraph{4) Conversión de valores numéricos a texto.}
+						En sentido inverso, también es frecuente transformar valores numéricos en texto para mostrar información al usuario o construir mensajes. El Listado de código~\ref{lst:ConversionAString} muestra las dos formas más comunes: la concatenación de cadenas y el método \texttt{String.valueOf()}~\cite{Bloch2018EffectiveJava}.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Conversión de números a texto (Java)},label={lst:ConversionAString}]
+// Variable numérica
+int minutosTarde = 5;
+// Conversión mediante concatenación
+String mensaje1 = "Minutos tarde: " + minutosTarde;
+// Conversión mediante método de la clase String
+String mensaje2 = String.valueOf(minutosTarde);
+// Mostrar resultados
+System.out.println(mensaje1);
+System.out.println(mensaje2); \end{lstlisting}
+						
+						En ambos casos el resultado es una cadena de texto que puede utilizarse para generar mensajes, reportes o registros dentro del sistema.
+						
+						\paragraph{5) Conversión de texto a tipos temporales.}
+						
+						Los programas que manejan información relacionada con fechas u horas también requieren convertir valores textuales en objetos temporales. Java proporciona clases especializadas en el paquete \texttt{java.time} que permiten representar y manipular este tipo de información de forma segura y consistente, como expone \textcite{Bloch2018EffectiveJava}. El Listado de código \ref{lst:ConversionHora} presenta un ejemplo de conversión desde texto a un objeto de tipo \texttt{LocalTime}.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Conversión de texto a hora mediante LocalTime (Java)},label={lst:ConversionHora}]
+// Conversión de una cadena a un objeto LocalTime
+LocalTime hora = LocalTime.parse("08:12"); // Formato HH:mm
+
+// Mostrar resultado
+System.out.println(hora); \end{lstlisting}
+						
+						El método \texttt{parse()} interpreta la cadena de texto y crea un objeto que representa la hora indicada. Este tipo de conversión es común en aplicaciones que registran horarios, citas, eventos o actividades programadas.
+						
+						Una recomendación importante consiste en evitar conversiones realizadas sin verificación previa. Antes de convertir datos proporcionados por el usuario o provenientes de fuentes externas, es conveniente validar el formato del texto para asegurar que la información es correcta. Si la conversión falla, el programa debe manejar la situación de forma controlada, mostrando un mensaje claro o solicitando nuevamente la entrada de datos. Esta práctica mejora la robustez del software y contribuye a prevenir errores durante la ejecución de aplicaciones reales~\cite{Sommerville2015Software,Deitel2025Java}.						
+					%.................................................
+					\subsubsection{Manejo de datos inválidos}
+					%.................................................
+						Cuando se detectan datos inválidos, el programa debe decidir cómo manejar la situación: solicitar nuevamente la entrada, mostrar un mensaje de error o registrar el evento para su revisión.
+						
+						En Java hay dos enfoques didácticos principales:
+						
+						\paragraph{1) Manejo por validación previa (sin excepciones).}
+						La \textit{validación previa} consiste en comprobar que el texto tiene el formato esperado antes de convertirlo, en lugar de intentar la conversión y depender del manejo de excepciones. Es especialmente útil con datos que llegan como texto desde formularios o desde el teclado mediante \texttt{Scanner}. El Listado de código~\ref{lst:validacionPrevia} comprueba con una expresión regular que la edad contenga solo dígitos antes de llamar a \texttt{Integer.parseInt()}.
+						
+						\begin{lstlisting}[style=javaStyle,caption={Validación previa antes de convertir texto a entero (Java)}, label={lst:validacionPrevia}]
+// Texto ingresado por el usuario
+String edadTexto = "25";
+// Verificar si el texto contiene solo dígitos
+if (edadTexto.matches("\\d+")) {
+	// Conversión segura a entero
+	int edad = Integer.parseInt(edadTexto);
+	System.out.println("Edad válida: " + edad);
+	
+} else {
+	// El texto no representa un número entero válido
+	System.out.println("Error: el valor ingresado no es un número.");
+} \end{lstlisting}
+						
+						En este ejemplo, el método \texttt{matches()} se utiliza para comprobar si el texto contiene únicamente dígitos. Si la condición se cumple, el programa realiza la conversión mediante \texttt{Integer.parseInt()}. En caso contrario, se muestra un mensaje indicando que el valor ingresado no es válido. De este modo, el programa no se interrumpe con una excepción ante una entrada incorrecta.
+						
+						Este enfoque resulta particularmente útil en programas interactivos, donde los datos ingresados por el usuario pueden contener errores tipográficos o formatos incorrectos. Al validar primero el contenido, el programa puede evitar fallos inesperados y proporcionar mensajes claros que orienten al usuario sobre cómo corregir la entrada. En sistemas reales, esta práctica forma parte de las estrategias de validación de datos y mejora la robustez del software al prevenir errores antes de que ocurran durante la ejecución~\cite{Bloch2018EffectiveJava,Sommerville2015Software}.
+						
+						\paragraph{2) Manejo por excepciones (try-catch).} Se intenta convertir y se captura el error. Este enfoque es necesario cuando se trabaja con recursos externos (archivos, red, bases de datos), porque los fallos son parte del entorno, no solo de la entrada~\cite{Pressman2019Software,Sommerville2015Software}.
+						
+						El Listado de código~\ref{lst:ReintentoEntrada} presenta un esquema para manejar una entrada inválida: el programa informa el error y vuelve a solicitar el dato hasta recibir un valor que pueda convertirse. El usuario recibe así una nueva oportunidad sin perder los datos ya ingresados.
+
+						\begin{lstlisting}[style=javaStyle,caption={Manejo de entrada inválida solicitando reintento (esquema) (Java)},label={lst:ReintentoEntrada}]
+while (true) {
+	System.out.print("Digite el ID del empleado: ");
+	String t = sc.nextLine();
+	Integer id = parseEntero(t);
+	if (id != null && id > 0) { idEmpleado = id; break; }
+	System.out.println("Entrada inválida. Intente de nuevo.");
+} \end{lstlisting}
+						
+				%---------------------------------------------------------
+				\subsection{Presentación de resultados}
+				%---------------------------------------------------------
+					La presentación de resultados es la etapa final del procesamiento de datos y tiene un impacto directo en la utilidad de la aplicación para el usuario. Un resultado correcto pero mal presentado puede inducir a errores.
+					
+					La presentación de resultados incluye \textbf{clases y métodos} para salida, \textbf{formato}, y (en SI reales) \textbf{distribución} hacia usuarios correctos y canales correctos. En Java, la salida puede ir a consola (\texttt{System.out}), archivos (\texttt{Files}), logs (\texttt{java.util.logging} u otros), o interfaces gráficas/web/móvil en etapas posteriores~\cite{Pressman2019Software,Laudon2020Management}. Cualquiera que sea el destino, conviene definir el formato del resultado en un solo lugar del programa, para que un cambio de presentación no obligue a modificar los cálculos.
+					
+					%.................................................
+					\subsubsection{Mensajes informativos}
+					%.................................................
+						Los mensajes informativos ayudan a los usuarios a comprender el estado del sistema y las acciones que deben realizar.
+						
+						Buenas prácticas de retroalimentación al usuario:
+						\begin{itemize}
+							\item Indicar qué acción se espera (\emph{``Digite...''}).
+							\item Indicar formato (\emph{``HH:mm''}).
+							\item Reportar errores con causa y solución (\emph{``ID debe ser entero positivo''}).
+							\item Evitar mensajes genéricos (\emph{``Error''}) sin guía.
+						\end{itemize}
+						
+						En Java (Listado de código~\ref{lst:MensajesInformativos}):
+						
+						\begin{lstlisting}[style=javaStyle,caption={Mensajes informativos: solicitud y error claro (Java)},label={lst:MensajesInformativos}]
+System.out.print("Digite la hora de ingreso (HH:mm): ");
+...
+System.out.println("ERROR: formato inválido. Ejemplo válido: 08:12"); \end{lstlisting}
+						
+					%.................................................
+					\subsubsection{Salidas principales y secundarias}
+					%.................................................
+						En muchas aplicaciones, los resultados incluyen tanto salidas principales (resultados del cálculo) como salidas secundarias (información adicional o diagnóstica).
+						
+						En el ejercicio, una salida principal es el \texttt{estado}. Salidas secundarias incluyen minutos de tardanza y registro para auditoría. Ejemplo (Listado de código~\ref{lst:SalidasPrincipalesSecundarias}):
+						
+						\begin{lstlisting}[style=javaStyle,caption={Salida principal y secundaria (por roles) (Java)},label={lst:SalidasPrincipalesSecundarias}]
+// principal
+System.out.println("[Empleado] Estado de ingreso: " + estado);
+// secundaria
+System.out.println("[Supervisor] Minutos tarde: " + minutosTarde);       
+// secundaria
+System.out.println("[Auditoría] id=" + idEmpleado + ", hora=" + horaIngreso); \end{lstlisting}
+						Esta diferenciación refleja una idea central en SI: no toda información se entrega igual; se contextualiza y se dirige~\cite{Laudon2020Management,Kendall2014Systems}. Un supervisor y un empleado pueden ver así resultados distintos del mismo registro.
+						
+					%.................................................
+					\subsubsection{Formato de resultados}
+					%.................................................
+						El formato de los resultados influye directamente en la claridad de la información presentada al usuario. Un formato adecuado facilita la interpretación de los datos y mejora la experiencia de uso del sistema.
+						
+						El formato mejora comprensión y evita interpretaciones erróneas. Java ofrece algunas alternativas:
+						
+						\begin{itemize}
+							\item \textbf{Concatenación simple:} adecuada en etapas iniciales.
+							\item \textbf{\texttt{String.format} / \texttt{printf}:} útil para alinear, fijar decimales, y producir reportes básicos.
+						\end{itemize}
+						
+						El Listado de código~\ref{lst:FormatoPrintf} utiliza \texttt{printf} para producir una línea de reporte en la que cada valor ocupa una posición y un formato definidos.
+
+						\begin{lstlisting}[style=javaStyle,caption={Formato con printf para reportes básicos (Java)},label={lst:FormatoPrintf}]
+System.out.printf("Empleado: %d | Ingreso: %s | Estado: %s | Tarde: %d min%n",
+idEmpleado, horaIngreso, estado, minutosTarde);\end{lstlisting}
+				
+			\section*{Cuestionario de autoevaluación}
+			
+				\settowidth{\anchoetiqueta}{\textbf{VI.10.}}
+				\begin{enumerate}[labelwidth=\anchoetiqueta, labelsep=0.6em, leftmargin=\dimexpr\anchoetiqueta+0.6em\relax, align=left]
+					
+					\item[\textbf{VI.1.}] Según el capítulo, el paso del algoritmo a la aplicación organizacional consiste en:
+					\begin{enumerate}
+						\item[a)] convertir un diagrama de flujo en una figura decorativa
+						\item[b)] transformar una solución abstracta en una implementación concreta dentro de un entorno computacional
+						\item[c)] sustituir la programación por documentación administrativa
+						\item[d)] eliminar la interacción con usuarios y datos persistentes
+					\end{enumerate}
+					
+					\item[\textbf{VI.2.}] En el contexto de los SI organizacionales, los programas deben:
+					\begin{enumerate}
+						\item[a)] operar sin reglas de negocio
+						\item[b)] procesar datos de múltiples fuentes, validar reglas y producir resultados útiles para procesos organizacionales
+						\item[c)] limitarse a imprimir mensajes en consola
+						\item[d)] ejecutarse sin necesidad de mantenimiento
+					\end{enumerate}
+					
+					\item[\textbf{VI.3.}] El capítulo afirma que programar en SI no se orienta únicamente a escribir código que funcione, sino a:
+					\begin{enumerate}
+						\item[a)] construir soluciones integrables, mantenibles y trazables
+						\item[b)] reducir todo problema a cálculos aislados
+						\item[c)] evitar arquitecturas amplias
+						\item[d)] reemplazar los requisitos por intuición
+					\end{enumerate}
+					
+					\item[\textbf{VI.4.}] La estructura mínima de un programa permite comprender:
+					\begin{enumerate}
+						\item[a)] cómo se organiza internamente una solución ejecutable
+						\item[b)] únicamente la teoría de compiladores
+						\item[c)] solo el diseño físico de la memoria RAM
+						\item[d)] exclusivamente la interfaz gráfica del sistema
+					\end{enumerate}
+					
+					\item[\textbf{VI.5.}] En la estructura mínima de un programa, las entradas y salidas cumplen la función de:
+					\begin{enumerate}
+						\item[a)] ornamentar el código
+						\item[b)] definir el intercambio de información entre el sistema y su entorno
+						\item[c)] reemplazar los procesos internos
+						\item[d)] evitar el uso de variables
+					\end{enumerate}
+					
+					\item[\textbf{VI.6.}] Según el capítulo, los bloques y el alcance permiten:
+					\begin{enumerate}
+						\item[a)] delimitar dónde existen y pueden usarse ciertas variables o instrucciones
+						\item[b)] eliminar la necesidad de validación
+						\item[c)] evitar errores de sintaxis automáticamente
+						\item[d)] sustituir la lógica de control del programa
+					\end{enumerate}
+					
+					\item[\textbf{VI.7.}] El concepto de alcance (\textit{scope}) se relaciona principalmente con:
+					\begin{enumerate}
+						\item[a)] la velocidad de ejecución del procesador
+						\item[b)] el espacio del programa en el que un identificador es visible y utilizable
+						\item[c)] la cantidad de archivos del proyecto
+						\item[d)] la resolución de pantalla del IDE
+					\end{enumerate}
+					
+					\item[\textbf{VI.8.}] La ejecución paso a paso de un programa resulta valiosa porque:
+					\begin{enumerate}
+						\item[a)] permite observar cómo cambian instrucciones y datos durante la ejecución
+						\item[b)] reemplaza toda necesidad de pruebas
+						\item[c)] elimina por completo los errores lógicos
+						\item[d)] solo sirve para programas muy extensos
+					\end{enumerate}
+					
+					\item[\textbf{VI.9.}] Un error de sintaxis se caracteriza por:
+					\begin{enumerate}
+						\item[a)] producir resultados incorrectos aunque el programa compile
+						\item[b)] impedir que el compilador o intérprete acepte correctamente el código
+						\item[c)] aparecer solo cuando la aplicación ya está en producción
+						\item[d)] ser siempre causado por reglas de negocio ambiguas
+					\end{enumerate}
+					
+					\item[\textbf{VI.10.}] Entre los errores frecuentes en el desarrollo inicial, los errores lógicos son aquellos que:
+					\begin{enumerate}
+						\item[a)] impiden siempre la compilación
+						\item[b)] ocurren cuando la solución implementada no refleja correctamente la intención del problema
+						\item[c)] dependen exclusivamente del sistema operativo
+						\item[d)] solo aparecen en programas orientados a objetos
+					\end{enumerate}
+					
+					\item[\textbf{VI.11.}] Un error de ejecución ocurre cuando:
+					\begin{enumerate}
+						\item[a)] el programa se detiene o falla durante su funcionamiento por condiciones no controladas
+						\item[b)] una variable tiene un nombre poco descriptivo
+						\item[c)] el código tiene demasiados comentarios
+						\item[d)] el algoritmo fue representado con pseudocódigo
+					\end{enumerate}
+					
+					\item[\textbf{VI.12.}] El capítulo diferencia los errores de sintaxis, lógicos y de ejecución porque:
+					\begin{enumerate}
+						\item[a)] cada uno exige estrategias de detección y corrección distintas
+						\item[b)] todos se resuelven únicamente cambiando de lenguaje
+						\item[c)] todos ocurren en la misma fase del desarrollo
+						\item[d)] carecen de impacto en la calidad del software
+					\end{enumerate}
+					
+					\item[\textbf{VI.13.}] En el entorno de desarrollo profesional, un IDE se entiende como:
+					\begin{enumerate}
+						\item[a)] un dispositivo de entrada especializado
+						\item[b)] un entorno integrado que reúne herramientas para escribir, ejecutar, depurar y organizar programas
+						\item[c)] una base de datos orientada a eventos
+						\item[d)] un protocolo para transmisión de datos
+					\end{enumerate}
+					
+					\item[\textbf{VI.14.}] El flujo de trabajo en un IDE comprende de manera típica:
+					\begin{enumerate}
+						\item[a)] análisis, edición, compilación, ejecución y revisión de resultados
+						\item[b)] solo impresión del código
+						\item[c)] lectura de documentación sin ejecución
+						\item[d)] instalación de hardware de red
+					\end{enumerate}
+					
+					\item[\textbf{VI.15.}] Los estándares básicos de codificación favorecen principalmente:
+					\begin{enumerate}
+						\item[a)] la reducción del número de archivos del proyecto
+						\item[b)] la legibilidad, consistencia y mantenimiento del código
+						\item[c)] la eliminación total de errores de ejecución
+						\item[d)] el reemplazo de la lógica algorítmica
+					\end{enumerate}
+					
+					\item[\textbf{VI.16.}] Una práctica alineada con estándares básicos de codificación es:
+					\begin{enumerate}
+						\item[a)] usar nombres descriptivos y una indentación consistente
+						\item[b)] declarar todas las variables con una sola letra
+						\item[c)] escribir todo el programa en una única línea
+						\item[d)] evitar espacios y formato para ahorrar tiempo
+					\end{enumerate}
+					
+					\item[\textbf{VI.17.}] En la gestión de entrada y salida de datos, la lectura y validación persiguen:
+					\begin{enumerate}
+						\item[a)] captar cualquier dato sin restricciones
+						\item[b)] asegurar que los datos recibidos sean coherentes con el tipo, formato y rango esperados
+						\item[c)] reemplazar los procesos internos del algoritmo
+						\item[d)] limitar la aplicación al uso de números enteros
+					\end{enumerate}
+					
+					\item[\textbf{VI.18.}] La validación de entrada es importante porque:
+					\begin{enumerate}
+						\item[a)] evita que datos inválidos propaguen errores al procesamiento
+						\item[b)] incrementa automáticamente la velocidad del procesador
+						\item[c)] sustituye la necesidad de salida de resultados
+						\item[d)] elimina completamente los errores de sintaxis
+					\end{enumerate}
+					
+					\item[\textbf{VI.19.}] La presentación de resultados, según el capítulo, debe:
+					\begin{enumerate}
+						\item[a)] mostrarse sin contexto ni formato
+						\item[b)] comunicar la información producida de manera clara, interpretable y útil para el usuario o proceso organizacional
+						\item[c)] limitarse a valores internos no explicados
+						\item[d)] reemplazar las etapas de lectura y validación
+					\end{enumerate}
+					
+					\item[\textbf{VI.20.}] En conjunto, el capítulo 6 enfatiza que pasar del algoritmo a la aplicación organizacional exige:
+					\begin{enumerate}
+						\item[a)] solo traducir pasos a sintaxis
+						\item[b)] integrar estructura del programa, control de errores, entorno de desarrollo y manejo riguroso de entrada y salida
+						\item[c)] enfocarse únicamente en la compilación
+						\item[d)] prescindir del mantenimiento y de la claridad del código
+					\end{enumerate}
+					
+				\end{enumerate}
+		
+			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
+			\markright{Guía para el uso de la IA generativa}
+				Con este capítulo comienza la escritura de programas en Java y, con ella, aparecen los primeros mensajes de error del compilador. En esta etapa, la IA generativa resulta especialmente útil como intérprete de esos mensajes, siempre que se le pida explicar y no corregir. Los estudios con principiantes muestran que las sugerencias automáticas de código pueden interrumpir el razonamiento de quien está aprendiendo y crear la impresión de avanzar sin comprender lo que se escribe~\cite{Prather2024Widening}.
+				
+				\subsection*{Qué pedirle a la IA en este capítulo}
+					Ante un error de compilación, conviene leer primero el mensaje e intentar interpretarlo; después, si hace falta, pegar en el asistente el mensaje completo y la línea señalada, y pedirle que explique su significado y el tipo de error, sin entregar el código corregido. También es útil pedirle que explique cada parte de la estructura mínima de un programa y qué ocurriría si se omitiera o modificara.
+					
+					Para la entrada y salida de datos, el asistente puede proponer una lista ordenada de comprobaciones cuando un programa no encuentra un archivo o lee valores inesperados, de modo que el lector localice la causa por su cuenta.
+				
+				\subsection*{Instrucciones sugeridas}
+					Las tres instrucciones siguientes acompañan las primeras compilaciones y ejecuciones.
+					
+					\AcadBubble{Instrucción sugerida 1}{Al compilar mi programa en Java aparece este mensaje: [pegar aquí el mensaje completo]. No me des el código corregido: explícame qué significa el mensaje, en qué línea está el problema y si es un error de sintaxis, de ejecución o de lógica.}
+					
+					\AcadBubble{Instrucción sugerida 2}{Explícame la función de cada palabra de la línea public static void main(String[] args) y qué pasaría si omitiera o cambiara cada una de ellas.}
+					
+					\AcadBubble{Instrucción sugerida 3}{Mi programa lee un archivo de texto con nombres y notas, pero se detiene con una excepción FileNotFoundException. Dame una lista ordenada de comprobaciones para encontrar la causa, sin escribir el código por mí.}
+				
+				\subsection*{Asistentes integrados en el entorno de desarrollo}
+					Los entornos de desarrollo actuales, como IntelliJ IDEA, Visual Studio Code o NetBeans, pueden incorporar asistentes que completan el código mientras se escribe. Para un programador con experiencia son una ayuda real; para quien aprende la estructura de un programa, en cambio, una sugerencia que aparece antes de terminar de pensar puede reemplazar el razonamiento. Durante las primeras semanas conviene desactivar las sugerencias automáticas en línea y usar el asistente solo en modo de conversación, para pedir explicaciones; cuando la estructura básica ya resulte familiar, pueden activarse de nuevo.
+					
+					Al usar un asistente integrado, también debe tenerse en cuenta qué información se le envía. Muchos asistentes leen los archivos abiertos del proyecto para ofrecer sugerencias, por lo que no deben abrirse con ellos archivos que contengan claves de acceso, contraseñas o datos personales.
+								
+		%---------------------------------------------------------
+\end{document}

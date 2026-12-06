@@ -1,0 +1,1417 @@
+\documentclass[12pt,twoside,openright]{book}
+
+%---------------------------------------------------------
+% Idioma español, con soporte de caracteres modernos
+%---------------------------------------------------------
+\usepackage[spanish, es-noquoting, es-noshorthands, es-tabla, es-noindentfirst]{babel}
+
+\usepackage{booktabs}
+\usepackage{emoji}
+
+\usepackage{eurosym}
+\usepackage{listings}
+
+\usepackage{longtable}
+\usepackage{pdflscape}
+\usepackage{microtype}      % Mejora espaciado y legibilidad
+\microtypesetup{protrusion=true, expansion=true}
+\usepackage{multirow}
+%---------------------------------------------------------
+% Matemáticas y símbolos
+%---------------------------------------------------------
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{comment}
+\usepackage{csquotes}
+%---------------------------------------------------------
+% Paquetes gráficos y figuras
+%---------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figs-imgs/}}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{subcaption}
+% Rótulos: cuerpo menor que el texto (10 pt frente a 12 pt), interlineado sencillo, etiqueta en negrita sans azul;
+% separación explícita entre rótulo y objeto (tablas: rótulo arriba; figuras: rótulo abajo)
+\DeclareCaptionFont{azulrotulo}{\color{libroAzul}}
+\captionsetup{
+	font={footnotesize,singlespacing},
+	labelfont={bf,sf,azulrotulo},
+	labelsep=period,
+	justification=justified,
+	singlelinecheck=true,
+	margin=0.5cm
+}
+\captionsetup[table]{position=top,skip=7.5pt}
+\captionsetup[figure]{position=bottom,skip=9pt}
+\captionsetup[lstlisting]{position=bottom,skip=6pt}
+
+\usepackage{tabularx}
+% TikZ y librerías necesarias para tus figuras
+\usepackage{tikz}
+\usetikzlibrary{positioning, arrows.meta, calc, shapes, backgrounds}
+
+%---------------------------------------------------------
+% Encabezados y pies de página
+%---------------------------------------------------------
+\usepackage{fancyhdr}
+
+\pagestyle{fancy}
+% Partes y capítulos inician en página impar; la página en blanco previa queda sin encabezado ni número
+\makeatletter
+\renewcommand{\cleardoublepage}{\clearpage\if@twoside\ifodd\c@page\else\hbox{}\thispagestyle{empty}\newpage\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+% Ajuste recomendado por fancyhdr
+\setlength{\headheight}{15.21004pt}
+\addtolength{\topmargin}{-0.21004pt}
+
+%---------------------------------------------------------
+% Hipervínculos y navegación en PDF
+%---------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+% Tolerancia adicional para evitar líneas que sobresalgan del margen
+\setlength{\emergencystretch}{3em}
+
+%---------------------------------------------------------
+% Listas mejoradas
+%---------------------------------------------------------
+\usepackage{enumitem}
+
+%---------------------------------------------------------
+% Bibliografía BibLaTeX con estilo IEEE
+%---------------------------------------------------------
+\usepackage[
+backend=biber,
+bibstyle=ieee,
+citestyle=numeric-comp,
+sortcites=true,
+sorting=none
+]{biblatex}
+
+
+
+\addbibresource{refs.bib}
+% Citas compactas: [1,2], [1--4], [1,2,5--10]
+\renewcommand*{\multicitedelim}{\addcomma}
+
+%---------------------------------------------------------
+% Espaciado y formato del documento
+%---------------------------------------------------------
+\usepackage{setspace}
+\onehalfspacing
+% Espacio vertical reducido e igual (arriba y abajo, normal y corto) alrededor de las expresiones destacadas con \[ \]
+\appto\normalsize{\setlength{\abovedisplayskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayskip}{2pt plus 1pt minus 1pt}\setlength{\abovedisplayshortskip}{2pt plus 1pt minus 1pt}\setlength{\belowdisplayshortskip}{2pt plus 1pt minus 1pt}}
+% Separación entre párrafos: ligeramente mayor que el interlineado (sin sangría adicional)
+\setlength{\parskip}{0.45em plus 0.15em minus 0.05em}
+% Separación uniforme (12 pt) entre el texto y cualquier figura, tabla o listado
+\setlength{\intextsep}{12pt plus 3pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 3pt minus 2pt}
+\setlength{\floatsep}{12pt plus 3pt minus 2pt}
+\setlength{\LTpre}{12pt}
+\setlength{\LTpost}{6pt}
+
+%---------------------------------------------------------
+% Ajuste de tablas (tamaño y espaciado académico)
+%---------------------------------------------------------
+\usepackage{etoolbox}
+
+% Tablas: cuerpo de 10 pt (texto de 12 pt), igual que los rótulos, con interlineado sencillo
+\AtBeginEnvironment{tabular}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{table}{\footnotesize\setstretch{1}\setlength{\parskip}{0pt}}
+% Tablas largas y tablas de ancho fijo con el mismo cuerpo e interlineado que las demás tablas
+\AtBeginEnvironment{longtable}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{tabularx}{\footnotesize\setstretch{1}}
+\AtBeginEnvironment{figure}{\setlength{\parskip}{0pt}}
+% Tras un rótulo o el borde de una tabla, la separación con el elemento siguiente es cerca de 1,5 veces la separación entre párrafos:
+% en las figuras y tablas fijas [H] se descuenta del \intextsep inferior el \parskip que añade el párrafo siguiente;
+% en las flotantes arriba o abajo de la página rige \textfloatsep
+% Encabezado de las páginas siguientes de una tabla larga: sin número, con un rótulo reducido
+\newcommand{\continuaciontabla}[1]{\caption*{\textit{Viene de la página anterior.} #1}}
+\makeatletter
+\renewcommand\float@endH{\@endfloatbox\vskip\intextsep
+	\if@flstyle\setbox\@currbox\float@makebox\columnwidth\fi
+	\box\@currbox\vskip\dimexpr\intextsep-7pt\relax}
+\makeatother
+
+\usepackage{geometry}
+\geometry{
+	a4paper,
+	left=3cm,
+	right=2.5cm,
+	top=3cm,
+	bottom=3cm
+}
+% El pie se baja 0.25 cm respecto del valor por defecto para separar el número de página del texto
+\addtolength{\footskip}{0.25cm}
+% El encabezado (texto y línea) ocupa exactamente el ancho entre los márgenes izquierdo y derecho
+\setlength{\headwidth}{\textwidth}
+\fancyheadoffset{0pt}
+% Las páginas que solo contienen figuras o tablas se llenan desde arriba (sin centrado vertical)
+\makeatletter
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.6}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{4}
+\setlength{\@fptop}{0pt}
+\setlength{\@fpsep}{12pt plus 2pt}
+\setlength{\@fpbot}{0pt plus 1fil}
+\makeatother
+
+\usepackage{tabularx}
+\usepackage{array}
+
+\usepackage{fontspec}
+
+%========================================================
+% Listados UPSAM 2.0 con colores (lstlisting)
+%========================================================
+% Requiere en el preámbulo:
+\usepackage[table]{xcolor}
+% \usepackage{listings}
+%
+% (Opcional pero recomendable para acentos en comentarios/strings)
+% \usepackage[T1]{fontenc}
+% \usepackage[utf8]{inputenc} % si NO compila con LuaLaTeX/XeLaTeX
+%========================================================
+
+%========================================================
+% LISTADOS DE CÓDIGO CON ESTILO EDITORIAL Y COLORES
+%========================================================
+\usepackage{listings}
+\usepackage[table]{xcolor}
+
+%--------------------------------------------------------
+% Paleta de colores general
+%--------------------------------------------------------
+\definecolor{codebg}{RGB}{250,250,248}
+\definecolor{codeframe}{RGB}{210,210,210}
+\definecolor{codenumbers}{RGB}{120,120,120}
+\definecolor{codekeyword}{RGB}{0,76,153}
+\definecolor{codetype}{RGB}{128,0,128}
+\definecolor{codecomment}{RGB}{100,100,100}
+\definecolor{codestring}{RGB}{163,21,21}
+\definecolor{codechar}{RGB}{180,60,20}
+\definecolor{codenumberliteral}{RGB}{156,101,0}
+\definecolor{codeidentifier}{RGB}{0,70,0}
+\definecolor{codeoperator}{RGB}{0,0,0}
+\definecolor{codeannotation}{RGB}{43,145,175}
+\definecolor{codepreproc}{RGB}{128,64,0}
+
+% Paleta específica UPSAM ya compatible con tu texto
+\definecolor{upsamKeyword}{RGB}{0,76,153}
+\definecolor{upsamType}{RGB}{128,0,128}
+\definecolor{upsamId}{RGB}{0,70,0}
+\definecolor{upsamInt}{RGB}{153,76,0}
+\definecolor{upsamReal}{RGB}{153,0,76}
+\definecolor{upsamString}{RGB}{163,21,21}
+\definecolor{upsamComment}{RGB}{120,120,120}
+\definecolor{upsamOp}{RGB}{0,0,0}
+\definecolor{upsamBg}{RGB}{250,250,250}
+\definecolor{upsamFrame}{RGB}{220,220,220}
+
+% Colores para tablas ya existentes
+\definecolor{grisclaro}{RGB}{245,245,245}
+\definecolor{grisencabezado}{RGB}{220,230,242}
+% Encabezados de tabla: recuadro negro (arriba, abajo y a los lados) alrededor del fondo
+% del encabezado, sin franjas blancas, y primera fila de datos sombreada.
+% Los filetes se dibujan solo sobre las columnas de la tabla; las alturas
+% coinciden con las de \toprule, \cmidrule y \midrule de booktabs.
+\makeatletter
+\newdimen\cabw \cabw=0pt
+% Margen superior e inferior de cada fila del encabezado de las tablas (pedido del autor: unos 6 pt).
+\newdimen\cabmargen \cabmargen=6pt
+\newif\ifcabfila
+\protected\def\cabizq{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\protected\def\cabder{\ifcabfila\vrule\@width\cabw\else\hskip\cabw\fi}
+\def\cabL{\vrule\@width\cabw}
+\def\@cabregla#1#2{\multispan{#1}{\CT@arc@\leaders\hrule\@height#2\hfill}\cr}
+\def\@cabfranja#1#2{\multispan{#1}\cabL{\color{grisencabezado}\leaders\hrule\@height#2\hfill}\cabL\cr}
+\def\@cabgris#1#2{\multispan{#1}\hskip\cabw{\color{grisclaro}\leaders\hrule\@height#2\hfill}\hskip\cabw\cr}
+\def\cabsegm#1#2#3{\multispan{#1}#2{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}{\CT@arc@\leaders\hrule\@height\cmidrulewidth\hfill}{\color{grisencabezado}\vrule\@width\cmidrulekern\@height\cmidrulewidth}#3}
+\def\cabsegb#1#2#3{\multispan{#1}#2{\color{grisencabezado}\leaders\hrule\@height\cmidrulewidth\hfill}#3}
+\newcommand{\iniciocab}[1]{\noalign{\vskip\abovetopsep}\@cabregla{#1}{\heavyrulewidth}\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\cabcmid}[2]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}#2\cr\@cabfranja{#1}{\cabmargen}\noalign{\global\cabfilatrue}}
+\newcommand{\fincab}[1]{\noalign{\global\cabfilafalse}\@cabfranja{#1}{\cabmargen}\@cabregla{#1}{\heavyrulewidth}%
+  \@cabgris{#1}{\ifdim\belowrulesep>\dimexpr\heavyrulewidth-\lightrulewidth\relax\dimexpr\belowrulesep-\heavyrulewidth+\lightrulewidth\relax\else\z@\fi}%
+  \noalign{\global\rownum=\ifx\@currenvir\@cabLT\z@\else\@ne\fi}\showrowcolors}
+\def\@cabLT{longtable}
+\newcommand{\iniciodatos}{\noalign{\global\rownum=\@ne}\showrowcolors}
+% Fondo de celda solapado 0.3pt con la celda vecina: evita la franja blanca vertical que algunos visores muestran entre celdas coloreadas (el ancho de la tabla no cambia).
+\def\CT@@do@color{\global\let\CT@do@color\relax\advance\@tempdimc.3\p@\@tempdima\wd\z@\advance\@tempdima\@tempdimb\advance\@tempdima\@tempdimc\kern-\@tempdimb\leaders\vrule\hskip\@tempdima\@plus1fill\kern-\@tempdimc\hskip-\wd\z@\@plus-1fill}
+\makeatother
+
+%--------------------------------------------------------
+% Estilo base común para todos los lenguajes
+%--------------------------------------------------------
+\lstdefinestyle{basecode}{
+	aboveskip=14pt,
+	backgroundcolor=\color{codebg},
+	basicstyle=\ttfamily\small,
+	belowskip=3.5pt,
+	breaklines=true,
+	breakatwhitespace=false,
+	captionpos=b,
+	columns=fullflexible,
+	commentstyle=\color{codecomment}\itshape,
+	extendedchars=true,
+	frame=single,
+	frameround=ffff,
+	framesep=6pt,
+	framexleftmargin=0.45cm,
+	identifierstyle=\color{codeidentifier},
+	inputencoding=utf8,
+	keepspaces=true,
+	keywordstyle=\color{codekeyword}\bfseries,
+	numbers=left,
+	numberstyle=\scriptsize\color{codenumbers},
+	numbersep=8pt,
+	rulecolor=\color{codeframe},
+	showstringspaces=false,
+	showspaces=false,
+	showtabs=false,
+	stepnumber=1,
+	stringstyle=\color{codestring},
+	tabsize=4,
+	upquote=true,
+	xleftmargin=0.6cm,
+	literate=
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+	{<-}{{$\leftarrow$}}2
+}
+
+%--------------------------------------------------------
+% UPSAM
+%--------------------------------------------------------
+\lstdefinelanguage{UPSAM}{
+	alsoletter={.},
+	commentstyle=\color{upsamComment}\itshape,
+	keywordstyle=[2]\color{upsamType}\bfseries,
+	keywordstyle=[3]\color{upsamOp}\bfseries,
+	morecomment=[s]{\{}{\}},
+	morekeywords=[1]{
+		Algoritmo,Programa,Var,Inicio,Fin,InicioAlgoritmo,FinAlgoritmo,
+		Si,si,Entonces,entonces,sino,Sino,SiNo,FinSi,Fin_Si,
+		Mientras,Haga,FinMientras,Fin_Mientras,
+		Para,Hasta,Con,Paso,FinPara,Fin_Para,
+		Repetir,HastaQue,Hasta_Que,
+		Funcion,Function,Retornar,Devolver,retornar,devolver,
+		FinFuncion,Fin_Funcion,FinFunction,Fin_Function
+	},
+	morekeywords=[2]{
+		entero,ENTERO,real,REAL,cadena,CADENA,
+		logico,LOGICO,LÓGICO,verdadero,VERDADERO,falso,FALSO
+	},
+	morekeywords=[3]{MOD,DIV,AND,OR,NOT},
+	morestring=[b]",
+	sensitive=true,
+	stringstyle=\color{upsamString},
+		keywordstyle=[1]\color{upsamKeyword}\bfseries,
+	literate=
+	{0.0}{{\textcolor{upsamReal}{0.0}}}3
+	{0.1}{{\textcolor{upsamReal}{0.1}}}3
+	{0.2}{{\textcolor{upsamReal}{0.2}}}3
+	{0.3}{{\textcolor{upsamReal}{0.3}}}3
+	{0.4}{{\textcolor{upsamReal}{0.4}}}3
+	{0.5}{{\textcolor{upsamReal}{0.5}}}3
+	{0.6}{{\textcolor{upsamReal}{0.6}}}3
+	{0.7}{{\textcolor{upsamReal}{0.7}}}3
+	{0.8}{{\textcolor{upsamReal}{0.8}}}3
+	{0.9}{{\textcolor{upsamReal}{0.9}}}3
+	{<-}{{\textcolor{upsamOp}{$\leftarrow$}}}2
+	{<=}{{\textcolor{upsamOp}{$\leq$}}}2
+	{>=}{{\textcolor{upsamOp}{$\geq$}}}2
+	{<>}{{\textcolor{upsamOp}{$\neq$}}}2
+	{:=}{{\textcolor{upsamOp}{:=}}}2
+	{||}{{\textcolor{upsamOp}{\textbar\textbar}}}2
+	{|}{{\textcolor{upsamOp}{\textbar}}}1
+	{&}{{\textcolor{upsamOp}{\&}}}1
+	{^}{{\textcolor{upsamOp}{\textasciicircum}}}1
+	{<<}{{\textcolor{upsamOp}{\textless\textless}}}2
+	{>>}{{\textcolor{upsamOp}{\textgreater\textgreater}}}2
+}
+
+\lstdefinestyle{upsam}{
+	backgroundcolor=\color{upsamBg},
+	identifierstyle=\color{upsamId},
+	language=UPSAM,
+	numbers=left,
+	rulecolor=\color{upsamFrame},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Java
+%--------------------------------------------------------
+\lstdefinestyle{javaStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords=[2]{String,Integer,Double,Boolean,Character,Long,Short,Float,Byte,Void},
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	style=basecode,
+	literate=
+	{0}{{\textcolor{codenumberliteral}{0}}}1
+	{1}{{\textcolor{codenumberliteral}{1}}}1
+	{2}{{\textcolor{codenumberliteral}{2}}}1
+	{3}{{\textcolor{codenumberliteral}{3}}}1
+	{4}{{\textcolor{codenumberliteral}{4}}}1
+	{5}{{\textcolor{codenumberliteral}{5}}}1
+	{6}{{\textcolor{codenumberliteral}{6}}}1
+	{7}{{\textcolor{codenumberliteral}{7}}}1
+	{8}{{\textcolor{codenumberliteral}{8}}}1
+	{9}{{\textcolor{codenumberliteral}{9}}}1
+	{á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+	{Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+	{ñ}{{\~n}}1 {Ñ}{{\~N}}1
+	{ü}{{\"u}}1 {Ü}{{\"U}}1
+	{¿}{{\textquestiondown}}1
+	{¡}{{\textexclamdown}}1
+	{€}{{\euro}}1
+}
+
+%--------------------------------------------------------
+% C
+%--------------------------------------------------------
+\lstdefinestyle{cStyle}{
+	commentstyle=[2]\color{codepreproc}\bfseries,
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C,
+	morekeywords=[2]{size_t,int,char,float,double,void,long,short,unsigned,signed,struct,enum,union},
+	morecomment=[l]{\#},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% C++
+%--------------------------------------------------------
+\lstdefinestyle{cppStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=C++,
+	morekeywords=[2]{string,vector,map,set,list,queue,stack,pair,auto,bool},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% Python
+%--------------------------------------------------------
+\lstdefinestyle{pythonStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Python,
+	morecomment=[l][\color{codeannotation}\bfseries]{@},
+	morekeywords=[2]{self,True,False,None,int,float,str,list,dict,set,tuple},
+	style=basecode,
+	tabsize=4
+}
+
+%--------------------------------------------------------
+% JavaScript
+%--------------------------------------------------------
+\lstdefinestyle{jsStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Java,
+	morekeywords={
+		break,case,catch,class,const,continue,debugger,default,delete,do,else,
+		export,extends,finally,for,function,if,import,in,instanceof,let,new,
+		of,return,super,switch,this,throw,try,typeof,var,void,while,with,yield
+	},
+	morekeywords=[2]{true,false,null,undefined,Number,String,Boolean,Array,Object,Promise,Map,Set},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% SQL
+%--------------------------------------------------------
+\lstdefinestyle{sqlStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=SQL,
+	morekeywords=[2]{INT,VARCHAR,CHAR,DATE,DATETIME,DECIMAL,FLOAT,DOUBLE,BOOLEAN,TEXT,INTEGER,PRIMARY,KEY,NOT,NULL,VARCHAR,AND,CREATE,NUMERIC,INSERT INTO,},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Pascal
+%--------------------------------------------------------
+\lstdefinestyle{pascalStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Pascal,
+	morekeywords=[2]{integer,real,string,boolean,char,array,record,set,file},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Go
+%--------------------------------------------------------
+\lstdefinelanguage{Go}{
+	morekeywords={
+		break,default,func,interface,select,case,defer,go,map,struct,chan,
+		else,goto,package,switch,const,fallthrough,if,range,type,continue,
+		for,import,return,var
+	},
+	morecomment=[l]{//},
+	morecomment=[s]{/*}{*/},
+	morestring=[b]",
+	morestring=[b]`,
+	sensitive=true
+}
+
+\lstdefinestyle{goStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=Go,
+	morekeywords=[2]{int,int8,int16,int32,int64,uint,float32,float64,string,bool,byte,rune,error},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Haskell
+%--------------------------------------------------------
+\lstdefinelanguage{HaskellCustom}{
+	morecomment=[l]{--},
+	morecomment=[n]{\{-}{-\}},
+	morekeywords={
+		case,of,class,data,default,deriving,do,else,if,import,in,infix,infixl,
+		infixr,instance,let,module,newtype,then,type,where
+	},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{haskellStyle}{
+	keywordstyle=[2]\color{codetype}\bfseries,
+	language=HaskellCustom,
+	morekeywords=[2]{Int,Integer,Float,Double,Bool,String,Char,Maybe,Either,IO},
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Prolog
+%--------------------------------------------------------
+\lstdefinelanguage{PrologCustom}{
+	morekeywords={is,not,fail,true,false},
+	morecomment=[l]{\%},
+	morestring=[b]",
+	sensitive=true
+}
+
+\lstdefinestyle{prologStyle}{
+	language=PrologCustom,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Ensamblador x86 básico
+%--------------------------------------------------------
+\lstdefinelanguage{ASMx86}{
+	morecomment=[l]{;},
+	morekeywords={
+		mov,add,sub,mul,div,inc,dec,cmp,jmp,je,jne,jg,jl,jge,jle,
+		push,pop,call,ret,int,xor,and,or,not,section,global
+	},
+	morestring=[b]",
+	sensitive=false
+}
+
+\lstdefinestyle{asmStyle}{
+	language=ASMx86,
+	morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,esp,ebp,ax,bx,cx,dx,al,ah,bl,bh},
+	keywordstyle=[2]\color{codetype}\bfseries,
+	style=basecode
+}
+
+%--------------------------------------------------------
+% Alias de estilos para mantener compatibilidad
+%--------------------------------------------------------
+\lstdefinestyle{bashStyle}{
+	style=basecode,
+	language=bash,
+	morekeywords={git,cd},
+	morecomment=[l]{\#},
+}
+
+%\lstdefinestyle{Java}{style=javaStyle}
+%\lstdefinestyle{C}{style=cStyle}
+
+%--------------------------------------------------------
+% Estilo por defecto global
+%--------------------------------------------------------
+% Interlineado del código algo menor que el del texto (≈15 pt frente a ≈18 pt)
+\AtBeginEnvironment{lstlisting}{\par\setstretch{1.1}}
+\lstset{
+	style=basecode,
+	breaklines=true,
+	breakautoindent=true,
+	postbreak=\mbox{\textcolor{gray}{$\hookrightarrow$}\space},
+	columns=fullflexible
+}
+% Evita que el borde superior del marco de un listado quede solo al pie de una página (activo en los capítulos 2 y 3)
+\makeatletter
+\newif\ifmarcounido
+\lst@AddToHook{Init}{\ifmarcounido\ifvmode\nobreak\fi\fi}
+\makeatother
+% Rótulo de \paragraph inmediatamente después de un listado: no añade más espacio que el que separa
+% el rótulo del listado de un párrafo normal
+\makeatletter
+\newif\if@traslistado
+\AfterEndEnvironment{lstlisting}{\global\@traslistadotrue}
+\AddToHook{para/begin}{\global\@traslistadofalse}
+\renewcommand\paragraph{\if@traslistado\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+	{\@startsection{paragraph}{4}{\z@}{1sp}{-1em}{\normalfont\normalsize\bfseries}}%
+	{\@startsection{paragraph}{4}{\z@}{3.25ex \@plus 1ex \@minus .2ex}{-1em}{\normalfont\normalsize\bfseries}}}
+\makeatother
+
+\usepackage[most]{tcolorbox}
+
+\setmainfont{Latin Modern Roman}[
+SmallCapsFont = {Latin Modern Roman Caps}
+]
+
+% Fuente monoespaciada con caracteres de dibujo de cajas (═ ─ │ └) usados en los listados
+\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]
+
+% Fuente auxiliar para símbolos Unicode amplios
+\newfontfamily\unicodesymbols{FreeSerif}
+
+% Fuente para emoji (ajusta según tu sistema)
+\newfontfamily\emojiFont{Segoe UI Emoji}[
+UprightFont = {*},
+BoldFont = {*},
+ItalicFont = {*},
+BoldItalicFont = {*}
+]
+
+% Fuente para emojis
+\setemojifont{Segoe UI Emoji} % Windows
+% \setemojifont{Noto Color Emoji} % Linux
+% \setemojifont{Apple Color Emoji} % Mac
+
+\newtcolorbox{importantbox}{
+	colback=gray!5,
+	colframe=gray!70,
+	boxrule=0.8pt,
+	arc=4pt,
+	left=8pt,
+	right=8pt,
+	top=6pt,
+	bottom=6pt,
+	enhanced,
+	breakable
+}
+
+\renewcommand{\chaptermark}[1]{\markboth{#1}{}}
+\renewcommand{\sectionmark}[1]{\markright{#1}}
+
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\unisym}[1]{{\unicodesymbols #1}}
+\newcommand{\emojisym}[1]{{\emojiFont #1}}
+\newcommand{\AcadBubble}[2]{%
+	\begin{center}
+		\begin{tikzpicture}
+			
+			% Caja principal (texto)
+			\node[
+			draw=libroAzul!45,
+			fill=libroCeleste!35,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=10pt,
+			inner ysep=10pt,
+			text width=0.90\linewidth,
+			align=justify
+			] (B) {\ignorespaces #2\unskip};
+			
+			% Pestaña de título (FUERA de la caja, arriba)
+			\node[
+			draw=libroAzul,
+			fill=libroAzul,
+			rounded corners=3pt,
+			line width=0.8pt,
+			inner xsep=12pt,
+			inner ysep=6pt,
+			anchor=south west
+			] (T) at ([xshift=10pt,yshift=2pt]B.north west)
+			{\fuenteTitulos\bfseries\color{white}#1};
+			
+			% Ícono (círculo) a la izquierda de la pestaña, sin tapar texto
+			\node[
+			circle,
+			draw=libroAcento,
+			fill=libroAcento,
+			line width=0.8pt,
+			minimum size=7mm
+			] at ([xshift=-6mm]T.west)
+			{\scriptsize\bfseries\color{white}i};
+			
+		\end{tikzpicture}
+	\end{center}%
+}
+
+%=========================================================
+% DISEÑO EDITORIAL: paleta, títulos, encabezados, partes, capítulos y carátula
+%=========================================================
+\definecolor{libroAzul}{RGB}{0,51,102}
+\definecolor{libroAzulMedio}{RGB}{0,76,153}
+\definecolor{libroAcento}{RGB}{242,140,40}
+\definecolor{libroCeleste}{RGB}{214,228,244}
+\definecolor{libroGris}{RGB}{105,105,105}
+% Estilos de los diagramas UML del caso de mantenimiento (capítulo 1)
+\tikzset{
+	umlact/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=5pt, align=center, font=\footnotesize\singuiones, text width=#1, minimum height=0.8cm, inner sep=3pt},
+	umlact/.default=2.7cm,
+	umldec/.style={diamond, aspect=1.7, draw=libroAcento, line width=0.7pt, fill=libroAcento!12, align=center, font=\footnotesize, inner sep=0.5pt},
+	umlini/.style={circle, fill=libroAzul, minimum size=0.32cm, inner sep=0pt},
+	umlfin/.style={circle, draw=libroAzul, line width=0.7pt, fill=white, minimum size=0.42cm, inner sep=0pt, path picture={\fill[libroAzul] (path picture bounding box.center) circle (0.11cm);}},
+	umlflujo/.style={-{Stealth[length=2.2mm]}, line width=0.6pt, draw=libroAzul},
+	umlguarda/.style={font=\scriptsize\itshape\singuiones, text=libroGris, inner sep=1.5pt},
+	umlestado/.style={draw=libroAzul, line width=0.7pt, fill=libroCeleste!70, rounded corners=8pt, minimum width=2.4cm, minimum height=0.9cm, font=\footnotesize\bfseries, text=libroAzul},
+	umlclase/.style={rectangle split, rectangle split parts=3, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,white,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlenum/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzulMedio,white}, font=\scriptsize, align=left, inner sep=3pt, text width=#1},
+	umlmodulo/.style={rectangle split, rectangle split parts=2, draw=libroAzul, line width=0.7pt, rectangle split part fill={libroAzul,libroCeleste!35}, font=\scriptsize\singuiones, align=left, inner sep=4pt, text width=#1},
+	umldep/.style={-{Stealth[open, length=2.4mm]}, dashed, line width=0.6pt, draw=libroGris}
+}
+% Caja con encabezado azul para las figuras explicativas: x, y superior, ancho, alto, encabezado, cuerpo
+\newcommand{\cajafig}[6]{%
+	\pgfmathsetmacro\anchocaja{#3-0.3}%
+	\fill[white, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\fill[libroAzul, rounded corners=3pt] (#1,#2) rectangle ++(#3,-0.42);
+	\fill[libroAzul] (#1,#2-0.25) rectangle ++(#3,-0.17);
+	\draw[libroAzul, line width=0.6pt, rounded corners=3pt] (#1,#2) rectangle ++(#3,-#4);
+	\node[text=white, font=\scriptsize\bfseries\singuiones] at (#1+#3/2,#2-0.21) {#5};
+	\node[text width=\anchocaja cm, align=center, anchor=north, inner sep=0pt] at (#1+#3/2,#2-0.55) {#6};}
+\newfontfamily\fuenteTitulos{Latin Modern Sans}
+\newcommand{\motivobinario}{10100010 00011000 10000100 00110010\\00100001 11111100 00111110 01010110\\01111100 11001111 10110010 01001110\\01110111 11000000 00101100 11100111\\11011000 01001000 00100010 11110011\\11100011 10001001 01101010 00100110\\01110111 10000101 01011001 01011011\\10000001 01100000 01000101 01110011\\10001000 00100110 00010010 01101110\\10101011 10010010 01010100 11000111\\10110101 11011100 00011001 01110110\\10010100 10001010 11100000 10001101\\10110100 00101011 11001001 10000110\\00110101 00110111 10010100 11011000}
+
+\makeatletter
+% Títulos de sección: sans serif azul, número en color de acento
+\renewcommand\section{\@startsection{section}{1}{\z@}{-3.5ex \@plus -1ex \@minus -.2ex}{2.3ex \@plus.2ex}{\normalfont\Large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\large\bfseries\fuenteTitulos\color{libroAzul}\raggedright}}
+\renewcommand\subsubsection{\@startsection{subsubsection}{3}{\z@}{-3.25ex\@plus -1ex \@minus -.2ex}{1.5ex \@plus .2ex}{\normalfont\normalsize\bfseries\fuenteTitulos\color{libroAzulMedio}\raggedright}}
+\renewcommand\@seccntformat[1]{{\color{libroAcento}\csname the#1\endcsname}\hspace{0.7em}}
+
+% Pestaña lateral con el número de capítulo, en el borde exterior de la página
+\newcommand{\pestanacapitulo}{%
+	\if@mainmatter\ifnum\c@chapter>\z@
+	\begin{tikzpicture}[remember picture,overlay]
+		\pgfmathsetmacro{\posPestana}{mod(\c@chapter-1,10)}
+		\ifodd\c@page
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north east);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-1.0cm,0)$) rectangle ($(P)+(0.4cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(-0.5cm,-0.8cm)$) {\thechapter};
+		\else
+			\coordinate (P) at ([yshift=-3cm-\posPestana*2cm]current page.north west);
+			\fill[libroAzul,rounded corners=5pt] ($(P)+(-0.4cm,0)$) rectangle ($(P)+(1.0cm,-1.6cm)$);
+			\node[text=white,font=\fuenteTitulos\bfseries\large] at ($(P)+(0.5cm,-0.8cm)$) {\thechapter};
+		\fi
+	\end{tikzpicture}%
+	\fi\fi}
+
+% Encabezado y pie: título en gris, línea de acento, número de página en el pie
+\fancyhf{}
+\fancyhead[RE]{\fuenteTitulos\small\color{libroGris}\nouppercase{\leftmark}\pestanacapitulo}
+\fancyhead[LO]{\fuenteTitulos\small\color{libroGris}\nouppercase{\rightmark}\pestanacapitulo}
+\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}
+\renewcommand{\headrulewidth}{0.6pt}
+\renewcommand{\headrule}{{\color{libroAcento}\hrule\@height\headrulewidth\@width\headwidth}\vskip-\headrulewidth}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\fuenteTitulos\bfseries\color{libroAzul}\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+% Apertura de capítulo: banda azul a sangre en la parte superior con número y título
+\newcommand{\singuiones}{\hyphenpenalty=10000\exhyphenpenalty=10000\relax}
+\renewcommand{\@makechapterhead}[1]{%
+	\thispagestyle{plain}%
+	{\parindent\z@\noindent\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.north west) rectangle ([yshift=-8.4cm]current page.north east);
+		\fill[libroAcento] ([yshift=-8.4cm]current page.north west) rectangle ([yshift=-8.62cm]current page.north east);
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.08,font=\ttfamily\scriptsize] at ([xshift=-0.8cm,yshift=-8.0cm]current page.north east) {\motivobinario};
+		\node[anchor=north east,inner sep=0pt,text=libroAcento,font=\fontsize{120}{120}\selectfont\fuenteTitulos\bfseries] at ([xshift=-2.3cm,yshift=-2.0cm]current page.north east) {\thechapter};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (L) at ([xshift=3cm,yshift=-2.4cm]current page.north west) {\MakeUppercase{\@chapapp}};
+		\fill[libroAcento] ([yshift=-0.35cm]L.south west) rectangle ++(2.3cm,-0.1cm);
+		\node[anchor=north west,inner sep=0pt,text width=11.2cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{26}{32}\selectfont\singuiones] at ([yshift=-0.9cm]L.south west) {#1};
+	\end{tikzpicture}\par}%
+	\vspace*{5.6cm}\par}
+\renewcommand{\@makeschapterhead}[1]{%
+	{\parindent\z@\raggedright\normalfont
+	\noindent\begin{tikzpicture}
+		\node[anchor=north west,inner sep=0pt,text width=\textwidth,align=left,font=\fuenteTitulos\bfseries\fontsize{26}{31}\selectfont\singuiones,text=libroAzul] (T) at (0,0) {#1};
+		\fill[libroAcento] ([yshift=-0.35cm]T.south west) rectangle ++(2.3cm,-0.09cm);
+		\draw[libroAzul!35,line width=0.6pt] ([xshift=2.5cm,yshift=-0.395cm]T.south west) -- ++(\textwidth-2.5cm,0);
+	\end{tikzpicture}\par
+	\vskip 24\p@}}
+
+% Página de parte: fondo azul a página completa, numeral grande, título y ruta de capítulos con su página
+\renewcommand\part{%
+	\if@openright\cleardoublepage\else\clearpage\fi
+	\thispagestyle{empty}%
+	\null
+	\secdef\@part\@spart}
+\newcommand{\rutacapitulos}{%
+	\begingroup
+	\offinterlineskip\color{white}%
+	\etocsetnexttocdepth{chapter}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{}{}%
+	\etocsetstyle{chapter}{}{}{%
+		\noindent\begin{tikzpicture}
+			\useasboundingbox (-0.7,-0.9) rectangle (\textwidth-0.7cm,0.9);
+			\draw[libroAcento!80,line width=1.6pt] (0,0.9) -- (0,-0.9);
+			\node[circle,fill=libroAcento,draw=libroAzul,line width=2pt,text=white,minimum size=1.3cm,inner sep=0pt,font=\fuenteTitulos\bfseries\Large] at (0,0) {\etocnumber};
+			\node[anchor=west,inner sep=0pt,text width=\textwidth-4.6cm,align=left,text=white,font=\fuenteTitulos\large\singuiones] at (1.05,0) {\etocname};
+			\node[anchor=east,fill=white,rounded corners=7pt,text=libroAzul,minimum width=1.7cm,inner sep=4.5pt,font=\fuenteTitulos\bfseries\normalsize] at (\textwidth-0.7cm,0) {p.\,\etocpage};
+		\end{tikzpicture}\par}{}%
+	\localtableofcontents
+	\endgroup}
+\def\@part[#1]#2{%
+	\ifnum \c@secnumdepth >-2\relax
+		\refstepcounter{part}%
+		\addcontentsline{toc}{part}{\thepart\hspace{1em}#1}%
+	\else
+		\addcontentsline{toc}{part}{#1}%
+	\fi
+	\markboth{}{}%
+	\begin{tikzpicture}[remember picture,overlay]
+		\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+		\fill[libroAcento] (current page.north west) rectangle ([xshift=0.45cm]current page.south west);
+		\node[anchor=north east,inner sep=0pt,text=white,opacity=0.09,font=\fontsize{240}{240}\selectfont\fuenteTitulos\bfseries] at ([xshift=-1.2cm,yshift=-1.2cm]current page.north east) {\thepart};
+		\node[anchor=south east,align=right,inner sep=0pt,text=white,opacity=0.06,font=\ttfamily\tiny] at ([xshift=-1.2cm,yshift=1.0cm]current page.south east) {\motivobinario};
+		\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\LARGE] (PL) at ([xshift=3cm,yshift=-4.2cm]current page.north west) {PARTE \thepart};
+		\fill[libroAcento] ([yshift=-0.5cm]PL.south west) rectangle ++(3cm,-0.15cm);
+		\node[anchor=north west,inner sep=0pt,text width=14.5cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{30}{36}\selectfont\singuiones] at ([yshift=-1.3cm]PL.south west) {#2};
+		\node[anchor=north west,inner sep=0pt,text=libroCeleste,font=\fuenteTitulos\bfseries\small] (CL) at ([xshift=3cm,yshift=-11.6cm]current page.north west) {CAPÍTULOS DE ESTA PARTE};
+		\draw[libroCeleste,opacity=0.5,line width=0.5pt] ([yshift=-0.25cm]CL.south west) -- ++(\textwidth,0);
+	\end{tikzpicture}%
+	\par\vspace*{8.6cm}%
+	\rutacapitulos
+	\@endpart}
+\makeatother
+
+\raggedbottom
+
+%---------------------------------------------------------
+% Inicio del documento
+%---------------------------------------------------------
+%---------------------------------------------------------
+% Nombres de listados, fuente de figuras y apertura de capítulos
+%---------------------------------------------------------
+\renewcommand{\lstlistingname}{Listado}
+\renewcommand{\lstlistlistingname}{Índice de listados}
+
+% Fuente de una figura (se escribe debajo del caption)
+\newcommand{\fuente}[1]{%
+	\par\vspace{0.4ex}{\centering\footnotesize\textit{Fuente:} #1\par}}
+
+\usepackage{etoc}
+\usepackage{multicol}
+\definecolor{aperturaAzul}{RGB}{0,51,102}
+\definecolor{aperturaFondo}{RGB}{240,245,251}
+
+\newtcolorbox{cajaobjetivos}{
+	enhanced, breakable=false,
+	colback=aperturaFondo, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Objetivos del capítulo}
+}
+
+\newtcolorbox{cajaconceptos}{
+	enhanced, breakable=false,
+	colback=white, colframe=aperturaAzul,
+	boxrule=0.6pt, arc=2pt, left=8pt, right=8pt, top=6pt, bottom=6pt,
+	fonttitle=\bfseries\large, coltitle=white,
+	title={Conceptos clave}
+}
+
+% Encabezado de capítulo más compacto para que la página de apertura quepa completa
+\makeatletter
+\makeatother
+
+% \aperturacapitulo{presentación}{objetivos como \item}{conceptos como \item}
+\newcommand{\aperturacapitulo}[3]{%
+	\begingroup
+	\singlespacing\small
+	\setlength{\parskip}{0pt}%
+	{\itshape #1\par}
+	\vfill
+	\begin{cajaobjetivos}
+		Al finalizar este capítulo, el lector será capaz de:
+		\begin{itemize}[leftmargin=1.5em, itemsep=1pt, topsep=3pt]
+			#2
+		\end{itemize}
+	\end{cajaobjetivos}
+	\vfill
+	{\large\bfseries\color{aperturaAzul}Contenido del capítulo\par}
+	\vspace{0.6ex}
+	{\color{aperturaAzul}\hrule height 0.6pt}
+	\vspace{0.8ex}
+	\begingroup
+	\etocsetnexttocdepth{section}%
+	\etocsettocstyle{}{}%
+	\etocsetstyle{section}{}{}{\noindent\makebox[2.2em][l]{\etocnumber}\etocname\leaders\hbox to 0.8em{\hss.\hss}\hfill\etocpage\par\vspace{2pt}}{}%
+	\localtableofcontents
+	\endgroup
+	\vfill
+	\begin{cajaconceptos}
+		\begin{multicols}{3}
+			\begin{itemize}[leftmargin=1.2em, itemsep=0pt, topsep=0pt]
+				#3
+			\end{itemize}
+		\end{multicols}
+	\end{cajaconceptos}
+	\endgroup
+	\clearpage}
+
+% Páginas en orientación horizontal: márgenes reducidos para que las tablas extensas ocupen menos páginas
+\newcommand{\iniciohorizontal}{\newgeometry{a4paper,left=2cm,right=2cm,top=2.2cm,bottom=2.2cm}\setlength{\headwidth}{\textwidth}\begin{landscape}\small}
+\newcommand{\finhorizontal}{\end{landscape}\restoregeometry\setlength{\headwidth}{\textwidth}}
+% Ancho de la etiqueta más larga de cada cuestionario (para que los números romanos no invadan el margen)
+\newlength{\anchoetiqueta}
+% Sangría: solo lleva sangría el párrafo que sigue a otro párrafo; no la llevan el primero tras un título
+% (opción es-noindentfirst de babel) ni el que sigue a un listado, figura, tabla o lista
+\usepackage{noindentafter}
+\NoIndentAfterEnv{lstlisting}
+\NoIndentAfterEnv{figure}
+\NoIndentAfterEnv{table}
+\NoIndentAfterEnv{longtable}
+\NoIndentAfterEnv{itemize}
+\NoIndentAfterEnv{enumerate}
+\NoIndentAfterEnv{description}
+\NoIndentAfterEnv{center}
+\NoIndentAfterEnv{verbatim}
+\NoIndentAfterEnv{tcolorbox}
+\makeatletter
+\newcommand{\sinsangriatras}{\everypar{{\setbox\z@\lastbox}\everypar{}}}
+\makeatother
+\AfterEndEnvironment{table}{\sinsangriatras}
+\AfterEndEnvironment{figure}{\sinsangriatras}
+
+\begin{document}
+	
+	\frontmatter
+	
+	\title{Programación básica:\\
+		de los sistemas de información al código}
+	\author{Gleiston Guerrero Ulloa}
+	\date{}
+	\begin{titlepage}
+		\begin{tikzpicture}[remember picture,overlay]
+			\fill[libroAzul] (current page.south west) rectangle (current page.north east);
+			\fill[libroAzulMedio] ([yshift=-9.2cm]current page.north west) rectangle ([yshift=-9.35cm]current page.north east);
+			\node[anchor=north east,align=right,inner sep=0pt,text=white,opacity=0.12,font=\ttfamily\small] at ([xshift=-1.5cm,yshift=-1.5cm]current page.north east) {\motivobinario};
+			% Ventana de editor de código decorativa
+			\begin{scope}[shift={([xshift=-8.8cm,yshift=-27.3cm]current page.north east)}]
+				\fill[white,opacity=0.08,rounded corners=6pt] (0,0) rectangle (7.6cm,4.6cm);
+				\foreach \c [count=\k] in {libroAcento,libroCeleste,white} \fill[\c,opacity=0.6] (0.35cm+\k*0.4cm-0.4cm,4.2cm) circle (0.1cm);
+				\node[anchor=north west,inner sep=0pt,align=left,font=\ttfamily\footnotesize,text=libroCeleste] at (0.35cm,3.75cm) {%
+					{\color{libroAcento}public class} Lector \{\\
+					\hspace*{1.2em}{\color{libroAcento}public static void} main(String[] args) \{\\
+					\hspace*{2.4em}System.out.println({\color{white}"Hola, mundo"});\\
+					\hspace*{1.2em}\}\\
+					\}};
+			\end{scope}
+			\node[anchor=north west,inner sep=0pt,text=libroAcento,font=\fuenteTitulos\bfseries\Large] (S) at ([xshift=2.5cm,yshift=-10.6cm]current page.north west) {FUNDAMENTOS DE PROGRAMACIÓN CON JAVA};
+			\node[anchor=north west,inner sep=0pt,text width=16cm,align=left,text=white,font=\fuenteTitulos\bfseries\fontsize{54}{60}\selectfont] (T) at ([yshift=-0.9cm]S.south west) {Programación\\básica};
+			\fill[libroAcento] ([yshift=-0.8cm]T.south west) rectangle ++(4cm,-0.22cm);
+			\node[anchor=north west,inner sep=0pt,text width=15cm,align=left,text=libroCeleste,font=\fuenteTitulos\fontsize{22}{28}\selectfont] at ([yshift=-1.6cm]T.south west) {De los sistemas de información al código};
+			\node[anchor=north west,inner sep=0pt,text=white,font=\fuenteTitulos\bfseries\LARGE] (A) at ([xshift=2.5cm,yshift=-22.3cm]current page.north west) {Gleiston Guerrero Ulloa};
+			\draw[libroAcento,line width=0.8pt] ([yshift=0.5cm]A.north west) -- ++(5cm,0);
+		\end{tikzpicture}
+	\end{titlepage}
+	
+	\tableofcontents
+	
+	\chapter*{Prefacio}
+	% Propósito del libro, público objetivo,
+	% enfoque hacia los sistemas de información,
+	% qué logrará el lector al terminar el libro,
+	% recomendaciones de lectura y uso del material.
+	
+	\mainmatter
+\appendix
+\setcounter{chapter}{1}
+\setcounter{page}{949}
+	\chapter{Codificación de caracteres: de ASCII a Unicode}
+		La \emph{codificación de caracteres} establece una correspondencia entre símbolos (letras, dígitos, signos, controles) y valores numéricos que un sistema digital puede almacenar, transmitir y procesar. En programación, este mapeo condiciona tareas tan diversas como validación de entradas, serialización de datos, interoperabilidad entre sistemas, normalización de texto y depuración de errores por interpretación de bytes. Por tal motivo, un aprendizaje riguroso de programación se beneficia cuando el programador distingue con precisión entre: (i) \emph{repertorio} de caracteres (qué símbolos existen), (ii) \emph{codificación} (cómo se traducen a números) y (iii) \emph{codificación de bytes} (cómo esos números se representan en memoria y en archivos)~\cite{Unicode2025Standard,ISOIEC6461991,Yergeau2003UTF8}.
+		
+		Dentro de este panorama, ASCII se consolidó como base histórica de múltiples convenciones de software al definir un repertorio mínimo de 128 caracteres sobre 7 bits, suficiente para el alfabeto inglés y señales de control heredadas de teletipos. No obstante, la evolución hacia lenguas con acentos, símbolos monetarios y tipografías diversas motivó extensiones de 8 bits (\emph{code pages}) y, posteriormente, la adopción de Unicode como estándar global. Esta progresión explica por qué, en sistemas actuales, UTF-8 domina como codificación de intercambio: mantiene compatibilidad hacia atrás con ASCII en el rango 0--127 y habilita la representación de prácticamente todos los sistemas de escritura del mundo, actuales e históricos, como exponen \textcite{Unicode2025Standard,Yergeau2003UTF8,ISOIEC1998Information}.
+					
+		\subsection{ASCII (7 bits): repertorio base 0--127}
+			ASCII define 128 posiciones numeradas de 0 a 127. Las posiciones 0--31 y 127 se reservan para caracteres de control (no imprimibles), mientras que 32--126 representan caracteres imprimibles (espacio, signos, dígitos y letras). La tabla siguiente presenta el mapeo completo, expresado en decimal y hexadecimal, destacando el nombre convencional de los controles, según documentan \textcite{Cerf1969ASCII,ISOIEC6461991}.
+			
+			\small
+			{
+			\rowcolors{1}{grisclaro}{white}\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}
+			\begin{longtable}{!{\cabizq}r r c l r r c l!{\cabder}}
+				\iniciocab{8}
+				\rowcolor{grisencabezado}
+				\textbf{Dec} & \textbf{Hex} & \textbf{Car.} & \textbf{Nombre} & \textbf{Dec} & \textbf{Hex} & \textbf{Car.} & \textbf{Nombre} \\
+				\fincab{8}
+				\endfirsthead
+				
+				\iniciocab{8}
+				\rowcolor{grisencabezado}
+				\textbf{Dec} & \textbf{Hex} & \textbf{Car.} & \textbf{Nombre} & \textbf{Dec} & \textbf{Hex} & \textbf{Car.} & \textbf{Nombre} \\
+				\fincab{8}
+				\endhead
+				
+				\bottomrule
+				\endfoot
+				
+				\bottomrule
+				\endlastfoot\iniciodatos
+				
+				0 & 00 &  & NUL & 64 & 40 & @ & Car. Arroba \\
+				1 & 01 &  & SOH & 65 & 41 & A & A \\
+				2 & 02 &  & STX & 66 & 42 & B & B \\
+				3 & 03 &  & ETX & 67 & 43 & C & C \\
+				4 & 04 &  & EOT & 68 & 44 & D & D \\
+				5 & 05 &  & ENQ & 69 & 45 & E & E \\
+				6 & 06 &  & ACK & 70 & 46 & F & F \\
+				7 & 07 &  & BEL & 71 & 47 & G & G \\
+				8 & 08 &  & BS  & 72 & 48 & H & H \\
+				9 & 09 &  & HT  & 73 & 49 & I & I \\
+				10 & 0A &  & LF  & 74 & 4A & J & J \\
+				11 & 0B &  & VT  & 75 & 4B & K & K \\
+				12 & 0C &  & FF  & 76 & 4C & L & L \\
+				13 & 0D &  & CR  & 77 & 4D & M & M \\
+				14 & 0E &  & SO  & 78 & 4E & N & N \\
+				15 & 0F &  & SI  & 79 & 4F & O & O \\
+				16 & 10 &  & DLE & 80 & 50 & P & P \\
+				17 & 11 &  & DC1 & 81 & 51 & Q & Q \\
+				18 & 12 &  & DC2 & 82 & 52 & R & R \\
+				19 & 13 &  & DC3 & 83 & 53 & S & S \\
+				20 & 14 &  & DC4 & 84 & 54 & T & T \\
+				21 & 15 &  & NAK & 85 & 55 & U & U \\
+				22 & 16 &  & SYN & 86 & 56 & V & V \\
+				23 & 17 &  & ETB & 87 & 57 & W & W \\
+				24 & 18 &  & CAN & 88 & 58 & X & X \\
+				25 & 19 &  & EM  & 89 & 59 & Y & Y \\
+				26 & 1A &  & SUB & 90 & 5A & Z & Z \\
+				27 & 1B &  & ESC & 91 & 5B & [ & Corchete izquierdo \\
+				28 & 1C &  & FS  & 92 & 5C & $\backslash$ & Barra invertida \\
+				29 & 1D &  & GS  & 93 & 5D & ] & Corchete derecho \\
+				30 & 1E &  & RS  & 94 & 5E & \^ & Acento circunflejo \\
+				31 & 1F &  & US  & 95 & 5F & \_ & Guion bajo \\
+				32 & 20 &   & Espacio & 96 & 60 & ` & Acento grave \\
+				33 & 21 & ! & Signo de exclamación & 97 & 61 & a & a \\
+				34 & 22 & " & Comillas dobles & 98 & 62 & b & b \\
+				35 & 23 & \# & Signo numeral & 99 & 63 & c & c \\
+				36 & 24 & \$ & Signo dólar & 100 & 64 & d & d \\
+				37 & 25 & \% & Signo de porcentaje & 101 & 65 & e & e \\
+				38 & 26 & \& & Ampersand & 102 & 66 & f & f \\
+				39 & 27 & ' & Apóstrofo & 103 & 67 & g & g \\
+				40 & 28 & ( & Paréntesis izquierdo & 104 & 68 & h & h \\
+				41 & 29 & ) & Paréntesis derecho & 105 & 69 & i & i \\
+				42 & 2A & * & Asterisco & 106 & 6A & j & j \\
+				43 & 2B & + & Signo más & 107 & 6B & k & k \\
+				44 & 2C & , & Coma & 108 & 6C & l & l \\
+				45 & 2D & - & Guion & 109 & 6D & m & m \\
+				46 & 2E & . & Punto & 110 & 6E & n & n \\
+				47 & 2F & / & Barra diagonal & 111 & 6F & o & o \\
+				48 & 30 & 0 & 0 & 112 & 70 & p & p \\
+				49 & 31 & 1 & 1 & 113 & 71 & q & q \\
+				50 & 32 & 2 & 2 & 114 & 72 & r & r \\
+				51 & 33 & 3 & 3 & 115 & 73 & s & s \\
+				52 & 34 & 4 & 4 & 116 & 74 & t & t \\
+				53 & 35 & 5 & 5 & 117 & 75 & u & u \\
+				54 & 36 & 6 & 6 & 118 & 76 & v & v \\
+				55 & 37 & 7 & 7 & 119 & 77 & w & w \\
+				56 & 38 & 8 & 8 & 120 & 78 & x & x \\
+				57 & 39 & 9 & 9 & 121 & 79 & y & y \\
+				58 & 3A & : & Dos puntos & 122 & 7A & z & z \\
+				59 & 3B & ; & Punto y coma & 123 & 7B & \{ & Llave izquierda \\
+				60 & 3C & < & Signo menor que & 124 & 7C & | & Barra vertical \\
+				61 & 3D & = & Signo igual & 125 & 7D & \} & Llave derecha \\
+				62 & 3E & > & Signo mayor que & 126 & 7E & \textasciitilde & Virgulilla \\
+				63 & 3F & ? & Signo de interrogación & 127 & 7F &  & Suprimir (DEL) \\
+			\end{longtable}
+			}
+					\setlength{\tabcolsep}{6pt}
+			
+			La tabla ASCII resulta indispensable para lectura de archivos, protocolos y depuración, debido a que múltiples formatos interpretan bytes 0--127 como ASCII. Paralelamente, el programador adquiere un criterio operativo: una cadena es, en última instancia, una secuencia de códigos, y el comportamiento de comparaciones, ordenamiento y validaciones depende de esa codificación, tal como describen \textcite{Cerf1969ASCII,Unicode2025Standard}.
+			
+			\subsubsection{Extensiones de 8 bits: por qué ``ASCII extendido'' no es una tabla única}
+				En la práctica se usa la expresión ``ASCII extendido'' para referirse a codificaciones de 8 bits que preservan ASCII en 0--127 y asignan caracteres a 128--255. No obstante, ese bloque superior depende de una tabla específica. Dos referencias ampliamente citadas son: (i) ISO/IEC 8859-1 (Latin-1), utilizada históricamente en sistemas UNIX y protocolos antiguos; y (ii) Windows-1252, extensión dominante en entornos Windows que asigna símbolos tipográficos a 0x80--0x9F (posición que en ISO/IEC 8859-1 se reserva para controles)~\cite{ISOIEC1998Information,Microsoft2021CodePage,Unicode2025Standard}.
+				
+				\subsubsection*{Tabla completa ISO/IEC 8859-1 (Latin-1) para 128--255}
+					En ISO/IEC 8859-1, el rango 0x80--0x9F corresponde a controles C1. El rango 0xA0--0xFF contiene símbolos y letras latinas acentuadas. Así, la ñ ocupa la posición 0xF1 (241) y la é la 0xE9 (233), los mismos valores que conserva Unicode en sus primeros 256 puntos de código~\cite{Unicode2025Standard}.
+					
+					\small
+					\setlength{\tabcolsep}{4.5pt}
+					{
+					\rowcolors{1}{grisclaro}{white}\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}\renewcommand{\arraystretch}{0.97}
+					\begin{longtable}{!{\cabizq}r r c l r r c l!{\cabder}}
+						\hiderowcolors\caption{Códigos ASCII extendidos (128--255) según ISO-8859-1}
+						\label{tab:ascii-extendido}\\
+						
+						\iniciocab{8}
+						\rowcolor{grisencabezado}
+						\textbf{Dec} & \textbf{Hex} & \textbf{Car.} & \textbf{Nombre} & \textbf{Dec} & \textbf{Hex} & \textbf{Car.} & \textbf{Nombre} \\
+						\fincab{8}
+						\endfirsthead
+						
+						\hiderowcolors\continuaciontabla{Códigos ASCII extendidos (128--255) según ISO-8859-1}\\
+						\iniciocab{8}
+						\rowcolor{grisencabezado}
+						\textbf{Dec} & \textbf{Hex} & \textbf{Car.} & \textbf{Nombre} & \textbf{Dec} & \textbf{Hex} & \textbf{Car.} & \textbf{Nombre} \\
+						\fincab{8}
+						\endhead
+						
+						\midrule
+						\multicolumn{8}{r}{\footnotesize\textit{Continúa en la página siguiente}}\\
+						\endfoot
+						
+						\bottomrule
+						\endlastfoot\iniciodatos
+						
+						128 & 80 &  & Control & 192 & C0 & À & A grave \\
+						129 & 81 &  & Control & 193 & C1 & Á & A aguda \\
+						130 & 82 &  & Control & 194 & C2 & Â & A circunfleja \\
+						131 & 83 &  & Control & 195 & C3 & Ã & A tilde \\
+						132 & 84 &  & Control & 196 & C4 & Ä & A diéresis \\
+						133 & 85 &  & Control & 197 & C5 & Å & A anillo \\
+						134 & 86 &  & Control & 198 & C6 & Æ & AE \\
+						135 & 87 &  & Control & 199 & C7 & Ç & C cedilla \\
+						136 & 88 &  & Control & 200 & C8 & È & E grave \\
+						137 & 89 &  & Control & 201 & C9 & É & E aguda \\
+						138 & 8A &  & Control & 202 & CA & Ê & E circunfleja \\
+						139 & 8B &  & Control & 203 & CB & Ë & E diéresis \\
+						140 & 8C &  & Control & 204 & CC & Ì & I grave \\
+						141 & 8D &  & Control & 205 & CD & Í & I aguda \\
+						142 & 8E &  & Control & 206 & CE & Î & I circunfleja \\
+						143 & 8F &  & Control & 207 & CF & Ï & I diéresis \\
+						144 & 90 &  & Control & 208 & D0 & Ð & Eth mayúscula \\
+						145 & 91 &  & Control & 209 & D1 & Ñ & N con tilde \\
+						146 & 92 &  & Control & 210 & D2 & Ò & O grave \\
+						147 & 93 &  & Control & 211 & D3 & Ó & O aguda \\
+						148 & 94 &  & Control & 212 & D4 & Ô & O circunfleja \\
+						149 & 95 &  & Control & 213 & D5 & Õ & O tilde \\
+						150 & 96 &  & Control & 214 & D6 & Ö & O diéresis \\
+						151 & 97 &  & Control & 215 & D7 & × & Multiplicación \\
+						152 & 98 &  & Control & 216 & D8 & Ø & O tachada \\
+						153 & 99 &  & Control & 217 & D9 & Ù & U grave \\
+						154 & 9A &  & Control & 218 & DA & Ú & U aguda \\
+						155 & 9B &  & Control & 219 & DB & Û & U circunfleja \\
+						156 & 9C &  & Control & 220 & DC & Ü & U diéresis \\
+						157 & 9D &  & Control & 221 & DD & Ý & Y aguda \\
+						158 & 9E &  & Control & 222 & DE & Þ & Thorn mayúscula \\
+						159 & 9F &  & Control & 223 & DF & ß & Eszett \\
+						160 & A0 & ~ & Espacio no separable & 224 & E0 & à & a grave \\
+						161 & A1 & ¡ & Exclamación invertida & 225 & E1 & á & a aguda \\
+						162 & A2 & ¢ & Centavo & 226 & E2 & â & a circunfleja \\
+						163 & A3 & £ & Libra esterlina & 227 & E3 & ã & a tilde \\
+						164 & A4 & ¤ & Moneda & 228 & E4 & ä & a diéresis \\
+						165 & A5 & ¥ & Yen & 229 & E5 & å & a anillo \\
+						166 & A6 & ¦ & Barra partida & 230 & E6 & æ & ae \\
+						167 & A7 & § & Sección & 231 & E7 & ç & c cedilla \\
+						168 & A8 & ¨ & Diéresis & 232 & E8 & è & e grave \\
+						169 & A9 & © & Copyright & 233 & E9 & é & e aguda \\
+						170 & AA & ª & Ordinal femenino & 234 & EA & ê & e circunfleja \\
+						171 & AB & « & Comillas angulares izq. & 235 & EB & ë & e diéresis \\
+						172 & AC & ¬ & Negación & 236 & EC & ì & i grave \\
+						173 & AD & ­ & Guion suave & 237 & ED & í & i aguda \\
+						174 & AE & ® & Marca registrada & 238 & EE & î & i circunfleja \\
+						175 & AF & ¯ & Macrón & 239 & EF & ï & i diéresis \\
+						176 & B0 & ° & Grado & 240 & F0 & ð & eth minúscula \\
+						177 & B1 & ± & Más/menos & 241 & F1 & ñ & n con tilde \\
+						178 & B2 & ² & Superíndice 2 & 242 & F2 & ò & o grave \\
+						179 & B3 & ³ & Superíndice 3 & 243 & F3 & ó & o aguda \\
+						180 & B4 & ´ & Acento agudo & 244 & F4 & ô & o circunfleja \\
+						181 & B5 & µ & Micro & 245 & F5 & õ & o tilde \\
+						182 & B6 & ¶ & Párrafo & 246 & F6 & ö & o diéresis \\
+						183 & B7 & · & Punto medio & 247 & F7 & ÷ & División \\
+						184 & B8 & ¸ & Cedilla & 248 & F8 & ø & o tachada \\
+						185 & B9 & ¹ & Superíndice 1 & 249 & F9 & ù & u grave \\
+						186 & BA & º & Ordinal masculino & 250 & FA & ú & u aguda \\
+						187 & BB & » & Comillas angulares der. & 251 & FB & û & u circunfleja \\
+						188 & BC & ¼ & Un cuarto & 252 & FC & ü & u diéresis \\
+						189 & BD & ½ & Un medio & 253 & FD & ý & y aguda \\
+						190 & BE & ¾ & Tres cuartos & 254 & FE & þ & thorn minúscula \\
+						191 & BF & ¿ & Interrogación invertida & 255 & FF & ÿ & y diéresis \\
+					\end{longtable}
+					}
+					\setlength{\tabcolsep}{6pt}					
+				
+				\subsubsection*{Tabla completa Windows-1252 para 128--255}
+					Windows-1252 mantiene ASCII en 0--127, pero asigna caracteres tipográficos a 0x80--0x9F. Esta distinción resulta indispensable en programación al interpretar archivos de texto ``ANSI'' de Windows que contienen comillas curvas, guiones largos o el símbolo del euro~\cite{Microsoft2021CodePage,Unicode2025Standard}.
+					
+					\small
+					\setlength{\tabcolsep}{4.5pt}
+					{
+					\rowcolors{1}{grisclaro}{white}\setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}\renewcommand{\arraystretch}{0.97}
+					\begin{longtable}{!{\cabizq}r r c l r r c l!{\cabder}}
+						\hiderowcolors\caption{Códigos 128--255 según Windows-1252 (CP1252)}
+						\label{tab:cp1252-128-255}\\
+						\iniciocab{8}
+						\rowcolor{grisencabezado}
+						\textbf{Dec} & \textbf{Hex} & \textbf{Car.} & \textbf{Nombre} & \textbf{Dec} & \textbf{Hex} & \textbf{Car.} & \textbf{Nombre} \\
+						\fincab{8}
+						\endfirsthead
+						
+						\hiderowcolors\continuaciontabla{Códigos 128--255 según Windows-1252 (CP1252)}\\
+						\iniciocab{8}
+						\rowcolor{grisencabezado}
+						\textbf{Dec} & \textbf{Hex} & \textbf{Car.} & \textbf{Nombre} & \textbf{Dec} & \textbf{Hex} & \textbf{Car.} & \textbf{Nombre} \\
+						\fincab{8}
+						\endhead
+						
+						\midrule
+						\multicolumn{8}{r}{\footnotesize\textit{Continúa en la página siguiente}}\\
+						\endfoot
+						
+						\bottomrule
+						\endlastfoot\iniciodatos
+						
+						128 & 80 & \texteuro & Euro & 192 & C0 & À & A grave \\
+						129 & 81 &  & No asignado & 193 & C1 & Á & A aguda \\
+						130 & 82 & ‚ & Comilla baja simple & 194 & C2 & Â & A circunfleja \\
+						131 & 83 & ƒ & Florín & 195 & C3 & Ã & A tilde \\
+						132 & 84 & „ & Comillas bajas dobles & 196 & C4 & Ä & A diéresis \\
+						133 & 85 & … & Puntos suspensivos & 197 & C5 & Å & A anillo \\
+						134 & 86 & † & Daga & 198 & C6 & Æ & AE \\
+						135 & 87 & ‡ & Daga doble & 199 & C7 & Ç & C cedilla \\
+						136 & 88 & ˆ & Acento circunflejo (diacrítico) & 200 & C8 & È & E grave \\
+						137 & 89 & ‰ & Por mil & 201 & C9 & É & E aguda \\
+						138 & 8A & Š & S carón (mayúscula) & 202 & CA & Ê & E circunfleja \\
+						139 & 8B & ‹ & Comilla angular izq. & 203 & CB & Ë & E diéresis \\
+						140 & 8C & Œ & OE (mayúscula) & 204 & CC & Ì & I grave \\
+						141 & 8D &  & No asignado & 205 & CD & Í & I aguda \\
+						142 & 8E & Ž & Z carón (mayúscula) & 206 & CE & Î & I circunfleja \\
+						143 & 8F &  & No asignado & 207 & CF & Ï & I diéresis \\
+						144 & 90 &  & No asignado & 208 & D0 & Ð & Eth (mayúscula) \\
+						145 & 91 & ‘ & Comilla simple izquierda & 209 & D1 & Ñ & N con tilde \\
+						146 & 92 & ’ & Comilla simple derecha & 210 & D2 & Ò & O grave \\
+						147 & 93 & “ & Comilla doble izquierda & 211 & D3 & Ó & O aguda \\
+						148 & 94 & ” & Comilla doble derecha & 212 & D4 & Ô & O circunfleja \\
+						149 & 95 & • & Viñeta & 213 & D5 & Õ & O tilde \\
+						150 & 96 & – & Raya corta (en dash) & 214 & D6 & Ö & O diéresis \\
+						151 & 97 & — & Raya larga (em dash) & 215 & D7 & × & Multiplicación \\
+						152 & 98 & ˜ & Tilde (diacrítico) & 216 & D8 & Ø & O tachada \\
+						153 & 99 & ™ & Marca registrada (TM) & 217 & D9 & Ù & U grave \\
+						154 & 9A & š & s carón (minúscula) & 218 & DA & Ú & U aguda \\
+						155 & 9B & › & Comilla angular der. & 219 & DB & Û & U circunfleja \\
+						156 & 9C & œ & oe (minúscula) & 220 & DC & Ü & U diéresis \\
+						157 & 9D &  & No asignado & 221 & DD & Ý & Y aguda \\
+						158 & 9E & ž & z carón (minúscula) & 222 & DE & Þ & Thorn (mayúscula) \\
+						159 & 9F & Ÿ & Y diéresis & 223 & DF & ß & Eszett \\
+						160 & A0 & ~ & Espacio no separable & 224 & E0 & à & a grave \\
+						161 & A1 & ¡ & Exclamación invertida & 225 & E1 & á & a aguda \\
+						162 & A2 & ¢ & Centavo & 226 & E2 & â & a circunfleja \\
+						163 & A3 & £ & Libra esterlina & 227 & E3 & ã & a tilde \\
+						164 & A4 & ¤ & Signo monetario & 228 & E4 & ä & a diéresis \\
+						165 & A5 & ¥ & Yen & 229 & E5 & å & a anillo \\
+						166 & A6 & ¦ & Barra partida & 230 & E6 & æ & ae \\
+						167 & A7 & § & Sección & 231 & E7 & ç & c cedilla \\
+						168 & A8 & ¨ & Diéresis & 232 & E8 & è & e grave \\
+						169 & A9 & © & Copyright & 233 & E9 & é & e aguda \\
+						170 & AA & ª & Ordinal femenino & 234 & EA & ê & e circunfleja \\
+						171 & AB & « & Comillas angulares izq. & 235 & EB & ë & e diéresis \\
+						172 & AC & ¬ & Negación & 236 & EC & ì & i grave \\
+						173 & AD & ­ & Guion suave & 237 & ED & í & i aguda \\
+						174 & AE & ® & Marca registrada & 238 & EE & î & i circunfleja \\
+						175 & AF & ¯ & Macrón & 239 & EF & ï & i diéresis \\
+						176 & B0 & ° & Grado & 240 & F0 & ð & eth (minúscula) \\
+						177 & B1 & ± & Más/menos & 241 & F1 & ñ & n con tilde \\
+						178 & B2 & ² & Superíndice 2 & 242 & F2 & ò & o grave \\
+						179 & B3 & ³ & Superíndice 3 & 243 & F3 & ó & o aguda \\
+						180 & B4 & ´ & Acento agudo & 244 & F4 & ô & o circunfleja \\
+						181 & B5 & µ & Micro & 245 & F5 & õ & o tilde \\
+						182 & B6 & ¶ & Párrafo & 246 & F6 & ö & o diéresis \\
+						183 & B7 & · & Punto medio & 247 & F7 & ÷ & División \\
+						184 & B8 & ¸ & Cedilla & 248 & F8 & ø & o tachada \\
+						185 & B9 & ¹ & Superíndice 1 & 249 & F9 & ù & u grave \\
+						186 & BA & º & Ordinal masculino & 250 & FA & ú & u aguda \\
+						187 & BB & » & Comillas angulares der. & 251 & FB & û & u circunfleja \\
+						188 & BC & ¼ & Un cuarto & 252 & FC & ü & u diéresis \\
+						189 & BD & ½ & Un medio & 253 & FD & ý & y aguda \\
+						190 & BE & ¾ & Tres cuartos & 254 & FE & þ & thorn (minúscula) \\
+						191 & BF & ¿ & Interrogación invertida & 255 & FF & ÿ & y diéresis \\
+					\end{longtable}
+					}
+										
+					En síntesis, cuando un programa recibe un byte con valor 0x93, el símbolo resultante depende de la tabla: en Windows-1252 corresponde a comillas tipográficas (\textquotedblleft), mientras que en ISO/IEC 8859-1 ese valor se reserva para control C1. Esta diferencia explica fallas de interoperabilidad, aparición de caracteres ``extraños'' y necesidad de conversiones explícitas en lectura de archivos, de acuerdo con lo señalado por \textcite{Microsoft2021CodePage,Unicode2025Standard}. Por esa razón, al abrir un archivo de texto conviene saber con qué codificación se guardó, en lugar de suponerla.
+					
+				\subsubsection*{Unicode y UTF-8: estándar global para texto}
+					Unicode define un repertorio amplio de caracteres (códigos U+XXXX) y asigna puntos de código a letras, símbolos, emoji y escrituras completas. En la práctica, UTF-8 codifica esos puntos de código en secuencias de 1 a 4 bytes: para U+0000 a U+007F coincide con ASCII, lo cual facilita compatibilidad con software heredado. Este diseño sugiere una práctica de programación recomendada: conservar UTF-8 como codificación por defecto en archivos y comunicaciones, y convertir a tablas de 8 bits únicamente cuando el contexto lo exija (por ejemplo, archivos legacy)~\cite{Unicode2025Standard,Yergeau2003UTF8}. Esta conversión debe hacerse en un único punto del programa, nunca de forma dispersa.
+					
+					De manera complementaria, UTF-16 y UTF-32 existen para necesidades específicas: UTF-16 usa unidades de 16 bits (con pares sustitutos en rangos superiores) y UTF-32 usa 32 bits fijos. La distinción más útil al inicio es que Unicode separa ``caracter'' (punto de código) de ``cómo se almacena'' (UTF-8/UTF-16/UTF-32). Esa idea permite al programador razonar con rigor sobre longitudes de cadenas, índices, conteos de bytes y validaciones de entrada, según lo planteado por \textcite{Unicode2025Standard,Hoffman2000UTF16}. En UTF-8, por ejemplo, la cadena “año” ocupa cuatro bytes y no tres.
+					
+			\subsubsection{Codificación Unicode: UTF-8, UTF-16 y UTF-32}
+				Unicode define un repertorio universal de caracteres asignando a cada uno un \textbf{punto de código} único en el rango U+0000 hasta U+10FFFF. 
+				Esta asignación está normada por el estándar ISO/IEC 10646~\cite{ISOIEC2020Information} y especificada operativamente en distintos esquemas de codificación, entre ellos UTF-8, UTF-16 y UTF-32~\cite{Yergeau2003UTF8,Unicode2025Standard}.
+				
+				\textbf{1. Codificación UTF-8.} Es una codificación de longitud variable (1 a 4 bytes) compatible hacia atrás con ASCII.
+				
+				\paragraph{Estructura general}
+				
+				\begin{center}
+					\begin{tabular}{ c c }
+						\hline
+						Rango Unicode & Patrón binario UTF-8 \\
+						\hline
+						U+0000--007F & 0xxxxxxx \\
+						U+0080--07FF & 110xxxxx 10xxxxxx \\
+						U+0800--FFFF & 1110xxxx 10xxxxxx 10xxxxxx \\
+						U+10000--10FFFF & 11110xxx 10xxxxxx 10xxxxxx 10xxxxxx \\
+						\hline
+					\end{tabular}
+				\end{center}
+				
+				\paragraph{Diagrama visual de bits. }
+				
+				Ejemplo: carácter ``ñ'' (U+00F1)
+				\[
+				U+00F1 = 00000000\ 11110001_2
+				\]
+				Distribución en UTF-8 (2 bytes):
+				\[
+				\underbrace{11000011}_{\text{Byte 1}}
+				\quad
+				\underbrace{10110001}_{\text{Byte 2}}
+				\]
+				En hexadecimal:
+				\[
+				C3\ B1
+				\]
+				
+				\paragraph{Ejemplo con 4 bytes.} Carácter: \emojiFont 😀 (U+1F600)
+				\[
+				1F600_{16} = 0001\ 1111\ 0110\ 0000\ 0000_2
+				\]
+				Distribución en patrón UTF-8:
+				\[
+				\underbrace{11110000}_{F0}
+				\quad
+				\underbrace{10011111}_{9F}
+				\quad
+				\underbrace{10011000}_{98}
+				\quad
+				\underbrace{10000000}_{80}
+				\]
+				Resultado:
+				\[
+				F0\ 9F\ 98\ 80
+				\]
+				\textbf{2. Codificación UTF-16.} Este tipo de codificación utiliza unidades de 16 bits. Los caracteres más frecuentes ocupan una sola unidad, mientras que los que están fuera del plano básico requieren dos unidades, llamadas par sustituto.
+				
+				\paragraph{Caso simple. } Para puntos U+0000--U+FFFF:
+				\[
+				\text{``ñ''} = 00F1_{16}
+				\]
+				En memoria:
+				
+				\textbf{Big-endian:}
+				\[
+				00\ F1
+				\]
+				\textbf{Little-endian:}
+				\[
+				F1\ 00
+				\]
+				
+				\paragraph{Pares sustitutos (surrogates).}
+				
+				Para puntos mayores que U+FFFF:
+				
+				Carácter 😀 (U+1F600)
+				
+				\begin{enumerate}
+					\item Restar 0x10000:
+					\[
+					1F600 - 10000 = F600
+					\]
+					\item Dividir en dos bloques de 10 bits.
+					\item Calcular:
+					\[
+					\text{High surrogate} = D800 + \text{parte alta}
+					\]
+					\[
+					\text{Low surrogate} = DC00 + \text{parte baja}
+					\]
+					\item Resultado:
+					\[
+					D83D\ DE00
+					\]
+				\end{enumerate}
+				
+				En memoria:
+				
+				\textbf{Big-endian:}
+				\[
+				D8\ 3D\ DE\ 00
+				\]
+				\textbf{Little-endian:}
+				\[
+				3D\ D8\ 00\ DE
+				\]
+				\textbf{3. Codificación UTF-32.} Almacena directamente el punto de código en 32 bits, por lo que todos los caracteres ocupan el mismo espacio y el acceso a la posición $n$ de un texto es inmediato.
+				
+				Ejemplo:
+				\[
+				\text{``ñ''} = 000000F1_{16}
+				\]
+				En memoria:
+				
+				\textbf{Big-endian:}
+				\[
+				00\ 00\ 00\ F1
+				\]
+				\textbf{Little-endian:}
+				\[
+				F1\ 00\ 00\ 00
+				\]
+				No requiere transformación ni pares sustitutos; a cambio, un texto formado solo por caracteres latinos ocupa cuatro veces más memoria que en UTF-8.
+				
+				\textbf{4. Diagramas comparativos de almacenamiento}
+				
+				\begin{center}
+					\begin{tabular}{ c c c }
+						\hline
+						Carácter & UTF-8 & UTF-16 \\
+						\hline
+						ñ & C3 B1 & 00 F1 \\
+						😀 & F0 9F 98 80 & D8 3D DE 00 \\
+						\hline
+					\end{tabular}
+				\end{center}
+				
+				\textbf{5. Problemas de codificación: Mojibake.} El fenómeno denominado \textit{mojibake} ocurre cuando una secuencia de bytes se interpreta con una codificación distinta a la original.
+				
+				Ejemplo clásico:
+				
+				La palabra ``Señor'' en UTF-8:
+				\[
+				53\ 65\ C3\ B1\ 6F\ 72
+				\]
+				Si esos bytes se interpretan como ISO-8859-1, se obtiene:
+				\[
+				\text{SeÃ±or}
+				\]
+				Esto ocurre porque:
+				
+				\begin{itemize}
+					\item C3 B1 es correcto en UTF-8 para ``ñ''.
+					\item ISO-8859-1 interpreta C3 y B1 como caracteres independientes.
+				\end{itemize}
+				
+				El resultado es una corrupción visual del texto, conocida como \textit{mojibake}, que no se corrige al mostrarlo de nuevo, porque cada vez que se vuelve a guardar los bytes erróneos se perpetúan.
+				
+				\textbf{6. Consideraciones normativas.} UTF-8 está definido formalmente en RFC 3629~\cite{Yergeau2003UTF8}.  
+				Unicode y su mapeo con ISO/IEC 10646 están regulados por ISO/IEC 10646~\cite{ISOIEC2020Information}.  
+				
+				Las diferencias fundamentales son:
+				
+				\begin{itemize}
+					\item UTF-8: eficiente y dominante en Internet.
+					\item UTF-16: usado históricamente en Windows y Java.
+					\item UTF-32: representación directa, mayor consumo de memoria.
+				\end{itemize}
+				
+				Todas representan exactamente el mismo conjunto Unicode; la elección entre ellas depende del espacio disponible, de la compatibilidad con otros sistemas y del tipo de procesamiento que se realizará.
+
+\end{document}

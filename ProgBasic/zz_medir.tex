@@ -1,0 +1,25 @@
+\directlua{dofile("zz_medir.lua")}
+\catcode`\@=11
+\AddToHook{begindocument/end}{%
+\newwrite\medirout
+\immediate\openout\medirout=\jobname.medida
+\def\medir@data{F}%
+\let\medir@orig@makecol\@makecol
+\def\@makecol{%
+  \setbox\z@\vbox{\unvcopy\@cclv}%
+  \edef\medir@data{N \the\outputpenalty\space\the\@colroom\space\the\dimexpr\ht\z@+\dp\z@\relax\space\the\inputlineno\space\directlua{zzcount()}\space\directlua{zzwo()}}%
+  \medir@orig@makecol}%
+\let\medir@orig@outputpage\@outputpage
+\def\@outputpage{%
+  \immediate\write\medirout{P \the\c@page\space \medir@data}%
+  \def\medir@data{F}%
+  \medir@orig@outputpage}}
+\catcode`\@=12
+\makeatletter
+\newif\ifzzfirst
+\def\zzw#1{\savepos\edef\zzx{\write\medirout{#1 \noexpand\the\noexpand\c@page\space\zzl\space\noexpand\the\noexpand\lastypos}}\zzx}
+\AtBeginEnvironment{lstlisting}{\par\xdef\zzl{\the\inputlineno}\global\zzfirsttrue}
+\AtBeginDocument{\lst@AddToHook{EOL}{\ifzzfirst\global\zzfirstfalse\zzw{LB}\fi}}
+\AtEndEnvironment{lstlisting}{\zzw{LE}}
+\makeatother
+\makeatletter\AtBeginDocument{\let\zzmc\lst@MakeCaption\def\lst@MakeCaption#1{\zzmc{#1}\if b#1\zzw{LC}\fi}}\makeatother
