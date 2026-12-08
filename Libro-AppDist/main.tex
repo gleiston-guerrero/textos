@@ -1,0 +1,116 @@
+% ============================================================
+%  main.tex  --  Aplicaciones Distribuidas
+%  Documento maestro: incluye el preámbulo y cada capítulo
+% ============================================================
+\documentclass[12pt,a4paper,openright]{book}
+\input{preamble}
+
+\begin{document}
+
+\frontmatter
+
+% ─────────────────── PORTADA ─────────────────────────────────
+\begin{titlepage}
+	\centering
+	\vspace*{4cm}
+	{\Huge\bfseries\color{uteqDark} APLICACIONES DISTRIBUIDAS\par}
+	\vspace{0.6cm}
+	{\color{uteqGreen}\rule{10cm}{2pt}\par}
+	\vspace{0.6cm}
+	{\Large\color{gray} Fundamentos, arquitecturas y desarrollo con Java y Spring Boot\par}
+	\vfill
+	{\Large\bfseries Gleiston Cicerón Guerrero Ulloa\par}
+	\vspace{2cm}
+\end{titlepage}
+
+% ─────────────────── PREFACIO ────────────────────────────────
+\chapter*{Prefacio}
+\addcontentsline{toc}{chapter}{Prefacio}
+\markboth{Prefacio}{Prefacio}
+
+Este libro ofrece una introducción rigurosa y práctica al diseño y la construcción de aplicaciones distribuidas. Parte de los fundamentos conceptuales de los sistemas distribuidos y avanza de forma progresiva hacia las arquitecturas de microservicios, las bases de datos distribuidas, la computación paralela y en la nube, y el desarrollo de aplicaciones en capas listas para producción. Cada tema se presenta primero con su fundamento teórico y después con una implementación que el lector puede ejecutar en su propio equipo.
+
+\section*{A quién se dirige}
+
+El libro está pensado para estudiantes de los últimos años de carreras de ingeniería de software, ciencias de la computación y sistemas de información, y para profesionales que necesitan pasar de aplicaciones centralizadas a sistemas formados por varios servicios. Se asume que el lector programa en Java con soltura, conoce los fundamentos de las bases de datos relacionales y tiene nociones de redes de computadoras. No se requiere experiencia previa con contenedores, mensajería ni servicios en la nube.
+
+\section*{Organización del libro}
+
+El libro se organiza en dieciséis temas agrupados en cinco partes que siguen el orden en que suele construirse un sistema distribuido:
+
+\begin{itemize}
+	\item \textbf{Parte I, Generalidades de los sistemas distribuidos} (Capítulos~\ref{cap:fundamentos} a \ref{cap:coordinacion}): definición y características de un sistema distribuido, modelos de comunicación, seguridad y tolerancia a fallos, y coordinación y consistencia.
+	\item \textbf{Parte II, Arquitecturas distribuidas} (Capítulos~\ref{cap:arquitectura} a \ref{cap:docker}): microservicios con Spring Boot, diseño de APIs REST y empaquetado con contenedores.
+	\item \textbf{Parte III, Bases de datos distribuidas} (Capítulos~\ref{cap:bdd-fundamentos} a \ref{cap:concurrencia}): arquitecturas de SGBDD, fragmentación y replicación, control de concurrencia y bases de datos NoSQL.
+	\item \textbf{Parte IV, Computación paralela y distribuida} (Capítulos~\ref{cap:paralela} a \ref{cap:datos-masivos}): concurrencia en Java, computación en la nube y procesamiento masivo de datos con MapReduce y Kafka.
+	\item \textbf{Parte V, Desarrollo de aplicaciones en capas} (Capítulos~\ref{cap:capas} a \ref{cap:pruebas}): patrones de diseño, integración de una aplicación completa, pruebas, entrega continua y observabilidad.
+\end{itemize}
+
+El Apéndice~\ref{ap:entorno} describe la instalación del entorno de trabajo necesario para reproducir todos los ejemplos.
+
+\section*{Un caso que recorre todo el libro}
+
+Además de los ejemplos propios de cada tema, el libro sigue un mismo problema de principio a fin: el rediseño del sistema de matrícula de la Universidad Andesur, una institución ficticia con tres sedes. La organización y sus requisitos se presentan al final del primer tema, y cada tema termina aplicando lo aprendido a ese caso. Leídos en orden, esos cierres recorren el ciclo de vida completo del software, desde el análisis de requisitos hasta la operación y el mantenimiento. Los demás ejemplos usan también organizaciones ficticias, como el banco BancoSur y el comercio MercaSur; cualquier parecido con entidades reales es casual.
+
+\section*{Cómo leer el libro}
+
+Cada tema comparte la misma estructura de apoyo:
+
+\begin{itemize}
+	\item Un \textbf{mapa inicial}, con los objetivos y los conocimientos que conviene repasar antes de empezar.
+	\item \textbf{Definiciones} destacadas con un filete lateral y \textbf{notas} entre filetes, que señalan detalles técnicos o advertencias.
+	\item \textbf{Guías paso a paso}, con pasos numerados, para reproducir los ejemplos en IntelliJ IDEA y en la terminal.
+	\item \textbf{Ejercicios resueltos}, con el razonamiento y el código completos, y \textbf{ejercicios propuestos} para consolidar lo aprendido.
+\end{itemize}
+
+\section*{Tecnologías y versiones}
+
+Los ejemplos están escritos principalmente en Java~25 LTS con Spring Boot~4.2 y se construyen con Maven~3.10. Los servicios se ejecutan en contenedores con Docker y Docker Compose~v5, y utilizan PostgreSQL~19, MongoDB~9.0, Redis~8 y Apache Kafka~4.4. El frontend se desarrolla con React~19 y TypeScript, las pruebas con JUnit~6, Mockito y Testcontainers~2, y la integración continua con GitHub Actions. La configuración se expresa en YAML, las consultas en SQL y los comandos en Bash. Las versiones corresponden a diciembre de 2026; como estas herramientas evolucionan con rapidez, se recomienda consultar su documentación oficial cuando se trabaje con versiones posteriores.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+\mainmatter
+
+% ─────────────────── PARTES Y CAPÍTULOS ──────────────────────
+
+\part{Generalidades de los sistemas distribuidos}
+\input{semanas/semana01}
+\input{semanas/semana02}
+\input{semanas/semana03}
+\input{semanas/semana04}
+
+\part{Arquitecturas distribuidas}
+\input{semanas/semana05}
+\input{semanas/semana06}
+\input{semanas/semana07}
+
+\part{Bases de datos distribuidas}
+\input{semanas/semana09}
+\input{semanas/semana10}
+\input{semanas/semana11}
+
+\part{Computación paralela y distribuida}
+\input{semanas/semana12}
+\input{semanas/semana13}
+\input{semanas/semana14}
+
+\part{Desarrollo de aplicaciones en capas}
+\input{semanas/semana15}
+\input{semanas/semana16}
+\input{semanas/semana17}
+
+\appendix
+\input{semanas/apendice_entorno}
+
+\backmatter
+
+% ─────────────────── BIBLIOGRAFÍA ────────────────────────────
+\input{semanas/glosario}
+
+\printbibliography[title={Referencias},heading=bibintoc]
+
+\printindex
+
+\end{document}

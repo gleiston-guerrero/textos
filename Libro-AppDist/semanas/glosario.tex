@@ -1,0 +1,114 @@
+% ============================================================
+%  Glosario de términos para principiantes
+% ============================================================
+\chapter{Glosario}
+\markboth{Glosario}{Glosario}
+
+Este glosario reúne, con palabras sencillas, los términos esenciales para quien se inicia en las aplicaciones distribuidas. Cada definición es una primera aproximación; el índice alfabético indica las páginas donde el término se desarrolla con detalle.
+
+\newcommand{\letraglosario}[1]{\par\bigskip\noindent{\color{uteqDark}\bfseries\Large #1}\par\nopagebreak\smallskip\nopagebreak}
+\newcommand{\termino}[2]{\par\noindent\hangindent=1.5em\hangafter=1{\color{uteqDark}\bfseries #1.}\ #2\par\smallskip}
+
+\letraglosario{A}
+\termino{Aceleración}{Cociente entre el tiempo que tarda una tarea con un procesador y el que tarda con varios. Indica cuántas veces más rápido termina el trabajo al paralelizarlo.}
+\termino{ACID}{Siglas de atomicidad, consistencia, aislamiento y durabilidad, las cuatro garantías que ofrece una transacción en una base de datos relacional.}
+\termino{Acuerdo de nivel de servicio}{Contrato entre quien presta un servicio y quien lo usa que fija, entre otras cosas, la disponibilidad mínima exigida. Se abrevia SLA por sus siglas en inglés.}
+\termino{API}{Interfaz de programación de aplicaciones: el conjunto de operaciones que un programa ofrece para que otros programas lo usen sin conocer su código interno.}
+\termino{Apertura}{Característica de un sistema distribuido que expone interfaces públicas y estándar, de modo que pueden combinarse componentes de distintos fabricantes.}
+\termino{Arranque en frío}{Demora que sufre la primera ejecución de una función en la nube cuando el proveedor debe crear desde cero el entorno que la ejecuta.}
+
+\letraglosario{B}
+\termino{Base de datos distribuida}{Colección de datos relacionados lógicamente que se reparten entre varios nodos de una red y que el usuario percibe como una sola base de datos.}
+\termino{Bloqueo}{Marca que una transacción coloca sobre un dato para impedir que otra lo modifique, o lo lea, mientras ella trabaja con él.}
+\termino{Bloqueo en dos fases}{Regla de control de concurrencia según la cual una transacción adquiere todos sus bloqueos antes de liberar el primero.}
+\termino{Bus de mensajes}{Intermediario que recibe los mensajes que publica un servicio y los entrega a los servicios interesados, aunque estos no estén disponibles en ese momento.}
+
+\letraglosario{C}
+\termino{Caché}{Almacén rápido, normalmente en memoria, donde se guardan copias de datos usados con frecuencia para no volver a calcularlos ni a pedirlos a su origen.}
+\termino{Catálogo distribuido}{Descripción de los fragmentos y las réplicas de una base de datos distribuida y del nodo donde se encuentra cada uno.}
+\termino{Circuit breaker}{Patrón que deja de llamar temporalmente a un servicio que falla para que su fallo no se propague al resto del sistema.}
+\termino{Cliente-servidor}{Modelo en el que unos nodos, los clientes, solicitan servicios y otros, los servidores, los atienden.}
+\termino{Commit en dos fases}{Protocolo que confirma una transacción en varios nodos a la vez: primero todos votan si pueden confirmar y luego el coordinador comunica la decisión común.}
+\termino{Computación en la nube}{Modelo en el que un proveedor alquila servidores, almacenamiento y servicios a través de Internet y cobra según el uso.}
+\termino{Concurrencia}{Ejecución simultánea de varias actividades que pueden acceder a los mismos recursos.}
+\termino{Consenso}{Problema de lograr que varios nodos, algunos de los cuales pueden fallar, acuerden un mismo valor o una misma decisión.}
+\termino{Consistencia eventual}{Garantía de que todas las copias de un dato llegarán a ser iguales si dejan de recibir cambios, aunque durante un tiempo puedan diferir.}
+\termino{Contenedor}{Proceso aislado que ejecuta una aplicación junto con todo lo que necesita, de modo que funciona igual en cualquier computadora.}
+\termino{CQRS}{Patrón que separa el modelo que escribe datos del modelo que los consulta, para optimizar cada uno por separado.}
+
+\letraglosario{D}
+\termino{Disponibilidad}{Fracción del tiempo en que un servicio funciona y responde a sus usuarios.}
+\termino{Docker}{Plataforma para construir imágenes y ejecutar contenedores.}
+\termino{Docker Compose}{Herramienta que define en un solo archivo varios contenedores relacionados y los pone en marcha con un único comando.}
+\termino{DTO}{Objeto de transferencia de datos: una estructura que solo transporta datos entre capas o entre servicios, sin lógica de negocio.}
+
+\letraglosario{E}
+\termino{Elasticidad}{Capacidad de un sistema en la nube para aumentar o reducir sus recursos de forma automática según la demanda.}
+\termino{Elección de líder}{Procedimiento por el que los nodos de un sistema distribuido acuerdan cuál de ellos actuará como coordinador.}
+\termino{Escalabilidad}{Capacidad de un sistema para crecer en usuarios, datos o nodos sin perder rendimiento. Es vertical si se usa una máquina más potente y horizontal si se añaden más máquinas.}
+\termino{Evento}{Mensaje que informa de algo que ya ocurrió, por ejemplo, que se confirmó una matrícula.}
+
+\letraglosario{F}
+\termino{FaaS}{Funciones como servicio: modelo de la nube en el que el desarrollador escribe solo funciones y el proveedor las ejecuta cuando llega un evento.}
+\termino{Falacias de la computación distribuida}{Ocho suposiciones falsas sobre la red, como creer que es confiable o que no tiene latencia, que producen sistemas frágiles.}
+\termino{Fragmentación}{División de una tabla en partes, por filas, por columnas o de ambas formas, que se guardan en nodos distintos.}
+
+\letraglosario{H}
+\termino{Hilo}{Unidad de ejecución dentro de un proceso. Los hilos de un mismo proceso comparten su memoria.}
+\termino{HMAC}{Código que se calcula a partir de un mensaje y una clave secreta y permite comprobar que el mensaje no fue alterado.}
+
+\letraglosario{I}
+\termino{Idempotencia}{Propiedad de una operación que produce el mismo resultado si se ejecuta una vez o varias.}
+\termino{Imagen}{Plantilla de solo lectura que contiene una aplicación y sus dependencias, a partir de la cual se crean los contenedores.}
+\termino{Integración continua}{Práctica de compilar y probar automáticamente el código cada vez que un desarrollador integra un cambio.}
+\termino{Interbloqueo}{Situación en la que dos o más transacciones o hilos esperan indefinidamente recursos que tiene bloqueados el otro.}
+
+\letraglosario{L}
+\termino{Latencia}{Tiempo que tarda un mensaje en ir de un nodo a otro.}
+\termino{Latido}{Mensaje periódico con el que un nodo indica a los demás que sigue funcionando.}
+\termino{Ley de Amdahl}{Fórmula que calcula la aceleración máxima de un programa según la fracción de su trabajo que puede ejecutarse en paralelo.}
+
+\letraglosario{M}
+\termino{MapReduce}{Modelo de programación que procesa grandes volúmenes de datos en dos etapas: \textit{map}, que transforma cada dato, y \textit{reduce}, que combina los resultados.}
+\termino{Microservicio}{Servicio pequeño, con su propia base de datos, que se encarga de una sola capacidad de negocio y se despliega de forma independiente.}
+\termino{Middleware}{Capa de software situada entre el sistema operativo y las aplicaciones que oculta la heterogeneidad de la red y facilita la comunicación entre nodos.}
+\termino{Monolito}{Aplicación que reúne todas sus funciones en un solo programa que se despliega como una unidad.}
+\termino{MVCC}{Control de concurrencia multiversión: cada lectura ve una versión fija de los datos, sin bloquear a las transacciones que escriben.}
+
+\letraglosario{N}
+\termino{Nodo}{Cada computadora o proceso que forma parte de un sistema distribuido.}
+\termino{NoSQL}{Familia de bases de datos que no siguen el modelo relacional, como las de documentos o las de clave-valor.}
+
+\letraglosario{O}
+\termino{Observabilidad}{Capacidad de deducir el estado interno de un sistema a partir de las métricas, los registros y las trazas que emite.}
+
+\letraglosario{P}
+\termino{P2P}{Modelo de igual a igual en el que todos los nodos actúan a la vez como clientes y como servidores.}
+\termino{Partición de red}{Corte de la comunicación que deja a un grupo de nodos aislado de los demás.}
+\termino{Pasarela de API}{Punto único de entrada que recibe las peticiones de los clientes y las reenvía al servicio que corresponde.}
+\termino{Proxy inverso}{Servidor que recibe las peticiones dirigidas a una aplicación y las reparte entre los servidores que la atienden.}
+\termino{Prueba de integración}{Prueba que verifica que varios componentes funcionan correctamente juntos, por ejemplo, un servicio con su base de datos real.}
+\termino{Prueba unitaria}{Prueba que verifica una sola unidad de código, como un método, aislada de sus dependencias.}
+
+\letraglosario{R}
+\termino{Reloj lógico}{Contador que cada proceso incrementa con sus eventos y envía en sus mensajes para ordenar los eventos sin usar la hora física.}
+\termino{Réplica}{Copia de un dato o de un servicio que se mantiene en otro nodo para mejorar la disponibilidad o el rendimiento.}
+\termino{REST}{Estilo de arquitectura para servicios web en el que los recursos se identifican con URIs y se manipulan con los verbos de HTTP.}
+\termino{RMI}{Invocación remota de métodos de Java: permite llamar a un método de un objeto que está en otra computadora como si fuera local.}
+
+\letraglosario{S}
+\termino{Saga}{Secuencia de transacciones locales en distintos servicios en la que cada paso tiene una acción que lo compensa si un paso posterior falla.}
+\termino{Serverless}{Forma de usar la nube en la que el desarrollador no administra servidores; el proveedor los asigna y escala según la demanda.}
+\termino{SGBDD}{Sistema gestor de bases de datos distribuidas: el software que administra una base de datos distribuida y oculta su distribución al usuario.}
+\termino{Sistema centralizado}{Sistema en el que todo el procesamiento y los datos residen en una sola computadora.}
+\termino{Sistema distribuido}{Conjunto de computadoras independientes que se comunican solo mediante mensajes por una red y que aparece ante sus usuarios como un único sistema.}
+\termino{Sistema paralelo}{Sistema en el que varios procesadores fuertemente acoplados trabajan a la vez sobre partes de una misma tarea para terminarla antes.}
+\termino{Socket}{Extremo de una conexión de red a través del cual un proceso envía y recibe datos.}
+
+\letraglosario{T}
+\termino{Teorema CAP}{Resultado que establece que, ante una partición de red, un sistema distribuido no puede garantizar a la vez consistencia y disponibilidad.}
+\termino{Tolerancia a fallos}{Capacidad de un sistema para seguir prestando su servicio aunque falle alguno de sus componentes.}
+\termino{Tópico}{Canal con nombre en el que se publican y del que se consumen eventos de un mismo tipo en una plataforma de mensajería.}
+\termino{Transacción distribuida}{Transacción que lee o modifica datos en más de un nodo y que debe confirmarse en todos o en ninguno.}
+\termino{Transparencia}{Característica de un sistema distribuido que oculta a usuarios y programadores que está formado por varias computadoras.}
+\termino{Traza}{Registro del recorrido de una petición a través de los distintos servicios que la atienden.}

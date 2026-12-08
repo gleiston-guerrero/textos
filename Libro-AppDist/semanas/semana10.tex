@@ -1,0 +1,640 @@
+%  capitulo: Fragmentación, Replicación y Catálogo Distribuido
+\chapter{Fragmentación, replicación y catálogo distribuido}\label{cap:fragmentacion}
+\chaptermark{Fragmentación, replicación y catálogo}
+
+\mapacapitulo{%
+	\item Diseñar esquemas de fragmentación\index{fragmentacion@fragmentación} horizontal, vertical y mixta.
+	\item Verificar que una fragmentación cumple las reglas de correctitud.
+	\item Elegir una estrategia de replicación\index{replicacion@replicación} y de catálogo distribuido\index{catalogo distribuido@catálogo distribuido}.
+}{%
+	\item Arquitecturas de SGBDD\index{sgbdd@SGBDD} (Cap.~\ref{cap:bdd-fundamentos}).
+	\item Álgebra relacional: selección y proyección.
+}
+
+% -------------------------------------------------------------
+\section{Fragmentación de datos}
+% -------------------------------------------------------------
+
+\begin{defbox}{Fragmentación}
+La \textbf{fragmentación\index{fragmentacion@fragmentación}} es el proceso de dividir una relación (tabla) en partes
+más pequeñas llamadas \textbf{fragmentos}, que se almacenan en diferentes sitios
+de la red. Cada fragmento es subconjunto de la relación original, y la unión de
+todos los fragmentos debe reconstruir la relación completa sin perdida ni duplicación
+de datos (excepto en esquemas híbridos con replicación\index{replicacion@replicación}).
+\end{defbox}
+
+La fragmentación busca el principio de \textbf{localidad de referencia}: los datos
+se almacenan donde se usan con mayor frecuencia, reduciendo el tráfico de red.
+Una relación puede fragmentarse de tres maneras, y toda fragmentación debe cumplir unas reglas de correctitud que garantizan que no se pierdan ni se inventen datos \parencite{ozsu2020}:
+
+\begin{elementos}{Tres formas de fragmentar una relación}
+	\elemento{Horizontal}{Reparte las filas según un predicado, por ejemplo, la ciudad.}
+	\elemento{Vertical}{Reparte las columnas y repite la clave primaria en cada fragmento.}
+	\elemento{Mixta}{Combina ambas: primero divide filas y luego columnas, o al revés.}
+\end{elementos}
+
+
+\subsection{Fragmentación horizontal}
+
+Divide las \textbf{filas} de una tabla entre diferentes nodos. Cada fragmento
+contiene un subconjunto de tuplas que cumplen un predicado.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[tabla/.style={rectangle, draw=uteqDark, fill=uteqLight, align=center,
+                minimum width=2.5cm, minimum height=0.55cm, thick},
+  frag/.style={rectangle, draw=practiceBlue, fill=practiceLight, align=center,
+               minimum width=2.5cm, minimum height=0.55cm, thick},
+  nodo/.style={rectangle, draw=orange!80, fill=orange!10, rounded corners=3pt,
+               align=center, minimum width=3cm, minimum height=0.4cm},
+  arr/.style={-Stealth, thick, gray!60}]
+
+  % Tabla original
+  \node[font=\bfseries, text=uteqDark] at (0, 5) {Tabla PEDIDOS (original)};
+  \foreach \i/\row in {
+    0/{ID | Cliente | Ciudad | Monto},
+    1/{P001 | García | Cuenca | 500},
+    2/{P002 | Pérez  | Quito  | 300},
+    3/{P003 | López  | Cuenca | 800},
+    4/{P004 | Mora   | Quito  | 150},
+    5/{P005 | Vega   | Cuenca | 200}}{
+    \ifnum\i=0
+      \node[tabla, fill=uteqGreen, text=white] at (0, 4.5-\i*0.6) {\row};
+    \else
+      \node[tabla] at (0, 4.5-\i*0.6) {\row};
+    \fi
+  }
+
+  % Flecha
+  \draw[arr, very thick, uteqGreen] (2.05, 2.5) -- (3.55, 2.5);
+  \node[above=2pt, align=center] at (2.8, 2.5) {por ciudad};
+
+  % Fragmento Cuenca
+  \node[font=\bfseries, text=practiceBlue] at (5.6, 5) {F1 --- Nodo Cuenca};
+  \node[frag, fill=uteqGreen, text=white] at (5.6, 4.5) {ID | Cliente | Ciudad | Monto};
+  \node[frag] at (5.6, 3.9) {P001 | García | Cuenca | 500};
+  \node[frag] at (5.6, 3.3) {P003 | López  | Cuenca | 800};
+  \node[frag] at (5.6, 2.7) {P005 | Vega   | Cuenca | 200};
+  \node[nodo] at (5.6, 2.1) {WHERE ciudad = 'Cuenca'};
+
+  % Fragmento Quito
+  \node[font=\bfseries, text=orange!60!black] at (10.6, 5) {F2 --- Nodo Quito};
+  \node[frag, fill=orange!20] at (10.6, 4.5) {ID | Cliente | Ciudad | Monto};
+  \node[frag] at (10.6, 3.9) {P002 | Pérez  | Quito  | 300};
+  \node[frag] at (10.6, 3.3) {P004 | Mora   | Quito  | 150};
+  \node[nodo, draw=orange!80, fill=orange!10] at (10.6, 2.7) {WHERE ciudad = 'Quito'};
+
+  % Condicion de completitud
+  \node[text=gray!70, align=center] at (8.1, 1.3)
+    {Completitud: F1 $\cup$ F2 = PEDIDOS completo\\
+     Disyunción: F1 $\cap$ F2 = $\emptyset$};
+
+\end{tikzpicture}
+\caption{Fragmentación horizontal por predicado de ciudad}
+\end{figure}
+
+\subsection{Fragmentación vertical}
+
+Divide las \textbf{columnas} de una tabla y agrupa en cada fragmento los atributos que suelen consultarse juntos \parencite{navathe1984}. Cada fragmento incluye la clave primaria, para poder reconstruir la tabla original con una reunión (JOIN), y un subconjunto de atributos \parencite{ozsu2020}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[tabla/.style={rectangle, draw=uteqDark, fill=uteqLight, align=center,
+                minimum width=5cm, minimum height=0.55cm, thick},
+  fv/.style={rectangle, draw=practiceBlue, fill=practiceLight, align=center,
+             minimum width=2.8cm, minimum height=0.55cm, thick},
+  arr/.style={-Stealth, thick, gray!60}]
+
+  % Tabla original
+  \node[font=\bfseries] at (6.6, 5.5) {Tabla EMPLEADOS (original)};
+  \node[tabla, fill=uteqGreen, text=white] at (6.6, 5.0) {ID | Nombre | Cargo | Salario | Depart. | Teléfono};
+  \node[tabla] at (6.6, 4.4) {E01 | Álvarez | Ing. | 2500 | TI | 099xxx};
+  \node[tabla] at (6.6, 3.8) {E02 | Bermeo  | Adm. | 1800 | HR | 098xxx};
+  \node[tabla] at (6.6, 3.2) {E03 | Crespo  | Dev. | 2200 | TI | 097xxx};
+
+  % Flechas
+  \draw[arr, very thick] (5.4, 2.8) -- (3.4, 1.9);
+  \draw[arr, very thick] (7.8, 2.8) -- (9.8, 1.9);
+  \node[align=center] at (6.6, 2.2) {fragmentar\\verticalmente};
+
+  % FV1 - datos de organización
+  \node[font=\bfseries, text=practiceBlue] at (3.0, 1.5) {FV1 --- RRHH};
+  \node[fv, fill=uteqGreen, text=white] at (3.0, 1.0) {ID | Nombre | Cargo | Depart.};
+  \node[fv] at (3.0, 0.4) {E01 | Álvarez | Ing. | TI};
+  \node[fv] at (3.0, -0.2) {E02 | Bermeo  | Adm. | HR};
+  \node[fv] at (3.0, -0.8) {E03 | Crespo  | Dev. | TI};
+  \node[gray!70] at (3.0, -1.3) {(datos de organización)};
+
+  % FV2 - datos sensibles
+  \node[font=\bfseries, orange!80] at (10.2, 1.5) {FV2 --- Nómina (cifrado)};
+  \node[fv, fill=orange!20, minimum width=2.5cm] at (10.2, 1.0) {ID | Salario | Teléfono};
+  \node[fv, minimum width=2.5cm] at (10.2, 0.4) {E01 | 2500 | 099xxx};
+  \node[fv, minimum width=2.5cm] at (10.2, -0.2) {E02 | 1800 | 098xxx};
+  \node[fv, minimum width=2.5cm] at (10.2, -0.8) {E03 | 2200 | 097xxx};
+  \node[gray!70] at (10.2, -1.3) {(datos sensibles, acceso restringido)};
+
+  % Reconstruccion
+  \node[text=uteqDark, align=center] at (6.6, -2.0)
+    {Reconstrucción: FV1 $\bowtie_\text{ID}$ FV2 = EMPLEADOS completo};
+
+\end{tikzpicture}
+\caption{Fragmentación vertical por sensibilidad de datos}
+\end{figure}
+
+\subsection{Fragmentación mixta (híbrida)}
+
+Combina fragmentación\index{fragmentacion@fragmentación} horizontal y vertical. Se puede fragmentar primero
+horizontalmente y luego cada fragmento vertical, o viceversa.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[f/.style={rectangle, draw, fill, rounded corners=2pt, align=center,
+            minimum width=2.2cm, minimum height=0.7cm, thick},
+  arr/.style={-Stealth, thick, dashed, gray!70}]
+
+  % Tabla original
+  \node[f, draw=uteqDark, fill=uteqLight, minimum width=4cm, align=center]
+    (orig) at (0, 3) {VENTAS\\(ID, Vendedor, Región, Producto, Monto)};
+
+  % Nivel 1: fragmentacion horizontal por region
+  \node[f, draw=uteqGreen, fill=uteqGreen, text=white, align=center] (fh1) at (-3, 1.2)
+    {FH1: Región=Sierra\\(ID, Vendedor, Producto, Monto)};
+  \node[f, draw=orange!80, fill=orange!10, align=center] (fh2) at (3, 1.2)
+    {FH2: Región=Costa\\(ID, Vendedor, Producto, Monto)};
+  \draw[arr] (orig) -- (fh1);
+  \draw[arr] (orig) -- (fh2);
+
+  % Nivel 2: fragmentacion vertical de FH1
+  \node[f, draw=practiceBlue, fill=practiceBlue, text=white, minimum width=2cm, align=center]
+    (fv11) at (-5, -0.5) {FH1V1:\\ID, Vendedor};
+  \node[f, draw=practiceBlue, fill=practiceBlue, text=white, minimum width=2cm, align=center]
+    (fv12) at (-2, -0.5) {FH1V2:\\ID, Producto, Monto};
+  \draw[arr] (fh1) -- (fv11);
+  \draw[arr] (fh1) -- (fv12);
+
+  % FH2 queda sin fragmentar verticalmente
+  \node[gray!70] at (3, 0.3) {(sin fragm. vertical)};
+
+  % Etiquetas de nodos destino
+  \node[text=uteqDark] at (-5, -1.2) {Nodo Ventas};
+  \node[text=uteqDark] at (-2, -1.2) {Nodo Contabilidad};
+  \node[text=uteqDark] at (3, 0.0)   {Nodo Costa};
+
+\end{tikzpicture}
+\caption{Fragmentación mixta: horizontal por región + vertical por sensibilidad}
+\end{figure}
+
+% -------------------------------------------------------------
+\subsection{Reglas de correctitud}
+% -------------------------------------------------------------
+
+Cualquier esquema de fragmentación\index{fragmentacion@fragmentación} debe cumplir tres reglas:
+
+\begin{table}[H]
+\centering
+	\caption{Reglas de correctitud de la fragmentación}
+\begin{tabular}{p{3.3cm} p{5cm} p{5cm}}
+\toprule
+\textbf{Regla} & \textbf{Descripción} & \textbf{Violación típica} \\
+\midrule
+\textbf{Completitud} & Todo dato de la relación original debe estar en algún fragmento &
+  Una fila o columna omitida en todos los fragmentos \\
+\addlinespace
+\textbf{Reconstrucción} & La relación original debe poder reconstruirse a partir de
+  todos los fragmentos (UNIÓN para H, JOIN para V) &
+  Fragmento vertical sin incluir la clave primaria \\
+\addlinespace
+\textbf{Disyunción} & Para fragmentación horizontal: un dato no debe aparecer en
+  dos fragmentos (excepto la clave en V) &
+  Una fila aparece en dos nodos distintos (inconsistencia) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% -------------------------------------------------------------
+\section{Replicación de datos}
+% -------------------------------------------------------------
+
+\begin{defbox}{Replicación}
+La \textbf{replicación\index{replicacion@replicación}} es el proceso de mantener copias de los datos en
+múltiples nodos. A diferencia de la fragmentación\index{fragmentacion@fragmentación}, en la replicación el mismo
+dato existe en más de un lugar. El objetivo es mejorar la \textbf{disponibilidad\index{disponibilidad@disponibilidad}}
+y el \textbf{rendimiento de lectura}, a costa de mayor complejidad para mantener
+la consistencia.
+\end{defbox}
+Replicar obliga a tomar dos decisiones: cuándo se propagan los cambios a las copias, de forma síncrona o asíncrona, y qué copias pueden recibir escrituras, según el modelo de escritura que adopte el sistema \parencite{wiesmann2000}.
+
+
+\subsection{Replicación síncrona vs asíncrona}
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[nd/.style={rectangle, rounded corners=3pt, draw=uteqDark, fill=uteqLight, align=center, minimum width=2.3cm, minimum height=0.8cm, font=},
+			cli/.style={nd, fill=uteqGreen, text=white},
+			wr/.style={-Stealth, thick, uteqGreen},
+			rep/.style={-Stealth, thick, noteOrange},
+			ack/.style={-Stealth, thick, dashed, practiceBlue},
+			lbl/.style={fill=white, inner sep=1pt},
+			res/.style={rectangle, rounded corners=3pt, align=left, text width=5.6cm, inner sep=5pt}]
+			% ---------- Síncrona ----------
+			\node[font=\bfseries, text=uteqDark] at (0,5.1) {Replicación síncrona};
+			\node[cli] (c1) at (0,4.1) {Cliente};
+			\node[nd] (p1) at (0,2.2) {BD primaria};
+			\node[nd] (a1) at (-2.1,0) {Réplica 1};
+			\node[nd] (b1) at (2.1,0) {Réplica 2};
+			\draw[wr] ([xshift=-5mm]c1.south) -- node[lbl, left=1pt]{\textbf{1} escritura} ([xshift=-5mm]p1.north);
+			\draw[wr] ([xshift=5mm]p1.north) -- node[lbl, right=1pt]{\textbf{4} OK} ([xshift=5mm]c1.south);
+			\draw[rep] ([xshift=-9mm]p1.south) -- node[lbl, left=2pt]{\textbf{2} réplica} ([xshift=-4mm]a1.north);
+			\draw[ack] ([xshift=4mm]a1.north) -- node[lbl, right=1pt, pos=0.35]{\textbf{3} ACK} ([xshift=-3mm]p1.south);
+			\draw[rep] ([xshift=9mm]p1.south) -- node[lbl, right=2pt]{\textbf{2} réplica} ([xshift=4mm]b1.north);
+			\draw[ack] ([xshift=-4mm]b1.north) -- node[lbl, left=1pt, pos=0.35]{\textbf{3} ACK} ([xshift=3mm]p1.south);
+			\node[res, draw=uteqGreen, fill=uteqLight!50] at (0,-1.5) {El cliente recibe OK solo cuando \textbf{todas} las réplicas confirman.\\[2pt]\textbf{Consistencia:} fuerte \quad \textbf{Latencia:} alta};
+			% ---------- Asíncrona ----------
+			\begin{scope}[xshift=7.4cm]
+				\node[font=\bfseries, text=uteqDark] at (0,5.1) {Replicación asíncrona};
+				\node[cli] (c2) at (0,4.1) {Cliente};
+				\node[nd] (p2) at (0,2.2) {BD primaria};
+				\node[nd] (a2) at (-2.1,0) {Réplica 1};
+				\node[nd] (b2) at (2.1,0) {Réplica 2};
+				\draw[wr] ([xshift=-5mm]c2.south) -- node[lbl, left=1pt]{\textbf{1} escritura} ([xshift=-5mm]p2.north);
+				\draw[wr] ([xshift=5mm]p2.north) -- node[lbl, right=1pt]{\textbf{2} OK inmediato} ([xshift=5mm]c2.south);
+				\draw[rep, dashed] ([xshift=-6mm]p2.south) -- node[lbl, left=2pt, align=center]{\textbf{3} réplica\\(después)} (a2.north);
+				\draw[rep, dashed] ([xshift=6mm]p2.south) -- node[lbl, right=2pt, align=center]{\textbf{3} réplica\\(después)} (b2.north);
+				\node[res, draw=noteOrange, fill=noteLight] at (0,-1.5) {El cliente recibe OK de inmediato; las réplicas se actualizan más tarde.\\[2pt]\textbf{Consistencia:} eventual \quad \textbf{Latencia:} baja};
+			\end{scope}
+		\end{tikzpicture}
+	\caption[Replicación síncrona frente a asíncrona]{Replicación síncrona (consistencia fuerte) frente a asíncrona (consistencia eventual).}
+\end{figure}
+
+\begin{table}[H]
+\centering
+	\caption{Síncrona vs asíncrona: resumen comparativo}
+\begin{tabularx}{\linewidth}{@{}lXX@{}}
+\toprule
+\textbf{Aspecto} & \textbf{Síncrona} & \textbf{Asíncrona} \\
+\midrule
+Consistencia & Fuerte (todas réplicas iguales) & Eventual (lag posible) \\
+Latencia de escritura & Alta & Baja \\
+Disponibilidad ante fallo & Reducida (necesita confirmar) & Alta \\
+Riesgo de pérdida de datos & Ninguno & Sí (lag no replicado) \\
+Caso de uso típico & Banca, inventario crítico & Redes sociales, logs \\
+Ejemplo tecnología & PostgreSQL Synchronous Standby & MySQL Async Replica \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Modelos de escritura en sistemas replicados}
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[nd/.style={rectangle, rounded corners=3pt, draw=uteqDark, fill=uteqLight, align=center, minimum width=1.5cm, minimum height=0.85cm},
+			rw/.style={nd, fill=uteqGreen, text=white},
+			qn/.style={circle, draw=uteqDark, fill=uteqLight, minimum size=0.8cm, inner sep=0pt, font=\bfseries},
+			arr/.style={-Stealth, thick, uteqGreen},
+			ttl/.style={font=\bfseries, text=uteqDark},
+			nota/.style={font=\itshape, text=gray!70!black, align=center}]
+			% Primario-secundario
+			\node[ttl] at (0,2.4) {Primario-secundario};
+			\node[rw] (pm) at (0,1.3) {Primario\\(RW)};
+			\foreach \x/\i in {-1.8/1, 0/2, 1.8/3}{\node[nd] (s\i) at (\x,-0.4) {Sec.~\i\\(solo R)}; \draw[arr] (pm.south) -- (s\i.north);}
+			\node[nota] at (0,-1.5) {Solo el primario\\acepta escrituras};
+			% Multi-primario
+			\begin{scope}[xshift=5.2cm]
+				\node[ttl] at (0,2.4) {Multi-primario};
+				\node[rw] (ma) at (-1.2,1.3) {Nodo A\\(RW)};
+				\node[rw] (mb) at (1.2,1.3) {Nodo B\\(RW)};
+				\node[rw] (mc) at (0,-0.4) {Nodo C\\(RW)};
+				\draw[Stealth-Stealth, thick, uteqGreen] (ma) -- (mb);
+				\draw[Stealth-Stealth, thick, uteqGreen] (ma) -- (mc);
+				\draw[Stealth-Stealth, thick, uteqGreen] (mb) -- (mc);
+				\node[nota] at (0,-1.5) {Todos aceptan escrituras\\(posibles conflictos)};
+			\end{scope}
+			% Quórum
+			\begin{scope}[xshift=10.2cm]
+				\node[ttl] at (0,2.4) {Quórum ($W+R>N$)};
+				\foreach \i in {1,...,5}{\node[qn] (q\i) at ({(\i-3)*1.0},0.5) {N\i};}
+				\node[qn, fill=noteLight, draw=noteOrange, very thick] at (q3) {N3};
+				\draw[decorate, decoration={brace, amplitude=5pt}, thick, uteqGreen] ([yshift=3pt]q1.north west) -- node[above=5pt, text=uteqGreen, font=\bfseries]{Escritura $W=3$} ([yshift=3pt]q3.north east);
+				\draw[decorate, decoration={brace, amplitude=5pt, mirror}, thick, practiceBlue] ([yshift=-3pt]q3.south west) -- node[below=5pt, text=practiceBlue, font=\bfseries]{Lectura $R=3$} ([yshift=-3pt]q5.south east);
+				\node[nota] at (0,-1.5) {$N=5$: $3+3>5$, toda lectura\\toca al menos una copia actual};
+			\end{scope}
+		\end{tikzpicture}
+	\caption{Tres modelos de escritura en sistemas replicados}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Catálogo distribuido}
+Para que el usuario no tenga que saber dónde está cada fragmento, el SGBDD\index{sgbdd@SGBDD} consulta un \textbf{catálogo}, también llamado diccionario de datos, que describe los fragmentos, sus réplicas\index{replica@réplica} y su ubicación \parencite{ozsu2020}. Primero se describe su contenido y su función; luego, los tipos de catálogo según cómo se distribuye el propio catálogo.
+
+% -------------------------------------------------------------
+
+\subsection{Contenido y función del catálogo}
+
+\begin{defbox}{Catálogo Distribuido}
+El \textbf{catálogo distribuido\index{catalogo distribuido@catálogo distribuido}} (o diccionario de datos distribuido) es la
+estructura de metadatos que describe \emph{dónde} están los fragmentos y
+réplicas\index{replica@réplica} de cada relación en el sistema. Es la pieza clave que habilita
+la transparencia\index{transparencia@transparencia} de fragmentación\index{fragmentacion@fragmentación} y ubicación.
+\end{defbox}
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[nodo/.style={rectangle, rounded corners=3pt, draw=practiceBlue, fill=practiceLight, align=center, minimum width=2.6cm, minimum height=0.9cm, font=},
+			arr/.style={-Stealth, thick}]
+			\node[rectangle, draw=uteqDark, thick, fill=white, inner sep=0pt] (cat) at (0,0) {%
+				\renewcommand{\arraystretch}{1.25}%
+				\begin{tabular}{@{\hspace{5pt}}l@{\hspace{10pt}}l@{\hspace{5pt}}}
+					\multicolumn{2}{c}{\cellcolor{uteqGreen}\textcolor{white}{\bfseries Catálogo distribuido (nodo central)}}\\
+					\rowcolor{uteqLight}\multicolumn{2}{@{\hspace{5pt}}l}{\bfseries Relación \texttt{clientes}}\\
+					Tipo & Replicada (3 copias)\\
+					Ubicaciones & nodo1, nodo2, nodo3\\
+					Esquema & \texttt{(id, cedula, nombre)}\\
+					\rowcolor{uteqLight}\multicolumn{2}{@{\hspace{5pt}}l}{\bfseries Relación \texttt{pedidos}}\\
+					Tipo & Fragmentación horizontal\\
+					FH1 & nodo1 \quad \texttt{ciudad='Cuenca'}\\
+					FH2 & nodo2 \quad \texttt{ciudad='Quito'}\\
+					FH3 & nodo3 \quad \texttt{ciudad='Guayaquil'}\\
+				\end{tabular}};
+			\node[rectangle, rounded corners=3pt, draw=noteOrange, fill=noteLight, align=left, font=\ttfamily, inner sep=5pt, above=1.0cm of cat] (q) {SELECT * FROM pedidos\\WHERE ciudad = 'Cuenca';};
+			\draw[arr, noteOrange] (q) -- node[right, text=noteOrange]{\textbf{1} consulta} (cat);
+			\node[nodo, below=1.6cm of cat] (n2) {Nodo 2\\Quito};
+			\node[nodo, draw=uteqGreen, fill=uteqGreen, text=white] (n1) at ($(n2)+(-4.2,0)$) {Nodo 1\\Cuenca};
+			\node[nodo] (n3) at ($(n2)+(4.2,0)$) {Nodo 3\\Guayaquil};
+			\draw[arr, uteqGreen] (cat.south west) ++(0.6,0) -- node[left=6pt, text=uteqGreen, align=right]{\textbf{2} solo se\\consulta FH1} (n1.north);
+			\draw[gray!50, dashed] (cat.south) -- node[right, text=gray!70!black]{no se accede} (n2.north);
+			\draw[gray!50, dashed] ([xshift=-6mm]cat.south east) -- (n3.north);
+		\end{tikzpicture}
+	\caption{Catálogo distribuido enrutando consultas según fragmentación}
+\end{figure}
+
+\subsection{Tipos de catálogo según su distribución}
+
+\begin{enumerate}
+  \item \textbf{Catálogo centralizado}: un solo nodo almacena todos los metadatos.
+    Simple de implementar, pero crea un punto único de fallo\index{punto unico de fallo@punto único de fallo}.
+  \item \textbf{Catálogo completamente replicado}: cada nodo tiene una copia completa
+    del catálogo. Máxima disponibilidad\index{disponibilidad@disponibilidad}, pero actualizar el catálogo requiere coordinación.
+  \item \textbf{Catálogo parcialmente replicado}: cada nodo guarda metadatos locales
+    más información de otros nodos que usa frecuentemente. Equilibrio entre las dos opciones anteriores.
+\end{enumerate}
+
+% -------------------------------------------------------------
+\section{Fragmentación con PostgreSQL y Spring Boot}
+% -------------------------------------------------------------
+
+El ejemplo continúa el proyecto \texttt{banco-distribuido} del Capítulo~\ref{cap:bdd-fundamentos} en IntelliJ IDEA 2026.3. Ahora se implementa la \textbf{lógica de fragmentación\index{fragmentacion@fragmentación} horizontal} en Java, con el catálogo distribuido\index{catalogo distribuido@catálogo distribuido} simulado como un servicio.
+La implementación tiene tres partes: el catálogo como componente de la aplicación, el servicio y la API\index{api@API} que se guían por ese catálogo, y la preparación de los fragmentos junto con las pruebas.
+
+
+\subsection{El catálogo como componente de la aplicación}
+
+La clase \code{CatalogoDistribuido} registra qué ciudades corresponden a cada nodo y responde, para cada operación, a qué fragmento debe dirigirse.
+
+\begin{lstlisting}[style=JavaStyle, caption={CatalogoDistribuido.java --- Gestion de metadatos}]
+package com.example.banco.catalogo;
+
+import org.springframework.stereotype.Component;
+import java.util.*;
+
+/**
+ * Catalogo distribuido simplificado.
+ * En produccion esto estaria en una base de metadatos replicada.
+ */
+@Component
+public class CatalogoDistribuido {
+
+    /** Enum de fragmentos registrados */
+    public enum Fragmento {
+        PEDIDOS_CUENCA("jdbc:postgresql://localhost:5432/banco_cuenca",
+                       "WHERE ciudad = 'Cuenca'"),
+        PEDIDOS_QUITO ("jdbc:postgresql://localhost:5433/banco_quito",
+                       "WHERE ciudad = 'Quito'");
+
+        private final String jdbcUrl;
+        private final String predicado;
+
+        Fragmento(String jdbcUrl, String predicado) {
+            this.jdbcUrl = jdbcUrl;
+            this.predicado = predicado;
+        }
+        public String getJdbcUrl()   { return jdbcUrl; }
+        public String getPredicado() { return predicado; }
+    }
+
+    /** Resuelve que fragmento contiene datos de una ciudad dada */
+    public Optional<Fragmento> resolverPorCiudad(String ciudad) {
+        return switch (ciudad.toLowerCase()) {
+            case "cuenca", "loja", "machala" -> Optional.of(Fragmento.PEDIDOS_CUENCA);
+            case "quito",  "ibarra", "ambato" -> Optional.of(Fragmento.PEDIDOS_QUITO);
+            default -> Optional.empty();  // no esta en ningun fragmento conocido
+        };
+    }
+
+    /** Retorna todos los fragmentos para consultas globales */
+    public List<Fragmento> todosLosFragmentos() {
+        return Arrays.asList(Fragmento.values());
+    }
+}
+\end{lstlisting}
+
+\subsection{Servicio y API dirigidos por el catálogo}
+
+El servicio de pedidos consulta el catálogo antes de cada lectura o escritura y abre la conexión con el nodo que aloja el fragmento; el controlador expone esas operaciones como una API\index{api@API} REST\index{rest@REST} que oculta la fragmentación\index{fragmentacion@fragmentación} al cliente.
+
+\begin{lstlisting}[style=JavaStyle, caption={PedidoService.java --- Consultas dirigidas por catalogo}]
+package com.example.banco.service;
+
+import com.example.banco.catalogo.CatalogoDistribuido;
+import com.example.banco.catalogo.CatalogoDistribuido.Fragmento;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
+import org.springframework.stereotype.Service;
+import java.util.*;
+
+@Service
+public class PedidoService {
+
+    private final CatalogoDistribuido catalogo;
+
+    public PedidoService(CatalogoDistribuido catalogo) {
+        this.catalogo = catalogo;
+    }
+
+    /** Crea un JdbcTemplate dinamicamente para un fragmento */
+    private JdbcTemplate jdbcPara(Fragmento f) {
+        DriverManagerDataSource ds = new DriverManagerDataSource();
+        ds.setDriverClassName("org.postgresql.Driver");
+        ds.setUrl(f.getJdbcUrl());
+        ds.setUsername("banco");
+        ds.setPassword("banco123");
+        return new JdbcTemplate(ds);
+    }
+
+    /**
+     * Consulta pedidos por ciudad usando el catalogo para determinar el fragmento.
+     * Si la ciudad no esta en el catalogo, consulta todos los fragmentos (fallback).
+     */
+    public List<Map<String, Object>> consultarPorCiudad(String ciudad) {
+        Optional<Fragmento> fragmento = catalogo.resolverPorCiudad(ciudad);
+
+        if (fragmento.isPresent()) {
+            // Consulta directa al fragmento correspondiente
+            System.out.println("[Catalogo] Redirigiendo a fragmento: " + fragmento.get());
+            String sql = "SELECT * FROM pedidos WHERE ciudad = ?";
+            return jdbcPara(fragmento.get()).queryForList(sql, ciudad);
+        } else {
+            // Ciudad desconocida: consulta distribuida completa (scatter)
+            System.out.println("[Catalogo] Ciudad desconocida, consultando todos los fragmentos");
+            return consultarTodos(ciudad);
+        }
+    }
+
+    /** Union distribuida: consulta todos los fragmentos y combina resultados */
+    public List<Map<String, Object>> consultarTodos(String ciudad) {
+        List<Map<String, Object>> resultado = new ArrayList<>();
+        for (Fragmento f : catalogo.todosLosFragmentos()) {
+            String sql = "SELECT * FROM pedidos WHERE ciudad = ?";
+            resultado.addAll(jdbcPara(f).queryForList(sql, ciudad));
+        }
+        return resultado;
+    }
+
+    /** Agrega un pedido al fragmento correcto segun su ciudad */
+    public void agregarPedido(String id, String cliente, String ciudad, double monto) {
+        Fragmento f = catalogo.resolverPorCiudad(ciudad)
+            .orElseThrow(() -> new IllegalArgumentException(
+                "Ciudad no soportada: " + ciudad));
+
+        String sql = "INSERT INTO pedidos(id, cliente, ciudad, monto) VALUES(?,?,?,?)";
+        jdbcPara(f).update(sql, id, cliente, ciudad, monto);
+        System.out.printf("[Catalogo] Pedido %s insertado en fragmento %s%n", id, f);
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={PedidoController.java --- API REST para pedidos fragmentados}]
+package com.example.banco.controller;
+
+import com.example.banco.service.PedidoService;
+import org.springframework.web.bind.annotation.*;
+import java.util.*;
+
+@RestController
+@RequestMapping("/api/pedidos")
+public class PedidoController {
+
+    private final PedidoService service;
+
+    public PedidoController(PedidoService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/ciudad/{ciudad}")
+    public List<Map<String, Object>> porCiudad(@PathVariable String ciudad) {
+        return service.consultarPorCiudad(ciudad);
+    }
+
+    @PostMapping
+    public Map<String, String> crear(@RequestBody Map<String, Object> body) {
+        service.agregarPedido(
+            body.get("id").toString(),
+            body.get("cliente").toString(),
+            body.get("ciudad").toString(),
+            Double.parseDouble(body.get("monto").toString())
+        );
+        return Map.of("status", "OK",
+                      "mensaje", "Pedido insertado en el fragmento correcto");
+    }
+}
+\end{lstlisting}
+
+\subsection{Preparación de los fragmentos y pruebas}
+
+Antes de probar la API\index{api@API}, cada nodo necesita su tabla de pedidos con los datos que le corresponden según el predicado de ciudad.
+
+\begin{lstlisting}[style=SQLStyle, caption={Crear tabla pedidos en ambos nodos PostgreSQL}]
+-- Ejecutar en pg_cuenca (puerto 5432)
+CREATE TABLE IF NOT EXISTS pedidos (
+    id      VARCHAR(10) PRIMARY KEY,
+    cliente VARCHAR(100),
+    ciudad  VARCHAR(50),
+    monto   NUMERIC(10,2)
+);
+INSERT INTO pedidos VALUES ('P001','Garcia','Cuenca',500),
+                           ('P003','Lopez','Cuenca',800);
+
+-- Ejecutar en pg_quito (puerto 5433)
+CREATE TABLE IF NOT EXISTS pedidos (
+    id      VARCHAR(10) PRIMARY KEY,
+    cliente VARCHAR(100),
+    ciudad  VARCHAR(50),
+    monto   NUMERIC(10,2)
+);
+INSERT INTO pedidos VALUES ('P002','Perez','Quito',300),
+                           ('P004','Mora','Quito',150);
+\end{lstlisting}
+
+\begin{idebox}{Pruebas con Postman o con el navegador}
+  \resetpasos
+  \paso{Ejecuta la aplicación Spring Boot (Shift+F10)}
+  \paso{\textbf{GET} \texttt{/api/pedidos/ciudad/Cuenca} $\rightarrow$ retorna P001, P003 (desde nodo Cuenca)}
+  \paso{\textbf{GET} \texttt{/api/pedidos/ciudad/Quito} $\rightarrow$ retorna P002, P004 (desde nodo Quito)}
+  \paso{\textbf{POST} \texttt{/api/pedidos} con el cuerpo \texttt{\{''id'':''P005'',\allowbreak{} ''cliente'':''Vega'',\allowbreak{} ''ciudad'':''Cuenca'',\allowbreak{} ''monto'':200\}}}
+        $\rightarrow$ inserta en nodo Cuenca automáticamente
+  \paso{Verifica en IntelliJ Database panel que P005 aparece en \texttt{pg\_cuenca} y NO en \texttt{pg\_quito}}
+\end{idebox}
+
+% -------------------------------------------------------------
+
+%------------------------------------------------------------
+\section{Fragmentar y replicar los datos académicos de Andesur}
+%------------------------------------------------------------
+
+El esquema global del caso Andesur (Capítulo~\ref{cap:bdd-fundamentos}) se reparte ahora entre los nodos de las tres sedes. Las dos decisiones que toma el equipo son cómo dividir las matrículas y qué hacer con el catálogo, que todas las sedes consultan.
+Se describen la fragmentación\index{fragmentacion@fragmentación} horizontal por sede, la comprobación de las reglas de correctitud y la réplica\index{replica@réplica} del catálogo en todas las sedes.
+
+
+\subsection{Fragmentación horizontal por sede}
+
+La tabla de matrículas se fragmenta horizontalmente según la sede que dicta el grupo de clase, porque es en esa sede donde se controla el cupo. Con el predicado de selección sobre el atributo \texttt{sede}, se obtienen tres fragmentos:
+\begin{equation*}
+	M_{\text{UIO}} = \sigma_{\text{sede}='\text{UIO}'}(M), \quad M_{\text{CUE}} = \sigma_{\text{sede}='\text{CUE}'}(M), \quad M_{\text{GYE}} = \sigma_{\text{sede}='\text{GYE}'}(M).
+\end{equation*}
+
+\subsection{Comprobación de las reglas de correctitud}
+
+La fragmentación\index{fragmentacion@fragmentación} cumple las tres reglas de correctitud de la fragmentación: cada matrícula pertenece a una sola sede, por lo que los fragmentos son disjuntos; todo valor posible de \texttt{sede} queda cubierto, por lo que es completa; y la unión de los tres fragmentos reconstruye la relación original \parencite{silberschatz2018}. La tabla de estudiantes se fragmenta de forma derivada, siguiendo la sede de origen del estudiante.
+
+\subsection{Réplica del catálogo en todas las sedes}
+
+El catálogo de cursos y el plan de estudios se leen en casi todas las operaciones y se modifican pocas veces por periodo, de modo que se replican completos en los tres nodos. Las escrituras se realizan solo en la copia primaria de Quito y se propagan de forma asíncrona a las otras dos sedes, lo que coincide con la decisión AP del Capítulo~\ref{cap:coordinacion} \parencite{kleppmann2017}.
+
+El catálogo distribuido\index{catalogo distribuido@catálogo distribuido} registra, para cada fragmento y cada réplica\index{replica@réplica}, el nodo que lo aloja. El servicio de matrícula consulta ese catálogo para enrutar una reserva hacia el nodo de la sede del grupo, sin que el estudiante perciba que su operación viaja a otra ciudad.
+
+\section{Ejercicios de consolidación}
+% -------------------------------------------------------------
+
+\begin{ejerciciobox}{Diseñar la fragmentación de una tabla}
+La cadena ficticia de supermercados ``MercaSur'' tiene tiendas en Quito (10 tiendas),
+Guayaquil (8 tiendas) y Cuenca (4 tiendas). La tabla \texttt{VENTAS} tiene las
+columnas: \texttt{id, fecha, tienda\_id, producto\_id, cantidad, precio\_unitario, total}.
+
+\begin{enumerate}
+  \item Diseña un esquema de fragmentación\index{fragmentacion@fragmentación} horizontal por ciudad.
+        ?`Cuál es el predicado de cada fragmento?
+  \item Diseña adicionalmente una fragmentación vertical\index{fragmentacion vertical@fragmentación vertical} que separe
+        \texttt{(id, fecha, tienda\_id, producto\_id)} de \texttt{(id, precio\_unitario, total)}.
+        ?`Qué columna debe aparecer en ambos fragmentos y por qué?
+  \item Verifica que tu diseño cumpla las tres reglas de correctitud.
+\end{enumerate}
+\end{ejerciciobox}
+
+\begin{ejerciciobox}{Analizar una estrategia de replicación}
+Para cada caso, elige entre replicación\index{replicacion@replicación} \textbf{síncrona} o \textbf{asíncrona} y justifica:
+\begin{enumerate}
+  \item Un banco procesa transferencias bancarias en tiempo real
+  \item Un portal de noticias sincroniza artículos entre 5 servidores regionales
+  \item Un sistema de reservas de asientos de avión
+  \item Un dashboard de analíticas que muestra estadísticas ``casi en tiempo real''
+\end{enumerate}
+\end{ejerciciobox}

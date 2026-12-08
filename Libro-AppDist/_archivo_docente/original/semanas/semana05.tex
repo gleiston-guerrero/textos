@@ -1,0 +1,490 @@
+% semana05.tex -- Semana 5: Arquitecturas Distribuidas - SOA y Microservicios
+\chapter{Semana 5: Estilos y Patrones de Arquitectura Distribuida}
+\semanacab{01 -- 07 de junio de 2026}{5}
+
+\begin{rabox}{Aplica arquitecturas y patrones de diseño distribuido ---microservicios,
+API REST, mensajería asíncrona, arquitectura en capas--- para construir sistemas
+escalables, disponibles y seguros.}
+\end{rabox}
+
+\section{De los Monolitos a los Microservicios}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, node distance=0.4cm]
+  %% -- MONOLITO ----------------------------------------------
+  \node[rectangle, draw=gray!70, fill=gray!15, rounded corners=4pt,
+        minimum width=3.8cm, minimum height=5.5cm,
+        label=above:{\bfseries Monolito}] (mono) at (0,0) {};
+  \node[rectangle, fill=uteqLight, draw=uteqGreen, rounded corners=2pt,
+        minimum width=3.0cm, minimum height=0.7cm] (m1) at (0, 1.8) {Presentación};
+  \node[rectangle, fill=practiceLight, draw=practiceBlue, rounded corners=2pt,
+        minimum width=3.0cm, minimum height=0.7cm] (m2) at (0, 0.8) {Lógica Negocio};
+  \node[rectangle, fill=exerciseLight, draw=exerciseViolet, rounded corners=2pt,
+        minimum width=3.0cm, minimum height=0.7cm] (m3) at (0,-0.2) {Usuarios};
+  \node[rectangle, fill=exerciseLight, draw=exerciseViolet, rounded corners=2pt,
+        minimum width=3.0cm, minimum height=0.7cm] (m4) at (0,-1.2) {Pedidos};
+  \node[rectangle, fill=exerciseLight, draw=exerciseViolet, rounded corners=2pt,
+        minimum width=3.0cm, minimum height=0.7cm] (m5) at (0,-2.2) {Inventario};
+  \draw[arrow] (m1)--(m2); \draw[arrow] (m2)--(m3);
+  \draw[arrow] (m3)--(m4); \draw[arrow] (m4)--(m5);
+
+  %% -- MICROSERVICIOS ----------------------------------------
+  \node[right=3.5cm of mono, font=\bfseries] (mslabel) {Microservicios};
+  \node[server, minimum width=2.0cm, minimum height=0.9cm,
+        right=4.0cm of mono, yshift=2.2cm, align=center] (ms1) {Svc\\Usuarios};
+  \node[server, minimum width=2.0cm, minimum height=0.9cm,
+        right=4.0cm of mono, yshift=0.8cm, align=center] (ms2) {Svc\\Pedidos};
+  \node[server, minimum width=2.0cm, minimum height=0.9cm,
+        right=4.0cm of mono, yshift=-0.6cm, align=center] (ms3) {Svc\\Inventario};
+  \node[server, minimum width=2.0cm, minimum height=0.9cm,
+        right=4.0cm of mono, yshift=-2.0cm, align=center] (ms4) {Svc\\Notif.};
+
+  \node[process, minimum width=2.2cm, left=0.8cm of ms1, align=center] (gw) {API\\Gateway};
+
+  % Flechas gateway -> servicios
+  \foreach \ms in {ms1,ms2,ms3,ms4}{
+    \draw[arrow] (gw.east) to (\ms.west);
+  }
+
+  % Bases de datos individuales
+  \node[database, right=0.5cm of ms1, minimum width=0.8cm, minimum height=0.9cm]
+    (db1) {};
+  \node[database, right=0.5cm of ms2, minimum width=0.8cm, minimum height=0.9cm]
+    (db2) {};
+  \node[database, right=0.5cm of ms3, minimum width=0.8cm, minimum height=0.9cm]
+    (db3) {};
+  \foreach \ms/\db in {ms1/db1, ms2/db2, ms3/db3}{
+    \draw[darrow] (\ms) -- (\db);
+  }
+
+  % Etiquetas ''DB por servicio''
+  \node[note, font=\tiny] at (11.2,2.2) {BD propia};
+
+  % Bus de mensajes
+  \node[rectangle, fill=noteLight, draw=noteOrange, rounded corners=3pt,
+        minimum width=2.8cm, minimum height=0.5cm, right=0.4cm of ms4]
+        (bus) {\tiny Kafka / RabbitMQ};
+  \draw[msgarrow] (ms2.east) to[bend right=20] (bus.west);
+  \draw[arrow, dashed] (bus.north) to[bend left=20] (ms4.east);
+\end{tikzpicture}
+\caption{Transición de monolito a arquitectura de microservicios con API Gateway
+y bus de mensajes.}
+\label{fig:mono_vs_micro}
+\end{figure}
+
+\section{Microservicios con Spring Boot}
+
+\begin{idebox}{IntelliJ IDEA -- Proyecto Spring Boot: svc-estudiantes}
+\resetpasos
+\paso{Usar \textbf{Spring Initializr} integrado en IntelliJ: \textit{File $\to$
+  New $\to$ Project $\to$ Spring Initializr}. Configurar:
+  \begin{itemize}
+    \item Group: \code{ec.edu.uteq.distribuidas}
+    \item Artifact: \code{svc-estudiantes}
+    \item Java 21, Maven, Spring Boot 3.3.x
+    \item Dependencias: \textbf{Spring Web}, \textbf{Spring Data JPA},
+          \textbf{H2 Database} (para dev), \textbf{Lombok},
+          \textbf{Spring Boot Actuator}, \textbf{Validation}
+  \end{itemize}}
+\paso{IntelliJ descarga las dependencias automáticamente. Verificar la estructura
+  del proyecto en el panel de archivos.}
+\paso{Crear la estructura de paquetes:}
+\begin{lstlisting}[style=BashStyle]
+  src/main/java/ec/edu/uteq/distribuidas/
+      model/
+      repository/
+      service/
+      controller/
+      dto/
+      exception/
+\end{lstlisting}
+\end{idebox}
+
+\begin{lstlisting}[style=JavaStyle, caption={Estudiante.java -- Entidad JPA}]
+package ec.edu.uteq.distribuidas.model;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.*;
+import java.time.LocalDateTime;
+
+/**
+ * Entidad JPA que representa un estudiante en el sistema academico UTEQ.
+ * Lombok genera getters, setters, constructores y toString automaticamente.
+ */
+@Entity
+@Table(name = "estudiantes",
+       indexes = @Index(name = "idx_cedula", columnList = "cedula"))
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class Estudiante {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotBlank(message = "La cedula es obligatoria")
+    @Pattern(regexp = "\\d{10}", message = "La cedula debe tener 10 digitos")
+    @Column(nullable = false, unique = true, length = 10)
+    private String cedula;
+
+    @NotBlank(message = "El nombre es obligatorio")
+    @Size(min = 2, max = 100, message = "Nombre entre 2 y 100 caracteres")
+    @Column(nullable = false, length = 100)
+    private String nombre;
+
+    @NotBlank(message = "El apellido es obligatorio")
+    @Column(nullable = false, length = 100)
+    private String apellido;
+
+    @Email(message = "Correo electronico invalido")
+    @Column(unique = true, length = 200)
+    private String email;
+
+    @Min(1) @Max(10)
+    @Column(nullable = false)
+    private Integer semestre;
+
+    @Column(name = "creado_en", updatable = false)
+    private LocalDateTime creadoEn;
+
+    @Column(name = "actualizado_en")
+    private LocalDateTime actualizadoEn;
+
+    @PrePersist
+    protected void onCreate() {
+        creadoEn = LocalDateTime.now();
+        actualizadoEn = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        actualizadoEn = LocalDateTime.now();
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={EstudianteRepository.java -- Repositorio Spring Data JPA}]
+package ec.edu.uteq.distribuidas.repository;
+
+import ec.edu.uteq.distribuidas.model.Estudiante;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Repositorio Spring Data JPA para Estudiante.
+ * Spring genera automaticamente la implementacion de los metodos.
+ */
+@Repository
+public interface EstudianteRepository
+        extends JpaRepository<Estudiante, Long> {
+
+    Optional<Estudiante> findByCedula(String cedula);
+
+    boolean existsByCedula(String cedula);
+
+    List<Estudiante> findBySemestre(Integer semestre);
+
+    List<Estudiante> findByNombreContainingIgnoreCaseOrApellidoContainingIgnoreCase(
+        String nombre, String apellido);
+
+    @Query("SELECT e FROM Estudiante e WHERE e.semestre = :semestre " +
+           "ORDER BY e.apellido ASC, e.nombre ASC")
+    List<Estudiante> buscarPorSemestreOrdenado(Integer semestre);
+
+    long countBySemestre(Integer semestre);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={EstudianteService.java -- Logica de negocio}]
+package ec.edu.uteq.distribuidas.service;
+
+import ec.edu.uteq.distribuidas.dto.*;
+import ec.edu.uteq.distribuidas.exception.*;
+import ec.edu.uteq.distribuidas.model.Estudiante;
+import ec.edu.uteq.distribuidas.repository.EstudianteRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+
+/**
+ * Servicio de negocio para la gestion de estudiantes.
+ * Contiene toda la logica: validaciones, transformaciones y coordinacion.
+ */
+@Service
+@RequiredArgsConstructor
+@Slf4j
+@Transactional(readOnly = true)
+public class EstudianteService {
+
+    private final EstudianteRepository repo;
+
+    /** Lista estudiantes con paginacion y ordenamiento. */
+    public Page<EstudianteResponse> listar(int pagina, int tamano,
+                                            String ordenarPor) {
+        Pageable pageable = PageRequest.of(pagina, tamano,
+            Sort.by(ordenarPor).ascending());
+        return repo.findAll(pageable).map(this::toResponse);
+    }
+
+    /** Busca un estudiante por ID. Lanza excepcion si no existe. */
+    public EstudianteResponse buscarPorId(Long id) {
+        return repo.findById(id)
+            .map(this::toResponse)
+            .orElseThrow(() -> new RecursoNoEncontradoException(
+                "Estudiante", "id", id));
+    }
+
+    /** Crea un nuevo estudiante validando unicidad de cedula y email. */
+    @Transactional
+    public EstudianteResponse crear(EstudianteRequest request) {
+        log.info("Creando estudiante con cedula={}", request.cedula());
+
+        if (repo.existsByCedula(request.cedula())) {
+            throw new ConflictoException("cedula",
+                "La cedula " + request.cedula() + " ya esta registrada");
+        }
+
+        Estudiante nuevo = Estudiante.builder()
+            .cedula(request.cedula())
+            .nombre(request.nombre().trim())
+            .apellido(request.apellido().trim())
+            .email(request.email())
+            .semestre(request.semestre())
+            .build();
+
+        Estudiante guardado = repo.save(nuevo);
+        log.info("Estudiante creado con id={}", guardado.getId());
+        return toResponse(guardado);
+    }
+
+    /** Actualiza los datos de un estudiante. */
+    @Transactional
+    public EstudianteResponse actualizar(Long id, EstudianteRequest request) {
+        Estudiante existente = repo.findById(id)
+            .orElseThrow(() -> new RecursoNoEncontradoException(
+                "Estudiante", "id", id));
+
+        existente.setNombre(request.nombre().trim());
+        existente.setApellido(request.apellido().trim());
+        existente.setEmail(request.email());
+        existente.setSemestre(request.semestre());
+
+        return toResponse(repo.save(existente));
+    }
+
+    /** Elimina un estudiante. Lanza excepcion si no existe. */
+    @Transactional
+    public void eliminar(Long id) {
+        if (!repo.existsById(id)) {
+            throw new RecursoNoEncontradoException("Estudiante", "id", id);
+        }
+        repo.deleteById(id);
+        log.info("Estudiante id={} eliminado", id);
+    }
+
+    /** Busca por semestre con orden. */
+    public List<EstudianteResponse> buscarPorSemestre(Integer semestre) {
+        return repo.buscarPorSemestreOrdenado(semestre)
+            .stream().map(this::toResponse).toList();
+    }
+
+    /** Convierte entidad a DTO de respuesta. */
+    private EstudianteResponse toResponse(Estudiante e) {
+        return new EstudianteResponse(
+            e.getId(), e.getCedula(), e.getNombre(), e.getApellido(),
+            e.getEmail(), e.getSemestre(), e.getCreadoEn()
+        );
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={EstudianteController.java -- Controlador REST}]
+package ec.edu.uteq.distribuidas.controller;
+
+import ec.edu.uteq.distribuidas.dto.*;
+import ec.edu.uteq.distribuidas.service.EstudianteService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import java.net.URI;
+import java.util.List;
+
+/**
+ * Controlador REST para el recurso /api/v1/estudiantes.
+ * Sigue las convenciones REST: verbos HTTP, codigos de estado y HATEOAS basico.
+ */
+@RestController
+@RequestMapping("/api/v1/estudiantes")
+@RequiredArgsConstructor
+public class EstudianteController {
+
+    private final EstudianteService service;
+
+    // GET /api/v1/estudiantes?pagina=0&tamano=20&ordenarPor=apellido
+    @GetMapping
+    public ResponseEntity<Page<EstudianteResponse>> listar(
+            @RequestParam(defaultValue = "0")  int pagina,
+            @RequestParam(defaultValue = "20") int tamano,
+            @RequestParam(defaultValue = "apellido") String ordenarPor) {
+        return ResponseEntity.ok(service.listar(pagina, tamano, ordenarPor));
+    }
+
+    // GET /api/v1/estudiantes/{id}
+    @GetMapping("/{id}")
+    public ResponseEntity<EstudianteResponse> buscarPorId(@PathVariable Long id) {
+        return ResponseEntity.ok(service.buscarPorId(id));
+    }
+
+    // GET /api/v1/estudiantes/semestre/{semestre}
+    @GetMapping("/semestre/{semestre}")
+    public ResponseEntity<List<EstudianteResponse>> porSemestre(
+            @PathVariable Integer semestre) {
+        return ResponseEntity.ok(service.buscarPorSemestre(semestre));
+    }
+
+    // POST /api/v1/estudiantes
+    @PostMapping
+    public ResponseEntity<EstudianteResponse> crear(
+            @Valid @RequestBody EstudianteRequest request) {
+        EstudianteResponse creado = service.crear(request);
+
+        // Construir URI del recurso creado (cabecera Location)
+        URI location = ServletUriComponentsBuilder
+            .fromCurrentRequest()
+            .path("/{id}")
+            .buildAndExpand(creado.id())
+            .toUri();
+
+        return ResponseEntity.created(location).body(creado);
+    }
+
+    // PUT /api/v1/estudiantes/{id}
+    @PutMapping("/{id}")
+    public ResponseEntity<EstudianteResponse> actualizar(
+            @PathVariable Long id,
+            @Valid @RequestBody EstudianteRequest request) {
+        return ResponseEntity.ok(service.actualizar(id, request));
+    }
+
+    // DELETE /api/v1/estudiantes/{id}
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        service.eliminar(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={DTOs con Java Records (EstudianteRequest.java y EstudianteResponse.java)}]
+package ec.edu.uteq.distribuidas.dto;
+
+import jakarta.validation.constraints.*;
+import java.time.LocalDateTime;
+
+// Request DTO (entrada)
+public record EstudianteRequest(
+    @NotBlank @Pattern(regexp = "\\d{10}")
+    String cedula,
+
+    @NotBlank @Size(min = 2, max = 100)
+    String nombre,
+
+    @NotBlank @Size(min = 2, max = 100)
+    String apellido,
+
+    @Email
+    String email,
+
+    @NotNull @Min(1) @Max(10)
+    Integer semestre
+) {}
+
+// Response DTO (salida)
+// En archivo separado: EstudianteResponse.java
+// public record EstudianteResponse(
+//     Long id, String cedula, String nombre, String apellido,
+//     String email, Integer semestre, LocalDateTime creadoEn
+// ) {}
+\end{lstlisting}
+
+\begin{idebox}{IntelliJ IDEA -- Ejecutar y probar el microservicio}
+\resetpasos
+\paso{Ejecutar la clase principal \code{SvcEstudiantesApplication} (clic derecho
+  $\to$ \textit{Run}).  Debe aparecer el banner de Spring Boot y el mensaje:}
+\begin{lstlisting}[style=BashStyle]
+  Started SvcEstudiantesApplication in 2.341 seconds (JVM 0.543s)
+\end{lstlisting}
+
+\paso{Abrir el navegador o Postman en \url{http://localhost:8080/api/v1/estudiantes}.
+  Se debe obtener una página vacía de resultados:}
+\begin{lstlisting}[style=BashStyle]
+  {"content":[],"pageable":{...},"totalElements":0,...}
+\end{lstlisting}
+
+
+\paso{Crear un estudiante con Postman:}
+\begin{lstlisting}[style=BashStyle]
+  POST http://localhost:8080/api/v1/estudiantes
+  Content-Type: application/json
+
+  {
+    "cedula": "1234567890",
+    "nombre": "Ana Maria",
+    "apellido": "Guerrero Torres",
+    "email": "ana.guerrero@uteq.edu.ec",
+    "semestre": 7
+  }
+\end{lstlisting}
+Respuesta esperada: \texttt{HTTP 201 Created} con cabecera \texttt{Location}.
+
+\paso{Verificar la consola H2 en \url{http://localhost:8080/h2-console}.
+  JDBC URL: \code{jdbc:h2:mem:testdb}.  Ejecutar:}
+\begin{lstlisting}[style=SQLStyle]
+  SELECT * FROM ESTUDIANTES;
+\end{lstlisting}
+\paso{Probar validaciones: intentar crear un estudiante con cédula repetida.
+  Debe retornar \texttt{HTTP 409 Conflict}.}
+\paso{Verificar el Actuator: \url{http://localhost:8080/actuator/health}.
+  Debe retornar \texttt{''status'':''UP''}}.
+\end{idebox}
+
+\begin{ejercicioprop}{Agregar Swagger/OpenAPI al microservicio}
+\begin{enumerate}
+  \item Agregar la dependencia \code{springdoc-openapi-starter-webmvc-ui:2.5.0}
+        al \code{pom.xml}.
+  \item Acceder a \url{http://localhost:8080/swagger-ui.html}.
+  \item Agregar anotaciones \code{@Operation} y \code{@ApiResponse} a cada
+        endpoint del controlador para documentar los casos de éxito y error.
+  \item Exportar la especificación OpenAPI en formato JSON desde
+        \url{http://localhost:8080/v3/api-docs}.
+\end{enumerate}
+\end{ejercicioprop}
+
+\begin{practicabox}{Taller: Diseño de Arquitectura de Microservicios del PFC (FORM-TL-02)}
+\textbf{Objetivo}: Diseñar la arquitectura completa del Proyecto Final de Curso.
+
+\textbf{Instrucciones} (en grupos de 3-4):
+\begin{enumerate}
+  \item Definir el dominio de negocio del PFC usando Domain-Driven Design (DDD).
+        Identificar bounded contexts.
+  \item Diseñar al menos 4 microservicios independientes con base de datos propia.
+  \item Crear el diagrama de arquitectura con: API Gateway, microservicios,
+        bus de mensajes y BDs.
+  \item Clasificar las comunicaciones: síncronas (REST) vs.\ asíncronas (Kafka).
+  \item Identificar 3 patrones de microservicios a aplicar (Saga, CQRS, Circuit Breaker...).
+  \item Presentar en 10 minutos.
+\end{enumerate}
+\end{practicabox}

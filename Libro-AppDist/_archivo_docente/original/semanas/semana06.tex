@@ -1,0 +1,866 @@
+% semana06.tex -- Semana 6: APIs RESTful y Comunicación entre Microservicios
+\chapter{Semana 6: Diseño de APIs RESTful y Comunicación de Microservicios}
+\semanacab{08 -- 14 de junio de 2026}{6}
+\begin{rabox}{Aplica arquitecturas y patrones de diseño distribuido para construir
+sistemas escalables, disponibles y seguros mediante APIs bien diseñadas.}
+\end{rabox}
+
+% -------------------------------------------------------------
+\section{Fundamentos de REST: Más Allá del CRUD}
+% -------------------------------------------------------------
+
+REST (\textit{Representational State Transfer}) fue definido por Roy Fielding en su
+disertación doctoral del año 2000 \parencite{newman2021}. No es un protocolo ni un
+estándar, sino un \textbf{estilo arquitectónico} que aprovecha las capacidades ya
+existentes de HTTP. La confusión más común es pensar que REST = JSON sobre HTTP, pero
+la definición formal establece seis restricciones que deben cumplirse:
+
+\begin{defbox}{Las 6 Restricciones de REST (Fielding, 2000)}
+\begin{enumerate}
+  \item \textbf{Cliente-Servidor}: La interfaz de usuario está separada del almacenamiento.
+        El cliente no sabe cómo el servidor guarda los datos; el servidor no sabe cómo
+        el cliente los renderiza. Esto permite evolucionar ambos lados independientemente.
+  \item \textbf{Sin estado (Stateless)}: Cada petición HTTP debe contener \emph{toda} la
+        información necesaria para ser procesada. El servidor no guarda sesión del cliente
+        entre peticiones. Fundamental para escalabilidad horizontal: cualquier instancia
+        puede atender cualquier petición.
+  \item \textbf{Caché}: Las respuestas deben declarar si son cacheables
+        (\code{Cache-Control}, \code{ETag}, \code{Last-Modified}). Reduce la latencia
+        y la carga del servidor; clientes y proxies intermedios pueden almacenar respuestas.
+  \item \textbf{Interfaz Uniforme}: Cuatro sub-restricciones: (a)~recursos identificados
+        por URIs, (b)~manipulación a través de representaciones, (c)~mensajes
+        auto-descriptivos (Content-Type, Accept), y (d)~HATEOAS.
+  \item \textbf{Sistema en Capas}: El cliente no sabe si habla con el servidor real,
+        un proxy, un load balancer o un API gateway. Permite añadir capas de seguridad,
+        caché o balanceo sin cambiar el cliente.
+  \item \textbf{Código bajo demanda} (opcional): El servidor puede enviar código
+        ejecutable al cliente (JavaScript, applets).
+\end{enumerate}
+\end{defbox}
+
+\subsection{El Modelo de Madurez de Richardson}
+
+Leonard Richardson propuso un modelo con cuatro niveles para medir qué tan
+``RESTful'' es una API:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  % Escalera de madurez
+  \foreach \lvl/\col/\lightcol/\indent/\titulo/\desc in {
+    0/gray!60/gray!15/0/{Nivel 0 --- El Pantano de POX}/{Un solo endpoint. HTTP es un túnel. Ej: POST /api con \{action: ''crearUser''\}},
+    1/uteqGreen/uteqLight/0.7/{Nivel 1 --- Recursos}/{Múltiples URIs para distintos recursos. Ej: /estudiantes, /cursos},
+    2/practiceBlue/practiceLight/1.4/{Nivel 2 --- Verbos HTTP}/{GET, POST, PUT, DELETE + códigos de estado correctos (201, 204, 404...)},
+    3/uteqDark/uteqLight/2.1/{Nivel 3 --- HATEOAS}/{Las respuestas incluyen hipervínculos. El cliente descubre operaciones disponibles}
+  }{
+    \fill[\lightcol, draw=\col, rounded corners=3pt]
+      (\indent, \lvl*1.4) rectangle (13, \lvl*1.4+1.2);
+    \node[font=\bfseries\small, text=\col, anchor=west]
+      at (\indent+0.2, \lvl*1.4+0.85) {\titulo};
+    \node[font=\scriptsize, anchor=west]
+      at (\indent+0.2, \lvl*1.4+0.3) {\desc};
+  }
+  % Flecha lateral
+  \draw[-Stealth, very thick, uteqGreen, line width=2pt]
+    (-0.3, -0.1) -- (-0.3, 5.8) node[midway, rotate=90, above, font=\small\bfseries]
+    {Madurez REST};
+  % Estrella en nivel 3
+  \node[circle, fill=yellow!80, draw=orange, minimum size=0.7cm]
+    at (12.5, 4.85) {$\star$};
+\end{tikzpicture}
+\caption{Modelo de Madurez de Richardson. La mayoría de APIs industriales están en Nivel 2.
+         El Nivel 3 (HATEOAS) es raro pero es el verdadero REST de Fielding.}
+\label{fig:richardson}
+\end{figure}
+
+\begin{ejemplobox}{HATEOAS --- Respuesta con Hipervínculos (Nivel 3)}
+\begin{lstlisting}[style=JavaStyle, language={}]
+{
+  "id": 42,
+  "nombre": "Ana Garcia",
+  "email": "ana@uteq.edu.ec",
+  "nivel": 7,
+  "_links": {
+    "self":        { "href": "/api/v1/estudiantes/42",        "method": "GET"    },
+    "actualizar":  { "href": "/api/v1/estudiantes/42",        "method": "PUT"    },
+    "eliminar":    { "href": "/api/v1/estudiantes/42",        "method": "DELETE" },
+    "cursos":      { "href": "/api/v1/estudiantes/42/cursos", "method": "GET"    },
+    "coleccion":   { "href": "/api/v1/estudiantes",           "method": "GET"    }
+  }
+}
+\end{lstlisting}
+El cliente no necesita \emph{saber} las URLs de antemano: las descubre leyendo
+los \code{\_links} de la respuesta, igual que un usuario navega un sitio web
+siguiendo hipervínculos.
+\end{ejemplobox}
+
+% -------------------------------------------------------------
+\section{Diseño de URIs, Verbos y Códigos de Estado}
+% -------------------------------------------------------------
+
+\subsection{Convenciones de URIs}
+
+Una URI bien diseñada identifica un \textbf{recurso} (sustantivo), no una acción
+(verbo). Las reglas fundamentales son:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=0.3cm]
+  % Columna INCORRECTO
+  \node[rectangle, fill=warnLight, draw=warnRed, rounded corners=4pt,
+        minimum width=6.2cm, minimum height=0.5cm,
+        label={[font=\small\bfseries, text=warnRed]above:Incorrecto}]
+        (badtitle) at (0,0) {};
+  \foreach \i/\txt in {
+    1/{POST /crearEstudiante},
+    2/{GET /obtenerTodosLosEstudiantes},
+    3/{DELETE /borrarEstudiante?id=5},
+    4/{GET /estudiante/listar},
+    5/{PUT /Estudiantes/42/Actualizar},
+    6/{POST /api/v2/Student}
+  }{
+    \node[fill=warnLight, draw=warnRed, rounded corners=2pt,
+          minimum width=6.0cm, minimum height=0.52cm,
+          font=\ttfamily\scriptsize, align=center]
+          at (0, -\i*0.6) {\txt};
+  }
+  % Etiquetas de error
+  \foreach \i/\razon in {
+    1/{verbo en URI},
+    2/{verbo en URI},
+    3/{ID en query param},
+    4/{singular + verbo},
+    5/{PascalCase + verbo},
+    6/{inglés inconsistente}
+  }{
+    \node[font=\tiny\itshape, text=warnRed, anchor=west]
+      at (3.2, -\i*0.6) {$\leftarrow$ \razon};
+  }
+
+  % Columna CORRECTO
+  \node[rectangle, fill=uteqLight, draw=uteqGreen, rounded corners=4pt,
+        minimum width=6.2cm, minimum height=0.5cm,
+        label={[font=\small\bfseries, text=uteqDark]above:Correcto},
+        right=2.5cm of badtitle] (goodtitle) {};
+  \foreach \i/\txt in {
+    1/{POST /api/v1/estudiantes},
+    2/{GET /api/v1/estudiantes},
+    3/{DELETE /api/v1/estudiantes/5},
+    4/{GET /api/v1/estudiantes?activo=true},
+    5/{PUT /api/v1/estudiantes/42},
+    6/{GET /api/v1/estudiantes?page=0\&size=20}
+  }{
+    \node[fill=uteqLight, draw=uteqGreen, rounded corners=2pt,
+          minimum width=6.0cm, minimum height=0.52cm,
+          font=\ttfamily\scriptsize, align=center]
+          at (9.5, -\i*0.6) {\txt};
+  }
+  \draw[-Stealth, very thick, gray] (3.15, -1.8) -- (3.65, -1.8);
+\end{tikzpicture}
+\caption{Diseño correcto e incorrecto de URIs REST. Sustantivos en plural, kebab-case,
+         versión en la ruta, IDs en la ruta (no en query).}
+\label{fig:uris}
+\end{figure}
+
+\subsection{Verbos HTTP: Idempotencia y Seguridad}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \matrix[matrix of nodes,
+    nodes={rectangle, draw=codeBorder, minimum height=0.9cm,
+           align=center, font=\scriptsize},
+    column 1/.style={nodes={fill=uteqDark, text=white, font=\bfseries\small,
+                     minimum width=1.6cm}},
+    column 2/.style={nodes={fill=codeGray, font=\ttfamily\scriptsize,
+                     minimum width=4.2cm}},
+    column 3/.style={nodes={minimum width=1.8cm}},
+    column 4/.style={nodes={minimum width=1.8cm}},
+    column 5/.style={nodes={minimum width=4.0cm, font=\scriptsize}},
+    row 1/.style={nodes={fill=uteqGreen, text=white, font=\bfseries\small,
+                          minimum height=1.0cm}},
+    row sep=-\pgflinewidth, column sep=-\pgflinewidth
+  ]{
+    Verbo  & URI ejemplo              & Idempotente & Seguro & Resp. éxito    \\
+    GET    & /estudiantes             & \checkmark  & \checkmark & 200 OK    \\
+    GET    & /estudiantes/\{id\}      & \checkmark  & \checkmark & 200 OK    \\
+    POST   & /estudiantes             & $\times$   & $\times$ & 201 Created \\
+    PUT    & /estudiantes/\{id\}      & \checkmark  & $\times$ & 200 / 204  \\
+    PATCH  & /estudiantes/\{id\}      & $\sim$      & $\times$ & 200 OK     \\
+    DELETE & /estudiantes/\{id\}      & \checkmark  & $\times$ & 204 No Content \\
+    HEAD   & /estudiantes             & \checkmark  & \checkmark & 200 (sin body) \\
+    OPTIONS& /estudiantes             & \checkmark  & \checkmark & 200 (CORS) \\
+  };
+\end{tikzpicture}
+\caption{Verbos HTTP con idempotencia y seguridad. Idempotente = llamar N veces $\equiv$ llamar 1 vez.
+         Seguro = no modifica estado del servidor. ($\sim$) PATCH puede ser idempotente.}
+\label{fig:http_verbos}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  % Familias de codigos HTTP visualizadas
+  % Familia 2xx
+  \fill[gray!15, draw=gray!60, rounded corners=4pt] (0,0) rectangle (3.0,4.0);
+  \node[font=\bfseries\small, text=gray!70!black] at (1.5,3.7) {2xx \'{E}xito};
+  \node[font=\tiny, align=center, text=gray!70!black] at (1.5,1.8)
+    {200 OK\\201 Created\\202 Accepted\\204 No Content};
+  % Familia 3xx
+  \fill[blue!10, draw=practiceBlue, rounded corners=4pt] (3.3,0) rectangle (6.3,4.0);
+  \node[font=\bfseries\small, text=practiceBlue] at (4.8,3.7) {3xx Redirecci\'{o}n};
+  \node[font=\tiny, align=center, text=practiceBlue] at (4.8,1.8)
+    {301 Moved Perm.\\302 Found\\304 Not Modified};
+  % Familia 4xx
+  \fill[orange!15, draw=noteOrange, rounded corners=4pt] (6.6,0) rectangle (9.6,4.0);
+  \node[font=\bfseries\small, text=noteOrange] at (8.1,3.7) {4xx Error Cliente};
+  \node[font=\tiny, align=center, text=noteOrange] at (8.1,1.8)
+    {400 Bad Request\\401 Unauthorized\\403 Forbidden\\404 Not Found};
+  % Familia 5xx
+  \fill[red!10, draw=warnRed, rounded corners=4pt] (9.9,0) rectangle (12.9,4.0);
+  \node[font=\bfseries\small, text=warnRed] at (11.4,3.7) {5xx Error Servidor};
+  \node[font=\tiny, align=center, text=warnRed] at (11.4,1.8)
+    {500 Internal\\502 Bad Gateway\\503 Unavailable\\504 Timeout};
+\end{tikzpicture}
+\caption{Las cinco familias de códigos de estado HTTP. En una API REST, elegir el código
+         correcto es parte del ``contrato'' con el cliente.}
+\label{fig:http_codes}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Implementación Completa con Spring Boot 3 + Java 21}
+% -------------------------------------------------------------
+
+\subsection{Arquitectura en Capas del Microservicio}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, node distance=0.4cm]
+  % Capas verticales
+  \node[rectangle, fill=practiceLight, draw=practiceBlue, rounded corners=4pt,
+        minimum width=11cm, minimum height=1.1cm, align=center,
+        label={[font=\tiny\ttfamily, text=practiceBlue]right:@RestController}]
+        (ctrl) {\textbf{Capa Controller} --- Recibe HTTP, valida, delega al Service, construye respuesta};
+
+  \node[rectangle, fill=uteqLight, draw=uteqGreen, rounded corners=4pt,
+        minimum width=11cm, minimum height=1.1cm, align=center, below=0.4cm of ctrl,
+        label={[font=\tiny\ttfamily, text=uteqGreen]right:@Service @Transactional}]
+        (svc) {\textbf{Capa Service} --- Lógica de negocio, transacciones, validaciones de negocio};
+
+  \node[rectangle, fill=noteLight, draw=noteOrange, rounded corners=4pt,
+        minimum width=11cm, minimum height=1.1cm, align=center, below=0.4cm of svc,
+        label={[font=\tiny\ttfamily, text=noteOrange]right:@Repository}]
+        (rep) {\textbf{Capa Repository} --- Acceso a datos via JPA/Hibernate, queries SQL};
+
+  \node[rectangle, fill=gray!20, draw=gray!60, rounded corners=4pt,
+        minimum width=11cm, minimum height=0.9cm, align=center, below=0.4cm of rep]
+        (db) {\textbf{Base de Datos} --- H2 (dev) / PostgreSQL (prod)};
+
+  % Flechas
+  \foreach \from/\to in {ctrl/svc, svc/rep, rep/db}{
+    \draw[Stealth-Stealth, thick] (\from) -- (\to);
+  }
+
+  % DTOs en los lados
+  \node[rectangle, fill=javaLight, draw=javaBrown, rounded corners=3pt,
+        minimum width=2.5cm, minimum height=0.8cm, font=\tiny\bfseries,
+        left=0.5cm of ctrl, align=center] (req) {EstudianteRequest\\ DTO};
+  \node[rectangle, fill=javaLight, draw=javaBrown, rounded corners=3pt,
+        minimum width=2.5cm, minimum height=0.8cm, font=\tiny\bfseries,
+        right=0.5cm of ctrl, align=center] (resp) {EstudianteResponse\\ DTO};
+  \draw[-Stealth, dashed, javaBrown] (req) -- (ctrl.west);
+  \draw[-Stealth, dashed, javaBrown] (ctrl.east) -- (resp);
+
+  % Cliente HTTP
+  \node[rectangle, fill=gray!10, draw=gray!50, rounded corners=4pt,
+        minimum width=2.5cm, minimum height=0.8cm, font=\small,
+        above=0.8cm of ctrl.west, xshift=2cm, align=center] (client) {Cliente HTTP\\(Postman/Browser)};
+  \draw[-Stealth, thick, gray!70] (client.south) -- ++(0,-0.3)
+    -| (ctrl.north west);
+\end{tikzpicture}
+\caption{Arquitectura en capas del microservicio svc-estudiantes con Spring Boot.
+         Los DTOs protegen la entidad JPA de la capa HTTP.}
+\label{fig:capas_spring}
+\end{figure}
+
+\begin{idebox}{Crear Proyecto svc-estudiantes con Spring Initializr}
+\resetpasos
+\paso{Abrir IntelliJ IDEA $\to$ \textbf{File} $\to$ \textbf{New Project} $\to$
+      seleccionar \textbf{Spring Initializr} en el panel izquierdo.}
+\paso{Completar los metadatos:
+  \begin{itemize}
+    \item \textbf{Language}: Java
+    \item \textbf{Group}: \code{ec.edu.uteq}
+    \item \textbf{Artifact}: \code{svc-estudiantes}
+    \item \textbf{Package name}: \code{ec.edu.uteq.svcestudiantes}
+    \item \textbf{Java}: 21 (verificar que esté instalado JDK 21)
+    \item \textbf{Packaging}: Jar
+  \end{itemize}}
+\paso{Pantalla \textbf{Dependencies} --- buscar y agregar:
+  \begin{itemize}
+    \item \textbf{Spring Web} (MVC + Tomcat embebido)
+    \item \textbf{Spring Data JPA} (Hibernate ORM)
+    \item \textbf{H2 Database} (base de datos en memoria)
+    \item \textbf{Validation} (Bean Validation JSR-380)
+    \item \textbf{Lombok} (genera código boilerplate)
+  \end{itemize}}
+\paso{Clic \textbf{Create}. IntelliJ descarga dependencias (puede tardar 1--2 min).}
+\paso{\textbf{Build} $\to$ \textbf{Build Project} (Ctrl+F9). Debe completar sin errores.}
+\paso{En \textbf{Settings} $\to$ \textbf{Build, Execution, Deployment} $\to$
+      \textbf{Annotation Processors}: habilitar \textbf{Enable annotation processing}
+      (necesario para Lombok).}
+\end{idebox}
+
+\subsection{Entidad JPA con Validaciones}
+\begin{lstlisting}[style=JavaStyle, caption={Estudiante.java --- Entidad JPA completa con auditoría}]
+package ec.edu.uteq.svcestudiantes.model;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
+import lombok.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "estudiantes",
+       uniqueConstraints = {
+           @UniqueConstraint(name = "uk_cedula", columnNames = "cedula"),
+           @UniqueConstraint(name = "uk_email",  columnNames = "email")
+       })
+@Data @NoArgsConstructor @AllArgsConstructor @Builder
+public class Estudiante {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 10)
+    @NotBlank(message = "La cedula es obligatoria")
+    @Pattern(regexp = "\\d{10}", message = "Cedula debe tener 10 digitos")
+    private String cedula;
+
+    @Column(nullable = false, length = 100)
+    @NotBlank(message = "El nombre es obligatorio")
+    @Size(min = 3, max = 100)
+    private String nombre;
+
+    @Column(nullable = false, length = 150)
+    @NotBlank @Email(message = "Formato de email invalido")
+    private String email;
+
+    @Column(name = "fecha_nacimiento")
+    @Past(message = "Fecha de nacimiento debe ser en el pasado")
+    private LocalDate fechaNacimiento;
+
+    @Column(nullable = false)
+    @NotNull @Min(1) @Max(10)
+    private Integer nivel;
+
+    @Column(nullable = false)
+    @Builder.Default
+    private Boolean activo = true;
+
+    @Column(name = "fecha_creacion", nullable = false, updatable = false)
+    private LocalDateTime fechaCreacion;
+
+    @Column(name = "fecha_actualizacion")
+    private LocalDateTime fechaActualizacion;
+
+    @PrePersist
+    void onCreate() {
+        fechaCreacion = fechaActualizacion = LocalDateTime.now();
+    }
+
+    @PreUpdate
+    void onUpdate() {
+        fechaActualizacion = LocalDateTime.now();
+    }
+}
+\end{lstlisting}
+\subsection{DTOs con Java Records}
+
+\begin{lstlisting}[style=JavaStyle, caption={DTOs --- Entrada y Salida separadas de la entidad}]
+package ec.edu.uteq.svcestudiantes.dto;
+
+import jakarta.validation.constraints.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+// -- DTO de ENTRADA (lo que llega en el request body) ------
+public record EstudianteRequestDTO(
+    @NotBlank @Pattern(regexp = "\\d{10}")  String cedula,
+    @NotBlank @Size(min=3, max=100)          String nombre,
+    @NotBlank @Email                          String email,
+    @Past                                     LocalDate fechaNacimiento,
+    @NotNull @Min(1) @Max(10)                 Integer nivel
+) {}
+
+// -- DTO de SALIDA (lo que se envía en el response body) ---
+public record EstudianteResponseDTO(
+    Long          id,
+    String        cedula,
+    String        nombre,
+    String        email,
+    LocalDate     fechaNacimiento,
+    Integer       nivel,
+    Boolean       activo,
+    LocalDateTime fechaCreacion
+) {}
+
+// -- DTO de ACTUALIZACIÓN PARCIAL (PATCH) ------------------
+public record EstudiantePatchDTO(
+    String  nombre,   // null = no modificar
+    String  email,
+    Integer nivel
+) {}
+\end{lstlisting}
+
+\subsection{Repository con Queries Personalizadas}
+
+\begin{lstlisting}[style=JavaStyle, caption={EstudianteRepository.java --- Spring Data + JPQL}]
+package ec.edu.uteq.svcestudiantes.repository;
+
+import ec.edu.uteq.svcestudiantes.model.Estudiante;
+import org.springframework.data.domain.*;
+import org.springframework.data.jpa.repository.*;
+import org.springframework.data.repository.query.Param;
+import java.util.*;
+
+public interface EstudianteRepository extends JpaRepository<Estudiante, Long> {
+
+    Optional<Estudiante> findByCedula(String cedula);
+
+    boolean existsByCedula(String cedula);
+    boolean existsByEmail(String email);
+
+    Page<Estudiante> findByActivoTrue(Pageable pageable);
+
+    List<Estudiante> findByNivelAndActivoTrue(Integer nivel);
+
+    @Query("SELECT e FROM Estudiante e " +
+           "WHERE LOWER(e.nombre) LIKE LOWER(CONCAT('%',:q,'%')) " +
+           "AND e.activo = true ORDER BY e.nombre")
+    List<Estudiante> buscarPorNombre(@Param("q") String query);
+
+    @Query("SELECT COUNT(e) FROM Estudiante e WHERE e.nivel=:lvl AND e.activo=true")
+    Long contarPorNivel(@Param("lvl") Integer nivel);
+}
+\end{lstlisting}
+
+\subsection{Service con Transacciones}
+
+\begin{lstlisting}[style=JavaStyle, caption={EstudianteServiceImpl.java --- lógica de negocio transaccional}]
+package ec.edu.uteq.svcestudiantes.service;
+
+import ec.edu.uteq.svcestudiantes.dto.*;
+import ec.edu.uteq.svcestudiantes.exception.*;
+import ec.edu.uteq.svcestudiantes.model.Estudiante;
+import ec.edu.uteq.svcestudiantes.repository.EstudianteRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service @RequiredArgsConstructor @Slf4j
+public class EstudianteServiceImpl implements EstudianteService {
+
+    private final EstudianteRepository repo;
+
+    @Override
+    @Transactional(readOnly = true)
+    public Page<EstudianteResponseDTO> listar(int page, int size, String sortBy) {
+        return repo.findByActivoTrue(PageRequest.of(page, size, Sort.by(sortBy)))
+                   .map(this::toDTO);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public EstudianteResponseDTO buscarPorId(Long id) {
+        return repo.findById(id).map(this::toDTO)
+            .orElseThrow(() -> new RecursoNoEncontradoException(
+                "Estudiante ID=" + id + " no encontrado"));
+    }
+
+    @Override
+    @Transactional
+    public EstudianteResponseDTO crear(EstudianteRequestDTO dto) {
+        if (repo.existsByCedula(dto.cedula()))
+            throw new ConflictoException("Cedula " + dto.cedula() + " ya registrada");
+        if (repo.existsByEmail(dto.email()))
+            throw new ConflictoException("Email " + dto.email() + " ya registrado");
+
+        Estudiante nuevo = Estudiante.builder()
+            .cedula(dto.cedula()).nombre(dto.nombre()).email(dto.email())
+            .fechaNacimiento(dto.fechaNacimiento()).nivel(dto.nivel())
+            .build();
+
+        Estudiante guardado = repo.save(nuevo);
+        log.info("Estudiante creado --- ID:{} Cedula:{}", guardado.getId(), guardado.getCedula());
+        return toDTO(guardado);
+    }
+
+    @Override
+    @Transactional
+    public EstudianteResponseDTO actualizar(Long id, EstudianteRequestDTO dto) {
+        Estudiante e = repo.findById(id)
+            .orElseThrow(() -> new RecursoNoEncontradoException("ID=" + id + " no encontrado"));
+        // Verificar cedula no la use otro
+        repo.findByCedula(dto.cedula()).ifPresent(otro -> {
+            if (!otro.getId().equals(id))
+                throw new ConflictoException("Cédula ya usada por ID=" + otro.getId());
+        });
+        e.setCedula(dto.cedula()); e.setNombre(dto.nombre());
+        e.setEmail(dto.email());   e.setFechaNacimiento(dto.fechaNacimiento());
+        e.setNivel(dto.nivel());
+        return toDTO(repo.save(e));
+    }
+
+    @Override
+    @Transactional
+    public void eliminar(Long id) {
+        Estudiante e = repo.findById(id)
+            .orElseThrow(() -> new RecursoNoEncontradoException("ID=" + id + " no encontrado"));
+        e.setActivo(false);  // Baja logica --- nunca borrado fisico
+        repo.save(e);
+        log.info("Estudiante ID={} dado de baja", id);
+    }
+
+    private EstudianteResponseDTO toDTO(Estudiante e) {
+        return new EstudianteResponseDTO(e.getId(), e.getCedula(), e.getNombre(),
+            e.getEmail(), e.getFechaNacimiento(), e.getNivel(),
+            e.getActivo(), e.getFechaCreacion());
+    }
+}
+\end{lstlisting}
+
+\subsection{Controller REST}
+
+\begin{lstlisting}[style=JavaStyle, caption={EstudianteController.java --- Endpoints REST con Location header}]
+package ec.edu.uteq.svcestudiantes.controller;
+
+import ec.edu.uteq.svcestudiantes.dto.*;
+import ec.edu.uteq.svcestudiantes.service.EstudianteService;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.http.*;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
+import java.net.URI;
+
+@RestController
+@RequestMapping("/api/v1/estudiantes")
+@RequiredArgsConstructor
+public class EstudianteController {
+
+    private final EstudianteService service;
+
+    // GET /api/v1/estudiantes?page=0&size=10&sortBy=nombre
+    @GetMapping
+    public ResponseEntity<Page<EstudianteResponseDTO>> listar(
+            @RequestParam(defaultValue = "0")  int page,
+            @RequestParam(defaultValue = "10") int size,
+            @RequestParam(defaultValue = "nombre") String sortBy) {
+        return ResponseEntity.ok(service.listar(page, size, sortBy));
+    }
+
+    // GET /api/v1/estudiantes/{id}
+    @GetMapping("/{id}")
+    public ResponseEntity<EstudianteResponseDTO> obtener(@PathVariable Long id) {
+        return ResponseEntity.ok(service.buscarPorId(id));
+    }
+
+    // POST /api/v1/estudiantes  -> 201 Created + Location: /api/v1/estudiantes/{id}
+    @PostMapping
+    public ResponseEntity<EstudianteResponseDTO> crear(
+            @Valid @RequestBody EstudianteRequestDTO dto) {
+        EstudianteResponseDTO creado = service.crear(dto);
+        URI location = ServletUriComponentsBuilder.fromCurrentRequest()
+            .path("/{id}").buildAndExpand(creado.id()).toUri();
+        return ResponseEntity.created(location).body(creado);
+    }
+
+    // PUT /api/v1/estudiantes/{id}  -> reemplaza completo
+    @PutMapping("/{id}")
+    public ResponseEntity<EstudianteResponseDTO> actualizar(
+            @PathVariable Long id,
+            @Valid @RequestBody EstudianteRequestDTO dto) {
+        return ResponseEntity.ok(service.actualizar(id, dto));
+    }
+
+    // DELETE /api/v1/estudiantes/{id}  -> 204 No Content (baja logica)
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> eliminar(@PathVariable Long id) {
+        service.eliminar(id);
+        return ResponseEntity.noContent().build();
+    }
+}
+\end{lstlisting}
+
+\subsection{Manejador Global de Excepciones}
+
+\begin{lstlisting}[style=JavaStyle, caption={GlobalExceptionHandler.java --- Errores uniformes}]
+package ec.edu.uteq.svcestudiantes.exception;
+
+import org.springframework.http.*;
+import org.springframework.validation.FieldError;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.*;
+import java.time.LocalDateTime;
+import java.util.*;
+
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler(RecursoNoEncontradoException.class)
+    public ResponseEntity<ErrorResponse> notFound(RecursoNoEncontradoException ex) {
+        return build(HttpStatus.NOT_FOUND, "NOT_FOUND", ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(ConflictoException.class)
+    public ResponseEntity<ErrorResponse> conflict(ConflictoException ex) {
+        return build(HttpStatus.CONFLICT, "CONFLICT", ex.getMessage(), null);
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> validation(MethodArgumentNotValidException ex) {
+        var errores = new LinkedHashMap<String, String>();
+        ex.getBindingResult().getAllErrors().forEach(e ->
+            errores.put(((FieldError) e).getField(), e.getDefaultMessage()));
+        return build(HttpStatus.UNPROCESSABLE_ENTITY, "VALIDATION_ERROR",
+                     "Errores de validacion", errores);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ErrorResponse> generic(Exception ex) {
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR",
+                     "Error interno. Contacte al administrador.", null);
+    }
+
+    private ResponseEntity<ErrorResponse> build(HttpStatus st, String code,
+            String msg, Map<String, String> details) {
+        return ResponseEntity.status(st)
+            .body(new ErrorResponse(st.value(), code, msg, LocalDateTime.now(), details));
+    }
+
+    public record ErrorResponse(
+        int status, String codigo, String mensaje,
+        LocalDateTime timestamp, Map<String, String> detalles
+    ) {}
+}
+\end{lstlisting}
+
+\subsection{Configuración y Ejecución}
+
+\begin{lstlisting}[style=BashStyle, caption={application.properties --- Configuración para desarrollo}]
+server.port=8080
+spring.application.name=svc-estudiantes
+
+# -- H2 (Base de datos en memoria para desarrollo) ---------
+spring.datasource.url=jdbc:h2:mem:distapp;DB_CLOSE_DELAY=-1
+spring.datasource.driver-class-name=org.h2.Driver
+spring.datasource.username=sa
+spring.datasource.password=
+spring.h2.console.enabled=true
+spring.h2.console.path=/h2-console
+
+# -- JPA / Hibernate ----------------------------------------
+spring.jpa.hibernate.ddl-auto=create-drop
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true
+spring.jpa.open-in-view=false
+
+# -- OpenAPI / Swagger --------------------------------------
+springdoc.api-docs.path=/v3/api-docs
+springdoc.swagger-ui.path=/swagger-ui.html
+springdoc.swagger-ui.operations-sorter=method
+\end{lstlisting}
+
+\begin{idebox}{Ejecutar y Probar la API en IntelliJ}
+\resetpasos
+\paso{Clic derecho en \code{SvcEstudiantesApplication.java} $\to$
+      \textbf{Run 'SvcEstudiantesApplication'}. En la consola debe aparecer:
+      \code{Tomcat started on port 8080}.}
+\paso{Abrir el navegador en \url{http://localhost:8080/swagger-ui.html}.
+      Se muestra la interfaz Swagger con todos los endpoints.}
+\paso{En Swagger UI, expandir \textbf{POST /api/v1/estudiantes}, clic
+      \textbf{Try it out}, pegar el siguiente JSON y ejecutar:}
+\begin{lstlisting}[style=JavaStyle, language={}]
+{
+  "cedula": "0102030405",
+  "nombre": "Maria Jose Torres",
+  "email": "mj.torres@uteq.edu.ec",
+  "fechaNacimiento": "2000-05-15",
+  "nivel": 7
+}
+\end{lstlisting}
+\paso{La respuesta debe ser \textbf{201 Created} con el body del estudiante creado
+      y el header \code{Location: /api/v1/estudiantes/1}.}
+\paso{Verificar el GET: expandir \textbf{GET /api/v1/estudiantes/1}, ejecutar.
+      Respuesta: \textbf{200 OK} con los datos del estudiante.}
+\paso{Probar un error: GET \code{/api/v1/estudiantes/999}. Respuesta: \textbf{404 Not Found}
+      con el body \code{\{''codigo'':''NOT\_FOUND'',''mensaje'':''Estudiante ID=999 no encontrado''\}}.}
+\paso{Explorar la base de datos H2: \url{http://localhost:8080/h2-console}.
+      JDBC URL: \code{jdbc:h2:mem:distapp}. Ejecutar \code{SELECT * FROM estudiantes;}}
+\end{idebox}
+
+% -------------------------------------------------------------
+\section{REST vs gRPC: Cuándo Usar Cada Uno}
+% -------------------------------------------------------------
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, node distance=0.5cm and 1.0cm]
+  % Diagrama de arquitectura con ambos protocolos
+  \node[rectangle, fill=practiceLight, draw=practiceBlue, rounded corners=4pt,
+        minimum width=2.8cm, minimum height=1.2cm, align=center]
+        (client) {Cliente Web\\(Browser)};
+
+  \node[rectangle, fill=gray!20, draw=gray!60, rounded corners=4pt,
+        minimum width=2.8cm, minimum height=1.2cm, align=center,
+        right=1.5cm of client]
+        (gw) {API Gateway\\(Kong/Nginx)};
+
+  \node[rectangle, fill=uteqLight, draw=uteqGreen, rounded corners=4pt,
+        minimum width=2.8cm, minimum height=1.0cm, align=center,
+        above right=0.8cm and 1.2cm of gw]
+        (svc_a) {svc-estudiantes\\port 8081};
+
+  \node[rectangle, fill=uteqLight, draw=uteqGreen, rounded corners=4pt,
+        minimum width=2.8cm, minimum height=1.0cm, align=center,
+        right=1.2cm of gw]
+        (svc_b) {svc-cursos\\port 8082};
+
+  \node[rectangle, fill=noteLight, draw=noteOrange, rounded corners=4pt,
+        minimum width=2.8cm, minimum height=1.0cm, align=center,
+        below right=0.8cm and 1.2cm of gw]
+        (svc_c) {svc-notas\\port 9090 (gRPC)};
+
+  % Conexiones
+  \draw[-Stealth, thick, practiceBlue]
+    (client) -- node[above, font=\tiny]{HTTPS/JSON} (gw);
+  \draw[-Stealth, thick, uteqGreen]
+    (gw.north) -- node[left, font=\tiny]{REST} (svc_a.west);
+  \draw[-Stealth, thick, uteqGreen]
+    (gw) -- node[above, font=\tiny]{REST} (svc_b);
+  \draw[-Stealth, thick, noteOrange]
+    (gw.south) -- node[left, font=\tiny]{gRPC} (svc_c.west);
+
+  % Comunicacion interna gRPC
+  \draw[-Stealth, dashed, noteOrange]
+    (svc_a.south) -- node[right, font=\tiny, align=center]{gRPC\\interno} (svc_c.north);
+
+  % Leyenda
+  \node[font=\tiny, align=left, text width=8cm, below=1.5cm of svc_c] {
+    \textcolor{practiceBlue}{\rule{0.7cm}{1.5pt}} REST/JSON (exterior)~~
+    \textcolor{noteOrange}{\rule{0.7cm}{1.5pt}} gRPC/Protobuf (inter-servicio)
+  };
+\end{tikzpicture}
+\caption{Patrón híbrido: REST hacia el exterior (browsers), gRPC para comunicación
+         interna entre microservicios donde la velocidad importa.}
+\label{fig:gateway_grpc}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \matrix[matrix of nodes,
+    nodes={rectangle, draw=codeBorder, minimum height=0.85cm,
+           align=center, font=\scriptsize},
+    column 1/.style={nodes={fill=gray!20, font=\bfseries\scriptsize, minimum width=3.2cm}},
+    column 2/.style={nodes={fill=practiceLight, minimum width=4.0cm}},
+    column 3/.style={nodes={fill=uteqLight, minimum width=4.0cm}},
+    row 1/.style={nodes={font=\bfseries\small, minimum height=1.0cm}},
+    row sep=-\pgflinewidth, column sep=-\pgflinewidth
+  ]{
+    Característica     & REST / JSON           & gRPC / Protobuf       \\
+    Protocolo          & HTTP/1.1 o HTTP/2     & HTTP/2 (obligatorio)  \\
+    Formato de datos   & JSON (texto, legible) & Binario ($\sim$10x menor)\\
+    Velocidad          & Referencia base       & 5--10x más rápido     \\
+    Tipado del contrato& Flexible (OpenAPI opt.)& Fuerte (.proto file) \\
+    Streaming          & No nativo (WebSockets)& Bidireccional nativo  \\
+    Uso en browsers    & Nativo                & Requiere grpc-web      \\
+    Herramientas debug & Postman, curl, browser & grpcurl, BloomRPC     \\
+    Mejor para         & APIs públicas, móviles & Inter-servicio interno\\
+    Documentación      & OpenAPI/Swagger UI    & Archivo .proto        \\
+  };
+\end{tikzpicture}
+\caption{Comparación REST/JSON vs gRPC/Protobuf. La elección depende del contexto:
+         REST para clientes externos, gRPC para comunicación interna.}
+\label{fig:rest_vs_grpc}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Ejercicios Resueltos}
+% -------------------------------------------------------------
+
+\ejercicio{Clasificar APIs por nivel de madurez Richardson}
+
+\begin{tabular}{p{7cm} p{4cm} p{3cm}}
+\hline
+\textbf{API} & \textbf{Nivel} & \textbf{Razón} \\
+\hline
+\texttt{POST /api?action=getUser\&id=5} & Nivel 0 & Un endpoint, HTTP como túnel \\
+\texttt{GET /usuarios/5} + \texttt{POST /usuarios/crear} & Nivel 1 & Recursos separados pero verbo en URI \\
+\texttt{GET /usuarios/5} $\to$ 200, \texttt{DELETE /usuarios/5} $\to$ 204 & Nivel 2 & Verbos correctos + códigos estado \\
+Respuesta incluye \texttt{\_links} con hypermedia & Nivel 3 & HATEOAS completo \\
+\hline
+\end{tabular}
+
+\ejercicio{Diseñar API para biblioteca universitaria}
+
+\begin{lstlisting}[style=BashStyle]
+# Libros
+GET    /api/v1/libros                      # Listar (paginado)
+GET    /api/v1/libros?autor=García&page=0  # Filtrar por autor
+GET    /api/v1/libros/{id}                 # Obtener por ID
+GET    /api/v1/libros/isbn/{isbn}          # Buscar por ISBN
+POST   /api/v1/libros                      # Crear libro (201)
+PUT    /api/v1/libros/{id}                 # Reemplazar completo (200)
+PATCH  /api/v1/libros/{id}                 # Actualizar parcial (200)
+DELETE /api/v1/libros/{id}                 # Baja lógica (204)
+
+# Subcursos
+GET    /api/v1/libros/{id}/prestamos       # Préstamos de un libro
+POST   /api/v1/libros/{id}/prestamos       # Crear préstamo de ese libro
+\end{lstlisting}
+
+\ejercicio{Qué código HTTP corresponde a cada situación}
+
+\begin{tabular}{p{8.5cm} p{3.5cm}}
+\hline
+\textbf{Situación} & \textbf{Código} \\
+\hline
+\texttt{GET /estudiantes/999} --- ID no existe & \textbf{404 Not Found} \\
+\texttt{POST /estudiantes} --- email duplicado & \textbf{409 Conflict} \\
+\texttt{POST /estudiantes} --- JSON malformado & \textbf{400 Bad Request} \\
+\texttt{POST /estudiantes} --- cédula no es de 10 dígitos & \textbf{422 Unprocessable Entity} \\
+\texttt{DELETE /estudiantes/5} --- baja exitosa & \textbf{204 No Content} \\
+\texttt{POST /estudiantes} --- creación exitosa & \textbf{201 Created} \\
+Error de BD al guardar (BDD caída) & \textbf{500 Internal Server Error} \\
+\texttt{GET /estudiantes} sin token de auth & \textbf{401 Unauthorized} \\
+\hline
+\end{tabular}
+
+\begin{practicabox}{Taller 6: API REST Completa con Documentación OpenAPI (FORM-TL-06)}
+\textbf{Objetivo}: Implementar \code{svc-estudiantes} con todas las capas y documentación.
+
+\textbf{Actividades}:
+\begin{enumerate}
+  \item Crear el proyecto con Spring Initializr siguiendo la Guía IDE de esta semana.
+  \item Implementar \emph{todas} las capas: Entidad, DTOs, Repository, Service, Controller.
+  \item Agregar el manejador global de excepciones con respuestas uniformes.
+  \item Integrar springdoc-openapi y documentar los endpoints con \code{@Operation}.
+  \item Datos de prueba: crear al menos 5 estudiantes con distintos niveles.
+  \item Probar \emph{todos} los casos: éxito (200, 201, 204) y error (404, 409, 422).
+  \item Ejecutar \code{SELECT * FROM estudiantes;} en la consola H2 y capturar pantalla.
+\end{enumerate}
+
+\textbf{Entregables}:
+\begin{itemize}
+  \item Repositorio GitHub con el código fuente completo.
+  \item Carpeta \code{capturas/} con screenshots de Swagger UI para cada código de estado.
+  \item Informe (2 páginas): decisiones de diseño, ventajas de DTOs, reflexión sobre REST.
+\end{itemize}
+\end{practicabox}

@@ -1,0 +1,485 @@
+% semana08.tex -- Semana 8: Tutoría de Refuerzo Unidades 1 y 2
+\chapter{Semana 8: Tutoría de Refuerzo --- Unidades 1 y 2}
+\semanacab{22 -- 28 de junio de 2026}{8}
+
+\begin{rabox}{Consolida, integra y aplica los conceptos fundamentales de sistemas distribuidos
+y arquitecturas de microservicios a través de ejercicios resueltos, casos de estudio
+reales y simulacros de examen.}
+\end{rabox}
+
+\begin{notabox}
+  \textbf{Semana de tutoría:} No se introducen temas nuevos. El objetivo es
+  \emph{consolidar, integrar y practicar} los temas de las Semanas 1--7 antes
+  del Primer Examen Parcial (Semana 9). Se trabaja con ejercicios de nivel
+  creciente: básico $\rightarrow$ intermedio $\rightarrow$ avanzado.
+\end{notabox}
+
+% -------------------------------------------------------------
+\section{Mapa Conceptual Integrador --- Unidades 1 y 2}
+% -------------------------------------------------------------
+
+El siguiente mapa muestra cómo se interrelacionan \emph{todos} los temas
+estudiados. Identificar estas relaciones es clave para el examen parcial.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  core/.style={ellipse, draw=uteqDark, fill=uteqGreen,
+               text=uteqDark, align=center, minimum width=3cm,
+               minimum height=1.2cm, very thick, font=\bfseries\small},
+  unit/.style={rectangle, draw=practiceBlue, fill=practiceBlue,
+               rounded corners=4pt, align=center, minimum width=2.8cm,
+               minimum height=0.9cm, thick},
+  leaf/.style={rectangle, draw=gray!60, fill=gray!8, rounded corners=3pt,
+               align=center, minimum width=2.2cm, minimum height=0.65cm,
+               font=\scriptsize},
+  link/.style={-Stealth, thick, gray!70},
+  ulink/.style={-Stealth, very thick, uteqGreen}]
+
+  % Nodo central
+  \node[core, align=center] (sd) at (0,0) {Sistemas\\Distribuidos};
+
+  % Unidad 1 arriba
+  \node[unit, align=center] (u1) at (0, 3.2) {Unidad 1\\Fundamentos};
+  \draw[ulink] (sd) -- (u1);
+  \node[leaf] (transp) at (-3.5, 4.5) {8 Transparencias};
+  \node[leaf, align=center] (esc)    at (0, 4.8)    {Escalabilidad\\H / V};
+  \node[leaf, align=center] (fal)    at (3.5, 4.5)  {8 Falacias\\Deutsch};
+  \draw[link] (u1) -- (transp);
+  \draw[link] (u1) -- (esc);
+  \draw[link] (u1) -- (fal);
+  \node[leaf, align=center] (sla) at (-3.5, 5.9) {SLA / MTBF\\MTTR};
+  \node[leaf, align=center] (seg) at (0, 6.2)    {Seguridad\\AES/HMAC};
+  \node[leaf] (cap) at (3.5, 5.9)  {Teorema CAP};
+  \draw[link] (transp) -- (sla);
+  \draw[link] (esc)    -- (seg);
+  \draw[link] (fal)    -- (cap);
+
+  % Unidad 2 abajo
+  \node[unit, align=center] (u2) at (0, -3.2) {Unidad 2\\Arquitecturas};
+  \draw[ulink] (sd) -- (u2);
+  \node[leaf, align=center] (msvc) at (-3.5, -4.5) {Microservicios\\Spring Boot};
+  \node[leaf, align=center] (rest) at (0, -4.8)    {REST API\\HTTP Verbos};
+  \node[leaf, align=center] (dock) at (3.5, -4.5)  {Docker\\Compose};
+  \draw[link] (u2) -- (msvc);
+  \draw[link] (u2) -- (rest);
+  \draw[link] (u2) -- (dock);
+  \node[leaf] (pc2)  at (-3.5, -5.9) {Protocolo 2PC};
+  \node[leaf, align=center] (lam)  at (0, -6.2)    {Relojes\\Lamport};
+  \node[leaf, align=center] (bull) at (3.5, -5.9)  {Eleccion\\Lider (Bully)};
+  \draw[link] (msvc) -- (pc2);
+  \draw[link] (rest) -- (lam);
+  \draw[link] (dock) -- (bull);
+
+  % Comunicacion derecha
+  \node[unit] (comm) at (5, 0) {Comunicacion};
+  \draw[ulink] (sd) -- (comm);
+  \node[leaf, align=center] (tcp)  at (7.2, 1.4)  {TCP/IP\\Sockets};
+  \node[leaf, align=center] (rmi)  at (7.8, 0)    {RMI\\Java};
+  \node[leaf, align=center] (grpc) at (7.2, -1.4) {gRPC\\Protobuf};
+  \draw[link] (comm) -- (tcp);
+  \draw[link] (comm) -- (rmi);
+  \draw[link] (comm) -- (grpc);
+
+  % Herramientas izquierda
+  \node[unit] (tools) at (-5, 0) {Herramientas};
+  \draw[ulink] (sd) -- (tools);
+  \node[leaf, align=center] (ij)   at (-7.2, 1.4)  {IntelliJ IDEA\\2024};
+  \node[leaf, align=center] (mvn)  at (-7.8, 0)    {Maven 3.9\\Build};
+  \node[leaf, align=center] (post) at (-7.2, -1.4) {Postman\\Testing};
+  \draw[link] (tools) -- (ij);
+  \draw[link] (tools) -- (mvn);
+  \draw[link] (tools) -- (post);
+
+  % Relaciones cruzadas
+  \draw[dashed, gray!50, -Stealth] (cap) to[bend right=20] (lam);
+  \draw[dashed, gray!50, -Stealth] (tcp) to[bend left=15]  (msvc);
+
+\end{tikzpicture}
+\caption{Mapa integrador Unidades 1 y 2 --- relaciones entre todos los temas}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Revision Rapida: Preguntas de Verificacion Conceptual}
+% -------------------------------------------------------------
+
+Responde \emph{sin consultar apuntes}. Luego verifica con las respuestas.
+
+\begin{ejerciciobox}{Preguntas V/F --- Nivel Basico}
+Indica si cada afirmacion es \textbf{Verdadera (V)} o \textbf{Falsa (F)} y
+\emph{justifica en una oracion}:
+\begin{enumerate}
+  \item Un sistema distribuido requiere que todos los nodos compartan memoria fisica.
+  \item La transparencia de replicacion oculta al usuario que existen copias de un recurso.
+  \item El escalado horizontal consiste en anadir mas RAM y CPU a un servidor existente.
+  \item Segun el Teorema CAP, un sistema puede ser Consistente, Disponible y tolerante a Particiones simultaneamente.
+  \item Los relojes de Lamport permiten sincronizacion exacta de relojes fisicos entre nodos.
+  \item En REST, el metodo PUT es idempotente pero POST no lo es.
+  \item Un contenedor Docker comparte el kernel del SO anfitri\'on.
+  \item El protocolo 2PC garantiza que nunca puede haber bloqueos (deadlocks).
+\end{enumerate}
+\end{ejerciciobox}
+
+\begin{tcolorbox}[title=Respuestas --- Preguntas V/F,
+  colback=green!4, colframe=uteqGreen, breakable]
+\begin{enumerate}
+  \item \textbf{F} --- Los nodos se comunican por red; cada uno tiene su propia memoria privada.
+  \item \textbf{V} --- El usuario cree que hay un solo recurso aunque internamente haya varias replicas.
+  \item \textbf{F} --- Eso es escalado \emph{vertical}. El escalado horizontal agrega mas nodos/maquinas.
+  \item \textbf{F} --- El teorema establece que solo se pueden garantizar \emph{dos de las tres} propiedades simultaneamente.
+  \item \textbf{F} --- Los relojes de Lamport capturan el orden \emph{causal} de eventos; no sincronizan relojes de pared.
+  \item \textbf{V} --- PUT (con el mismo recurso) produce el mismo estado; POST puede crear duplicados.
+  \item \textbf{V} --- Los contenedores comparten el kernel del host, a diferencia de las VMs que virtualizan hardware completo.
+  \item \textbf{F} --- 2PC puede bloquearse si el coordinador falla despues de enviar PREPARE y antes de COMMIT.
+\end{enumerate}
+\end{tcolorbox}
+
+% -------------------------------------------------------------
+\section{Ejercicios Resueltos --- Nivel Intermedio}
+% -------------------------------------------------------------
+
+\subsection{Ejercicio 1: Calculo de SLA con Redundancia}
+
+\begin{casobox}{Caso: Plataforma de Pagos ``PagoRapido''}
+PagoRapido Ecuador opera con la siguiente arquitectura en \textbf{serie}:
+\begin{itemize}
+  \item Servidor web: SLA = 99.5\%
+  \item Base de datos primaria: SLA = 99.9\%
+  \item Pasarela de pagos externa: SLA = 98.5\%
+  \item Red CDN: SLA = 99.95\%
+\end{itemize}
+El equipo propone anadir un servidor web redundante (activo-pasivo).
+\end{casobox}
+
+\begin{ejerciciobox}{Resolucion Paso a Paso}
+
+\textbf{Paso 1 --- SLA sin redundancia:}
+\[
+  \text{SLA}_{\text{total}} = 0.995 \times 0.999 \times 0.985 \times 0.9995 \approx \mathbf{97.86\%}
+\]
+
+\textbf{Paso 2 --- SLA del par web en paralelo:}
+\[
+  \text{SLA}_{\text{web-par}} = 1 - (1 - 0.995)^2 = 1 - 0.000025 = 99.9975\%
+\]
+
+\textbf{Paso 3 --- Nuevo SLA del sistema:}
+\[
+  \text{SLA}_{\text{nuevo}} = 0.999975 \times 0.999 \times 0.985 \times 0.9995 \approx \mathbf{98.40\%}
+\]
+
+\textbf{Paso 4 --- Comparacion de downtime anual (525\,600 min/anio):}
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+\textbf{Configuracion} & \textbf{SLA} & \textbf{Downtime/anio} \\
+\midrule
+Sin redundancia & 97.86\% & $\approx 11\,318$ min $\approx 7.9$ dias \\
+Con redundancia & 98.40\% & $\approx 8\,410$ min $\approx 5.8$ dias \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Conclusion:} El cuello de botella ahora es la pasarela externa (98.5\%).
+Para superar 99\% se requiere tambien redundar la pasarela.
+\end{ejerciciobox}
+
+% -------------------------------------------------------------
+\subsection{Ejercicio 2: Trazado de Relojes de Lamport}
+% -------------------------------------------------------------
+
+\begin{casobox}{Escenario: Tres Microservicios con Mensajeria}
+Los servicios \textbf{Auth}, \textbf{Orders} e \textbf{Inventory} se comunican:
+\begin{enumerate}
+  \item Auth tiene un evento interno, luego envia token a Orders
+  \item Orders recibe token, procesa pedido, envia reserva a Inventory
+  \item Inventory procesa y responde confirmacion a Orders
+\end{enumerate}
+\end{casobox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  proc/.style={rectangle, draw=uteqDark, fill=uteqGreen,
+               minimum width=2.8cm, minimum height=0.6cm,
+               rounded corners=3pt, align=center, thick},
+  evt/.style ={circle, draw=practiceBlue, fill=practiceBlue,
+               minimum size=0.6cm, font=\bfseries\scriptsize},
+  msg/.style ={-Stealth, dashed, thick, draw=orange!80!black}]
+
+  % Lineas de tiempo
+  \foreach \x/\name in {0/Auth, 5/Orders, 10/Inventory}{
+    \node[proc] at (\x, 6.0) {\name};
+    \draw[thick, gray!40] (\x, 5.5) -- (\x, -0.8);
+  }
+
+  % Eventos Auth
+  \node[evt] (a1) at (0, 5.0)  {1};  \node[left, font=\tiny, gray] at (-0.4, 5.0)  {LC=1};
+  \node[evt] (a2) at (0, 3.8)  {2};  \node[left, font=\tiny, gray] at (-0.4, 3.8)  {LC=2};
+
+  % Eventos Orders
+  \node[evt] (o1) at (5, 3.2)  {3};  \node[right, font=\tiny, gray] at (5.4, 3.2)  {LC=3};
+  \node[evt] (o2) at (5, 2.0)  {4};  \node[right, font=\tiny, gray] at (5.4, 2.0)  {LC=4};
+
+  % Eventos Inventory
+  \node[evt] (i1) at (10, 1.4) {5};  \node[right, font=\tiny, gray] at (10.4, 1.4) {LC=5};
+  \node[evt] (i2) at (10, 0.6) {6};  \node[right, font=\tiny, gray] at (10.4, 0.6) {LC=6};
+  \node[evt] (i3) at (10, -0.2){7};  \node[right, font=\tiny, gray] at (10.4, -0.2){LC=7};
+
+  % Orders recibe respuesta
+  \node[evt] (o3) at (5, -0.6) {8};  \node[right, font=\tiny, gray] at (5.4, -0.6) {LC=8};
+
+  % Mensajes
+  \draw[msg] (a2) -- node[above, sloped, font=\tiny]{token (LC=2)} (o1);
+  \draw[msg] (o2) -- node[above, sloped, font=\tiny]{reserva (LC=4)} (i1);
+  \draw[msg] (i3) -- node[above, sloped, font=\tiny]{confirm (LC=7)} (o3);
+
+  % Titulo eje tiempo
+  \node[rotate=90, font=\footnotesize, gray!70] at (-1.5, 2.5) {Tiempo $\rightarrow$};
+
+\end{tikzpicture}
+\caption{Relojes de Lamport --- tres microservicios (Auth, Orders, Inventory)}
+\end{figure}
+
+\begin{tcolorbox}[title=Verificacion de la Regla de Lamport,
+  colback=blue!4, colframe=practiceBlue]
+Regla de recepcion: $\text{LC}_\text{recv} = \max(\text{LC}_\text{local},\ \text{LC}_\text{msg}) + 1$
+\smallskip
+
+\begin{tabular}{llll}
+\toprule
+\textbf{Evento} & \textbf{Proceso} & \textbf{Calculo} & \textbf{LC} \\
+\midrule
+$a_1$ & Auth      & interno; LC=0+1         & 1 \\
+$a_2$ & Auth      & interno; LC=1+1         & 2 \\
+$o_1$ & Orders    & recv(2); max(0,2)+1     & 3 \\
+$o_2$ & Orders    & interno; LC=3+1         & 4 \\
+$i_1$ & Inventory & recv(4); max(0,4)+1     & 5 \\
+$i_2$ & Inventory & interno; LC=5+1         & 6 \\
+$i_3$ & Inventory & interno; LC=6+1         & 7 \\
+$o_3$ & Orders    & recv(7); max(4,7)+1     & 8 \\
+\bottomrule
+\end{tabular}
+\end{tcolorbox}
+
+% -------------------------------------------------------------
+\section{Ejercicio Integrador --- Nivel Avanzado}
+% -------------------------------------------------------------
+
+\begin{casobox}{Caso: Sistema de Reservas AeroQuito}
+AeroQuito requiere un sistema distribuido para reservas de vuelos:
+\begin{itemize}
+  \item \textbf{RE-01}: 3 nodos (Quito, Guayaquil, Cuenca)
+  \item \textbf{RE-02}: Consistencia fuerte en reservas (evitar doble reserva)
+  \item \textbf{RE-03}: Disponibilidad $\geq$ 99.5\% anual
+  \item \textbf{RE-04}: Comunicacion cifrada entre nodos
+  \item \textbf{RE-05}: Eleccion automatica de lider ante fallos
+\end{itemize}
+\end{casobox}
+
+\begin{ejerciciobox}{Diseno Arquitectonico}
+
+\textbf{Decision CAP (RE-02):} Posicionamiento \textbf{CP} (Consistencia + Tolerancia a Particiones).
+Ante particion de red, se bloquea la operacion antes que aceptar datos inconsistentes.
+
+\textbf{Coordinacion (RE-02 + RE-05):}
+Algoritmo \textbf{Bully} para elegir coordinador.
+El coordinador gestiona reservas atomicas con \textbf{2PC} (tres participantes).
+
+\textbf{Seguridad (RE-04):} TLS 1.3 entre nodos + HMAC-SHA256 + AES-256-GCM.
+
+\textbf{Calculo SLA (RE-03):}
+Con 3 nodos activo-activo en capa de presentacion:
+\[
+  \text{SLA}_{\text{presentacion}} = 1-(1-0.995)^3 \approx 99.9999\%
+\]
+Replicacion activo-pasivo para BD: SLA$_\text{BD}$ = 99.99\%. \\
+SLA total aproximado: $\approx$ 99.98\% $>$ requisito 99.5\%. \checkmark
+\end{ejerciciobox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  nodo/.style={rectangle, draw=uteqDark, fill=uteqGreen,
+               minimum width=2.5cm, minimum height=1.0cm,
+               rounded corners=4pt, align=center, thick},
+  db/.style={cylinder, draw=practiceBlue, fill=practiceBlue,
+             minimum width=1.8cm, minimum height=0.8cm,
+             shape border rotate=90, align=center, thick},
+  cli/.style={rectangle, draw=orange!80, fill=orange!15,
+              rounded corners=3pt, align=center, minimum width=2cm,
+              minimum height=0.7cm},
+  arr/.style={<-Stealth, thick, uteqGreen}]
+
+  % Clientes
+  \node[cli] (c1) at (-3, 5) {Web};
+  \node[cli] (c2) at (0, 5)  {Movil};
+  \node[cli] (c3) at (3, 5)  {Agencia};
+
+  % Load Balancer
+  \node[nodo, fill=yellow!20, draw=orange!80, align=center] (lb) at (0, 3.5) {Load Balancer\\(Nginx)};
+  \foreach \c in {c1, c2, c3}
+    \draw[-Stealth, thick, orange!60] (\c) -- (lb);
+
+  % Nodos de aplicacion
+  \node[nodo, align=center] (nq) at (-4, 1.5) {Nodo Quito\\(Lider 2PC)};
+  \node[nodo, align=center] (ng) at (0, 1.5)  {Nodo\\Guayaquil};
+  \node[nodo] (nc) at (4, 1.5)  {Nodo Cuenca};
+  \draw[-Stealth, thick, uteqGreen] (lb) -- (nq);
+  \draw[-Stealth, thick, uteqGreen] (lb) -- (ng);
+  \draw[-Stealth, thick, uteqGreen] (lb) -- (nc);
+
+  % Comunicacion inter-nodo
+  \draw[arr] (nq) -- node[above, font=\tiny]{2PC+Bully} (ng);
+  \draw[arr] (ng) -- node[above, font=\tiny]{2PC+Bully} (nc);
+  \draw[arr] (nq) to[bend right=20] node[below, font=\tiny]{2PC+Bully} (nc);
+  \node[font=\tiny, red!70] at (0, 2.5) {TLS 1.3 + HMAC-SHA256};
+
+  % Bases de datos
+  \node[db, align=center] (dbp) at (-4, -0.5) {BD Primaria\\PostgreSQL};
+  \node[db, align=center] (dbs) at (4, -0.5)  {BD Replica\\PostgreSQL};
+  \draw[-Stealth, thick] (nq) -- (dbp);
+  \draw[-Stealth, thick, dashed] (ng) -- (dbp);
+  \draw[-Stealth, thick, dashed] (nc) -- (dbp);
+  \draw[Stealth-Stealth, thick, orange!70] (dbp) -- node[above, font=\tiny]{replicacion} (dbs);
+
+\end{tikzpicture}
+\caption{Arquitectura distribuida AeroQuito --- 3 nodos CP con 2PC y Bully}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Simulacro de Examen Parcial}
+% -------------------------------------------------------------
+
+\begin{notabox}
+El examen parcial tiene \textbf{60 minutos}, puntaje total \textbf{10 puntos}.
+\end{notabox}
+
+\begin{ejerciciobox}{Pregunta 1 --- Conceptos (2 puntos)}
+Explica la diferencia entre \textbf{transparencia de acceso} y
+\textbf{transparencia de ubicacion} con un ejemplo concreto de una
+aplicacion bancaria distribuida.
+\end{ejerciciobox}
+
+\begin{tcolorbox}[title=Respuesta Modelo, colback=green!4, colframe=uteqGreen]
+\textbf{Transparencia de acceso}: el usuario opera de la misma forma sin importar
+si el recurso es local o remoto. Ejemplo bancario: consultar saldo via web o app
+usa la misma API sin saber si el servidor esta en Quito o Guayaquil.
+
+\textbf{Transparencia de ubicacion}: el usuario no necesita conocer la direccion
+fisica del recurso. Ejemplo: accede a \texttt{banco.ec/saldo} y el sistema
+redirige internamente a la replica de BD mas cercana.
+
+\textit{Diferencia clave}: acceso $\rightarrow$ \emph{como} se accede;
+ubicacion $\rightarrow$ \emph{donde} esta el recurso.
+\end{tcolorbox}
+
+\begin{ejerciciobox}{Pregunta 2 --- Diseno (3 puntos)}
+Calcula el SLA total del sistema y su downtime anual.
+Si debes redundar \textbf{un solo componente} para acercarte al 99.9\%, cual elegirías y por que?
+
+\begin{center}
+\begin{tabular}{lc}
+\toprule
+\textbf{Componente} & \textbf{SLA} \\
+\midrule
+API Gateway & 99.8\% \\
+Servicio de Auth & 99.5\% \\
+Microservicio de Pedidos & 99.7\% \\
+Base de Datos & 99.9\% \\
+\bottomrule
+\end{tabular}
+\end{center}
+\end{ejerciciobox}
+
+\begin{tcolorbox}[title=Respuesta Modelo, colback=green!4, colframe=uteqGreen]
+\textbf{SLA total (serie):}
+$0.998 \times 0.995 \times 0.997 \times 0.999 \approx \mathbf{98.91\%}$
+
+\textbf{Downtime anual}: $(1-0.9891) \times 525\,600 \approx 5\,729\ \text{min} \approx 3.98\ \text{dias}$
+
+\textbf{Componente a redundar}: \textbf{Servicio de Auth} (SLA mas bajo: 99.5\%).
+
+Con par activo-pasivo: $1-(0.005)^2 = 99.9975\%$
+
+Nuevo SLA: $0.998 \times 0.999975 \times 0.997 \times 0.999 \approx \mathbf{99.39\%}$
+
+\textit{Justificacion}: el componente con menor SLA es el cuello de botella.
+Redundarlo produce el mayor impacto en el SLA total.
+\end{tcolorbox}
+
+\begin{ejerciciobox}{Pregunta 3 --- Programacion Java (5 puntos)}
+Implementa la clase \texttt{LamportNode} con: reloj \texttt{AtomicInteger},
+metodo \texttt{enviar()} que retorna el timestamp, metodo \texttt{recibir(int ts)}
+que aplica la regla $\text{LC} = \max(\text{LC}, \text{ts}) + 1$, y metodo
+\texttt{eventoInterno()}.
+\end{ejerciciobox}
+
+\begin{lstlisting}[style=JavaStyle, caption={LamportNode.java --- Respuesta Modelo}]
+import java.util.concurrent.atomic.AtomicInteger;
+
+public class LamportNode {
+    private final String nombre;
+    private final AtomicInteger reloj = new AtomicInteger(0);
+
+    public LamportNode(String nombre) {
+        this.nombre = nombre;
+    }
+
+    /** Evento interno: LC++ */
+    public int eventoInterno() {
+        int ts = reloj.incrementAndGet();
+        System.out.printf("[%s] Evento interno | LC=%d%n", nombre, ts);
+        return ts;
+    }
+
+    /** Envio: LC++ y retorna el timestamp del mensaje */
+    public int enviar() {
+        int ts = reloj.incrementAndGet();
+        System.out.printf("[%s] ENVIO | LC=%d%n", nombre, ts);
+        return ts;
+    }
+
+    /** Recepcion: LC = max(LC_local, tsRecibido) + 1 */
+    public void recibir(int tsRecibido, String origen) {
+        int actualizado = reloj.updateAndGet(
+            actual -> Math.max(actual, tsRecibido) + 1
+        );
+        System.out.printf("[%s] RECIBIDO de %s (ts=%d) | LC=%d%n",
+                          nombre, origen, tsRecibido, actualizado);
+    }
+
+    public int getReloj() { return reloj.get(); }
+
+    // Prueba rapida
+    public static void main(String[] args) {
+        LamportNode auth      = new LamportNode("Auth");
+        LamportNode orders    = new LamportNode("Orders");
+        LamportNode inventory = new LamportNode("Inventory");
+
+        auth.eventoInterno();          // Auth LC=1
+        int ts1 = auth.enviar();       // Auth LC=2
+        orders.recibir(ts1, "Auth");   // Orders LC=3
+        int ts2 = orders.enviar();     // Orders LC=4
+        inventory.recibir(ts2,"Orders");// Inventory LC=5
+        inventory.eventoInterno();     // Inventory LC=6
+        int ts3 = inventory.enviar();  // Inventory LC=7
+        orders.recibir(ts3,"Inventory");// Orders LC=8
+    }
+}
+\end{lstlisting}
+
+\begin{practicabox}{Actividad Final de Tutoria --- PE-T1}
+\textbf{Duracion}: 45 minutos | \textbf{Modalidad}: Individual
+
+Disena en papel (diagramas + pseudocodigo) un sistema distribuido para la
+gestion de notas academicas de UTEQ con:
+\begin{itemize}
+  \item Minimo 3 nodos geograficamente distribuidos
+  \item Eleccion explicita en el triangulo CAP con justificacion
+  \item Protocolo de comunicacion entre nodos
+  \item Calculo SLA con al menos un componente redundado
+  \item Manejo de relojes logicos para ordenar actualizaciones
+\end{itemize}
+\textbf{Entrega}: Diagrama arquitectonico + tabla de decisiones + calculo SLA.
+\end{practicabox}

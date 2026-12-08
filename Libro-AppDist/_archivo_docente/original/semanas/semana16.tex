@@ -1,0 +1,740 @@
+% ============================================================
+%  semana16.tex  --  Semana 16: Desarrollo Práctico Full-Stack
+% ============================================================
+\chapter{Semana 16: Desarrollo Full-Stack de la Aplicación en Capas}
+\semanacab{17 -- 23 de agosto de 2026}{16}
+
+\begin{rabox}{Construye aplicaciones distribuidas completas integrando frontend
+moderno (React/Angular), backend Spring Boot, base de datos relacional y
+mensajería asíncrona, aplicando patrones de diseño y estándares de calidad.}
+\end{rabox}
+
+%------------------------------------------------------------
+\section{Arquitectura Completa del Sistema Académico}
+%------------------------------------------------------------
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, node distance=0.5cm and 1.0cm]
+  %--- Frontend -----------------------------------------------
+  \node[rectangle, draw=uteqGreen, fill=uteqLight, rounded corners=4pt,
+        minimum width=3.5cm, minimum height=1.5cm, label=above:{\bfseries Frontend}, align=center]
+        (fe) at (0,0) {React 18\\+ TypeScript};
+
+  %--- API Gateway --------------------------------------------
+  \node[rectangle, draw=gray!70, fill=gray!15, rounded corners=4pt,
+        minimum width=2.5cm, minimum height=1.5cm,
+        right=2cm of fe, align=center] (gw) {Nginx\\API Gateway};
+  \draw[darrow, thick] (fe) -- node[above,font=\tiny]{HTTP/S} (gw);
+
+  %--- Microservicios -----------------------------------------
+  \node[server, minimum width=3cm, above right=0.5cm and 1.5cm of gw, align=center]
+    (svc_est) {svc-estudiantes\\:8081};
+  \node[server, minimum width=3cm, right=1.5cm of gw, align=center]
+    (svc_mat) {svc-matriculas\\:8082};
+  \node[server, minimum width=3cm, below right=0.5cm and 1.5cm of gw, align=center]
+    (svc_not) {svc-notificaciones\\:8083};
+
+  \foreach \s in {svc_est, svc_mat, svc_not}{
+    \draw[arrow] (gw.east) -- (\s.west);
+  }
+
+  %--- Bus de mensajes ----------------------------------------
+  \node[rectangle, draw=noteOrange, fill=noteLight, rounded corners=4pt,
+        minimum width=2.5cm, minimum height=1.0cm,
+        right=1.5cm of svc_mat, yshift=-0.5cm] (kafka) {Apache Kafka};
+  \draw[msgarrow, dashed] (svc_mat.east) -- (kafka.west);
+  \draw[arrow, dashed] (kafka.south) -- (svc_not.east);
+
+  %--- BDs ----------------------------------------------------
+  \node[database, below=1.2cm of svc_est] (db_est) {};
+  \node[below=0.0cm of db_est, font=\tiny, align=center]{PostgreSQL\\estudiantes};
+  \node[database, below=1.2cm of svc_mat] (db_mat) {};
+  \node[below=0.0cm of db_mat, font=\tiny, align=center]{PostgreSQL\\matriculas};
+  \node[database, below=1.2cm of svc_not] (db_not) {};
+  \node[below=0.0cm of db_not, font=\tiny, align=center]{MongoDB\\notificaciones};
+
+  \foreach \s/\d in {svc_est/db_est, svc_mat/db_mat, svc_not/db_not}{
+    \draw[darrow] (\s) -- (\d);
+  }
+
+  %--- Cache Redis --------------------------------------------
+  \node[server, minimum width=2.5cm, below=1.2cm of gw] (redis) {Redis Cache};
+  \draw[darrow, dashed, gray] (svc_est.south) to[bend right=20] (redis.east);
+\end{tikzpicture}
+\caption{Arquitectura completa del Sistema Académico Distribuido UTEQ.}
+\label{fig:full_arch}
+\end{figure}
+
+%------------------------------------------------------------
+\section{Backend Completo: svc-matriculas}
+%------------------------------------------------------------
+
+\begin{idebox}{IntelliJ IDEA --- Proyecto Spring Boot: svc-matriculas}
+\resetpasos
+\paso{Spring Initializr con dependencias: \textbf{Spring Web},
+  \textbf{Spring Data JPA}, \textbf{PostgreSQL Driver},
+  \textbf{Spring Kafka}, \textbf{Spring Data Redis},
+  \textbf{Spring Boot Actuator}, \textbf{Lombok}, \textbf{Validation}.}
+\paso{Estructura de paquetes:}
+\begin{lstlisting}[style=BashStyle]
+ec.edu.uteq.distribuidas.matriculas/
+  +-- controller/    # @RestController
+  +-- service/       # @Service (lógica de negocio)
+  +-- repository/    # @Repository (JPA)
+  +-- model/         # @Entity
+  +-- dto/           # Records (request/response)
+  +-- event/         # Eventos Kafka
+  +-- config/        # @Configuration
+  +-- exception/     # Excepciones de dominio
+\end{lstlisting}
+\end{idebox}
+
+\begin{lstlisting}[style=JavaStyle, caption={Matricula.java --- Entidad con estados y validaciones complejas}]
+package ec.edu.uteq.distribuidas.matriculas.model;
+
+import jakarta.persistence.*;
+import lombok.*;
+import java.math.BigDecimal;
+import java.time.*;
+
+@Entity
+@Table(name = "matriculas",
+  indexes = {
+    @Index(name = "idx_cedula_periodo",
+           columnList = "cedula, periodo"),
+    @Index(name = "idx_materia_periodo",
+           columnList = "codigo_materia, periodo")
+  })
+@Data @NoArgsConstructor @AllArgsConstructor @Builder
+public class Matricula {
+
+    public enum Estado {
+        PENDIENTE, CONFIRMADA, RECHAZADA, ANULADA
+    }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false, length = 10)
+    private String cedula;
+
+    @Column(name = "codigo_materia", nullable = false, length = 10)
+    private String codigoMateria;
+
+    @Column(name = "nombre_materia", nullable = false, length = 150)
+    private String nombreMateria;
+
+    @Column(nullable = false, length = 20)
+    private String periodo;  // "2026-1"
+
+    @Column(nullable = false)
+    private Integer paralelo;  // 1, 2, 3...
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 15)
+    @Builder.Default
+    private Estado estado = Estado.PENDIENTE;
+
+    @Column(name = "costo_credito", precision = 6, scale = 2)
+    private BigDecimal costoCredito;
+
+    @Column(name = "num_creditos")
+    private Integer numCreditos;
+
+    @Column(name = "fecha_matricula")
+    private LocalDateTime fechaMatricula;
+
+    @Column(name = "fecha_confirmacion")
+    private LocalDateTime fechaConfirmacion;
+
+    @Column(name = "motivo_rechazo", length = 500)
+    private String motivoRechazo;
+
+    @Version
+    private Long version;  // Optimistic locking
+
+    @PrePersist
+    protected void onCreate() {
+        fechaMatricula = LocalDateTime.now();
+    }
+
+    /** Calcula el costo total de la matricula. */
+    public BigDecimal calcularCostoTotal() {
+        if (costoCredito == null || numCreditos == null) return BigDecimal.ZERO;
+        return costoCredito.multiply(new BigDecimal(numCreditos));
+    }
+
+    /** Confirma la matricula si estaba PENDIENTE. */
+    public void confirmar() {
+        if (estado != Estado.PENDIENTE) {
+            throw new IllegalStateException(
+                "Solo se puede confirmar una matrícula PENDIENTE. Estado actual: " + estado);
+        }
+        estado = Estado.CONFIRMADA;
+        fechaConfirmacion = LocalDateTime.now();
+    }
+
+    /** Rechaza la matricula con un motivo. */
+    public void rechazar(String motivo) {
+        if (estado != Estado.PENDIENTE) {
+            throw new IllegalStateException("Solo se puede rechazar una matrícula PENDIENTE");
+        }
+        estado = Estado.RECHAZADA;
+        motivoRechazo = motivo;
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={MatriculaService.java --- Servicio con cache Redis y eventos Kafka}]
+package ec.edu.uteq.distribuidas.matriculas.service;
+
+import ec.edu.uteq.distribuidas.matriculas.dto.*;
+import ec.edu.uteq.distribuidas.matriculas.event.EventoMatricula;
+import ec.edu.uteq.distribuidas.matriculas.model.Matricula;
+import ec.edu.uteq.distribuidas.matriculas.repository.MatriculaRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.*;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+@Transactional(readOnly = true)
+public class MatriculaService {
+
+    private final MatriculaRepository repo;
+    private final KafkaTemplate<String, EventoMatricula> kafka;
+    private final CupoValidador cupoValidador;
+
+    /** Lista matrículas de un estudiante --- resultado en cache Redis. */
+    @Cacheable(value = "matriculas", key = "#cedula + '-' + #periodo")
+    public List<MatriculaResponse> listarPorEstudiante(String cedula,
+                                                        String periodo) {
+        log.info("Consultando matriculas: cedula={}, periodo={}", cedula, periodo);
+        return repo.findByCedulaAndPeriodo(cedula, periodo)
+            .stream().map(this::toResponse).toList();
+    }
+
+    /**
+     * Crea una nueva matrícula con validaciones complejas.
+     * Pasos:
+     *  1. Validar que no tenga matrícula existente en el mismo paralelo.
+     *  2. Validar cupo disponible (puede ir a otro microservicio vía REST).
+     *  3. Persistir en estado PENDIENTE.
+     *  4. Publicar evento Kafka para procesamiento asíncrono.
+     */
+    @Transactional
+    @CacheEvict(value = "matriculas", key = "#req.cedula() + '-' + #req.periodo()")
+    public MatriculaResponse matricular(MatriculaRequest req) {
+        log.info("Solicitud de matricula: {}", req);
+
+        // Validar duplicado
+        if (repo.existsByCedulaAndCodigoMateriaAndPeriodo(
+                req.cedula(), req.codigoMateria(), req.periodo())) {
+            throw new MatriculaDuplicadaException(
+                req.cedula(), req.codigoMateria(), req.periodo());
+        }
+
+        // Validar cupo (puede lanzar CupoAgotadoException)
+        cupoValidador.validarCupo(req.codigoMateria(),
+                                   req.periodo(), req.paralelo());
+
+        // Persistir
+        Matricula nueva = Matricula.builder()
+            .cedula(req.cedula())
+            .codigoMateria(req.codigoMateria())
+            .nombreMateria(req.nombreMateria())
+            .periodo(req.periodo())
+            .paralelo(req.paralelo())
+            .costoCredito(req.costoCredito())
+            .numCreditos(req.numCreditos())
+            .build();
+
+        Matricula guardada = repo.save(nueva);
+
+        // Publicar evento (asíncrono, no bloquea la respuesta)
+        EventoMatricula evento = new EventoMatricula(
+            guardada.getId().toString(),
+            req.cedula(), req.codigoMateria(),
+            req.periodo(), "PENDIENTE"
+        );
+        kafka.send("academia.matriculas", req.cedula(), evento);
+
+        log.info("Matricula creada id={}", guardada.getId());
+        return toResponse(guardada);
+    }
+
+    /** Confirma una matrícula (solo el administrador). */
+    @Transactional
+    @CacheEvict(value = "matriculas", allEntries = true)
+    public MatriculaResponse confirmar(Long id) {
+        Matricula m = repo.findById(id)
+            .orElseThrow(() -> new RuntimeException("Matricula no encontrada: " + id));
+        m.confirmar();
+
+        EventoMatricula evento = new EventoMatricula(
+            id.toString(), m.getCedula(),
+            m.getCodigoMateria(), m.getPeriodo(), "CONFIRMADA");
+        kafka.send("academia.matriculas", m.getCedula(), evento);
+
+        return toResponse(repo.save(m));
+    }
+
+    private MatriculaResponse toResponse(Matricula m) {
+        return new MatriculaResponse(m.getId(), m.getCedula(),
+            m.getCodigoMateria(), m.getNombreMateria(),
+            m.getPeriodo(), m.getParalelo(),
+            m.getEstado().name(), m.calcularCostoTotal(),
+            m.getFechaMatricula());
+    }
+}
+\end{lstlisting}
+
+%------------------------------------------------------------
+\section{Frontend: Consumir la API desde React + TypeScript}
+%------------------------------------------------------------
+
+\begin{idebox}{Terminal + VS Code --- Crear aplicación React}
+\resetpasos
+\paso{Crear el proyecto React con Vite (más rápido que CRA):}
+\begin{lstlisting}[style=BashStyle]
+npm create vite@latest frontend-academia \
+  -- --template react-ts
+cd frontend-academia
+npm install
+npm install axios react-router-dom @types/react-router-dom
+\end{lstlisting}
+
+\paso{En IntelliJ IDEA, abrir la carpeta \code{frontend-academia} en
+  una segunda ventana (\textit{File $\to$ Open}).  Instalar el plugin
+  \textbf{TypeScript} si no está activo.}
+\paso{Iniciar el servidor de desarrollo:}
+\begin{lstlisting}[style=BashStyle]
+npm run dev
+# Acceder a http://localhost:5173
+\end{lstlisting}
+
+
+\end{idebox}
+\begin{lstlisting}[style=JavaStyle, caption={api.ts --- Capa de acceso a la API REST (TypeScript)}]
+// src/api/api.ts
+import axios, { AxiosInstance } from 'axios';
+
+const BASE_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:8081';
+
+const api: AxiosInstance = axios.create({
+  baseURL: BASE_URL,
+  timeout: 10_000,
+  headers: { 'Content-Type': 'application/json' },
+});
+
+// Interceptor para agregar JWT token
+api.interceptors.request.use(config => {
+  const token = localStorage.getItem('jwt_token');
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+// Interceptor para manejar errores globalmente
+api.interceptors.response.use(
+  response => response,
+  error => {
+    if (error.response?.status === 401) {
+      window.location.href = '/login';
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default api;
+
+// -- Tipos TypeScript --------------------------------------
+export interface Estudiante {
+  id: number;
+  cedula: string;
+  nombre: string;
+  apellido: string;
+  email: string;
+  semestre: number;
+  creadoEn: string;
+}
+
+export interface Matricula {
+  id: number;
+  cedula: string;
+  codigoMateria: string;
+  nombreMateria: string;
+  periodo: string;
+  paralelo: number;
+  estado: 'PENDIENTE' | 'CONFIRMADA' | 'RECHAZADA' | 'ANULADA';
+  costoTotal: number;
+  fechaMatricula: string;
+}
+
+// -- Servicios de API --------------------------------------
+export const estudianteApi = {
+  listar: (pagina = 0, tamano = 20) =>
+    api.get<{ content: Estudiante[]; totalElements: number }>(
+      `/api/v1/estudiantes?pagina=${pagina}&tamano=${tamano}`),
+
+  buscarPorId: (id: number) =>
+    api.get<Estudiante>(`/api/v1/estudiantes/${id}`),
+
+  crear: (data: Omit<Estudiante, 'id' | 'creadoEn'>) =>
+    api.post<Estudiante>('/api/v1/estudiantes', data),
+
+  actualizar: (id: number, data: Partial<Estudiante>) =>
+    api.put<Estudiante>(`/api/v1/estudiantes/${id}`, data),
+
+  eliminar: (id: number) =>
+    api.delete(`/api/v1/estudiantes/${id}`),
+};
+\end{lstlisting}
+\begin{lstlisting}[style=JavaStyle, caption={EstudiantesPage.tsx --- Componente React con TypeScript}]
+// src/pages/EstudiantesPage.tsx
+import React, { useEffect, useState } from 'react';
+import { estudianteApi, type Estudiante } from '../api/api';
+
+const EstudiantesPage: React.FC = () => {
+  const [estudiantes, setEstudiantes] = useState<Estudiante[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [pagina, setPagina] = useState(0);
+  const [totalElementos, setTotalElementos] = useState(0);
+
+  useEffect(() => {
+    cargarEstudiantes();
+  }, [pagina]);
+
+  const cargarEstudiantes = async () => {
+    try {
+      setCargando(true);
+      const { data } = await estudianteApi.listar(pagina, 10);
+      setEstudiantes(data.content);
+      setTotalElementos(data.totalElements);
+    } catch (err: any) {
+      setError(err.response?.data?.mensaje ?? 'Error de conexión');
+    } finally {
+      setCargando(false);
+    }
+  };
+
+  const eliminar = async (id: number) => {
+    if (!confirm('\textquestiondown{}Eliminar este estudiante?')) return;
+    try {
+      await estudianteApi.eliminar(id);
+      cargarEstudiantes(); // refrescar
+    } catch (err: any) {
+      alert('Error al eliminar: ' + err.message);
+    }
+  };
+
+  if (cargando) return <div className="spinner">Cargando...</div>;
+  if (error)    return <div className="alert error">{error}</div>;
+
+  return (
+    <div className="container">
+      <h1>Estudiantes --- {totalElementos} registros</h1>
+
+      <table className="tabla">
+        <thead>
+          <tr>
+            <th>Cedula</th><th>Nombre</th><th>Email</th>
+            <th>Semestre</th><th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {estudiantes.map(e => (
+            <tr key={e.id}>
+              <td>{e.cedula}</td>
+              <td>{e.nombre} {e.apellido}</td>
+              <td>{e.email}</td>
+              <td>{e.semestre}</td>
+              <td>
+                <button onClick={() => eliminar(e.id)}>Eliminar</button>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div className="paginacion">
+        <button disabled={pagina === 0}
+          onClick={() => setPagina(p => p - 1)}>Anterior</button>
+        <span>Página {pagina + 1}</span>
+        <button disabled={(pagina + 1) * 10 >= totalElementos}
+          onClick={() => setPagina(p => p + 1)}>Siguiente</button>
+      </div>
+    </div>
+  );
+};
+
+export default EstudiantesPage;
+\end{lstlisting}
+
+
+
+\begin{practicabox}{PE-U5b: Integración Full-Stack del PFC (GA-SUM-09)}
+\textbf{Completar el PFC con las siguientes capas integradas}:
+\begin{enumerate}
+  \item \textbf{Backend}: al menos 2 microservicios Spring Boot con comunicación
+        Kafka entre ellos.
+  \item \textbf{Frontend}: React + TypeScript con al menos 4 páginas:
+        listado, detalle, creación y edición de recursos.
+  \item \textbf{API Gateway}: Nginx o Spring Cloud Gateway enrutando ambos servicios.
+  \item \textbf{Cache}: Redis para al menos un endpoint de lectura frecuente.
+  \item \textbf{Testing}: al menos 5 tests de integración con \code{@SpringBootTest}.
+  \item \textbf{Dockerización}: \code{docker-compose.yml} que levante todo con
+        \code{docker compose up}.
+\end{enumerate}
+\end{practicabox}
+
+%------------------------------------------------------------
+\section{Caché con Redis en Spring Boot}
+%------------------------------------------------------------
+
+\begin{defbox}{Caché distribuida con Redis}
+\textbf{Redis} (Remote Dictionary Server) es un almacén en memoria de clave-valor
+que actúa como caché distribuida. En Spring Boot, \code{@Cacheable} marca los
+métodos cuyo resultado debe guardarse en Redis; las llamadas posteriores con los
+mismos argumentos retornan el valor cacheado sin ejecutar el método.
+\end{defbox}
+\begin{lstlisting}[style=JavaStyle, language=XML,
+  caption={Dependencias Redis en pom.xml}]
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-data-redis</artifactId>
+</dependency>
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-cache</artifactId>
+</dependency>
+\end{lstlisting}
+\begin{lstlisting}[style=YAMLStyle,
+  caption={application.properties --- Configuración de Redis}]
+# Redis
+spring.data.redis.host=localhost
+spring.data.redis.port=6379
+spring.data.redis.password=secret
+
+# Cache: TTL por defecto 10 minutos
+spring.cache.redis.time-to-live=600000
+spring.cache.type=redis
+\end{lstlisting}
+\begin{lstlisting}[style=JavaStyle,
+  caption={EstudianteService.java --- Uso de @Cacheable con Redis}]
+@Service
+@RequiredArgsConstructor
+@EnableCaching  // agregar en la clase @SpringBootApplication
+public class EstudianteServiceImpl implements EstudianteService {
+
+    private final EstudianteRepository repo;
+
+    /**
+     * El resultado se guarda en Redis con clave "estudiante::{cedula}".
+     * La segunda llamada con la misma cedula no toca la BD.
+     */
+    @Cacheable(value = "estudiante", key = "#cedula")
+    @Transactional(readOnly = true)
+    public EstudianteResponseDTO buscarPorCedula(String cedula) {
+        System.out.println("[DB] Consultando estudiante: " + cedula);
+        return repo.findByCedula(cedula)
+            .map(EstudianteResponseDTO::desde)
+            .orElseThrow(() -> new EstudianteNoEncontradoException(cedula));
+    }
+
+    /**
+     * Invalida la cache cuando se actualiza el estudiante.
+     * Fuerza que la proxima lectura vaya a la BD.
+     */
+    @CacheEvict(value = "estudiante", key = "#dto.cedula()")
+    @Transactional
+    public EstudianteResponseDTO actualizar(String cedula,
+                                             EstudianteRequestDTO dto) {
+        Estudiante e = repo.findByCedula(cedula)
+            .orElseThrow(() -> new EstudianteNoEncontradoException(cedula));
+        e.setNombre(dto.nombre());
+        e.setEmail(dto.email());
+        return EstudianteResponseDTO.desde(repo.save(e));
+    }
+
+    /** Cachea el listado completo (se invalida con cualquier modificacion) */
+    @Cacheable(value = "estudiantes-lista")
+    @Transactional(readOnly = true)
+    public List<EstudianteResponseDTO> listarTodos() {
+        System.out.println("[DB] Listando todos los estudiantes");
+        return repo.findAllActivos().stream()
+            .map(EstudianteResponseDTO::desde)
+            .toList();
+    }
+
+    @CacheEvict(value = {"estudiante", "estudiantes-lista"}, allEntries = true)
+    @Transactional
+    public void eliminar(String cedula) { /* ... */ }
+}
+\end{lstlisting}
+
+
+
+\begin{idebox}{Terminal --- Verificar la caché con Redis CLI}
+\resetpasos
+\paso{Levantar Redis con Docker si no está corriendo:}
+\begin{lstlisting}[style=BashStyle]
+docker run -d --name redis \
+  -p 6379:6379 \
+  redis:7-alpine \
+  redis-server --requirepass secret
+\end{lstlisting}
+
+
+
+\paso{Hacer dos llamadas al endpoint y observar los logs:}
+\begin{lstlisting}[style=BashStyle]
+# Primera llamada: imprime "[DB] Consultando estudiante: 0912345678"
+curl http://localhost:8080/api/v1/estudiantes/0912345678
+
+# Segunda llamada: NO imprime nada (viene de Redis)
+curl http://localhost:8080/api/v1/estudiantes/0912345678
+\end{lstlisting}
+
+
+
+
+\paso{Inspeccionar las claves en Redis:}
+\begin{lstlisting}[style=BashStyle]
+# Conectar al Redis dentro del contenedor
+docker exec -it redis redis-cli -a secret
+
+# Ver todas las claves de cache
+127.0.0.1:6379> KEYS *
+1) "estudiante::0912345678"
+2) "estudiantes-lista"
+
+# Ver el valor y el TTL (tiempo hasta expirar)
+127.0.0.1:6379> TTL "estudiante::0912345678"
+(integer) 587
+127.0.0.1:6379> STRLEN "estudiante::0912345678"
+(integer) 312
+\end{lstlisting}
+
+
+
+
+
+\end{idebox}
+
+%------------------------------------------------------------
+\section{Seguridad con Spring Security y JWT}
+%------------------------------------------------------------
+
+\begin{notabox}
+Para el PFC se recomienda autenticar con \textbf{JWT (JSON Web Token)}:
+el cliente envía credenciales una vez, recibe un token firmado, y lo adjunta
+en cada solicitud posterior como \code{Authorization: Bearer \textless token\textgreater}.
+El servidor valida la firma sin necesitar consultar la BD en cada request.
+\end{notabox}
+\begin{lstlisting}[style=JavaStyle, language=XML,
+  caption={Dependencias Spring Security + JWT en pom.xml}]
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-security</artifactId>
+</dependency>
+<dependency>
+    <groupId>io.jsonwebtoken</groupId>
+    <artifactId>jjwt-api</artifactId>
+    <version>0.12.6</version>
+</dependency>
+<dependency>
+    <groupId>io.jsonwebtoken</groupId>
+    <artifactId>jjwt-impl</artifactId>
+    <version>0.12.6</version>
+    <scope>runtime</scope>
+</dependency>
+\end{lstlisting}
+\begin{lstlisting}[style=JavaStyle,
+  caption={JwtService.java --- Generar y validar tokens JWT}]
+package ec.edu.uteq.distribuidas.security;
+
+import io.jsonwebtoken.*;
+import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import java.time.*;
+import java.util.Date;
+
+@Service
+public class JwtService {
+
+    @Value("${jwt.secret:uteq-super-secreto-distribuidas-2026-minimo-32-bytes}")
+    private String secreto;
+
+    @Value("${jwt.expiracion-horas:24}")
+    private int expiracionHoras;
+
+    /** Genera un JWT firmado con el nombre de usuario */
+    public String generarToken(String usuario) {
+        return Jwts.builder()
+            .subject(usuario)
+            .issuedAt(new Date())
+            .expiration(Date.from(
+                Instant.now().plus(Duration.ofHours(expiracionHoras))))
+            .signWith(Keys.hmacShaKeyFor(secreto.getBytes()))
+            .compact();
+    }
+
+    /** Extrae el nombre de usuario del token (lanza excepción si es inválido) */
+    public String extraerUsuario(String token) {
+        return Jwts.parser()
+            .verifyWith(Keys.hmacShaKeyFor(secreto.getBytes()))
+            .build()
+            .parseSignedClaims(token)
+            .getPayload()
+            .getSubject();
+    }
+
+    /** Retorna true si el token es válido y no ha expirado */
+    public boolean esValido(String token) {
+        try {
+            extraerUsuario(token);
+            return true;
+        } catch (JwtException e) {
+            return false;
+        }
+    }
+}
+\end{lstlisting}
+%------------------------------------------------------------
+\section{Taller: Semana 16}
+%------------------------------------------------------------
+
+\begin{ejercicioprop}{FORM-TL-16: Integración Full-Stack con Caché y Seguridad}
+\begin{enumerate}
+  \item \textbf{(2 pts)} Configure Redis en su PFC y aplique \code{@Cacheable}
+    al endpoint de lectura más utilizado. Demuestre con logs y Redis CLI que la
+    segunda llamada no accede a la BD (cache hit). Mida la diferencia de tiempos
+    entre cache miss y cache hit.
+
+  \item \textbf{(3 pts)} Implemente autenticación JWT completa:
+    (a) Endpoint \code{POST /api/v1/auth/login} que retorna el token.
+    (b) Filtro JWT que valida el token en cada request protegido.
+    (c) Al menos un endpoint protegido y uno público.
+    Demuestre con \code{curl} que sin token se recibe 401, y con token 200.
+
+  \item \textbf{(3 pts)} Complete el frontend React de su PFC con:
+    (a) Página de login que guarda el JWT en \code{localStorage}.
+    (b) Interceptor Axios que añade \code{Authorization: Bearer \{token\}} en
+    cada request.
+    (c) Redirect al login si el servidor responde 401 (token expirado).
+
+  \item \textbf{(2 pts)} Actualice el \code{docker-compose.yml} del PFC para
+    incluir Redis. Verifique que \code{docker compose up} levanta:
+    PostgreSQL, Redis, svc-backend, y el frontend estático servido por Nginx.
+    Comparta la URL pública si usó Cloud Run o Railway.
+\end{enumerate}
+\end{ejercicioprop}

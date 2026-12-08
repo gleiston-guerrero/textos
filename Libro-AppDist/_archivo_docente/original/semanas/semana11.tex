@@ -1,0 +1,687 @@
+% semana11.tex -- Semana 11: Control de Concurrencia, Deadlock y NoSQL
+\chapter{Semana 11: Control de Concurrencia, Deadlock y NoSQL con Java}
+\semanacab{13 -- 19 de julio de 2026}{11}
+
+\begin{rabox}{Comprende los mecanismos de control de concurrencia distribuida
+(2PL, MVCC), detecta y maneja deadlocks, y aplica bases de datos NoSQL (MongoDB)
+desde Java como alternativa a los SGBDD relacionales para casos de alta escalabilidad.}
+\end{rabox}
+
+% -------------------------------------------------------------
+\section{Transacciones en Sistemas Distribuidos}
+% -------------------------------------------------------------
+
+\begin{defbox}{Transaccion Distribuida}
+Una \textbf{transaccion distribuida} es una unidad de trabajo que accede a datos
+en multiples nodos de la red. Debe cumplir las propiedades \textbf{ACID} de forma
+global, lo que requiere protocolos de coordinacion especiales.
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  prop/.style={rectangle, draw=uteqDark, fill=uteqLight, rounded corners=5pt,
+               align=center, minimum width=3cm, minimum height=1.2cm, thick},
+  centro/.style={ellipse, draw=uteqGreen, fill=uteqGreen,
+                 align=center, minimum width=2cm, minimum height=1.2cm,
+                 very thick, font=\bfseries}]
+
+  \node[centro] at (0,0) {ACID};
+  \node[prop, fill=uteqGreen, align=center]  at (0, 2.5)  {\textbf{A}tomicidad\\Todo o nada};
+  \node[prop, fill=practiceBlue, align=center] at (3, 0)  {\textbf{C}onsistencia\\Estado valido};
+  \node[prop, fill=orange!15, align=center]     at (0, -2.5) {\textbf{I}solamiento\\Sin efectos laterales};
+  \node[prop, fill=gray!15, align=center]       at (-3, 0)   {\textbf{D}urabilidad\\Persistido al hacer commit};
+
+  % Desafio distribuido
+  \node[rectangle, draw=red!60, fill=red!8, rounded corners=3pt, align=center,
+        minimum width=4cm, text width=3.8cm, font=\scriptsize]
+    at (5.5, 0) {\textbf{Desafio distribuido:}\\A requiere 2PC\\C requiere acuerdo global\\I requiere bloqueos distribuidos\\D requiere WAL en cada nodo};
+
+\end{tikzpicture}
+\caption{Propiedades ACID y sus desafios en contexto distribuido}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Control de Concurrencia: Protocolo 2PL Distribuido}
+% -------------------------------------------------------------
+
+\begin{defbox}{Protocolo de Bloqueo en Dos Fases (2PL)}
+El \textbf{Two-Phase Locking (2PL)} garantiza la serializabilidad de transacciones:
+\begin{enumerate}
+  \item \textbf{Fase de crecimiento}: la transaccion solo puede adquirir bloqueos,
+    no puede liberarlos.
+  \item \textbf{Fase de decrecimiento}: la transaccion solo puede liberar bloqueos,
+    no puede adquirir nuevos.
+\end{enumerate}
+En la variante \textbf{2PL Estricto}, todos los bloqueos se liberan al hacer
+COMMIT o ROLLBACK, lo que evita lecturas sucias.
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  fase/.style={rectangle, draw, fill, rounded corners=3pt, align=center,
+               minimum width=3.5cm, minimum height=0.7cm, thick},
+  blk/.style={rectangle, draw=uteqDark, fill=uteqLight, align=center,
+              minimum width=1.5cm, minimum height=0.55cm, font=\scriptsize},
+  arr/.style={-Stealth, thick}]
+
+  % Linea de tiempo
+  \draw[thick, -Stealth] (-0.5, 0) -- (11, 0) node[right]{Tiempo};
+
+  % Puntos clave
+  \foreach \x in {0, 2, 4, 6, 8, 10}
+    \draw[gray!50] (\x, -0.15) -- (\x, 0.15);
+
+  % Fases
+  \fill[uteqGreen] (0, 0.5) rectangle (5, 1.5);
+  \fill[orange!20]    (5, 0.5) rectangle (10, 1.5);
+  \draw[thick, uteqDark] (0, 0.5) rectangle (10, 1.5);
+  \draw[dashed, thick, red!60] (5, 0.3) -- (5, 1.7);
+
+  \node[font=\bfseries\small, text=uteqGreen] at (2.5, 1.0) {FASE CRECIMIENTO};
+  \node[font=\bfseries\small, orange!80]   at (7.5, 1.0) {FASE DECRECIMIENTO};
+  \node[font=\small, red!60] at (5, 2.0) {Punto de bloqueo maximo};
+
+  % Bloqueos adquiridos
+  \node[blk, draw=uteqGreen] at (1, -0.7) {Lock(A)};
+  \node[blk, draw=uteqGreen] at (3, -0.7) {Lock(B)};
+  \node[blk, draw=uteqGreen] at (4.5,-0.7) {Lock(C)};
+
+  % Bloqueos liberados
+  \node[blk, draw=orange!80] at (6, -0.7)  {Unlock(A)};
+  \node[blk, draw=orange!80] at (8, -0.7)  {Unlock(B)};
+  \node[blk, draw=orange!80] at (9.5,-0.7) {Unlock(C)};
+
+  % Commit
+  \node[rectangle, draw=red!60, fill=red!10, rounded corners=2pt,
+        font=\scriptsize\bfseries] at (10, -0.7) {COMMIT};
+
+\end{tikzpicture}
+\caption{Protocolo 2PL --- las dos fases de adquisicion y liberacion de bloqueos}
+\end{figure}
+
+\subsection{Tipos de Bloqueos}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccl}
+\toprule
+\textbf{Tipo} & \textbf{Compatible con S} & \textbf{Compatible con X} & \textbf{Uso} \\
+\midrule
+Compartido (S / Read Lock) & Si & No & Lectura de datos \\
+Exclusivo (X / Write Lock) & No & No & Escritura de datos \\
+Actualizacion (U)          & Si & No & Antes de modificar (previene deadlock) \\
+Incremento (IX)            & Si & No & Antes de bloquear subrecurso \\
+\bottomrule
+\end{tabular}
+\caption{Tipos de bloqueos y compatibilidad}
+\end{table}
+
+% -------------------------------------------------------------
+\section{Deadlock: Deteccion y Resolucion}
+% -------------------------------------------------------------
+
+\begin{defbox}{Deadlock (Interbloqueo)}
+Un \textbf{deadlock} ocurre cuando dos o mas transacciones esperan indefinidamente
+que la otra libere un recurso que necesitan. Ninguna puede avanzar y el sistema
+queda bloqueado.
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  trans/.style={ellipse, draw=practiceBlue, fill=practiceBlue,
+                minimum width=1.8cm, minimum height=0.9cm, align=center,
+                thick, font=\bfseries},
+  rec/.style={rectangle, draw=uteqDark, fill=uteqLight, rounded corners=3pt,
+              align=center, minimum width=1.8cm, minimum height=0.7cm, thick},
+  holds/.style={-Stealth, very thick, text=uteqGreen, label=above},
+  waits/.style={-Stealth, very thick, red!60, dashed}]
+
+  % Escenario de deadlock clasico
+  \node[trans] (T1) at (-3, 2)  {T1};
+  \node[trans] (T2) at (3, 2)   {T2};
+  \node[rec, align=center]   (A)  at (-3, 0)  {Recurso A\\(cuenta 001)};
+  \node[rec, align=center]   (B)  at (3, 0)   {Recurso B\\(cuenta 002)};
+
+  % T1 tiene A, espera B
+  \draw[holds] (T1) -- node[left, font=\tiny, align=center]{tiene\\ (Lock X)} (A);
+  \draw[waits] (T1) -- node[above, font=\tiny, align=center]{espera\\ (necesita X)} (B);
+
+  % T2 tiene B, espera A
+  \draw[holds] (T2) -- node[right, font=\tiny, align=center]{tiene\\ (Lock X)} (B);
+  \draw[waits] (T2) -- node[above, font=\tiny, align=center]{espera\\ (necesita X)} (A);
+
+  % Ciclo
+  \node[font=\scriptsize, text=red!70, align=center] at (0, 3.2)
+    {DEADLOCK: T1 $\rightarrow$ espera B $\rightarrow$ T2 $\rightarrow$ espera A $\rightarrow$ T1};
+  \node[font=\scriptsize, text=uteqDark, align=center] at (0, -1.0)
+    {Grafo de espera tiene un \textbf{ciclo} $\Rightarrow$ deadlock detectado};
+
+  % Solucion: abortar T2
+  \node[rectangle, draw=red!60, fill=red!10, rounded corners=3pt,
+        align=center, font=\scriptsize] at (6, 1)
+    {Resolucion:\\Abortar T2 (victima)\\T1 puede continuar};
+
+\end{tikzpicture}
+\caption{Deadlock clasico entre dos transacciones y su resolucion}
+\end{figure}
+
+\subsection{Implementacion de Deteccion de Deadlock en Java}
+
+\begin{lstlisting}[style=JavaStyle, caption={GestorBloqueos.java --- Deteccion de deadlock por grafo de espera}]
+package ec.uteq.banco.concurrencia;
+
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.locks.*;
+
+public class GestorBloqueos {
+
+    // Mapa: recurso -> transaccion que lo tiene bloqueado
+    private final Map<String, String> bloqueos = new ConcurrentHashMap<>();
+
+    // Grafo de espera: transaccion -> transaccion que espera
+    private final Map<String, String> grafoEspera = new ConcurrentHashMap<>();
+
+    /**
+     * Intenta adquirir el bloqueo del recurso para la transaccion.
+     * Si el recurso ya esta bloqueado, registra la espera y verifica deadlock.
+     * @return true si adquirio el bloqueo, false si hay deadlock
+     */
+    public synchronized boolean adquirirBloqueo(String transaccion, String recurso) {
+        String propietario = bloqueos.get(recurso);
+
+        if (propietario == null) {
+            // Recurso libre: adquirir bloqueo
+            bloqueos.put(recurso, transaccion);
+            System.out.printf("[2PL] %s adquirio Lock(%s)%n", transaccion, recurso);
+            return true;
+        }
+
+        if (propietario.equals(transaccion)) {
+            // Ya tiene el bloqueo (reentrante)
+            return true;
+        }
+
+        // Recurso ocupado: registrar espera
+        grafoEspera.put(transaccion, propietario);
+        System.out.printf("[2PL] %s esperando Lock(%s) que tiene %s%n",
+                          transaccion, recurso, propietario);
+
+        // Verificar si hay deadlock (ciclo en el grafo)
+        if (hayDeadlock(transaccion)) {
+            grafoEspera.remove(transaccion);
+            System.out.printf("[DEADLOCK] Detectado! %s es la victima.%n", transaccion);
+            return false;
+        }
+
+        return false;  // Espera legitima (sin deadlock aun)
+    }
+
+    /** Detecta ciclo en el grafo de espera (DFS) */
+    private boolean hayDeadlock(String inicio) {
+        Set<String> visitados = new HashSet<>();
+        String actual = grafoEspera.get(inicio);
+
+        while (actual != null && !visitados.contains(actual)) {
+            if (actual.equals(inicio)) return true;  // Ciclo encontrado!
+            visitados.add(actual);
+            actual = grafoEspera.get(actual);
+        }
+        return false;
+    }
+
+    /** Libera todos los bloqueos de una transaccion (COMMIT o ROLLBACK) */
+    public synchronized void liberarTodo(String transaccion) {
+        bloqueos.entrySet().removeIf(e -> e.getValue().equals(transaccion));
+        grafoEspera.remove(transaccion);
+        System.out.printf("[2PL] %s libero todos sus bloqueos%n", transaccion);
+    }
+
+    // Demo de deadlock
+    public static void main(String[] args) throws InterruptedException {
+        GestorBloqueos gestor = new GestorBloqueos();
+
+        // T1 adquiere A, T2 adquiere B
+        gestor.adquirirBloqueo("T1", "cuenta_001");
+        gestor.adquirirBloqueo("T2", "cuenta_002");
+
+        // T1 intenta adquirir B (que tiene T2) -> espera
+        Thread t1 = new Thread(() -> {
+            boolean ok = gestor.adquirirBloqueo("T1", "cuenta_002");
+            if (!ok) System.out.println("[T1] Abortada por deadlock - haciendo ROLLBACK");
+        });
+
+        // T2 intenta adquirir A (que tiene T1) -> DEADLOCK!
+        Thread t2 = new Thread(() -> {
+            boolean ok = gestor.adquirirBloqueo("T2", "cuenta_001");
+            if (!ok) System.out.println("[T2] Deadlock detectado en T2");
+            else     gestor.liberarTodo("T2");
+        });
+
+        t1.start(); Thread.sleep(100); t2.start();
+        t1.join(); t2.join();
+
+        gestor.liberarTodo("T1");
+        gestor.liberarTodo("T2");
+    }
+}
+\end{lstlisting>
+
+% -------------------------------------------------------------
+\section{MVCC: Control de Concurrencia Multiversion}
+% -------------------------------------------------------------
+
+\begin{defbox}{MVCC (Multi-Version Concurrency Control)}
+\textbf{MVCC} mantiene multiples versiones de cada registro. En lugar de bloquear
+al lector mientras otro escribe, cada transaccion ve una \emph{snapshot}
+consistente del momento en que inicio. Las lecturas nunca bloquean escrituras
+y viceversa. PostgreSQL usa MVCC internamente.
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  ver/.style={rectangle, draw=uteqDark, fill=uteqLight, align=center,
+              minimum width=2.5cm, minimum height=0.65cm, rounded corners=2pt, thick},
+  tx/.style={rectangle, draw=practiceBlue, fill=practiceBlue, align=center,
+             minimum width=1.5cm, minimum height=0.65cm, rounded corners=2pt},
+  arr/.style={-Stealth, thick, gray!60}]
+
+  % Versiones de un registro
+  \node[font=\small\bfseries] at (4, 5.5) {Versiones del registro ``saldo cuenta 001''};
+
+  \node[ver, fill=gray!15]      at (4, 4.8) {V1: saldo=1000 | xmin=100 | xmax=200};
+  \node[ver, fill=uteqGreen] at (4, 4.0) {V2: saldo=1500 | xmin=200 | xmax=300};
+  \node[ver, fill=uteqGreen] at (4, 3.2) {V3: saldo=1300 | xmin=300 | xmax=NULL (actual)};
+
+  % Transacciones
+  \node[tx, align=center] (ta) at (0, 4.0) {T150\\(inicio en xid=150)};
+  \node[tx, align=center] (tb) at (0, 3.2) {T250\\(inicio en xid=250)};
+  \node[tx, align=center] (tc) at (0, 2.4) {T350\\(inicio en xid=350)};
+
+  % Flechas: que version ve cada transaccion
+  \draw[arr, uteqGreen] (ta) -- node[above, font=\tiny]{ve V1 (xmax=200>150)} (4, 4.8);
+  \draw[arr, uteqGreen] (tb) -- node[above, font=\tiny]{ve V2 (xmax=300>250)} (4, 4.0);
+  \draw[arr, uteqGreen] (tc) -- node[above, font=\tiny]{ve V3 (xmax=NULL)} (4, 3.2);
+
+  \node[font=\tiny, text=gray!70, align=center] at (4, 2.4)
+    {Cada transaccion ve la version vigente cuando inicio.\\
+     No hay bloqueos de lectura. Sin lecturas sucias ni no-repetibles.};
+
+\end{tikzpicture}
+\caption{MVCC: cada transaccion ve su propia version consistente del dato}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Bases de Datos NoSQL: MongoDB}
+% -------------------------------------------------------------
+
+\begin{defbox}{Base de Datos NoSQL}
+Las bases de datos \textbf{NoSQL} (Not Only SQL) son sistemas de gestion de datos
+que no usan el modelo relacional. Estan disenadas para escalabilidad horizontal,
+esquemas flexibles y patrones de acceso especificos. Los cuatro tipos principales
+son: \textbf{Documentos}, \textbf{Clave-Valor}, \textbf{Columnar} y \textbf{Grafos}.
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  tipo/.style={rectangle, draw=uteqDark, fill=uteqLight, rounded corners=5pt,
+               align=center, minimum width=3cm, minimum height=1.3cm, thick},
+  arr/.style={-Stealth, thick, uteqGreen}]
+
+  \node[tipo, fill=uteqGreen, align=center] (doc) at (0, 0)
+    {\textbf{Documentos}\\MongoDB, CouchDB};
+
+  \node[tipo, fill=practiceBlue, align=center] (kv) at (5, 0)
+    {\textbf{Clave-Valor}\\Redis, DynamoDB};
+
+  \node[tipo, fill=orange!15, align=center] (col) at (0, -3)
+    {\textbf{Columnar}\\Cassandra, HBase};
+
+  \node[tipo, fill=gray!15, align=center] (gra) at (5, -3)
+    {\textbf{Grafos}\\Neo4j, JanusGraph};
+
+  % Casos de uso
+  \node[font=\tiny, text=gray!70, align=center] at (0, -1.0)
+    {Catalogo de productos,\\perfiles de usuario};
+  \node[font=\tiny, text=gray!70, align=center] at (5, -1.0)
+    {Cache, sesiones,\\carritos de compra};
+  \node[font=\tiny, text=gray!70, align=center] at (0, -4.0)
+    {Series de tiempo,\\IoT, logs masivos};
+  \node[font=\tiny, text=gray!70, align=center] at (5, -4.0)
+    {Redes sociales,\\deteccion de fraude};
+
+\end{tikzpicture}
+\caption{Cuatro familias de bases de datos NoSQL y sus casos de uso}
+\end{figure}
+
+\subsection{MongoDB: Modelo de Datos}
+
+MongoDB almacena datos como \textbf{documentos BSON} (Binary JSON) en
+\textbf{colecciones}. No hay esquema fijo: cada documento puede tener campos distintos.
+
+\begin{lstlisting}[style=JavaStyle, caption={Ejemplo de documento MongoDB (JSON/BSON)}]
+// Coleccion: clientes
+{
+  "_id": ObjectId("64a1b2c3d4e5f6789abcdef0"),
+  "cedula": "0101234567",
+  "nombre": "Maria Ordonez",
+  "ciudad": "Cuenca",
+  "cuentas": [
+    { "numero": "2201000001", "saldo": 5000.00, "tipo": "Corriente" },
+    { "numero": "2201000099", "saldo": 1200.00, "tipo": "Ahorro" }
+  ],
+  "perfil": {
+    "segmento": "Premium",
+    "puntos": 3450,
+    "ultimaConexion": ISODate("2026-07-01T10:30:00Z")
+  }
+}
+\end{lstlisting}
+
+\subsection{Practica: MongoDB con Spring Boot y Docker}
+
+\begin{idebox}{IDE: IntelliJ IDEA 2024 --- Proyecto Spring Boot con MongoDB}
+
+\textbf{Paso 1: Levantar MongoDB en Docker}
+\end{idebox}
+
+\begin{lstlisting}[style=YAMLStyle, caption={docker-compose-mongo.yml}]
+version: '3.9'
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: mongo_banco
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: admin123
+      MONGO_INITDB_DATABASE: banco_nosql
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  mongo-express:
+    image: mongo-express:1.0
+    container_name: mongo_express
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: admin123
+      ME_CONFIG_MONGODB_URL: mongodb://admin:admin123@mongodb:27017/
+    ports:
+      - "8081:8081"
+    depends_on: [mongodb]
+
+volumes:
+  mongo_data:
+\end{lstlisting}
+
+\begin{idebox}{Paso 2: Crear proyecto Spring Boot con MongoDB}
+  \resetpasos
+  \paso File $\rightarrow$ New Project $\rightarrow$ Spring Initializr
+  \paso Nombre: \texttt{banco-nosql} | Group: \texttt{ec.uteq} | Java 21
+  \paso Dependencias: \textbf{Spring Data MongoDB}, \textbf{Spring Web}, \textbf{Lombok}
+  \paso Click ``Create''
+
+\end{idebox}
+
+\begin{lstlisting}[style=JavaStyle, caption={application.yml para MongoDB}]
+spring:
+  data:
+    mongodb:
+      uri: mongodb://admin:admin123@localhost:27017/banco_nosql?authSource=admin
+      database: banco_nosql
+server:
+  port: 8082
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={Cliente.java --- Documento MongoDB con Spring Data}]
+package ec.uteq.banco.nosql.model;
+
+import lombok.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
+import org.springframework.data.mongodb.core.index.Indexed;
+import java.util.List;
+
+@Document(collection = "clientes")
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class Cliente {
+
+    @Id
+    private String id;  // MongoDB usa String para ObjectId
+
+    @Indexed(unique = true)
+    private String cedula;
+
+    private String nombre;
+    private String ciudad;
+
+    private List<Cuenta> cuentas;
+    private Perfil perfil;
+
+    /** Subdocumento anidado: Cuenta */
+    @Data @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class Cuenta {
+        private String numero;
+        private Double saldo;
+        private String tipo;  // "Corriente" | "Ahorro"
+    }
+
+    /** Subdocumento anidado: Perfil */
+    @Data @Builder @NoArgsConstructor @AllArgsConstructor
+    public static class Perfil {
+        private String segmento;
+        private Integer puntos;
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={ClienteRepository.java --- Spring Data MongoDB}]
+package ec.uteq.banco.nosql.repository;
+
+import ec.uteq.banco.nosql.model.Cliente;
+import org.springframework.data.mongodb.repository.MongoRepository;
+import org.springframework.data.mongodb.repository.Query;
+import java.util.List;
+import java.util.Optional;
+
+public interface ClienteRepository extends MongoRepository<Cliente, String> {
+
+    Optional<Cliente> findByCedula(String cedula);
+
+    List<Cliente> findByCiudad(String ciudad);
+
+    // Query personalizada: clientes Premium con puntos > N
+    @Query("{ 'perfil.segmento': 'Premium', 'perfil.puntos': { $gt: ?0 } }")
+    List<Cliente> findPremiumConMasDe(int puntos);
+
+    // Busqueda en array anidado: clientes con cuenta especifica
+    @Query("{ 'cuentas.numero': ?0 }")
+    Optional<Cliente> findByCuentaNumero(String numeroCuenta);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={ClienteService.java --- Logica de negocio con MongoDB}]
+package ec.uteq.banco.nosql.service;
+
+import ec.uteq.banco.nosql.model.Cliente;
+import ec.uteq.banco.nosql.model.Cliente.Cuenta;
+import ec.uteq.banco.nosql.model.Cliente.Perfil;
+import ec.uteq.banco.nosql.repository.ClienteRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.*;
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class ClienteService {
+
+    private final ClienteRepository repo;
+    private final MongoTemplate mongo;  // Para queries avanzadas
+
+    public Cliente crear(Cliente cliente) {
+        return repo.save(cliente);
+    }
+
+    public List<Cliente> porCiudad(String ciudad) {
+        return repo.findByCiudad(ciudad);
+    }
+
+    /**
+     * Actualiza el saldo de una cuenta especifica dentro del documento cliente.
+     * Usa operador $set con notacion de punto para arrays anidados.
+     */
+    public void actualizarSaldo(String cedula, String numeroCuenta, double nuevoSaldo) {
+        Query query = Query.query(
+            Criteria.where("cedula").is(cedula)
+                    .and("cuentas.numero").is(numeroCuenta)
+        );
+        Update update = new Update().set("cuentas.$.saldo", nuevoSaldo);
+        mongo.updateFirst(query, update, Cliente.class);
+        System.out.printf("[MongoDB] Saldo actualizado: %s / %s = %.2f%n",
+                          cedula, numeroCuenta, nuevoSaldo);
+    }
+
+    /**
+     * Agrega una nueva cuenta al array 'cuentas' del cliente.
+     * Usa operador $push de MongoDB.
+     */
+    public void agregarCuenta(String cedula, Cuenta cuenta) {
+        Query query = Query.query(Criteria.where("cedula").is(cedula));
+        Update update = new Update().push("cuentas", cuenta);
+        mongo.updateFirst(query, update, Cliente.class);
+    }
+
+    public List<Cliente> clientesPremium(int puntosMinimo) {
+        return repo.findPremiumConMasDe(puntosMinimo);
+    }
+
+    public void cargarDatosDePrueba() {
+        if (repo.count() > 0) return;  // Ya tiene datos
+
+        repo.save(Cliente.builder()
+            .cedula("0101234567").nombre("Maria Ordonez").ciudad("Cuenca")
+            .cuentas(List.of(
+                Cuenta.builder().numero("2201000001").saldo(5000.0).tipo("Corriente").build(),
+                Cuenta.builder().numero("2201000099").saldo(1200.0).tipo("Ahorro").build()
+            ))
+            .perfil(Perfil.builder().segmento("Premium").puntos(3450).build())
+            .build());
+
+        repo.save(Cliente.builder()
+            .cedula("1701234567").nombre("Pedro Jimenez").ciudad("Quito")
+            .cuentas(List.of(
+                Cuenta.builder().numero("1701000001").saldo(8000.0).tipo("Corriente").build()
+            ))
+            .perfil(Perfil.builder().segmento("Estandar").puntos(800).build())
+            .build());
+
+        System.out.println("[MongoDB] Datos de prueba cargados");
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={ClienteMongoController.java --- API REST con MongoDB}]
+package ec.uteq.banco.nosql.controller;
+
+import ec.uteq.banco.nosql.model.Cliente;
+import ec.uteq.banco.nosql.service.ClienteService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import java.util.*;
+
+@RestController
+@RequestMapping("/api/mongo/clientes")
+@RequiredArgsConstructor
+public class ClienteMongoController {
+
+    private final ClienteService service;
+
+    @PostMapping("/init")
+    public String init() {
+        service.cargarDatosDePrueba();
+        return "Datos cargados en MongoDB";
+    }
+
+    @GetMapping("/ciudad/{ciudad}")
+    public List<Cliente> porCiudad(@PathVariable String ciudad) {
+        return service.porCiudad(ciudad);
+    }
+
+    @GetMapping("/premium/{puntos}")
+    public List<Cliente> premium(@PathVariable int puntos) {
+        return service.clientesPremium(puntos);
+    }
+
+    @PatchMapping("/{cedula}/saldo")
+    public ResponseEntity<String> actualizarSaldo(
+            @PathVariable String cedula,
+            @RequestParam String cuenta,
+            @RequestParam double saldo) {
+        service.actualizarSaldo(cedula, cuenta, saldo);
+        return ResponseEntity.ok("Saldo actualizado");
+    }
+}
+\end{lstlisting}
+
+\begin{idebox}{Paso 3: Ejecutar y Probar}
+  \resetpasos
+  \paso Terminal: \cmd{docker compose -f docker-compose-mongo.yml up -d}
+  \paso Ejecuta la aplicacion (Shift+F10)
+  \paso Inicializa datos: \textbf{POST} \texttt{http://localhost:8082/api/mongo/clientes/init}
+  \paso Consulta clientes de Cuenca: \textbf{GET} \texttt{/api/mongo/clientes/ciudad/Cuenca}
+  \paso Clientes Premium con mas de 1000 puntos: \textbf{GET} \texttt{/api/mongo/clientes/premium/1000}
+  \paso Actualiza saldo: \textbf{PATCH} \texttt{/api/mongo/clientes/0101234567/saldo?cuenta=2201000001\&saldo=6000}
+  \paso Abre Mongo Express en \texttt{http://localhost:8081} para ver los documentos visualmente
+
+\end{idebox}
+
+% -------------------------------------------------------------
+\section{Comparativa: PostgreSQL vs MongoDB}
+% -------------------------------------------------------------
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3cm} p{4.5cm} p{4.5cm}}
+\toprule
+\textbf{Aspecto} & \textbf{PostgreSQL} & \textbf{MongoDB} \\
+\midrule
+Modelo de datos & Tablas + relaciones (FK) & Documentos BSON anidados \\
+Esquema & Rigido (DDL requerido) & Flexible (schema-less) \\
+Transacciones & ACID completo + 2PL & ACID desde v4.0 (con limitaciones) \\
+Escalabilidad & Vertical (+ replicas) & Horizontal (sharding nativo) \\
+Consultas & SQL estandar & MQL (MongoDB Query Language) \\
+Joins & Joins eficientes & \$lookup (costoso), mejor desnormalizar \\
+Caso ideal & Datos relacionales, banca & Catalogos, perfiles, logs \\
+\bottomrule
+\end{tabular}
+\caption{Comparativa PostgreSQL vs MongoDB --- cuando usar cada uno}
+\end{table}
+
+\begin{practicabox}{Practica Experimental PE-U3-3}
+\textbf{Duracion}: 3 horas | \textbf{Herramientas}: IntelliJ, Docker, Postman, Mongo Express
+
+\textbf{Objetivo}: Migrar el catalogo de productos de la cadena SuperMaxi a MongoDB.
+
+\textbf{Entregables}:
+\begin{itemize}
+  \item Documento MongoDB: \texttt{Producto\{id, nombre, categoria, precio, stockPorTienda:[]\}}
+  \item Repositorio con \texttt{findByCategoria()}, \texttt{findBySuperiorAPrecio(double)}
+  \item Endpoint \texttt{PATCH /productos/\{id\}/stock} que actualice el stock de una tienda
+        especifica usando operador \texttt{\$set} sobre el array
+  \item Comparativa (max. 1 pagina): justifica por que MongoDB es mejor que PostgreSQL para
+        este caso especifico de catalogo de productos
+\end{itemize}
+\end{practicabox}

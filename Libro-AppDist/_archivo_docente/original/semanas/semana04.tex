@@ -1,0 +1,537 @@
+% semana04.tex -- Semana 4: Coordinacion y Consistencia
+\chapter{Semana 4: Coordinación y Consistencia Distribuida}
+\semanacab{25 -- 31 de mayo de 2026}{4}
+
+\begin{rabox}{Analiza las características y principios de los sistemas distribuidos,
+evaluando sus ventajas, limitaciones y retos desde una perspectiva crítica e interdisciplinaria.}
+\end{rabox}
+
+\section{El Teorema CAP y sus Implicaciones}
+
+\begin{defbox}{Teorema CAP (Brewer, 2000)}
+En un sistema distribuido es \textbf{imposible} garantizar simultáneamente las tres
+propiedades siguientes \parencite{brewer2012}:
+\begin{enumerate}
+  \item \textbf{C}onsistencia (\textit{Consistency}): todos los nodos ven los mismos
+        datos en el mismo instante (equivalente a linealización).
+  \item \textbf{A}vailability (Disponibilidad): toda petición recibe una respuesta
+        (sin garantía de que sea la más reciente).
+  \item \textbf{P}artition tolerance: el sistema funciona ante la pérdida arbitraria
+        de mensajes entre nodos.
+\end{enumerate}
+En redes reales, \textbf{P} es inevitable; por tanto el diseñador elige entre \textbf{CP} o \textbf{AP}.
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  % Triángulo CAP
+  \coordinate (C) at (0,3.5);
+  \coordinate (A) at (-3,0);
+  \coordinate (P) at (3,0);
+
+  \fill[uteqLight, opacity=0.5] (C) -- (A) -- (P) -- cycle;
+  \draw[thick, uteqDark] (C) -- (A) -- (P) -- cycle;
+
+  % Vértices
+  \node[circle, fill=uteqGreen, text=white, font=\bfseries, minimum size=1.1cm]
+    at (C) {C};
+  \node[circle, fill=practiceBlue, text=white, font=\bfseries, minimum size=1.1cm]
+    at (A) {A};
+  \node[circle, fill=exerciseViolet, text=white, font=\bfseries, minimum size=1.1cm]
+    at (P) {P};
+
+  % Etiquetas de vértices
+  \node[above=0.5cm of C, font=\bfseries\small, text=uteqDark]
+    {Consistencia};
+  \node[left=0.5cm of A, font=\bfseries\small, text=practiceBlue, align=right]
+    {Disponibilidad};
+  \node[right=0.5cm of P, font=\bfseries\small, text=exerciseViolet]
+    {Partición};
+
+  % Zonas
+  \node[note, font=\tiny, text width=2.2cm, align=center]
+    at (-1.5,1.8) {CP\\HBase\\Zookeeper\\etcd};
+  \node[note, font=\tiny, text width=2.2cm, align=center]
+    at (1.5,1.8) {AP\\Cassandra\\DynamoDB\\CouchDB};
+  \node[note, font=\tiny, text width=2.2cm, align=center]
+    at (0,-0.5) {CA (solo red\\confiable)\\PostgreSQL standalone};
+
+  % Leyenda: zona imposible
+  \node[circle, draw=warnRed, fill=warnLight, font=\tiny\bfseries,
+        minimum size=0.8cm, text=warnRed]
+    at (0,1.2) {\tiny Imposible};
+\end{tikzpicture}
+\caption{El triángulo CAP: solo dos de las tres propiedades son alcanzables simultáneamente.}
+\label{fig:cap}
+\end{figure}
+
+\subsection{Consistencia Eventual}
+
+En los sistemas AP, los datos convergen hacia un estado consistente con el tiempo,
+pero pueden ser temporalmente inconsistentes \parencite{vogels2009}.
+
+\begin{ejemplobox}{Consistencia eventual en DynamoDB (Amazon)}
+Cuando un usuario actualiza su dirección de envío en Amazon.com:
+\begin{enumerate}
+  \item La escritura confirma en la réplica principal (us-east-1) en $\approx$5ms.
+  \item Las réplicas secundarias (us-west-2, eu-west-1) reciben la actualización
+        en los siguientes 100-500ms.
+  \item Durante esa ventana, si un usuario en Europa lee su dirección, podría ver
+        la dirección \textit{anterior} (lectura obsoleta o \textit{stale read}).
+  \item Eventualmente (después de la propagación) todos los nodos muestran la nueva dirección.
+\end{enumerate}
+\textit{Compensación}: la mayoría de las veces la dirección no cambia entre el
+momento de escritura y el de lectura, por lo que este modelo es aceptable para
+este caso de uso.
+\end{ejemplobox}
+
+\section{Algoritmos de Coordinación: Elección de Líder}
+
+\subsection{Algoritmo Bully}
+
+El algoritmo Bully elige como líder al proceso activo con el \textbf{identificador más alto}
+\parencite{vanSteen2023}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, node distance=0.3cm and 0.5cm]
+  % Procesos como nodos
+  \foreach \i/\x in {1/0, 2/1.8, 3/3.6, 4/5.4, 5/7.2}{
+    \node[process, minimum width=1.4cm, minimum height=0.8cm] (p\i) at (\x*1.4,0)
+      {P\i};
+  }
+
+  % P3 falla (lider anterior era P5)
+  \fill[warnRed] (5.4*1.4-0.7, -0.4) rectangle (5.4*1.4+0.7, 0.4);
+  \node[above=0.5cm of p5, font=\tiny\bfseries, text=warnRed] {(CAIDO)};
+  \draw[warnRed, dashed, thick] (p5.north west) -- (p5.south east);
+  \draw[warnRed, dashed, thick] (p5.north east) -- (p5.south west);
+
+  % P3 detecta falla e inicia eleccion
+  \node[below=1.2cm of p3, font=\tiny, text=uteqDark, align=center]
+    {1. P3 detecta falla\\de P5. Inicia\\ELECTION};
+
+  % Mensajes ELECTION P3--P4, P5
+  \draw[msgarrow, bend left=30] (p3.north) to
+    node[above, font=\tiny]{ELECTION} (p4.north);
+  \draw[failarrow, bend left=30] (p3.north) to (p5.north);
+
+  % P4 responde OK a P3
+  \draw[arrow, dashed, bend right=20] (p4.south) to
+    node[below, font=\tiny]{OK} (p3.south);
+
+  % P4 procede a proclamarse lider
+  \node[below=2.6cm of p4, note, font=\tiny, align=center] {2. P4 se\\proclama LIDER};
+
+  % P4 envia COORDINATOR a todos
+  \foreach \dest in {p1,p2,p3}{
+    \draw[msgarrow] (p4.south) to[bend right=15]
+      node[right, font=\tiny, rotate=90]{COORD.} (\dest.south);
+  }
+\end{tikzpicture}
+\caption{Algoritmo Bully: P3 inicia la elección al detectar que P5 (líder) ha caído.}
+\label{fig:bully}
+\end{figure}
+
+\begin{lstlisting}[style=JavaStyle, caption={BullyElection.java -- Algoritmo Bully simulado}]
+package ec.edu.uteq.distribuidas.coordinacion;
+
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+
+/**
+ * Simulacion del Algoritmo Bully para eleccion de lider.
+ * Los procesos se comunican mediante BlockingQueue (simula mensajes en red).
+ */
+public class BullyElection {
+
+    enum TipoMensaje { ELECTION, OK, COORDINATOR }
+
+    record Mensaje(TipoMensaje tipo, int emisor, int destino) {}
+
+    static class Proceso implements Runnable {
+        final int id;
+        final int totalProcesos;
+        final BlockingQueue<Mensaje>[] buzones;
+        volatile boolean activo;
+        volatile int liderActual = -1;
+        volatile boolean enEleccion = false;
+        static final AtomicInteger liderId = new AtomicInteger(-1);
+
+        @SuppressWarnings("unchecked")
+        Proceso(int id, int total, BlockingQueue<Mensaje>[] buzones,
+                boolean activo) {
+            this.id = id;
+            this.totalProcesos = total;
+            this.buzones = buzones;
+            this.activo = activo;
+        }
+
+        @Override
+        public void run() {
+            Thread.currentThread().setName("Proceso-" + id);
+            System.out.printf("[P%d] Iniciado. Activo=%b%n", id, activo);
+
+            while (activo) {
+                try {
+                    Mensaje msg = buzones[id].poll(500, TimeUnit.MILLISECONDS);
+                    if (msg != null) procesarMensaje(msg);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+            System.out.printf("[P%d] Finalizado.%n", id);
+        }
+
+        void procesarMensaje(Mensaje msg) {
+            switch (msg.tipo()) {
+                case ELECTION -> {
+                    System.out.printf("[P%d] Recibe ELECTION de P%d%n",
+                        id, msg.emisor());
+                    // Responder OK al emisor (soy mas grande)
+                    enviar(TipoMensaje.OK, msg.emisor());
+                    // Iniciar mi propia eleccion si no la tengo activa
+                    if (!enEleccion) iniciarEleccion();
+                }
+                case OK -> {
+                    System.out.printf("[P%d] Recibe OK de P%d " +
+                        "-> alguien mas grande existe%n", id, msg.emisor());
+                    enEleccion = false; // otro tomara el control
+                }
+                case COORDINATOR -> {
+                    liderActual = msg.emisor();
+                    liderId.set(liderActual);
+                    enEleccion = false;
+                    System.out.printf("[P%d] NUEVO LIDER: P%d%n",
+                        id, liderActual);
+                }
+            }
+        }
+
+        void iniciarEleccion() {
+            enEleccion = true;
+            System.out.printf("[P%d] Iniciando ELECTION...%n", id);
+            boolean hayMasGrande = false;
+
+            // Enviar ELECTION a todos los procesos con ID mayor
+            for (int i = id + 1; i < totalProcesos; i++) {
+                enviar(TipoMensaje.ELECTION, i);
+                hayMasGrande = true;
+            }
+
+            // Si no hay nadie mas grande, me proclamo lider
+            if (!hayMasGrande) {
+                proclamarLider();
+            } else {
+                // Esperar respuesta OK (timeout 1.5s)
+                CompletableFuture.delayedExecutor(1500, TimeUnit.MILLISECONDS)
+                    .execute(() -> {
+                        if (enEleccion) {
+                            // Nadie respondio -> soy el mas grande activo
+                            proclamarLider();
+                        }
+                    });
+            }
+        }
+
+        void proclamarLider() {
+            liderActual = id;
+            liderId.set(id);
+            enEleccion = false;
+            System.out.printf("[P%d] Me proclamo LIDER! " +
+                "Enviando COORDINATOR a todos.%n", id);
+            for (int i = 0; i < totalProcesos; i++) {
+                if (i != id) enviar(TipoMensaje.COORDINATOR, i);
+            }
+        }
+
+        void enviar(TipoMensaje tipo, int destino) {
+            if (destino < totalProcesos) {
+                try {
+                    buzones[destino].put(new Mensaje(tipo, id, destino));
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+
+        void simularFallo() {
+            System.out.printf("[P%d] *** SIMULANDO FALLO ***%n", id);
+            activo = false;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void main(String[] args) throws Exception {
+        final int N = 5;
+        BlockingQueue<Mensaje>[] buzones = new BlockingQueue[N];
+        for (int i = 0; i < N; i++) {
+            buzones[i] = new LinkedBlockingQueue<>();
+        }
+
+        // Crear procesos (todos activos inicialmente)
+        Proceso[] procs = new Proceso[N];
+        for (int i = 0; i < N; i++) {
+            procs[i] = new Proceso(i, N, buzones, true);
+        }
+
+        ExecutorService exec = Executors.newFixedThreadPool(N);
+        for (Proceso p : procs) exec.submit(p);
+
+        // Inicialmente P4 (id=4, el mayor) es lider
+        procs[4].proclamarLider();
+        Thread.sleep(1000);
+
+        System.out.println("\n--- Simulando fallo del lider P4 ---\n");
+        procs[4].simularFallo();
+
+        // P1 detecta el fallo e inicia eleccion
+        Thread.sleep(500);
+        procs[1].iniciarEleccion();
+
+        Thread.sleep(3000);
+        System.out.printf("%nLider final elegido: P%d%n",
+            Proceso.liderId.get());
+
+        exec.shutdownNow();
+    }
+}
+\end{lstlisting}
+
+\section{Transacciones Distribuidas: Commit en Dos Fases (2PC)}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, x=3.0cm, y=-1.1cm]
+  % Entidades
+  \node[server, minimum width=2.5cm] at (0,0) (coord) {Coordinador};
+  \node[process, minimum width=1.8cm] at (2,0) (p1) {Participante 1};
+  \node[process, minimum width=1.8cm] at (3.5,0) (p2) {Participante 2};
+
+  % Lineas de vida
+  \draw[dashed] (0,0.5) -- (0,8.5);
+  \draw[dashed] (2,0.5) -- (2,8.5);
+  \draw[dashed] (3.5,0.5) -- (3.5,8.5);
+
+  % FASE 1: Preparacion
+  \node[note, font=\tiny\bfseries, text=uteqDark] at (-1.0, 1.2) {FASE 1};
+  \draw[msgarrow] (0,1.5) -- node[above,font=\tiny]{PREPARE} (2,1.5);
+  \draw[msgarrow] (0,1.8) -- node[above,font=\tiny]{PREPARE} (3.5,1.8);
+
+  \node[font=\tiny, text=practiceBlue] at (2,2.4) {write log};
+  \node[font=\tiny, text=practiceBlue] at (3.5,2.4) {write log};
+
+  \draw[arrow, dashed] (2,2.8) -- node[above,font=\tiny]{VOTE-COMMIT} (0,2.8);
+  \draw[arrow, dashed] (3.5,3.2) -- node[above,font=\tiny]{VOTE-COMMIT} (0,3.2);
+
+  % Decision
+  \node[note, font=\tiny, text=uteqDark] at (-1.0, 3.6) {DECISION};
+  \node[font=\tiny, text=uteqGreen, align=center] at (-0.7,3.8) {todos\\COMMIT};
+
+  % FASE 2: Commit
+  \node[note, font=\tiny\bfseries, text=uteqDark] at (-1.0, 4.4) {FASE 2};
+  \draw[msgarrow] (0,4.5) -- node[above,font=\tiny]{GLOBAL-COMMIT} (2,4.5);
+  \draw[msgarrow] (0,4.8) -- node[above,font=\tiny]{GLOBAL-COMMIT} (3.5,4.8);
+
+  \draw[arrow, dashed] (2,5.4) -- node[above,font=\tiny]{ACK} (0,5.4);
+  \draw[arrow, dashed] (3.5,5.8) -- node[above,font=\tiny]{ACK} (0,5.8);
+
+  \node[font=\tiny\bfseries, text=uteqGreen] at (0,6.3) {COMMIT completo};
+\end{tikzpicture}
+\caption{Diagrama de secuencia del protocolo 2PC (caso happy path).}
+\label{fig:2pc}
+\end{figure}
+
+\begin{lstlisting}[style=JavaStyle, caption={Protocolo2PC.java -- Simulacion del commit en dos fases}]
+package ec.edu.uteq.distribuidas.coordinacion;
+
+import java.util.*;
+import java.util.concurrent.*;
+
+/**
+ * Simulacion simplificada del protocolo Two-Phase Commit (2PC).
+ * En un sistema real, cada participante es un proceso/nodo distinto
+ * y los mensajes viajan por red.
+ */
+public class Protocolo2PC {
+
+    // Resultado de la votacion de cada participante
+    enum VotoParticipante { COMMIT, ABORT }
+    enum DecisionGlobal   { GLOBAL_COMMIT, GLOBAL_ABORT }
+
+    // -- Interfaz Participante --------------------------------
+    interface Participante {
+        String getNombre();
+        /** Fase 1: preparar y votar. */
+        VotoParticipante preparar(String transaccionId);
+        /** Fase 2: ejecutar la decision del coordinador. */
+        boolean aplicarDecision(DecisionGlobal decision, String txId);
+    }
+
+    // -- Participante BD que puede simular fallos -------------
+    static class ParticipanteBD implements Participante {
+        private final String nombre;
+        private final double probabilidadFallo; // 0.0 = nunca falla
+        private final Random rng = new Random();
+        private final Map<String, List<String>> log = new ConcurrentHashMap<>();
+
+        ParticipanteBD(String nombre, double probFallo) {
+            this.nombre = nombre;
+            this.probabilidadFallo = probFallo;
+        }
+
+        @Override
+        public String getNombre() { return nombre; }
+
+        @Override
+        public VotoParticipante preparar(String txId) {
+            // Simular fallo aleatorio
+            if (rng.nextDouble() < probabilidadFallo) {
+                System.out.printf("[%s] FALLO al preparar TX=%s -> ABORT%n",
+                    nombre, txId);
+                return VotoParticipante.ABORT;
+            }
+            // Escribir en log de preparacion (WAL)
+            log.computeIfAbsent(txId, k -> new ArrayList<>())
+               .add("PREPARED at " + System.currentTimeMillis());
+            System.out.printf("[%s] Preparado TX=%s -> VOTE-COMMIT%n",
+                nombre, txId);
+            return VotoParticipante.COMMIT;
+        }
+
+        @Override
+        public boolean aplicarDecision(DecisionGlobal decision, String txId) {
+            log.computeIfAbsent(txId, k -> new ArrayList<>())
+               .add(decision.name() + " at " + System.currentTimeMillis());
+            System.out.printf("[%s] Aplicando %s para TX=%s%n",
+                nombre, decision, txId);
+            // Simular retardo de disco
+            try { Thread.sleep(50); } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return true;
+        }
+
+        public void mostrarLog() {
+            System.out.printf("[%s] Log: %s%n", nombre, log);
+        }
+    }
+
+    // -- Coordinador 2PC -------------------------------------
+    static class Coordinador {
+        private final List<Participante> participantes;
+
+        Coordinador(List<Participante> participantes) {
+            this.participantes = participantes;
+        }
+
+        /**
+         * Ejecuta el protocolo 2PC completo para una transaccion.
+         *
+         * @param txId identificador unico de la transaccion
+         * @return true si se hizo commit global; false si se aborto
+         */
+        public boolean ejecutar(String txId) {
+            System.out.println("\n=== 2PC TX=" + txId + " ===");
+            System.out.println("--- FASE 1: PREPARE ---");
+
+            // -- FASE 1: enviar PREPARE y recolectar votos ---
+            Map<String, VotoParticipante> votos = new LinkedHashMap<>();
+            for (Participante p : participantes) {
+                VotoParticipante voto = p.preparar(txId);
+                votos.put(p.getNombre(), voto);
+            }
+
+            System.out.println("Votos recibidos: " + votos);
+
+            // Determinar decision global
+            boolean todoComit = votos.values().stream()
+                .allMatch(v -> v == VotoParticipante.COMMIT);
+            DecisionGlobal decision = todoComit
+                ? DecisionGlobal.GLOBAL_COMMIT
+                : DecisionGlobal.GLOBAL_ABORT;
+
+            System.out.println("--- FASE 2: " + decision + " ---");
+
+            // -- FASE 2: enviar decision a todos -------------
+            boolean exito = true;
+            for (Participante p : participantes) {
+                exito &= p.aplicarDecision(decision, txId);
+            }
+
+            System.out.printf("Transaccion TX=%s: %s%n", txId,
+                exito && todoComit ? "COMPLETADA" : "ABORTADA");
+            return exito && todoComit;
+        }
+    }
+
+    public static void main(String[] args) {
+        List<Participante> participantes = List.of(
+            new ParticipanteBD("BD-Quevedo",     0.0),   // nunca falla
+            new ParticipanteBD("BD-Guayaquil",   0.0),   // nunca falla
+            new ParticipanteBD("BD-Quito",       0.0)    // nunca falla
+        );
+
+        Coordinador coord = new Coordinador(participantes);
+
+        // Caso 1: todos votan COMMIT (caso normal)
+        coord.ejecutar("TX-001");
+
+        // Caso 2: BD-Quito falla
+        List<Participante> conFallo = List.of(
+            new ParticipanteBD("BD-Quevedo",  0.0),
+            new ParticipanteBD("BD-Guayaquil",0.0),
+            new ParticipanteBD("BD-Quito",    1.0)   // siempre falla
+        );
+        new Coordinador(conFallo).ejecutar("TX-002");
+
+        // Mostrar logs
+        System.out.println("\n=== Logs de participantes ===");
+        participantes.forEach(p -> ((ParticipanteBD) p).mostrarLog());
+    }
+}
+\end{lstlisting}
+
+\subsection{Ejercicio Propuesto}
+
+\begin{ejercicioprop}{Implementar el algoritmo de consenso Raft básico}
+Basándose en el paper de Ongaro y Ousterhout \parencite{ongaro2014} e implementar
+en Java la fase de \textbf{elección de líder de Raft}:
+\begin{itemize}
+  \item Cada nodo tiene un \textbf{término} (\textit{term}) y un estado: Follower,
+        Candidate o Leader.
+  \item Un Follower que no recibe heartbeat en el timeout electoral inicia una elección.
+  \item El candidato solicita votos (\textit{RequestVote RPC}) a todos los nodos.
+  \item Quien obtiene la mayoría simple se convierte en Leader.
+\end{itemize}
+Usar \code{ScheduledExecutorService} para simular los timeouts y
+\code{BlockingQueue} para los mensajes.  Probar con 5 nodos y simular
+2 fallos simultáneos.
+\end{ejercicioprop}
+
+\begin{practicabox}{Evaluación de Progreso -- Unidad 1 (EV-SUM-01 / PE-U1)}
+\textbf{Sistema a implementar}: Mini-sistema distribuido de 3 nodos que combine:
+\begin{enumerate}
+  \item Comunicación TCP multihilo (Semana 2).
+  \item Relojes de Lamport sincronizados (Semana 2).
+  \item Protocolo de heartbeat entre nodos (Semana 3).
+  \item Algoritmo Bully para elegir coordinador (Semana 4).
+  \item El nodo coordinador ejecuta un mini 2PC cuando los otros dos nodos
+        escriben en un ``registro compartido'' (simulado con \code{ConcurrentHashMap}).
+\end{enumerate}
+
+\textbf{Rúbrica}:
+\begin{itemize}
+  \item Comunicación TCP funcional: 20\%.
+  \item Lamport correcto: 20\%.
+  \item Heartbeat + detección de fallo: 20\%.
+  \item Bully funcional: 20\%.
+  \item 2PC con caso de abort: 20\%.
+\end{itemize}
+
+\textbf{Repositorio}: código en GitHub con \code{README.md} que incluya instrucciones
+de ejecución y capturas de pantalla.
+\end{practicabox}

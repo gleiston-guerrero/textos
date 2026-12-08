@@ -1,0 +1,733 @@
+% ============================================================
+%  semana13.tex  --  Semana 13: Cloud Computing y Serverless
+% ============================================================
+\chapter{Semana 13: Computación en la Nube y Arquitecturas Serverless}
+\semanacab{27 de julio -- 02 de agosto de 2026}{13}
+
+\begin{rabox}{Aplica técnicas de programación distribuida en entornos rectangle, rounded corners=8pt,
+evaluando modelos de servicio (IaaS/PaaS/SaaS/Serverless) e implementando
+funciones como servicio (FaaS) con Java, para el despliegue escalable y
+resiliente de sistemas distribuidos modernos.}
+\end{rabox}
+
+%------------------------------------------------------------
+\section{\textquestiondown{}Qué es la Computación en la Nube?}
+%------------------------------------------------------------
+
+\begin{defbox}{Computación en la Nube (NIST SP 800-145)}
+La \textbf{computación en la nube} es un modelo que permite acceso ubicuo,
+conveniente y bajo demanda a un conjunto compartido de recursos de cómputo
+configurables (redes, servidores, almacenamiento, aplicaciones y servicios)
+que pueden aprovisionarse y liberarse rápidamente con mínimo esfuerzo de
+gestión o interacción con el proveedor \parencite{tanenbaum2017}.
+
+Sus \textbf{cinco características esenciales} son: autoservicio bajo demanda,
+acceso amplio a la red, agrupación de recursos (multi-tenancy), elasticidad
+rápida y servicio medido (pago por uso).
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  \node[circle, fill=uteqGreen, text=white, font=\bfseries\small,
+        minimum size=2.2cm, align=center] (centro) at (0,0) {Cloud\\Computing};
+  % Autoservicio (90 deg = arriba)
+  \node[process, minimum width=2.8cm, align=center] (n90) at (90:4.0) {Autoservicio\\bajo demanda};
+  \draw[arrow] (centro) -- (n90);
+  % Acceso (18 deg)
+  \node[process, minimum width=2.8cm, align=center] (n18) at (18:4.0) {Acceso\\por red};
+  \draw[arrow] (centro) -- (n18);
+  % Agrupacion (306 deg)
+  \node[process, minimum width=2.8cm, align=center] (n306) at (306:4.0) {Agrupaci\'{o}n\\de recursos};
+  \draw[arrow] (centro) -- (n306);
+  % Elasticidad (234 deg)
+  \node[process, minimum width=2.8cm, align=center] (n234) at (234:4.0) {Elasticidad\\r\'{a}pida};
+  \draw[arrow] (centro) -- (n234);
+  % Servicio medido (162 deg)
+  \node[process, minimum width=2.8cm, align=center] (n162) at (162:4.0) {Servicio\\medido};
+  \draw[arrow] (centro) -- (n162);
+\end{tikzpicture}
+\caption{Las cinco características esenciales de la computación en la nube (NIST).}
+\label{fig:cloud_nist}
+\end{figure}
+
+\begin{notabox}
+\textbf{CAPEX vs OPEX}: Con infraestructura propia (on-premise), la institución
+incurre en gasto de capital (CAPEX): compra de servidores, racks, refrigeración,
+licencias. Con rectangle, rounded corners=8pt se convierte en gasto operativo (OPEX): pago por lo que se
+usa. Un servidor de matrícula que se usa intensamente 2 semanas al año no necesita
+estar encendido (ni pagado) el resto del tiempo.
+\end{notabox}
+
+%------------------------------------------------------------
+\section{Modelos de Servicio Cloud: IaaS, PaaS, SaaS y Serverless}
+%------------------------------------------------------------
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  \def\cw{2.8} \def\ch{0.52}
+
+  % Cabeceras
+  \foreach \x/\lbl in {
+    0/On-Premise, 3.0/IaaS, 6.0/PaaS, 9.0/SaaS, 12.0/Serverless
+  }{
+    \node[font=\bfseries\footnotesize, text=uteqDark] at (\x+1.4, 4.8) {\lbl};
+  }
+
+  % 8 capas (0..7), proveedor gestiona hasta:
+  % On-Premise: 0 capas, IaaS: 0-2, PaaS: 0-5, SaaS: 0-7, Serverless: 0-6
+  \foreach \i/\nom/\iaas/\paas/\saas/\server in {
+    0/Hardware/1/1/1/1,
+    1/Virtualización/1/1/1/1,
+    2/{Red \& Storage}/1/1/1/1,
+    3/{S.\ Operativo}/0/1/1/1,
+    4/Middleware/0/1/1/1,
+    5/Runtime/0/1/1/1,
+    6/Datos/0/0/1/1,
+    7/Aplicación/0/0/1/0
+  }{
+    % On-Premise: siempre gris (cliente)
+    \fill[gray!20, draw=gray!50] (0, \i*\ch) rectangle (2.8, \i*\ch+\ch);
+    \node[font=\tiny] at (1.4, \i*\ch+\ch/2) {\nom};
+
+    % IaaS
+    \ifnum\iaas=1
+      \fill[uteqLight, draw=uteqGreen] (3.0, \i*\ch) rectangle (5.8, \i*\ch+\ch);
+    \else
+      \fill[gray!20, draw=gray!50] (3.0, \i*\ch) rectangle (5.8, \i*\ch+\ch);
+    \fi
+    \node[font=\tiny] at (4.4, \i*\ch+\ch/2) {\nom};
+
+    % PaaS
+    \ifnum\paas=1
+      \fill[uteqLight, draw=uteqGreen] (6.0, \i*\ch) rectangle (8.8, \i*\ch+\ch);
+    \else
+      \fill[gray!20, draw=gray!50] (6.0, \i*\ch) rectangle (8.8, \i*\ch+\ch);
+    \fi
+    \node[font=\tiny] at (7.4, \i*\ch+\ch/2) {\nom};
+
+    % SaaS: todo verde
+    \fill[uteqLight, draw=uteqGreen] (9.0, \i*\ch) rectangle (11.8, \i*\ch+\ch);
+    \node[font=\tiny] at (10.4, \i*\ch+\ch/2) {\nom};
+
+    % Serverless
+    \ifnum\server=1
+      \fill[uteqLight, draw=uteqGreen] (12.0, \i*\ch) rectangle (14.8, \i*\ch+\ch);
+    \else
+      \fill[gray!20, draw=gray!50] (12.0, \i*\ch) rectangle (14.8, \i*\ch+\ch);
+    \fi
+    \node[font=\tiny] at (13.4, \i*\ch+\ch/2) {\nom};
+  }
+
+  % Leyenda
+  \fill[uteqLight, draw=uteqGreen] (0, 4.4) rectangle (0.45, 4.7);
+  \node[right=0.05cm, font=\tiny] at (0.45, 4.55) {Proveedor Cloud};
+  \fill[gray!20, draw=gray!50] (4.5, 4.4) rectangle (4.95, 4.7);
+  \node[right=0.05cm, font=\tiny] at (4.95, 4.55) {Responsabilidad del cliente};
+
+  % Ejemplos debajo
+  \node[font=\tiny, text=gray, align=center] at (1.4, -0.35) {Servidor propio};
+  \node[font=\tiny, text=gray, align=center] at (4.4, -0.35) {AWS EC2\\Azure VM};
+  \node[font=\tiny, text=gray, align=center] at (7.4, -0.35) {Heroku\\App Engine};
+  \node[font=\tiny, text=gray, align=center] at (10.4,-0.35) {Gmail\\Salesforce};
+  \node[font=\tiny, text=gray, align=center] at (13.4,-0.35) {AWS Lambda\\Cloud Fns};
+\end{tikzpicture}
+\caption{Modelos de servicio rectangle, rounded corners=8pt: capas verdes son responsabilidad del proveedor.}
+\label{fig:iaas_paas_saas}
+\end{figure}
+
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}
+  \toprule
+  \rowcolor{uteqLight}
+  \textbf{Modelo} & \textbf{Gestiona el cliente} & \textbf{Ejemplos reales} & \textbf{Caso UTEQ} \\
+  \midrule
+  \textbf{IaaS} & OS, middleware, runtime, datos, apps &
+    AWS EC2, Azure VM, GCP Compute Engine &
+    Servidor de BD institucional gestionado por TI \\
+  \textbf{PaaS} & Solo apps y datos &
+    Heroku, Google App Engine, Azure App Service &
+    Desplegar \code{svc-estudiantes} sin administrar el servidor \\
+  \textbf{SaaS} & Solo configuración y datos propios &
+    Office 365, Google Workspace, Zoom &
+    Email institucional y videoconferencias \\
+  \textbf{Serverless} & Solo el código de la función &
+    AWS Lambda, Cloud Functions, Azure Functions &
+    Notificaciones de matrícula sin servidor dedicado \\
+  \bottomrule
+\end{tabularx}
+
+%------------------------------------------------------------
+\section{Arquitectura Serverless y FaaS}
+%------------------------------------------------------------
+
+\begin{defbox}{Serverless / FaaS (Function as a Service)}
+En una arquitectura \textbf{serverless}, el desarrollador escribe funciones
+individuales que se ejecutan en respuesta a eventos. La plataforma gestiona
+automáticamente el provisionamiento, el escalado (incluyendo escalar a \emph{cero}
+cuando no hay tráfico) y la disponibilidad. El modelo de cobro es por invocación
+y por milisegundos de ejecución \parencite{burns2025}.
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, node distance=0.45cm and 1.8cm]
+  % Disparadores
+  \node[process, minimum width=2.8cm, align=center] (api)
+    {API Gateway\\\tiny POST /notificar};
+  \node[process, minimum width=2.8cm, align=center, below=0.4cm of api] (s3ev)
+    {S3 Event\\\tiny nuevo-archivo.csv};
+  \node[process, minimum width=2.8cm, align=center, below=0.4cm of s3ev] (sched)
+    {EventBridge\\\tiny cron: lun 08:00};
+  \node[process, minimum width=2.8cm, align=center, below=0.4cm of sched] (queue)
+    {SQS Queue\\\tiny matricula-events};
+  \node[font=\bfseries\footnotesize, text=uteqDark, above=0.3cm of api]
+    {Disparadores (Triggers)};
+
+  % Plataforma FaaS
+  \node[rectangle, draw=uteqGreen, fill=uteqLight, rounded corners=6pt,
+        minimum width=4.0cm, minimum height=5.2cm,
+        right=2.2cm of s3ev, yshift=-0.2cm] (plat) {};
+  \node[font=\bfseries\footnotesize, text=uteqDark]
+    at ([yshift=2.5cm]plat.center) {Plataforma FaaS};
+  \node[font=\tiny, text=gray]
+    at ([yshift=2.1cm]plat.center) {(AWS Lambda / Cloud Functions)};
+
+  \node[server, minimum width=3.2cm, minimum height=0.7cm, align=center]
+    (fn1) at ([yshift=1.1cm]plat.center) {\footnotesize fn-notificar()};
+  \node[server, minimum width=3.2cm, minimum height=0.7cm, align=center]
+    (fn2) at (plat.center) {\footnotesize fn-procesar-csv()};
+  \node[server, minimum width=3.2cm, minimum height=0.7cm, align=center]
+    (fn3) at ([yshift=-1.1cm]plat.center) {\footnotesize fn-reporte()};
+
+  \node[font=\tiny, text=uteqGreen, right=0.05cm of fn1] {\texttimes N};
+  \node[font=\tiny, text=uteqGreen, right=0.05cm of fn2] {\texttimes N};
+
+  % Backend
+  \node[database, minimum width=1.4cm, right=2.1cm of fn1] (dynamo) {};
+  \node[font=\tiny, below=0.05cm of dynamo] {DynamoDB};
+  \node[server, minimum width=2.0cm, right=2.1cm of fn2, align=center] (ses) {SES\\\tiny Email};
+  \node[server, minimum width=2.0cm, right=2.1cm of fn3, align=center] (s3out) {S3\\\tiny Reportes};
+
+  % Flechas
+  \draw[arrow] (api.east) -| ([xshift=-0.7cm]fn1.west) -- (fn1.west);
+  \draw[arrow] (s3ev.east) -| ([xshift=-0.7cm]fn2.west) -- (fn2.west);
+  \draw[arrow] (sched.east) -| ([xshift=-0.7cm]fn3.west) -- (fn3.west);
+  \draw[arrow] (queue.east) -| ([xshift=-0.7cm]fn1.west);
+  \draw[arrow] (fn1.east) -- (ses.west);
+  \draw[arrow] (fn2.east) -- (dynamo.west);
+  \draw[arrow] (fn3.east) -- (s3out.west);
+
+  \node[note, below=0.3cm of plat, font=\tiny, align=center]
+    {Escala de 0 a millones automáticamente --- sin costo en reposo};
+\end{tikzpicture}
+\caption{Arquitectura serverless: funciones efímeras activadas por eventos con escalado automático.}
+\label{fig:serverless_arch}
+\end{figure}
+
+\subsection{Ciclo de vida de una función Lambda}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, node distance=0.3cm and 1.5cm]
+  \node[process, minimum width=2.4cm, align=center] (init)
+    {Init\\(Cold Start)};
+  \node[process, minimum width=2.4cm, align=center, right=1.4cm of init] (invoke)
+    {Ejecución\\(Billed)};
+  \node[process, minimum width=2.4cm, align=center, right=1.4cm of invoke] (idle)
+    {Idle\\(Warm)};
+  \node[process, minimum width=2.4cm, align=center, right=1.4cm of idle] (freeze)
+    {Freeze};
+  \node[process, minimum width=2.4cm, align=center, below=1.0cm of freeze] (destroy)
+    {Destroyed};
+
+  \draw[arrow] (init) -- node[above,font=\tiny]{$\sim$100--500 ms} (invoke);
+  \draw[arrow] (invoke) -- node[above,font=\tiny]{completa} (idle);
+  \draw[arrow] (idle) -- node[above,font=\tiny]{sin tráfico} (freeze);
+  \draw[arrow] (freeze) -- node[right,font=\tiny]{\textasciitilde15 min} (destroy);
+  \draw[arrow, bend right=35] (idle.south) to
+    node[below,font=\tiny]{nueva req.} (invoke.south);
+  \draw[arrow, bend left=45] (destroy.west) to
+    node[below,font=\tiny]{nueva req.} (init.south);
+
+  \node[note, below=0.15cm of invoke, font=\tiny]{Se factura aquí (por ms)};
+  \node[note, below=0.15cm of idle, font=\tiny, text=gray]{Sin costo};
+\end{tikzpicture}
+\caption{Ciclo de vida de una función Lambda: solo se factura durante la ejecución efectiva.}
+\label{fig:lambda_lifecycle}
+\end{figure}
+
+%------------------------------------------------------------
+\section{Implementación Java para AWS Lambda}
+%------------------------------------------------------------
+
+\begin{idebox}{IntelliJ IDEA --- Crear proyecto Maven: \texttt{lambda-notificacion}}
+\resetpasos
+\paso{Abrir IntelliJ IDEA $\to$ \textbf{File $\to$ New $\to$ Project}.
+  Seleccionar \textbf{Maven Archetype} $\to$ archetype \code{maven-archetype-quickstart}.
+  \textbf{GroupId}: \code{ec.edu.uteq.distribuidas},
+  \textbf{ArtifactId}: \code{lambda-notificacion}, \textbf{Version}: \code{1.0.0}.}
+\paso{Reemplazar el contenido de \code{pom.xml}:}
+\begin{lstlisting}[style=JavaStyle, language=XML]
+<properties>
+    <java.version>21</java.version>
+    <maven.compiler.source>21</maven.compiler.source>
+    <maven.compiler.target>21</maven.compiler.target>
+</properties>
+<dependencies>
+    <dependency>
+        <groupId>com.amazonaws</groupId>
+        <artifactId>aws-lambda-java-core</artifactId>
+        <version>1.2.3</version>
+    </dependency>
+    <dependency>
+        <groupId>com.amazonaws</groupId>
+        <artifactId>aws-lambda-java-events</artifactId>
+        <version>3.11.4</version>
+    </dependency>
+    <dependency>
+        <groupId>com.fasterxml.jackson.core</groupId>
+        <artifactId>jackson-databind</artifactId>
+        <version>2.17.1</version>
+    </dependency>
+    <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <version>5.11.0</version>
+        <scope>test</scope>
+    </dependency>
+</dependencies>
+<build>
+  <plugins>
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-shade-plugin</artifactId>
+      <version>3.6.0</version>
+      <executions>
+        <execution>
+          <phase>package</phase>
+          <goals><goal>shade</goal></goals>
+        </execution>
+      </executions>
+    </plugin>
+  </plugins>
+</build>
+\end{lstlisting}
+\paso{Crear el paquete: clic derecho en \code{src/main/java} $\to$
+  \textbf{New Package} $\to$ \code{ec.edu.uteq.distribuidas.lambda}.}
+\end{idebox}
+
+\begin{lstlisting}[style=JavaStyle,
+  caption={MatriculaEvent.java --- Record para el evento de entrada}]
+package ec.edu.uteq.distribuidas.lambda;
+
+/**
+ * Evento de entrada: {"cedula":"0912345678","email":"...",
+ *                     "materia":"Aplic. Distribuidas","periodo":"2026-1"}
+ */
+public record MatriculaEvent(
+    String cedula,
+    String email,
+    String materia,
+    String periodo
+) {
+    public boolean esValido() {
+        return cedula != null && !cedula.isBlank()
+            && email != null && email.contains("@")
+            && materia != null && !materia.isBlank()
+            && periodo != null && !periodo.isBlank();
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle,
+  caption={LambdaResponse.java --- Record para la respuesta estandarizada}]
+package ec.edu.uteq.distribuidas.lambda;
+
+import java.time.Instant;
+
+public record LambdaResponse(int statusCode, String estado,
+                              String mensaje, String timestamp) {
+
+    public static LambdaResponse ok(String msg) {
+        return new LambdaResponse(200, "OK", msg, Instant.now().toString());
+    }
+    public static LambdaResponse error(int code, String msg) {
+        return new LambdaResponse(code, "ERROR", msg, Instant.now().toString());
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle,
+  caption={FnNotificacionMatricula.java --- Handler principal de AWS Lambda}]
+package ec.edu.uteq.distribuidas.lambda;
+
+import com.amazonaws.services.lambda.runtime.*;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.Map;
+
+/**
+ * Lambda que notifica al estudiante cuando su matricula es confirmada.
+ *
+ * Despliegue:
+ *   aws lambda create-function \
+ *     --function-name fn-notificacion-matricula \
+ *     --runtime java21 \
+ *     --handler ec.edu.uteq.distribuidas.lambda.FnNotificacionMatricula::handleRequest \
+ *     --zip-file fileb://target/lambda-notificacion-1.0.0.jar \
+ *     --timeout 15 --memory-size 512
+ */
+public class FnNotificacionMatricula
+        implements RequestHandler<Map<String, Object>, LambdaResponse> {
+
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    @Override
+    public LambdaResponse handleRequest(Map<String, Object> evento, Context ctx) {
+        LambdaLogger log = ctx.getLogger();
+        log.log("RequestId: " + ctx.getAwsRequestId());
+
+        try {
+            // 1. Deserializar el evento
+            MatriculaEvent m = JSON.readValue(
+                JSON.writeValueAsString(evento), MatriculaEvent.class);
+            log.log("Evento: cedula=" + m.cedula() + " email=" + m.email());
+
+            // 2. Validar campos obligatorios
+            if (!m.esValido()) {
+                return LambdaResponse.error(400,
+                    "Campos obligatorios: cedula, email, materia, periodo");
+            }
+
+            // 3. Construir email de confirmacion
+            String cuerpo = """
+                Estimado/a estudiante (CI: %s),
+                Su matricula en '%s' (periodo %s) fue CONFIRMADA.
+                UTEQ - Sistema Academico Distribuido
+                """.formatted(m.cedula(), m.materia(), m.periodo());
+            log.log("Email generado para: " + m.email());
+
+            // 4. En produccion: enviar con AWS SES
+            // SesClient.create().sendEmail(req -> req
+            //   .destination(d -> d.toAddresses(m.email()))
+            //   .message(msg -> msg
+            //     .subject(s -> s.data("Confirmacion de Matricula"))
+            //     .body(b -> b.text(t -> t.data(cuerpo)))));
+
+            return LambdaResponse.ok("Notificacion enviada a " + m.email());
+
+        } catch (Exception e) {
+            log.log("ERROR: " + e.getMessage());
+            return LambdaResponse.error(500, "Error: " + e.getMessage());
+        }
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle,
+  caption={FnNotificacionMatriculaTest.java --- Pruebas unitarias locales}]
+package ec.edu.uteq.distribuidas.lambda;
+
+import com.amazonaws.services.lambda.runtime.*;
+import org.junit.jupiter.api.*;
+import java.util.Map;
+import static org.junit.jupiter.api.Assertions.*;
+
+class FnNotificacionMatriculaTest {
+
+    private FnNotificacionMatricula fn;
+
+    @BeforeEach void setUp() { fn = new FnNotificacionMatricula(); }
+
+    @Test @DisplayName("Notificacion exitosa con datos validos")
+    void notificacionExitosa() {
+        var evento = Map.<String,Object>of(
+            "cedula",  "0912345678",
+            "email",   "ana@uteq.edu.ec",
+            "materia", "Aplicaciones Distribuidas",
+            "periodo", "2026-1"
+        );
+        LambdaResponse resp = fn.handleRequest(evento, mockContext());
+        assertEquals(200, resp.statusCode());
+        assertTrue(resp.mensaje().contains("ana@uteq.edu.ec"));
+    }
+
+    @Test @DisplayName("Retorna 400 si faltan campos obligatorios")
+    void camposFaltantes() {
+        var eventoInvalido = Map.<String,Object>of("cedula", "0912345678");
+        LambdaResponse resp = fn.handleRequest(eventoInvalido, mockContext());
+        assertEquals(400, resp.statusCode());
+    }
+
+    @Test @DisplayName("Retorna 400 si el email es invalido")
+    void emailInvalido() {
+        var evento = Map.<String,Object>of(
+            "cedula", "123", "email", "no-es-un-email",
+            "materia", "SD", "periodo", "2026-1");
+        LambdaResponse resp = fn.handleRequest(evento, mockContext());
+        assertEquals(400, resp.statusCode());
+    }
+
+    /** Context minimo para pruebas (no requiere AWS) */
+    private Context mockContext() {
+        return new Context() {
+            public String getAwsRequestId() { return "test-local-001"; }
+            public int getMemoryLimitInMB() { return 512; }
+            public LambdaLogger getLogger() {
+                return msg -> System.out.println("[TEST] " + msg);
+            }
+            public String getLogGroupName()  { return ""; }
+            public String getLogStreamName() { return ""; }
+            public String getFunctionName()  { return "fn-test"; }
+            public String getFunctionVersion(){ return "$LATEST"; }
+            public String getInvokedFunctionArn(){ return ""; }
+            public com.amazonaws.services.lambda.runtime.CognitoIdentity
+                getIdentity(){ return null; }
+            public com.amazonaws.services.lambda.runtime.ClientContext
+                getClientContext(){ return null; }
+            public int getRemainingTimeInMillis(){ return 15000; }
+        };
+    }
+}
+\end{lstlisting}
+
+\begin{idebox}{IntelliJ IDEA + Terminal --- Prueba local con SAM CLI}
+\resetpasos
+\paso{Instalar AWS SAM CLI: \url{https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html}
+  (requiere Docker Desktop en ejecución).}
+\paso{Crear \code{template.yaml} en la raíz del proyecto:}
+\begin{lstlisting}[style=YAMLStyle]
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  FnNotificacion:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: >-
+        ec.edu.uteq.distribuidas.lambda.FnNotificacionMatricula::handleRequest
+      Runtime: java21
+      CodeUri: target/lambda-notificacion-1.0.0.jar
+      MemorySize: 512
+      Timeout: 15
+      Events:
+        ApiNotificar:
+          Type: Api
+          Properties:
+            Path: /notificar
+            Method: post
+\end{lstlisting}
+
+\paso{Crear \code{evento.json} para la prueba local:}
+\begin{lstlisting}[style=YAMLStyle]
+{
+  "cedula": "0912345678",
+  "email":  "ana.torres@uteq.edu.ec",
+  "materia": "Aplicaciones Distribuidas",
+  "periodo": "2026-1"
+}
+\end{lstlisting}
+
+
+\paso{Compilar y ejecutar:}
+\begin{lstlisting}[style=BashStyle]
+# Compilar el fat-JAR (incluye todas las dependencias)
+mvn clean package -DskipTests
+
+# Invocar la funcion localmente
+sam local invoke FnNotificacion --event evento.json
+
+# O levantar un servidor HTTP local (simula API Gateway)
+sam local start-api --port 3000
+
+# Probar con curl en otra terminal
+curl -X POST http://localhost:3000/notificar \
+     -H "Content-Type: application/json" \
+     -d @evento.json
+\end{lstlisting}
+
+
+
+\paso{Verificar la respuesta esperada:}
+\begin{lstlisting}[style=BashStyle]
+{"statusCode":200,"estado":"OK",
+ "mensaje":"Notificacion enviada a ana.torres@uteq.edu.ec",
+ "timestamp":"2026-07-27T14:23:11.543Z"}
+\end{lstlisting}
+
+
+
+
+\end{idebox}
+
+%------------------------------------------------------------
+\section{Comparativa de Proveedores Cloud}
+%------------------------------------------------------------
+
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}
+  \toprule
+  \rowcolor{uteqLight}
+  \textbf{Servicio} & \textbf{AWS} & \textbf{Google Cloud} & \textbf{Azure} \\
+  \midrule
+  Cómputo IaaS     & EC2         & Compute Engine     & Virtual Machines \\
+  Cómputo PaaS     & Elastic Beanstalk & App Engine  & App Service \\
+  Serverless FaaS  & Lambda      & Cloud Functions    & Azure Functions \\
+  Contenedores     & ECS / EKS   & GKE                & AKS \\
+  BD relacional    & RDS / Aurora& Cloud SQL          & Azure SQL \\
+  BD NoSQL         & DynamoDB    & Firestore          & CosmosDB \\
+  Almacenamiento   & S3          & Cloud Storage      & Blob Storage \\
+  Mensajería       & SQS / SNS   & Pub/Sub            & Service Bus \\
+  \textbf{Free Tier FaaS} & 1M inv./mes & 2M inv./mes & 1M inv./mes \\
+  \bottomrule
+\end{tabularx}
+
+%------------------------------------------------------------
+\section{Despliegue en Google Cloud Run (Contenedores Serverless)}
+\label{sec:run}
+%------------------------------------------------------------
+
+\begin{notabox}
+\textbf{Cloud Run} ejecuta \emph{contenedores} (no solo funciones individuales)
+de forma serverless. Es ideal para desplegar el \code{svc-estudiantes} completo
+sin gestionar servidores, reutilizando exactamente el mismo \code{Dockerfile}
+de la Semana 7.
+\end{notabox}
+\begin{lstlisting}[style=BashStyle,
+  caption={Desplegar svc-estudiantes en Google Cloud Run (GCP Free Tier)}]
+# 1. Autenticarse con Google Cloud CLI
+gcloud auth login
+gcloud config set project uteq-distribuidas-2026
+
+# 2. Habilitar los servicios necesarios
+gcloud services enable run.googleapis.com \
+                        artifactregistry.googleapis.com \
+                        rectangle, rounded corners=8ptbuild.googleapis.com
+
+# 3. Construir y subir la imagen con Cloud Build (sin Docker local)
+gcloud builds submit --tag \
+  gcr.io/uteq-distribuidas-2026/svc-estudiantes:v1 .
+
+# 4. Desplegar en Cloud Run
+gcloud run deploy svc-estudiantes \
+  --image gcr.io/uteq-distribuidas-2026/svc-estudiantes:v1 \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --port 8080 \
+  --memory 512Mi \
+  --min-instances 0 \
+  --max-instances 10 \
+  --set-env-vars SPRING_PROFILES_ACTIVE=prod
+
+# 5. Obtener la URL publica asignada automaticamente
+gcloud run services describe svc-estudiantes \
+  --region us-central1 --format="value(status.url)"
+# Ejemplo: https://svc-estudiantes-abc123-uc.a.run.app
+
+# 6. Verificar el API desde internet
+curl https://svc-estudiantes-abc123-uc.a.run.app/api/v1/estudiantes
+\end{lstlisting}
+%------------------------------------------------------------
+\section{Ejercicios Resueltos}
+%------------------------------------------------------------
+
+\ejercicio{Clasificación de servicios rectangle, rounded corners=8pt}
+Una universidad necesita: (a) servidores PostgreSQL gestionados por TI;
+(b) plataforma donde los docentes suban apps sin administrar el OS;
+(c) email institucional; (d) función que envíe alertas con más de 3 faltas.
+
+\textbf{Solución}:
+(a) \textbf{IaaS} --- TI gestiona OS, middleware y PostgreSQL sobre VMs del proveedor.
+(b) \textbf{PaaS} --- los docentes solo suben la app; el proveedor gestiona servidor y runtime.
+(c) \textbf{SaaS} --- los usuarios simplemente usan Gmail/Office 365 sin administrar nada.
+(d) \textbf{Serverless/FaaS} --- Lambda se activa solo cuando se detectan las faltas;
+costo cero en reposo.
+
+\ejercicio{Análisis de costo: serverless vs servidor dedicado}
+La función Lambda recibe 5\,000 invocaciones/día durante 15 días de matrícula/año.
+Cada ejecución: 200 ms, 512 MB. AWS Lambda cobra \$0.0000166528 por GB-segundo.
+
+\[
+  \text{GB-s por invocación} = \frac{512}{1024}\,\text{GB} \times 0.200\,\text{s}
+  = 0.1\;\text{GB-s}
+\]
+\[
+  \text{Total} = 5000 \times 15 \times 0.1 = 7{,}500\;\text{GB-s}
+  \;\Rightarrow\;
+  7500 \times \$0.0000166528 \approx \mathbf{\$0.12/a\tilde{n}o}
+\]
+
+Con AWS Free Tier (1M invocaciones/mes incluidas): \textbf{costo \$0.00}.
+Un servidor EC2 t3.micro equivalente cuesta \textasciitilde\$8.50/mes = \$102/año
+incluso apagado los 350 días restantes.
+
+\ejercicio{Diseño de arquitectura rectangle, rounded corners=8pt para el sistema de notas}
+\textbf{Requisitos}: guardar notas, notificar al publicarlas, generar reportes mensuales.
+
+\textbf{Solución (AWS)}:
+\textit{API Gateway} $\to$ \code{fn-guardar-nota} (Lambda + RDS + SNS publish) $\to$
+\textit{SNS tópico} $\to$ \code{fn-notificar-email} (SES) $\to$ email al estudiante.
+\textit{EventBridge cron} (1º de cada mes) $\to$ \code{fn-generar-reporte} (consulta RDS,
+escribe PDF en S3).
+\textit{CloudFront} distribuye el frontend (HTML/JS) desde un bucket S3 estático.
+
+%------------------------------------------------------------
+\section{Práctica Guiada}
+%------------------------------------------------------------
+
+\begin{practicabox}{PE-U4b: Lambda de Notificaciones (GA-SUM-07)}
+Implementar y probar localmente la función \code{fn-notificacion-matricula}.
+
+\textbf{Opción A --- Prueba local con JUnit (sin AWS)}:
+\begin{enumerate}
+  \item Crear el proyecto Maven con las clases \code{MatriculaEvent},
+    \code{LambdaResponse} y \code{FnNotificacionMatricula}.
+  \item Ejecutar los 3 tests JUnit en IntelliJ: verificar que todos pasan (\checkmark).
+  \item Agregar un 4.º test que pruebe el período vacío.
+\end{enumerate}
+
+\textbf{Opción B --- Emulación con SAM CLI (requiere Docker Desktop)}:
+\begin{enumerate}
+  \item Completar el \code{template.yaml} y construir el JAR con \cmd{mvn package}.
+  \item Ejecutar \cmd{sam local invoke FnNotificacion --event evento.json}.
+  \item Probar los 3 casos: éxito, campo faltante, email inválido.
+\end{enumerate}
+
+\textbf{Opción C --- Cloud Run en GCP (Free Tier, sin tarjeta de crédito)}:
+\begin{enumerate}
+  \item Crear cuenta GCP en \url{https://rectangle, rounded corners=8pt.google.com/free}.
+  \item Desplegar el \code{svc-estudiantes} de la Semana 7 en Cloud Run
+    usando los comandos de la sección~\ref{sec:run}.
+  \item Compartir la URL pública y demostrar el endpoint \code{/api/v1/estudiantes}.
+\end{enumerate}
+\end{practicabox}
+
+%------------------------------------------------------------
+\section{Taller: Semana 13}
+%------------------------------------------------------------
+
+\begin{ejercicioprop}{FORM-TL-13: Arquitectura Cloud Serverless}
+\textbf{Contexto}: el Departamento de TI de UTEQ desea migrar el proceso de
+matrícula a la nube para evitar el colapso del servidor durante períodos de alta demanda.
+
+\begin{enumerate}
+  \item \textbf{(2 pts)} Explique con un diagrama el ciclo de vida de una función
+    Lambda (cold start $\to$ ejecución $\to$ idle $\to$ freeze $\to$ destroy) y señale
+    en qué fase se genera costo.
+
+  \item \textbf{(3 pts)} Diseñe la arquitectura serverless completa para el
+    sistema de matrícula con: API Gateway, al menos 3 funciones Lambda, una
+    base de datos gestionada, un servicio de mensajería y almacenamiento de
+    comprobantes. Puede usar AWS, GCP o Azure.
+
+  \item \textbf{(3 pts)} Implemente en Java la función
+    \code{fn-validar-prerrequisitos()} que reciba \code{cedulaEstudiante}
+    y \code{codigoMateria}, y retorne si el estudiante puede matricularse
+    (verifique en una lista estática que haya aprobado los prerrequisitos).
+    Incluya mínimo 2 pruebas JUnit con \code{@DisplayName}.
+
+  \item \textbf{(2 pts)} Compare el costo mensual de la arquitectura serverless
+    versus un servidor EC2 t3.small (\$15.18/mes), asumiendo 10\,000 matrículas
+    al mes, cada una con 3 invocaciones Lambda de 300 ms/512 MB.
+    Determine a partir de qué volumen de invocaciones es más económico el servidor.
+\end{enumerate}
+\end{ejercicioprop}

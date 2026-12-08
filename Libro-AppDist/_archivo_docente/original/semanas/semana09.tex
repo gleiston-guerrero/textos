@@ -1,0 +1,692 @@
+% semana09.tex -- Semana 9: Fundamentos de Bases de Datos Distribuidas
+\chapter{Semana 9: Bases de Datos Distribuidas --- Fundamentos}
+\semanacab{29 de junio -- 5 de julio de 2026}{9}
+
+\begin{rabox}{Comprende la arquitectura, motivacion y caracteristicas fundamentales de los
+Sistemas de Gestion de Bases de Datos Distribuidas (SGBDD), reconociendo sus ventajas,
+desafios y posicion en el teorema CAP.}
+\end{rabox}
+
+\begin{notabox}
+\textbf{Inicio Unidad 3}. Se aplican los conocimientos de CAP y consistencia de la
+Unidad 1 en el contexto especifico de bases de datos distribuidas.
+\end{notabox}
+
+% -------------------------------------------------------------
+\section{?`Que es una Base de Datos Distribuida?}
+% -------------------------------------------------------------
+
+\begin{defbox}{Base de Datos Distribuida}
+Una \textbf{base de datos distribuida} (BDD) es una coleccion de datos
+interrelacionados que se almacena en multiples sitios fisicos conectados
+por una red, pero que se percibe como una sola base de datos logica por parte
+de los usuarios y aplicaciones.
+\end{defbox}
+
+La diferencia esencial con una base de datos centralizada no radica en la
+tecnologia de almacenamiento, sino en la \textbf{distribucion geografica o logica}
+de los datos y en como el sistema gestiona la \emph{transparencia} de esa distribucion.
+
+\subsection{Motivaciones para Distribuir una Base de Datos}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  motivo/.style={rectangle, draw=uteqDark, fill=uteqLight,
+                 rounded corners=5pt, align=center, minimum width=3.5cm,
+                 minimum height=1.2cm, thick},
+  centro/.style={ellipse, draw=uteqGreen, fill=uteqGreen,
+                 align=center, minimum width=3cm, minimum height=1.5cm,
+                 very thick, font=\bfseries},
+  arr/.style={-Stealth, thick, text=uteqGreen, shorten >=2pt}]
+
+  \node[centro, align=center] (c) at (0,0) {Por que\\Distribuir?};
+
+  \node[motivo, align=center] (m1) at (0, 3.2)    {Organizaciones\\descentralizadas};
+  \node[motivo, align=center] (m2) at (4, 2)      {Mayor\\disponibilidad};
+  \node[motivo, align=center] (m3) at (4, -2)     {Mejor\\rendimiento};
+  \node[motivo, align=center] (m4) at (0, -3.2)   {Crecimiento\\incremental};
+  \node[motivo, align=center] (m5) at (-4, -2)    {Menor costo\\que mainframe};
+  \node[motivo, align=center] (m6) at (-4, 2)     {Reduccion de\\latencia de red};
+
+  \foreach \m in {m1,m2,m3,m4,m5,m6}
+    \draw[arr] (c) -- (\m);
+
+  % Explicaciones breves
+  \node[font=\tiny, text=gray!70, align=center] at (0, 4.2)
+    {Cada sucursal maneja\\sus propios datos};
+  \node[font=\tiny, text=gray!70, align=center] at (5.2, 2.6)
+    {Replica en sitio B si\\sitio A falla};
+  \node[font=\tiny, text=gray!70, align=center] at (5.2, -2.6)
+    {Consultas locales\\mas rapidas};
+  \node[font=\tiny, text=gray!70, align=center] at (0, -4.2)
+    {Anhadir nodos sin\\rediseno total};
+  \node[font=\tiny, text=gray!70, align=center] at (-5.2, -2.6)
+    {Varios servidores\\medianos vs uno grande};
+  \node[font=\tiny, text=gray!70, align=center] at (-5.2, 2.6)
+    {Datos cerca del\\usuario final};
+
+\end{tikzpicture}
+\caption{Motivaciones para usar bases de datos distribuidas}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Arquitecturas de SGBDD}
+% -------------------------------------------------------------
+
+Existen tres grandes modelos de arquitectura para SGBDD, cada uno con diferente
+nivel de autonomia entre los sitios participantes.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  sitio/.style={rectangle, draw=uteqDark, fill=uteqLight, align=center,
+                minimum width=1.8cm, minimum height=0.9cm, rounded corners=3pt, thick},
+  coord/.style={rectangle, draw=red!70, fill=red!10, align=center,
+                minimum width=2.2cm, minimum height=0.9cm, rounded corners=3pt, thick},
+  nodo/.style={circle, draw=practiceBlue, fill=practiceBlue,
+               minimum size=0.9cm, align=center},
+  arr/.style={<-Stealth, thick}]
+
+  % --- Arquitectura 1: Cliente-Servidor ---
+  \begin{scope}[xshift=0cm]
+    \node[font=\small\bfseries, text=uteqDark] at (1.5, 3.5) {1. Cliente-Servidor};
+    \node[coord, align=center] (srv) at (1.5, 2.5) {Servidor BD\\(Centralizado)};
+    \node[sitio] (cl1) at (0, 1.0) {Cliente 1};
+    \node[sitio] (cl2) at (1.5, 1.0) {Cliente 2};
+    \node[sitio] (cl3) at (3, 1.0) {Cliente 3};
+    \foreach \c in {cl1, cl2, cl3}
+      \draw[arr] (\c) -- (srv);
+    \node[font=\tiny, text=gray!70, align=center] at (1.5, 0) {Un solo servidor\\ gestiona todo};
+  \end{scope}
+
+  % --- Arquitectura 2: Federada ---
+  \begin{scope}[xshift=6cm]
+    \node[font=\small\bfseries, text=uteqDark] at (1.5, 3.5) {2. Federada};
+    \node[sitio, align=center] (s1) at (0.5, 2.5)   {SGBD\\Local A};
+    \node[sitio, align=center] (s2) at (2.5, 2.5)   {SGBD\\Local B};
+    \node[sitio, align=center] (s3) at (0.5, 1.0)   {SGBD\\Local C};
+    \node[sitio, align=center] (s4) at (2.5, 1.0)   {SGBD\\Local D};
+    \node[coord, align=center] (fed) at (1.5, -0.3) {Capa\\Federacion};
+    \draw[arr] (s1) -- (s2); \draw[arr] (s1) -- (s3);
+    \draw[arr] (s2) -- (s4); \draw[arr] (s3) -- (s4);
+    \draw[arr] (s1) -- (fed); \draw[arr] (s2) -- (fed);
+    \draw[arr] (s3) -- (fed); \draw[arr] (s4) -- (fed);
+    \node[font=\tiny, text=gray!70, align=center] at (1.5, -1.1)
+      {Autonomia local,\\esquema global};
+  \end{scope}
+
+  % --- Arquitectura 3: Peer-to-Peer ---
+  \begin{scope}[xshift=12cm]
+    \node[font=\small\bfseries, text=uteqDark] at (1.5, 3.5) {3. Par a Par (P2P)};
+    \node[nodo] (p1) at (1.5, 2.5) {N1};
+    \node[nodo] (p2) at (0.3, 1.5) {N2};
+    \node[nodo] (p3) at (2.7, 1.5) {N3};
+    \node[nodo] (p4) at (0.3, 0.3) {N4};
+    \node[nodo] (p5) at (2.7, 0.3) {N5};
+    \foreach \a/\b in {p1/p2, p1/p3, p2/p3, p2/p4, p3/p5, p4/p5, p2/p5, p3/p4}
+      \draw[arr, gray!60] (\a) -- (\b);
+    \node[font=\tiny, text=gray!70, align=center] at (1.5, -0.5)
+      {Todos iguales,\\sin coordinador central};
+  \end{scope}
+
+\end{tikzpicture}
+\caption{Tres arquitecturas principales de SGBDD}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lccc}
+\toprule
+\textbf{Caracteristica} & \textbf{Cliente-Servidor} & \textbf{Federada} & \textbf{P2P} \\
+\midrule
+Autonomia local & Baja & Alta & Alta \\
+Escalabilidad & Limitada & Media & Alta \\
+Complejidad gestion & Baja & Alta & Muy alta \\
+Punto unico de fallo & Si & Parcial & No \\
+Heterogeneidad tolerable & No & Si & Si \\
+Ejemplo & MySQL Replica & Oracle Federated & Apache Cassandra \\
+\bottomrule
+\end{tabular}
+\caption{Comparativa de arquitecturas SGBDD}
+\end{table}
+
+% -------------------------------------------------------------
+\section{Las 12 Reglas de Date para SGBDD}
+% -------------------------------------------------------------
+
+C. J. Date propuso en 1987 las doce propiedades que deberia cumplir un SGBDD ideal.
+Son el estandar de referencia para evaluar cualquier sistema distribuido de datos.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  regla/.style={rectangle, draw=practiceBlue, fill=practiceBlue,
+                rounded corners=3pt, align=left, minimum width=5.5cm,
+                minimum height=0.65cm, text width=5.2cm, inner sep=4pt},
+  num/.style={circle, draw=uteqGreen, fill=uteqLight, minimum size=0.55cm,
+              font=\bfseries\scriptsize}]
+
+  % Columna izquierda
+  \foreach \i/\texto in {
+    1/Autonomia de sitio local,
+    2/No dependencia de sitio central,
+    3/Operacion continua,
+    4/Independencia de ubicacion,
+    5/Independencia de fragmentacion,
+    6/Independencia de replicacion}{
+    \node[num] at (0, -\i*0.85+0.4) {\i};
+    \node[regla] at (3.1, -\i*0.85+0.4) {\texto};
+  }
+
+  % Columna derecha -- explicit nodes
+  \node[num] at (7.5, 0.40+5*0.85) {7};
+  \node[regla, align=left] at (10.6, 0.40+5*0.85) {Procesamiento de consultas distribuido};
+  \node[num] at (7.5, 0.40+4*0.85) {8};
+  \node[regla, align=left] at (10.6, 0.40+4*0.85) {Manejo de transacciones distribuidas};
+  \node[num] at (7.5, 0.40+3*0.85) {9};
+  \node[regla, align=left] at (10.6, 0.40+3*0.85) {Independencia de hardware};
+  \node[num] at (7.5, 0.40+2*0.85) {10};
+  \node[regla, align=left] at (10.6, 0.40+2*0.85) {Independencia de sistema operativo};
+  \node[num] at (7.5, 0.40+1*0.85) {11};
+  \node[regla, align=left] at (10.6, 0.40+1*0.85) {Independencia de red};
+  \node[num] at (7.5, 0.40) {12};
+  \node[regla, align=left] at (10.6, 0.40) {Independencia de SGBD};
+
+  % Titulos columnas
+  \node[font=\small\bfseries, text=uteqDark] at (3.1, 1.1) {Reglas 1--6};
+  \node[font=\small\bfseries, text=uteqDark] at (10.6, 1.1) {Reglas 7--12};
+
+\end{tikzpicture}
+\caption{Las 12 Reglas de Date para SGBDD ideales}
+\end{figure}
+
+\begin{notabox}
+\textbf{Ninguna implementacion real cumple las 12 reglas al 100\%}. PostgreSQL
+con extensiones de particionamiento cumple aproximadamente 7-8. Cassandra prioriza
+las reglas 3, 4, 5, 6 y 11. Entender este compromiso es clave para elegir la
+tecnologia adecuada segun el problema.
+\end{notabox}
+
+% -------------------------------------------------------------
+\section{Transparencias en SGBDD}
+% -------------------------------------------------------------
+
+Al igual que en los sistemas distribuidos generales, los SGBDD buscan ocultar
+su naturaleza distribuida a los usuarios mediante \textbf{transparencias especificas}.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{p{3cm} p{4.5cm} p{5cm}}
+\toprule
+\textbf{Transparencia} & \textbf{Descripcion} & \textbf{Ejemplo} \\
+\midrule
+De red & El usuario no conoce la topologia de red subyacente & \texttt{SELECT * FROM clientes} funciona igual sin importar donde esten los datos \\
+\addlinespace
+De replicacion & El usuario no sabe cuantas copias existen & Leer cliente desde replica en Cuenca sin saberlo \\
+\addlinespace
+De fragmentacion & El usuario no sabe como estan divididos los datos & Una tabla \texttt{pedidos} puede estar en 4 nodos distintos \\
+\addlinespace
+De rendimiento & El optimizador elige el sitio mas rapido automaticamente & La consulta se redirige al nodo con menos carga \\
+\addlinespace
+De concurrencia & Las transacciones concurrentes se ven como seriales & No se ven estados intermedios de otras transacciones \\
+\addlinespace
+De fallos & Los fallos de nodos se manejan internamente & Si el nodo A cae, la consulta se redirige al nodo B \\
+\bottomrule
+\end{tabular}
+\caption{Transparencias especificas en SGBDD}
+\end{table}
+
+% -------------------------------------------------------------
+\section{SGBDD y el Teorema CAP}
+% -------------------------------------------------------------
+
+Los SGBDD deben posicionarse en el triangulo CAP segun sus requisitos.
+La siguiente figura muestra donde se ubican los sistemas mas conocidos.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small,
+  sistema/.style={rectangle, draw=gray!60, fill=white, rounded corners=2pt,
+                  align=center, minimum width=2cm, font=\tiny\bfseries},
+  zona/.style={ellipse, draw, fill, opacity=0.15, minimum width=3.5cm,
+               minimum height=1.8cm}]
+
+  % Triangulo CAP
+  \coordinate (C) at (0, 4);     % Consistency
+  \coordinate (A) at (-4, 0);    % Availability
+  \coordinate (P) at (4, 0);     % Partition Tolerance
+
+  \draw[very thick, uteqDark] (C) -- (A) -- (P) -- cycle;
+
+  % Etiquetas de vertices
+  \node[font=\large\bfseries, text=uteqDark] at (0, 4.6)   {C};
+  \node[font=\small, text=uteqDark]          at (0, 4.25)   {Consistencia};
+  \node[font=\large\bfseries, text=uteqDark] at (-4.6, 0)   {A};
+  \node[font=\small, text=uteqDark]          at (-4.2, -0.4){Disponibilidad};
+  \node[font=\large\bfseries, text=uteqDark] at (4.6, 0)    {P};
+  \node[font=\small, text=uteqDark]          at (4.2, -0.4) {Part. Tolerancia};
+
+  % Zonas CA, CP, AP
+  \node[font=\scriptsize, gray!70] at (-2.8, 2.4) {CA};
+  \node[font=\scriptsize, gray!70] at (2.8, 2.4)  {CP};
+  \node[font=\scriptsize, gray!70] at (0, -0.4)   {AP};
+
+  % Sistemas CA (sin particiones)
+  \node[sistema, draw=orange!70, align=center] (mysql) at (-2.5, 2.8) {MySQL\\ (sin particion)};
+  \node[sistema, draw=orange!70, align=center] (pg)    at (-1.5, 1.8) {PostgreSQL\\(single node)};
+
+  % Sistemas CP
+  \node[sistema, draw=uteqGreen] (mongo) at (1.5, 2.8) {MongoDB};
+  \node[sistema, draw=uteqGreen] (hbase) at (2.8, 1.8) {HBase};
+  \node[sistema, draw=uteqGreen] (zk)    at (2.0, 1.2) {ZooKeeper};
+
+  % Sistemas AP
+  \node[sistema, draw=practiceBlue] (cass) at (-1.5, 0.3) {Cassandra};
+  \node[sistema, draw=practiceBlue] (couch) at (0.5, 0.3) {CouchDB};
+  \node[sistema, draw=practiceBlue] (dyn)  at (-0.5, -0.3){DynamoDB};
+
+  % Leyenda
+  \node[font=\tiny, orange!70]      at (-4, -1.0) {CA: consistentes, sin tolerar particiones};
+  \node[font=\tiny, text=uteqGreen]   at (-4, -1.4) {CP: consistentes, toleran particiones};
+  \node[font=\tiny, text=practiceBlue]   at (-4, -1.8) {AP: disponibles, toleran particiones};
+
+\end{tikzpicture}
+\caption{Posicion de SGBDD conocidos en el triangulo CAP}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Caso Practico: Diseno de SGBDD para el Banco del Austro}
+% -------------------------------------------------------------
+
+\begin{casobox}{Caso Real Adaptado: Banco del Austro}
+El Banco del Austro tiene oficinas en Cuenca (sede central), Quito, Guayaquil,
+Loja y Machala. Necesita distribuir su base de datos con los siguientes requisitos:
+\begin{itemize}
+  \item Consultas de saldo deben responderse en $< 200$ms desde cualquier oficina
+  \item Las transacciones de transferencia deben ser ACID
+  \item Tolerancia a fallo de una oficina sin afectar al resto
+  \item Los datos de clientes son compartidos entre oficinas
+  \item Los datos de transacciones locales son propios de cada oficina
+\end{itemize}
+\end{casobox}
+
+\begin{ejerciciobox}{Analisis de Requerimientos y Diseno}
+
+\textbf{Paso 1 --- Posicion CAP:}
+Las transferencias requieren consistencia fuerte (ACID). Elegimos \textbf{CP}.
+Ante particion de red, bloqueamos la operacion antes que transferir dinero incorrectamente.
+
+\textbf{Paso 2 --- Tipo de distribucion:}
+\begin{itemize}
+  \item Tabla \texttt{CLIENTES}: \textbf{replicada} en todos los nodos (lectura frecuente, escritura infrecuente)
+  \item Tabla \texttt{TRANSACCIONES}: \textbf{fragmentada} por oficina de origen (cada nodo maneja sus transacciones)
+  \item Tabla \texttt{CUENTAS}: \textbf{fragmentada} por region + replicada en sede central
+\end{itemize}
+
+\textbf{Paso 3 --- Arquitectura elegida:}
+\textbf{Federada con coordinador central} en Cuenca.
+Cada oficina tiene SGBD local (PostgreSQL) con autonomia para consultas locales.
+Las transacciones cross-site usan 2PC coordinado desde Cuenca.
+
+\textbf{Paso 4 --- Calculo de beneficio de localidad:}
+Sin distribucion: una consulta de saldo desde Machala tarda $\approx$ 150ms (ida-vuelta a Cuenca).
+Con distribucion: la consulta local tarda $\approx$ 5ms. \textbf{Mejora de 30x} en latencia local.
+\end{ejerciciobox}
+
+% -------------------------------------------------------------
+\section{Practica en IntelliJ: Conexion a PostgreSQL Distribuido (Docker)}
+% -------------------------------------------------------------
+
+\begin{idebox}{IDE: IntelliJ IDEA 2024 Ultimate / Community + Plugin Database}
+
+En esta practica simularemos dos nodos PostgreSQL en Docker y consultaremos
+ambos desde una aplicacion Spring Boot.
+
+\subsection*{Paso 1: Levantar dos instancias PostgreSQL en Docker}
+
+Crea el archivo \texttt{docker-compose-bdd.yml} en la raiz del proyecto:
+\end{idebox}
+
+\begin{lstlisting}[style=YAMLStyle, caption={docker-compose-bdd.yml --- Dos nodos PostgreSQL}]
+version: '3.9'
+
+services:
+  pg-cuenca:
+    image: postgres:16-alpine
+    container_name: pg_cuenca
+    environment:
+      POSTGRES_DB: banco_cuenca
+      POSTGRES_USER: banco
+      POSTGRES_PASSWORD: banco123
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_cuenca_data:/var/lib/postgresql/data
+      - ./sql/init_cuenca.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - banco_net
+
+  pg-quito:
+    image: postgres:16-alpine
+    container_name: pg_quito
+    environment:
+      POSTGRES_DB: banco_quito
+      POSTGRES_USER: banco
+      POSTGRES_PASSWORD: banco123
+    ports:
+      - "5433:5432"
+    volumes:
+      - pg_quito_data:/var/lib/postgresql/data
+      - ./sql/init_quito.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - banco_net
+
+volumes:
+  pg_cuenca_data:
+  pg_quito_data:
+
+networks:
+  banco_net:
+    driver: bridge
+\end{lstlisting}
+
+\begin{lstlisting}[style=SQLStyle, caption={sql/init\_cuenca.sql --- Datos del nodo Cuenca}]
+-- Tabla clientes (compartida, se replica en ambos nodos)
+CREATE TABLE IF NOT EXISTS clientes (
+    id           SERIAL PRIMARY KEY,
+    cedula       VARCHAR(10) UNIQUE NOT NULL,
+    nombre       VARCHAR(100) NOT NULL,
+    ciudad       VARCHAR(50)
+);
+
+-- Tabla cuentas (fragmentada: Cuenca y provincias australes)
+CREATE TABLE IF NOT EXISTS cuentas (
+    id           SERIAL PRIMARY KEY,
+    numero       VARCHAR(20) UNIQUE NOT NULL,
+    cliente_id   INTEGER REFERENCES clientes(id),
+    saldo        NUMERIC(15,2) DEFAULT 0.00,
+    oficina      VARCHAR(50) DEFAULT 'Cuenca'
+);
+
+-- Tabla transacciones (local a este nodo)
+CREATE TABLE IF NOT EXISTS transacciones (
+    id           SERIAL PRIMARY KEY,
+    cuenta_orig  VARCHAR(20),
+    cuenta_dest  VARCHAR(20),
+    monto        NUMERIC(15,2),
+    fecha        TIMESTAMP DEFAULT NOW(),
+    estado       VARCHAR(20) DEFAULT 'COMPLETADA'
+);
+
+-- Datos de prueba
+INSERT INTO clientes(cedula, nombre, ciudad) VALUES
+  ('0101234567', 'Maria Ordonez', 'Cuenca'),
+  ('0109876543', 'Carlos Vintimilla', 'Loja'),
+  ('0105551234', 'Ana Mosquera', 'Machala');
+
+INSERT INTO cuentas(numero, cliente_id, saldo, oficina) VALUES
+  ('2201000001', 1, 5000.00, 'Cuenca'),
+  ('2201000002', 2, 1200.50, 'Cuenca'),
+  ('2201000003', 3, 3400.00, 'Cuenca');
+\end{lstlisting}
+
+\begin{lstlisting}[style=SQLStyle, caption={sql/init\_quito.sql --- Datos del nodo Quito}]
+CREATE TABLE IF NOT EXISTS clientes (
+    id     SERIAL PRIMARY KEY,
+    cedula VARCHAR(10) UNIQUE NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    ciudad VARCHAR(50)
+);
+
+CREATE TABLE IF NOT EXISTS cuentas (
+    id         SERIAL PRIMARY KEY,
+    numero     VARCHAR(20) UNIQUE NOT NULL,
+    cliente_id INTEGER REFERENCES clientes(id),
+    saldo      NUMERIC(15,2) DEFAULT 0.00,
+    oficina    VARCHAR(50) DEFAULT 'Quito'
+);
+
+CREATE TABLE IF NOT EXISTS transacciones (
+    id          SERIAL PRIMARY KEY,
+    cuenta_orig VARCHAR(20),
+    cuenta_dest VARCHAR(20),
+    monto       NUMERIC(15,2),
+    fecha       TIMESTAMP DEFAULT NOW(),
+    estado      VARCHAR(20) DEFAULT 'COMPLETADA'
+);
+
+INSERT INTO clientes(cedula, nombre, ciudad) VALUES
+  ('1701234567', 'Pedro Jimenez', 'Quito'),
+  ('1709876543', 'Luisa Paredes', 'Ibarra');
+
+INSERT INTO cuentas(numero, cliente_id, saldo, oficina) VALUES
+  ('1701000001', 1, 8000.00, 'Quito'),
+  ('1701000002', 2, 2500.00, 'Quito');
+\end{lstlisting}
+
+\begin{idebox}{Paso 2: Levantar contenedores desde IntelliJ}
+\resetpasos
+\paso{Abre IntelliJ IDEA $\rightarrow$ Terminal (Alt+F12)}
+\paso{Ejecuta: \cmd{docker compose -f docker-compose-bdd.yml up -d}}
+\paso{Verifica que ambos contenedores esten corriendo: \cmd{docker ps}}
+\paso{En IntelliJ: View $\rightarrow$ Tool Windows $\rightarrow$ \textbf{Database}}
+\paso{Click ``+'' $\rightarrow$ Data Source $\rightarrow$ PostgreSQL}
+\paso{Configura conexion \textbf{Cuenca}: Host=\texttt{localhost}, Port=\texttt{5432}, DB=\texttt{banco\_cuenca}, User=\texttt{banco}, Pass=\texttt{banco123}}
+\paso{Click ``Test Connection'' $\rightarrow$ debe mostrar ``Successful''}
+\paso{Repite para \textbf{Quito}: Port=\texttt{5433}, DB=\texttt{banco\_quito}}
+\paso{En el panel Database podras ejecutar SQL en ambas bases directamente}
+\end{idebox}
+
+\begin{idebox}{Paso 3: Configurar Spring Boot con Multiple DataSource}
+\end{idebox}
+
+Crea el proyecto en IntelliJ: File $\rightarrow$ New $\rightarrow$ Project $\rightarrow$ Spring Initializr.
+
+Dependencias: \texttt{Spring Data JPA}, \texttt{Spring Web}, \texttt{PostgreSQL Driver}, \texttt{Lombok}.
+
+\begin{lstlisting}[style=JavaStyle, caption={application.yml --- Multiples fuentes de datos}]
+spring:
+  datasource:
+    cuenca:
+      url: jdbc:postgresql://localhost:5432/banco_cuenca
+      username: banco
+      password: banco123
+      driver-class-name: org.postgresql.Driver
+    quito:
+      url: jdbc:postgresql://localhost:5433/banco_quito
+      username: banco
+      password: banco123
+      driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={DataSourceConfig.java --- Configuracion de multiples DataSource}]
+package ec.uteq.banco.config;
+
+import com.zaxxer.hikari.HikariDataSource;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.jdbc.DataSourceBuilder;
+import org.springframework.context.annotation.*;
+import javax.sql.DataSource;
+
+@Configuration
+public class DataSourceConfig {
+
+    @Bean(name = "cuencaDataSource")
+    @Primary
+    @ConfigurationProperties(prefix = "spring.datasource.cuenca")
+    public DataSource cuencaDataSource() {
+        return DataSourceBuilder.create()
+                                .type(HikariDataSource.class)
+                                .build();
+    }
+
+    @Bean(name = "quitoDataSource")
+    @ConfigurationProperties(prefix = "spring.datasource.quito")
+    public DataSource quitoDataSource() {
+        return DataSourceBuilder.create()
+                                .type(HikariDataSource.class)
+                                .build();
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={ConsultaDistribuidaService.java --- Consulta en ambos nodos}]
+package ec.uteq.banco.service;
+
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import javax.sql.DataSource;
+import java.util.*;
+
+@Service
+public class ConsultaDistribuidaService {
+
+    private final JdbcTemplate jdbcCuenca;
+    private final JdbcTemplate jdbcQuito;
+
+    public ConsultaDistribuidaService(
+            @Qualifier("cuencaDataSource") DataSource cuenca,
+            @Qualifier("quitoDataSource")  DataSource quito) {
+        this.jdbcCuenca = new JdbcTemplate(cuenca);
+        this.jdbcQuito  = new JdbcTemplate(quito);
+    }
+
+    /**
+     * Consulta el saldo de una cuenta en ambos nodos.
+     * Retorna el resultado del nodo donde se encuentre.
+     */
+    public Map<String, Object> consultarSaldo(String numeroCuenta) {
+        String sql = "SELECT numero, saldo, oficina FROM cuentas WHERE numero = ?";
+
+        // Intentar en Cuenca primero
+        List<Map<String, Object>> resultadoCuenca =
+            jdbcCuenca.queryForList(sql, numeroCuenta);
+        if (!resultadoCuenca.isEmpty()) {
+            resultadoCuenca.get(0).put("fuente", "CUENCA");
+            return resultadoCuenca.get(0);
+        }
+
+        // Si no esta en Cuenca, buscar en Quito
+        List<Map<String, Object>> resultadoQuito =
+            jdbcQuito.queryForList(sql, numeroCuenta);
+        if (!resultadoQuito.isEmpty()) {
+            resultadoQuito.get(0).put("fuente", "QUITO");
+            return resultadoQuito.get(0);
+        }
+
+        return Map.of("error", "Cuenta no encontrada en ningun nodo");
+    }
+
+    /**
+     * Obtiene todos los clientes de ambos nodos (union distribuida)
+     */
+    public List<Map<String, Object>> listarTodosLosClientes() {
+        String sql = "SELECT cedula, nombre, ciudad FROM clientes ORDER BY nombre";
+        List<Map<String, Object>> todos = new ArrayList<>();
+
+        jdbcCuenca.queryForList(sql).forEach(row -> {
+            row.put("nodo", "CUENCA"); todos.add(row);
+        });
+        jdbcQuito.queryForList(sql).forEach(row -> {
+            row.put("nodo", "QUITO"); todos.add(row);
+        });
+
+        // Ordenar por nombre
+        todos.sort(Comparator.comparing(r -> r.get("nombre").toString()));
+        return todos;
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={BancoController.java --- Endpoints REST}]
+package ec.uteq.banco.controller;
+
+import ec.uteq.banco.service.ConsultaDistribuidaService;
+import org.springframework.web.bind.annotation.*;
+import java.util.*;
+
+@RestController
+@RequestMapping("/api/banco")
+public class BancoController {
+
+    private final ConsultaDistribuidaService service;
+
+    public BancoController(ConsultaDistribuidaService service) {
+        this.service = service;
+    }
+
+    @GetMapping("/saldo/{numero}")
+    public Map<String, Object> saldo(@PathVariable String numero) {
+        return service.consultarSaldo(numero);
+    }
+
+    @GetMapping("/clientes")
+    public List<Map<String, Object>> clientes() {
+        return service.listarTodosLosClientes();
+    }
+}
+\end{lstlisting}
+
+\begin{idebox}{Paso 4: Ejecutar y Probar}
+  \resetpasos
+  \paso{En IntelliJ: Run $\rightarrow$ Run 'BancoApplication' (Shift+F10)}
+  \paso{Espera el mensaje: \texttt{Started BancoApplication in X.XXX seconds}}
+  \paso{Prueba en el navegador o Postman:}
+  \begin{itemize}
+    \item \textbf{GET} \texttt{http://localhost:8080/api/banco/saldo/2201000001}
+          (cuenta en Cuenca $\rightarrow$ responde con fuente: ``CUENCA'')
+    \item \textbf{GET} \texttt{http://localhost:8080/api/banco/saldo/1701000001}
+          (cuenta en Quito $\rightarrow$ responde con fuente: ``QUITO'')
+    \item \textbf{GET} \texttt{http://localhost:8080/api/banco/clientes}
+          (union de ambos nodos)
+  \end{itemize}
+  \paso{Para apagar los contenedores: \cmd{docker compose -f docker-compose-bdd.yml down}}
+\end{idebox}
+
+% -------------------------------------------------------------
+\section{Ejercicios de Consolidacion}
+% -------------------------------------------------------------
+
+\begin{ejerciciobox}{Ejercicio 9.1 --- Analisis CAP}
+Para cada escenario, indica que posicion CAP es mas adecuada y justifica:
+\begin{enumerate}
+  \item Sistema de votacion electronica en elecciones nacionales
+  \item Red social donde se muestran ``likes'' de publicaciones
+  \item Sistema de inventario de farmacia (medicamentos criticos)
+  \item Aplicacion de mensajeria instantanea (WhatsApp-like)
+\end{enumerate}
+\end{ejerciciobox}
+
+\begin{ejerciciobox}{Ejercicio 9.2 --- Reglas de Date}
+Dado el sistema del Banco del Austro descrito en esta semana:
+\begin{enumerate}
+  \item ?`Que reglas de Date se cumplen con la arquitectura federada propuesta?
+  \item ?`Que reglas son dificiles o imposibles de cumplir y por que?
+  \item Si se migrara a Apache Cassandra, ?`que reglas cambiarian?
+\end{enumerate}
+\end{ejerciciobox}
+
+\begin{practicabox}{Practica Experimental PE-U3-1}
+\textbf{Duracion}: 3 horas | \textbf{Herramientas}: IntelliJ IDEA, Docker Desktop
+
+\textbf{Objetivo}: Implementar el sistema del Banco del Austro con dos nodos PostgreSQL.
+
+\textbf{Entregables}:
+\begin{itemize}
+  \item Repositorio Git con el proyecto Spring Boot
+  \item \texttt{docker-compose-bdd.yml} funcionando
+  \item Capturas de pantalla de las consultas distribuidas en Postman
+  \item Documento (max. 1 pagina): analisis CAP y reglas de Date aplicadas
+\end{itemize}
+
+\textbf{Reto adicional} (+1 punto): Implementa un endpoint
+\texttt{/api/banco/transferencia} que mueva saldo entre cuentas de diferentes
+nodos usando una transaccion manualmente coordinada (simula 2PC con rollback).
+\end{practicabox}

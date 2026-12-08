@@ -1,0 +1,476 @@
+% ============================================================
+%  capitulo: Fundamentos de los Sistemas Distribuidos
+% ============================================================
+\chapter{Fundamentos de los sistemas distribuidos}\label{cap:fundamentos}
+\chaptermark{Fundamentos de los sistemas distribuidos}
+
+\mapacapitulo{%
+	\item Definir un sistema distribuido\index{sistema distribuido@sistema distribuido} y distinguirlo de los sistemas centralizados\index{sistema centralizado@sistema centralizado} y paralelos.
+	\item Explicar la transparencia\index{transparencia@transparencia}, la apertura\index{apertura@apertura} y la escalabilidad\index{escalabilidad@escalabilidad} como características esenciales.
+	\item Reconocer las falacias\index{falacias de la computacion distribuida@falacias de la computación distribuida} de la computación distribuida en un problema real.
+}{%
+	\item Redes de computadoras y modelo TCP\index{tcp@TCP}/IP.
+	\item Sistemas operativos: procesos e hilos\index{hilo@hilo}.
+}
+
+% -------------------------------------------------------------
+\section{Tres formas de organizar un sistema de cómputo}
+
+Antes de definir con precisión qué es un sistema distribuido\index{sistema distribuido@sistema distribuido} conviene distinguirlo de otras dos formas de organizar el hardware y el software que el lector ya ha usado, aunque quizá sin ponerles nombre: los sistemas centralizados\index{sistema centralizado@sistema centralizado} y los sistemas paralelos\index{sistema paralelo@sistema paralelo}. La diferencia entre los tres no está en el número de usuarios ni en la potencia de las máquinas, sino en cuántas computadoras intervienen, si comparten memoria y reloj, y cómo se comunican entre sí \parencite{silberschatz2018, vanSteen2023}.
+
+\begin{elementos}{Tres organizaciones del cómputo}
+	\elemento{Sistemas centralizados}{Una sola computadora con memoria, reloj y sistema operativo únicos.}
+	\elemento{Sistemas paralelos}{Varios procesadores que colaboran en una misma tarea para terminarla antes.}
+	\elemento{Sistemas distribuidos}{Computadoras independientes que se coordinan solo mediante mensajes por una red.}
+\end{elementos}
+
+Cada organización se describe con sus características, sus ventajas, sus límites y ejemplos que el lector ya conoce; al final, una comparación criterio por criterio resume sus diferencias.
+
+\subsection{Sistemas centralizados}
+
+Un \textbf{sistema centralizado\index{sistema centralizado@sistema centralizado}} es aquel en el que todo el procesamiento y todos los datos residen en una sola computadora. Puede tener muchos usuarios y muchos programas en ejecución, pero todos comparten la misma memoria principal, el mismo reloj y el mismo sistema operativo, que es quien decide qué proceso usa el procesador en cada instante \parencite{silberschatz2018}. Como todo ocurre dentro de una misma máquina, el estado completo del sistema se puede observar en un único lugar: una variable tiene un solo valor, los eventos ocurren en un orden que el reloj del equipo registra sin ambigüedad y, si algo falla, falla todo a la vez.
+
+Esta organización tiene ventajas claras. Es la más sencilla de programar, porque los procesos se comunican mediante memoria compartida o llamadas al sistema operativo, sin atravesar una red. También es la más sencilla de administrar y de proteger, porque hay un único equipo que configurar, respaldar y vigilar. Sus límites aparecen cuando crece la carga o cuando importa la disponibilidad\index{disponibilidad@disponibilidad}: la capacidad del sistema está acotada por la de esa única computadora y, si el equipo se detiene, se detiene todo el servicio. En otras palabras, el equipo central es un \textbf{punto único de fallo\index{punto unico de fallo@punto único de fallo}}.
+
+Los ejemplos más cercanos al lector son los siguientes:
+\begin{itemize}
+	\item Una computadora personal en la que se edita un documento con un procesador de textos instalado localmente y se guarda en el propio disco.
+	\item El proyecto típico de un curso de bases de datos, en el que la aplicación y el gestor de base de datos se ejecutan en la misma computadora y se conectan a través de \texttt{localhost}.
+	\item El programa de facturación de un pequeño almacén, instalado en un único equipo junto con su base de datos.
+	\item Los computadores centrales (\textit{mainframes}) de los años sesenta y setenta, a los que muchos usuarios se conectaban desde terminales. Las terminales solo enviaban lo que se tecleaba y mostraban la respuesta; todo el procesamiento ocurría en la máquina central, por lo que el sistema seguía siendo centralizado pese a tener cientos de usuarios.
+\end{itemize}
+
+\subsection{Sistemas paralelos}
+
+Un \textbf{sistema paralelo\index{sistema paralelo@sistema paralelo}} reúne varios procesadores que trabajan al mismo tiempo sobre partes de un mismo problema con un objetivo principal: terminarlo en menos tiempo. Los procesadores están \textbf{fuertemente acoplados\index{acoplamiento@acoplamiento}}, es decir, conectados por un medio muy rápido y cercano, y suelen compartir la memoria principal y el reloj del equipo \parencite{silberschatz2018}. La forma más común hoy es el procesador multinúcleo: un solo chip con varios núcleos que el sistema operativo trata como procesadores independientes y que leen y escriben en la misma memoria \parencite{hennessy2019}. Una variante a mayor escala une muchas computadoras mediante una red interna de muy alta velocidad para formar un supercomputador; en ese caso cada máquina tiene su propia memoria, pero todas están en la misma sala, son del mismo tipo y las administra una misma organización \parencite{hennessy2019}.
+
+Lo que caracteriza al sistema paralelo es que sus procesadores colaboran en una sola tarea y se tratan como un único recurso. Por eso suelen ser homogéneos, tienen una latencia de comunicación muy baja y, en general, el fallo de uno de ellos interrumpe el cálculo completo, que debe reiniciarse. La dificultad principal no es la red sino el reparto del trabajo: dividir el problema en partes independientes y sincronizar los hilos\index{hilo@hilo} que acceden a los mismos datos, un tema que el lector conoce de su curso de sistemas operativos.
+
+Son ejemplos de sistemas paralelos que el lector usa a diario:
+\begin{itemize}
+	\item La compilación de un proyecto grande, que el entorno de desarrollo reparte entre todos los núcleos del procesador para terminar antes.
+	\item Un videojuego que dibuja cada fotograma con la tarjeta gráfica, un procesador con miles de núcleos sencillos que calculan en paralelo el color de muchos píxeles a la vez \parencite{hennessy2019}. Esa misma capacidad se aprovecha hoy para cálculos de propósito general, como el entrenamiento de modelos de inteligencia artificial \parencite{nickolls2010}.
+	\item La exportación de un video en un editor, que procesa varios fotogramas de forma simultánea en distintos núcleos.
+	\item Los supercomputadores con los que los servicios meteorológicos calculan el pronóstico del tiempo, dividiendo la atmósfera en celdas que se procesan en paralelo.
+\end{itemize}
+
+\subsection{Sistemas distribuidos}
+
+Un \textbf{sistema distribuido\index{sistema distribuido@sistema distribuido}} está formado por computadoras independientes, cada una con su propia memoria, su propio reloj y su propio sistema operativo, que se comunican y coordinan sus acciones \emph{únicamente} mediante el intercambio de mensajes a través de una red \parencite{coulouris2012}. A diferencia del sistema paralelo\index{sistema paralelo@sistema paralelo}, sus nodos están \textbf{débilmente acoplados\index{acoplamiento@acoplamiento}}: pueden estar en edificios o continentes distintos, ser de fabricantes diferentes y pertenecer a organizaciones distintas. Su propósito tampoco es solo la rapidez, sino compartir recursos y datos, atender a usuarios que están en lugares diferentes y seguir funcionando aunque una parte falle.
+
+De esa definición se derivan tres consecuencias que acompañan todo el libro \parencite{coulouris2012}. La primera es la \textbf{concurrencia}: los nodos trabajan al mismo tiempo y pueden acceder a los mismos recursos. La segunda es la \textbf{ausencia de un reloj global\index{reloj global@reloj global}}: cada nodo lleva su propia hora, y como los mensajes tardan un tiempo variable en llegar, no hay forma exacta de saber qué ocurrió primero en dos nodos distintos. La tercera es la \textbf{independencia de los fallos}: un nodo puede detenerse o la red puede cortarse mientras el resto sigue en marcha, y los demás nodos no siempre pueden distinguir si el otro falló o si solo está lento \parencite{chandra1996}.
+
+Los siguientes ejemplos son sistemas distribuidos que el lector conoce como usuario:
+\begin{itemize}
+	\item La web: el navegador de su computadora solicita una página a un servidor ubicado en otro lugar, que a su vez puede consultar otros servidores antes de responder.
+	\item El correo electrónico: un mensaje pasa del programa de correo del remitente al servidor de su proveedor, de ahí al servidor del destinatario y, finalmente, al dispositivo de quien lo lee.
+	\item El sistema de nombres de dominio (DNS), estudiado en el curso de redes, en el que miles de servidores de distintas organizaciones colaboran para traducir un nombre como \texttt{www.ejemplo.org} en una dirección IP \parencite{kurose2021}.
+	\item Git con un repositorio remoto: cada desarrollador tiene una copia completa del repositorio en su computadora y las copias se sincronizan intercambiando cambios mediante \texttt{push} y \texttt{pull}.
+	\item La red de cajeros automáticos de un banco, en la que cada cajero consulta y actualiza el saldo en los servidores de la entidad.
+	\item Un videojuego multijugador en línea, en el que los equipos de los jugadores y los servidores del juego intercambian mensajes continuamente para mantener una partida común.
+\end{itemize}
+
+\subsection{Comparación de las tres organizaciones}
+
+La Figura~\ref{fig:tipos_sistemas} resume la diferencia estructural entre las tres organizaciones y la Tabla~\ref{tab:tipos_sistemas} la compara criterio por criterio. Conviene notar que las categorías se combinan en la práctica: un buscador web es un sistema distribuido\index{sistema distribuido@sistema distribuido} formado por miles de servidores, y cada uno de esos servidores es, por dentro, un sistema paralelo\index{sistema paralelo@sistema paralelo} con varios núcleos \parencite{hennessy2019}. Tampoco el número de usuarios determina la categoría: el computador central con cientos de terminales es centralizado, y dos computadoras personales que sincronizan un repositorio Git ya forman un sistema distribuido.
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[x=0.93cm, box/.style={rectangle, rounded corners=3pt, draw=uteqDark, fill=white, font=\bfseries, text=uteqDark, minimum width=1.5cm, minimum height=0.7cm, align=center},
+			frame/.style={rectangle, rounded corners=6pt, minimum width=4.9cm, minimum height=4.0cm}]
+			% Centralizado
+			\node[frame, draw=gray!60, fill=gray!8] (cf) at (0,0) {};
+			\node[font=\bfseries, above=2pt of cf.north] {Centralizado};
+			\node[box, minimum width=2.4cm] (cs) at (0,0.8) {Servidor único};
+			\node[database, minimum width=1.4cm, minimum height=0.9cm] (cdb) at (0,-0.7) {};
+			\draw[arrow] (cs) -- (cdb);
+			% Paralelo
+			\node[frame, draw=practiceBlue, fill=practiceLight] (pf) at (5.4,0) {};
+			\node[font=\bfseries, above=2pt of pf.north] {Paralelo};
+			\foreach \x/\n in {3.85/1, 5.4/2, 6.95/3}{\node[box, draw=practiceBlue, text=practiceBlue, minimum width=1.2cm] (p\n) at (\x,0.8) {CPU \n};}
+			\node[rectangle, rounded corners=2pt, draw=gray, fill=gray!20, minimum width=4.0cm, minimum height=0.6cm] (mem) at (5.4,-0.7) {Memoria compartida};
+			\foreach \n in {1,2,3}{\draw[darrow] (p\n) -- (p\n |- mem.north);}
+			% Distribuido
+			\node[frame, draw=uteqGreen, fill=uteqLight] (df) at (10.8,0) {};
+			\node[font=\bfseries, above=2pt of df.north] {Distribuido};
+			\node[box] (d1) at (9.75,0.9) {Nodo A};
+			\node[box] (d2) at (11.85,0.9) {Nodo B};
+			\node[box] (d3) at (10.8,-0.8) {Nodo C};
+			\draw[darrow, dashed] (d1) -- (d2);
+			\draw[darrow, dashed] (d2) -- (d3);
+			\draw[darrow, dashed] (d3) -- (d1);
+			% Notas
+			\node[note, text width=4.2cm] at (0,-2.6) {Un único punto de fallo};
+			\node[note, text width=4.2cm] at (5.4,-2.6) {Bus compartido de alta velocidad};
+			\node[note, text width=4.2cm] at (10.8,-2.6) {Red heterogénea (LAN o Internet)};
+		\end{tikzpicture}
+	\caption{Estructura de un sistema centralizado, uno paralelo y uno distribuido.}
+\label{fig:tipos_sistemas}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Comparación de los sistemas centralizados, paralelos y distribuidos.}
+	\label{tab:tipos_sistemas}
+	\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.9cm}XXX@{}}
+		\toprule
+		\textbf{Criterio} & \textbf{Centralizado} & \textbf{Paralelo} & \textbf{Distribuido} \\
+		\midrule
+		Computadoras & Una & Una con varios núcleos, o varias en una misma sala & Varias, independientes y posiblemente lejanas \\
+		Memoria & Única & Compartida o unida por una red interna muy rápida & Propia de cada nodo \\
+		Reloj & Único & Común o muy bien sincronizado & Uno por nodo, sin reloj global \\
+		Comunicación & Memoria y llamadas al sistema & Memoria compartida o red interna dedicada & Mensajes a través de una red \\
+		Fallos & Si falla el equipo, falla todo & Un fallo suele detener el cálculo & Fallos parciales e independientes \\
+		Objetivo principal & Sencillez & Rapidez en una tarea & Compartir recursos y disponibilidad \\
+		Ejemplo & Facturación en un solo equipo & Compilación en un multinúcleo & Web, correo, DNS \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\section{\textquestiondown{}Qué es un sistema distribuido?}
+
+\begin{defbox}{Sistema distribuido}
+Un \textbf{sistema distribuido\index{sistema distribuido@sistema distribuido}} es una colección de elementos de cómputo autónomos que
+aparece ante sus usuarios como un único sistema coherente \parencite{vanSteen2023}.
+
+Más formalmente, Tanenbaum y van Steen establecen dos características esenciales:
+\begin{enumerate}
+  \item Los elementos de cómputo (\textit{nodos}) pueden ser hardware (computadores,
+        smartphones, dispositivos IoT) o procesos software.
+  \item Los usuarios \textbf{no perciben} la separación entre nodos; la distribución
+        es transparente.
+\end{enumerate}
+\end{defbox}
+
+Esta definición añade a la distinción anterior un requisito de diseño: no basta con que varias computadoras se comuniquen, el conjunto debe comportarse ante el usuario como un solo sistema. Tres características distinguen a un sistema distribuido bien diseñado de un simple conjunto de computadoras conectadas \parencite{vanSteen2023}:
+
+\begin{elementos}{Tres características de un sistema distribuido}
+	\elemento{Transparencia}{Oculta al usuario que el sistema está formado por varias computadoras.}
+	\elemento{Apertura}{Ofrece interfaces públicas y estándar para combinar componentes de distintos fabricantes.}
+	\elemento{Escalabilidad}{Permite crecer en usuarios, datos o nodos sin perder rendimiento.}
+\end{elementos}
+
+\subsection{Transparencia}
+
+La transparencia\index{transparencia@transparencia} es la capacidad de ocultar la complejidad de la distribución al usuario y al programador de aplicaciones. Van Steen y Tanenbaum distinguen \textbf{siete tipos} de transparencia, que la Tabla~\ref{tab:transparencia} ilustra con situaciones cotidianas \parencite{vanSteen2023}.
+
+\begin{table}[H]
+\centering
+\caption{Tipos de transparencia en un sistema distribuido.}
+\label{tab:transparencia}
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  \rowcolor{uteqLight}
+  \textbf{Tipo} & \textbf{Descripción y ejemplo} \\
+  \midrule
+  Acceso      & Se accede a recursos locales y remotos con las mismas operaciones.
+                Ejemplo: una carpeta compartida en red se abre con el mismo explorador de archivos que una carpeta local. \\
+  \midrule
+  Ubicación   & El usuario no sabe dónde está físicamente el recurso.
+                Ejemplo: una URL no revela el servidor que la sirve. \\
+  \midrule
+  Migración   & Los recursos pueden moverse sin afectar al usuario.
+                Ejemplo: un sitio web se traslada a otro servidor y sus usuarios siguen entrando con la misma dirección. \\
+  \midrule
+  Reubicación & El recurso puede moverse \emph{mientras se usa}.
+                Ejemplo: una llamada de celular continúa cuando el teléfono cambia de antena durante un viaje. \\
+  \midrule
+  Réplica     & El sistema mantiene copias del recurso sin que el usuario lo sepa.
+                Ejemplo: un nombre de dominio se resuelve en cualquiera de varios servidores DNS con la misma información. \\
+  \midrule
+  Concurrencia & Múltiples usuarios comparten el recurso sin interferirse.
+                Ejemplo: varias personas editan a la vez un mismo documento compartido en línea y ninguna ve cambios a medio hacer. \\
+  \midrule
+  Fallo       & Los fallos se ocultan y recuperan sin acción del usuario.
+                Ejemplo: un programa de correo reenvía por sí solo un mensaje cuando la conexión se recupera. \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Apertura}
+
+Un sistema distribuido\index{sistema distribuido@sistema distribuido} \textbf{abierto} expone interfaces bien definidas, documentadas y
+estándar.  Esto permite:
+\begin{itemize}
+  \item \textbf{Interoperabilidad}: sistemas de diferentes fabricantes interactúan.
+  \item \textbf{Portabilidad}: una aplicación puede moverse entre implementaciones del mismo
+        sistema.
+  \item \textbf{Extensibilidad}: se pueden añadir nuevos componentes o reemplazar
+        los existentes sin rediseñar el sistema completo.
+\end{itemize}
+
+La web es el ejemplo más claro de apertura\index{apertura@apertura}: cualquier navegador, de cualquier fabricante, puede mostrar páginas de cualquier servidor porque ambos siguen las mismas normas públicas, HTTP para la comunicación y HTML para el contenido \parencite{kurose2021}.
+
+\subsection{Escalabilidad}
+
+\begin{defbox}{Escalabilidad}
+Un sistema es \textbf{escalable} si puede crecer en tamaño (usuarios, datos, nodos) sin
+pérdida significativa de rendimiento \parencite{vanSteen2023}.
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.4cm and 2.0cm]
+
+  % Escalabilidad vertical
+  \node[server, minimum height=0.8cm, minimum width=1.8cm] (sv1) {4 GB RAM};
+  \node[server, minimum height=1.1cm, minimum width=1.8cm, below=0.5cm of sv1]
+        (sv2) {16 GB RAM};
+  \node[server, minimum height=1.5cm, minimum width=1.8cm, below=0.5cm of sv2]
+        (sv3) {64 GB RAM};
+  \node[above=0.1cm of sv1, text=uteqDark, font=\bfseries]
+        {Vertical};
+  \draw[arrow] (sv1) -- (sv2) node[midway,right] {ampliar};
+  \draw[arrow] (sv2) -- (sv3) node[midway,right] {ampliar};
+  \node[below=0.2cm of sv3, text=warnRed]
+        {Límite físico: una sola máquina};
+
+  % Flecha separadora
+  \node[right=2.6cm of sv2, font=\bfseries\color{gray}] (vs) {vs};
+
+  % Escalabilidad horizontal
+  \node[server, minimum height=0.9cm, minimum width=1.6cm,
+        right=4.2cm of sv1, xshift=0.5cm] (sh1) {Nodo 1};
+  \node[server, minimum height=0.9cm, minimum width=1.6cm,
+        right=0.5cm of sh1] (sh2) {Nodo 2};
+  \node[server, minimum height=0.9cm, minimum width=1.6cm,
+        right=0.5cm of sh2] (sh3) {Nodo N};
+  \node[above=0.1cm of sh2, text=uteqDark, font=\bfseries, xshift=-0.5cm]
+        {Horizontal};
+  \node[rectangle, draw=uteqGreen, fill=uteqLight, rounded corners=2pt,
+        below=0.8cm of sh2, minimum width=3.8cm]
+        (lb) {Reparto de peticiones};
+  \draw[arrow] (lb) -- (sh1);
+  \draw[arrow] (lb) -- (sh2);
+  \draw[arrow] (lb) -- (sh3);
+  \node[below=0.2cm of lb, text=uteqDark]
+        {Crece añadiendo máquinas};
+  \node[right=0.2cm of sh3] {\ldots};
+\end{tikzpicture}
+\caption{Escalabilidad vertical frente a escalabilidad horizontal.}
+\label{fig:escalabilidad}
+\end{figure}
+
+La Figura~\ref{fig:escalabilidad} muestra las dos formas de hacer crecer un sistema. La \textbf{escalabilidad\index{escalabilidad@escalabilidad} vertical} consiste en reemplazar o ampliar la computadora por otra más potente, con más memoria o más núcleos; es sencilla porque el software no cambia, pero tiene un techo, ya que no existe una máquina infinitamente grande. La \textbf{escalabilidad horizontal\index{escalabilidad horizontal@escalabilidad horizontal}} consiste en añadir más computadoras que hacen el mismo trabajo y repartir entre ellas las peticiones de los usuarios, como un supermercado que abre más cajas cuando crece la fila. Esta segunda forma es la que aprovechan los sistemas distribuidos\index{sistema distribuido@sistema distribuido}, aunque exige resolver cómo se reparten las peticiones y cómo se mantienen de acuerdo los datos de todas las copias \parencite{vanSteen2023}.
+
+Existen, además, tres dimensiones en las que un sistema puede necesitar crecer \parencite{vanSteen2023}:
+\begin{enumerate}
+  \item \textbf{Tamaño}: más usuarios y/o más datos.
+  \item \textbf{Geográfica}: nodos en diferentes regiones del mundo.
+  \item \textbf{Administrativa}: múltiples organizaciones o dominios de administración.
+\end{enumerate}
+
+% -------------------------------------------------------------
+\section{Historia y evolución de los sistemas distribuidos}
+% -------------------------------------------------------------
+
+Los sistemas distribuidos\index{sistema distribuido@sistema distribuido} no aparecieron de golpe: cada década resolvió una limitación de la anterior. Las computadoras centrales concentraban todo el cómputo; las redes permitieron conectarlas; la web puso esa conexión al alcance de cualquier persona; y la nube convirtió los servidores en un servicio que se alquila. La Figura~\ref{fig:timeline} y la Tabla~\ref{tab:historia} resumen ese recorrido \parencite{vanSteen2023}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[x=1.65cm, y=1.0cm]
+  % Línea temporal
+  \draw[line width=2pt, uteqGreen] (0,0) -- (7.2,0);
+  % Nodos arriba: 1960s, 1970s, 1990s, 2010s
+  \foreach \x/\yr/\lbl in {
+    0/1960/Equipos centrales,
+    1.2/1970/ARPANET y TCP/IP,
+    2.4/1990/La web,
+    3.6/2010/Contenedores
+  }{
+    \filldraw[uteqGreen] (\x,0) circle (4pt);
+    \draw[thick, uteqDark] (\x,0) -- (\x,0.7);
+    \node[font=\bfseries, text=uteqDark, above] at (\x,0.7) {\yr};
+    \node[text width=1.75cm, align=center, above=0.4cm] at (\x,0.7) {\lbl};
+  }
+  % Nodos abajo: 1980s, 2000s, 2020s
+  \foreach \x/\yr/\lbl in {
+    0.6/1980/Redes locales,
+    1.8/2000/Nube pública,
+    4.8/2020/Borde e IA
+  }{
+    \filldraw[uteqGreen] (\x,0) circle (4pt);
+    \draw[thick, uteqDark] (\x,0) -- (\x,-0.7);
+    \node[font=\bfseries, text=uteqDark, below] at (\x,-0.7) {\yr};
+    \node[text width=1.75cm, align=center, below=0.4cm] at (\x,-0.7) {\lbl};
+  }
+  \filldraw[uteqGreen] (4.8,0) circle (4pt);
+\end{tikzpicture}
+\caption{Línea de tiempo de la evolución de los sistemas distribuidos.}
+\label{fig:timeline}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Hitos en la evolución de los sistemas distribuidos.}
+	\label{tab:historia}
+	\begin{tabularx}{\linewidth}{@{}lX@{}}
+		\toprule
+		\textbf{Década} & \textbf{Hitos} \\
+		\midrule
+		1960 & Grandes computadoras centrales (\textit{mainframes}) a las que se accede desde terminales remotas sin capacidad de cómputo propia. \\
+		1970 & ARPANET, la red experimental de la que nace Internet, y el diseño de los protocolos TCP/IP \parencite{kurose2021}. \\
+		1980 & Redes locales Ethernet, sistemas de archivos compartidos en red y aplicaciones cliente-servidor. Aparecen las llamadas a procedimientos remotos, que permiten invocar una función en otra computadora como si fuera local \parencite{birrell1984}. \\
+		1990 & La World Wide Web (CERN, 1991) con HTTP y HTML, y los primeros comercios electrónicos \parencite{kurose2021}. \\
+		2000 & Computación voluntaria y en malla, que reparte cálculos científicos entre miles de equipos, y nacimiento de la nube pública: empresas que alquilan servidores y almacenamiento por uso (Amazon, 2006). \\
+		2010 & Contenedores, que empaquetan una aplicación con todo lo que necesita para ejecutarse en cualquier servidor, y aplicaciones divididas en muchos servicios pequeños que se despliegan por separado. \\
+		2020 & Computación en el borde, que procesa los datos cerca de donde se generan, y modelos de inteligencia artificial entrenados en miles de procesadores gráficos a la vez \parencite{hennessy2019}. \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------------
+\section{Las ocho falacias de la computación distribuida}
+% -------------------------------------------------------------
+
+A mediados de los años noventa, Peter Deutsch y otros ingenieros de Sun Microsystems reunieron una lista de suposiciones falsas que los programadores sin experiencia en redes suelen hacer al construir sus primeras aplicaciones distribuidas \parencite{vanSteen2023}. Se conocen como las \textbf{ocho falacias\index{falacias de la computacion distribuida@falacias de la computación distribuida} de la computación distribuida}. Ninguna parece grave cuando la aplicación se prueba en una sola computadora, y todas aparecen cuando la aplicación se usa en una red real, como resume la Tabla~\ref{tab:falacias}.
+
+\begin{table}[H]
+	\centering
+	\caption{Las ocho falacias de la computación distribuida y sus consecuencias.}
+	\label{tab:falacias}
+	\begin{tabularx}{\linewidth}{@{}c>{\raggedright\arraybackslash}p{4.2cm}X@{}}
+		\toprule
+		\textbf{N.º} & \textbf{Falacia} & \textbf{Qué ocurre si se asume} \\
+		\midrule
+		1 & La red es confiable & Un mensaje perdido no se vuelve a enviar y la operación queda incompleta. \\
+		2 & La latencia es cero & El programa espera una respuesta indefinidamente y el usuario ve la pantalla congelada. \\
+		3 & El ancho de banda es infinito & Se envían listas o archivos enormes de una sola vez y la red se satura. \\
+		4 & La red es segura & Los datos viajan sin cifrar y cualquiera en la red puede leerlos o alterarlos. \\
+		5 & La topología no cambia & Un servidor cambia de dirección y los programas que la tenían escrita en el código dejan de conectarse. \\
+		6 & Hay un solo administrador & Cada organización cambia su parte sin avisar a las demás y el conjunto deja de funcionar. \\
+		7 & El transporte no cuesta & Se repiten consultas remotas innecesarias que encarecen el servicio y lo hacen más lento. \\
+		8 & La red es homogénea & Equipos con sistemas, lenguajes o formatos de datos distintos no logran entenderse. \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------------
+
+%------------------------------------------------------------
+\section{Universidad Andesur: el problema que recorre el libro}\label{sec:caso-andesur}
+%------------------------------------------------------------
+
+Los conceptos de este libro se entienden mejor cuando se aplican a un mismo problema de principio a fin. Por eso, cada tema termina con su aplicación a la Universidad Andesur, una institución ficticia cuyo sistema de matrícula debe rediseñarse como una aplicación distribuida. Los nombres, las cifras y los datos de la organización son inventados con fines didácticos; cualquier parecido con una institución real es casual.
+El caso se presenta en tres partes: la organización y su situación de partida, los requisitos de la nueva plataforma y el recorrido que seguirá el caso por el ciclo de vida del software.
+
+
+\subsection{La organización y su situación de partida}
+
+Andesur tiene tres sedes, en Quito, Cuenca y Guayaquil, que atienden en conjunto a unos 38\,000 estudiantes de grado. Cada sede administra sus propias carreras, pero los estudiantes pueden tomar asignaturas en otra sede y el catálogo de cursos es común a toda la universidad. Hoy la matrícula funciona con una sola aplicación, que concentra todas las funciones y está alojada en un único servidor de la sede de Quito, con una base de datos relacional centralizada y un enlace dedicado hacia las otras dos sedes.
+
+Durante las 72 horas en que se abre la matrícula de cada periodo, el sistema recibe varias veces la carga de un día normal. En el último periodo se registraron tres problemas: cortes de servicio cuando el enlace con Guayaquil se degradó, cupos asignados por encima de la capacidad de algunos grupos de clase y reportes de fin de periodo que tardaron más de seis horas en generarse. La dirección de tecnología decidió reconstruir la plataforma como un conjunto de servicios distribuidos y encargó el proyecto a un equipo pequeño que trabajará por iteraciones.
+
+\subsection{Requisitos de la nueva plataforma}
+
+Los requisitos funcionales se resumen en cuatro capacidades: registrar y consultar estudiantes, publicar el catálogo de cursos con sus cupos, matricular a un estudiante con verificación de pago, y notificar al estudiante cada cambio en su matrícula. A ellos se suman requisitos no funcionales expresados con las características de calidad de la norma ISO/IEC 25010\index{iso/iec 25010@ISO/IEC 25010} \parencite{iso25010}, que se usan a lo largo del libro para justificar las decisiones de diseño:
+
+\begin{itemize}
+	\item \textbf{Disponibilidad\index{disponibilidad@disponibilidad}:} la matrícula debe seguir operando en una sede aunque falle el enlace con otra.
+	\item \textbf{Integridad:} ningún grupo de clase puede superar su cupo, ni siquiera bajo solicitudes simultáneas.
+	\item \textbf{Capacidad:} el sistema debe absorber el pico de matrícula sin degradar el tiempo de respuesta percibido.
+	\item \textbf{Seguridad:} solo el propio estudiante, o un funcionario autorizado, puede modificar una matrícula.
+	\item \textbf{Mantenibilidad:} cada componente debe poder desplegarse y probarse de forma independiente.
+\end{itemize}
+
+Estos requisitos chocan con varias de las falacias\index{falacias de la computacion distribuida@falacias de la computación distribuida} de la computación distribuida. El diseño actual supone que la red entre sedes es confiable y que su latencia es despreciable, dos supuestos que el último periodo de matrícula desmintió \parencite{vanSteen2023}. Reconocer esos supuestos desde el análisis de requisitos es lo que permite tratarlos después como decisiones explícitas de diseño y no como sorpresas en producción.
+
+\subsection{Recorrido del caso por el ciclo de vida}
+
+La norma ISO/IEC/IEEE 12207\index{iso/iec/ieee 12207@ISO/IEC/IEEE 12207} organiza el desarrollo de software en procesos técnicos que van desde la definición de requisitos hasta la operación y el mantenimiento \parencite{iso12207}. El caso Andesur sigue ese recorrido: cada tema aporta una decisión o un artefacto a una fase concreta del ciclo de vida, como resume la Tabla~\ref{tab:caso-ciclo}. Al terminar el libro, el lector habrá acompañado al equipo desde el análisis del problema hasta la plataforma en operación.
+
+\begin{table}[H]
+	\centering
+	\caption{Aporte de cada tema al caso Andesur según la fase del ciclo de vida.}
+	\label{tab:caso-ciclo}
+	\begin{tabularx}{\linewidth}{@{}l l X@{}}
+		\toprule
+		\textbf{Cap.} & \textbf{Fase del ciclo de vida} & \textbf{Aporte al caso} \\
+		\midrule
+		\ref{cap:fundamentos} & Análisis de requisitos & Problema, requisitos y supuestos de red \\
+		\ref{cap:comunicacion} & Diseño de la comunicación & Interacción entre sedes y orden de eventos \\
+		\ref{cap:seguridad} & Requisitos de seguridad y servicio & Modelo de amenazas y objetivos de nivel de servicio \\
+		\ref{cap:coordinacion} & Diseño de la consistencia & Cupos, catálogo y coordinación del pago \\
+		\ref{cap:arquitectura} & Diseño arquitectónico & Descomposición en servicios y migración \\
+		\ref{cap:rest} & Diseño de interfaces & Contrato de la API de matrícula \\
+		\ref{cap:docker} & Construcción & Imágenes y entorno reproducible \\
+		\ref{cap:bdd-fundamentos} & Diseño de datos & Esquema global y nodos por sede \\
+		\ref{cap:fragmentacion} & Diseño de datos & Fragmentación y réplica del catálogo \\
+		\ref{cap:concurrencia} & Implementación & Cupos sin sobreventa e historial en NoSQL \\
+		\ref{cap:paralela} & Implementación & Reportes de fin de periodo en paralelo \\
+		\ref{cap:nube} & Transición al entorno de producción & Despliegue en la nube y elasticidad \\
+		\ref{cap:datos-masivos} & Implementación & Eventos de matrícula como flujo continuo \\
+		\ref{cap:capas} & Diseño detallado & Patrones de resiliencia y de lectura \\
+		\ref{cap:fullstack} & Integración & Recorrido completo de una matrícula \\
+		\ref{cap:pruebas} & Verificación, operación y mantenimiento & Pruebas, entrega continua y observabilidad \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\section{Ejercicios}
+% -------------------------------------------------------------
+
+\ejercicio{Identificación de sistemas distribuidos en la vida cotidiana}
+\begin{ejerciciobox}{Clasificar aplicaciones según su arquitectura}
+Para cada aplicación de la siguiente lista, indique: (a) si es centralizada, paralela
+o distribuida; (b) los nodos involucrados; (c) el tipo de transparencia\index{transparencia@transparencia} más relevante
+que ofrece.
+
+\begin{enumerate}
+  \item WhatsApp
+  \item Microsoft Word (versión de escritorio, sin OneDrive)
+  \item Netflix
+  \item Google Search
+  \item Un cajero automático (ATM) de su banco
+  \item Minecraft (modo multijugador)
+\end{enumerate}
+
+\textbf{Solución (caso WhatsApp):}
+\begin{itemize}
+  \item \textit{Tipo}: Distribuido.
+  \item \textit{Nodos}: dispositivo del usuario (cliente), servidores de mensajería ubicados en centros de datos de varios continentes y servidores que gestionan las claves del cifrado de extremo a extremo.
+  \item \textit{Transparencia principal}: \textbf{ubicación} --- el usuario no sabe
+        qué servidor procesa su mensaje; y \textbf{réplica\index{replica@réplica}} --- los mensajes se replican
+        para garantizar disponibilidad\index{disponibilidad@disponibilidad}.
+\end{itemize}
+\end{ejerciciobox}
+
+\ejercicio{Cálculo de disponibilidad con los nueves}
+\begin{ejerciciobox}{Calcular el tiempo de caída permitido}
+La \textbf{disponibilidad} es la fracción del tiempo en que un servicio funciona. Se calcula con dos promedios: el tiempo medio entre fallos (MTBF\index{mtbf@MTBF}, por sus siglas en inglés), que indica cuánto funciona el sistema antes de fallar, y el tiempo medio de reparación (MTTR\index{mttr@MTTR}), que indica cuánto tarda en volver a funcionar. Un banco firma con su proveedor de tecnología un acuerdo de nivel de servicio\index{acuerdo de nivel de servicio@acuerdo de nivel de servicio}, un contrato que fija la disponibilidad mínima exigida, de ``cuatro nueves'' (99,99\,\%).
+
+\textbf{Calcule:}
+\begin{enumerate}
+  \item El tiempo máximo de inactividad permitido por año.
+  \item El tiempo máximo de inactividad permitido por mes.
+  \item Si en noviembre de 2025 el sistema estuvo caído 4 horas, \textquestiondown{}se cumplió el acuerdo?
+\end{enumerate}
+
+\textbf{Solución:}
+
+La fórmula de disponibilidad es:
+\[
+  D = \frac{\text{MTBF}}{\text{MTBF} + \text{MTTR}} \times 100\%
+  \qquad\Rightarrow\qquad
+  T_{\text{caída}} = (1 - D) \times T_{\text{total}}
+\]
+
+\textbf{(a)} Tiempo de inactividad permitido/año:
+\[
+  T_{\text{caída/año}} = (1 - 0{,}9999) \times 8\,760\,\text{h} = 0{,}0001 \times 8\,760 = 0{,}876\,\text{h} \approx 52{,}6\,\text{min}
+\]
+
+\textbf{(b)} Tiempo de inactividad permitido/mes (30 días):
+\[
+  T_{\text{caída/mes}} = 0{,}0001 \times 720\,\text{h} = 0{,}072\,\text{h} \approx 4{,}32\,\text{min}
+\]
+
+\textbf{(c)} 4 horas de caída en noviembre $\gg$ 4,32 minutos permitidos.
+\textbf{No se cumplió el acuerdo}.  El incumplimiento es de $240 - 4{,}32 \approx 235{,}7$ minutos
+por encima del límite contractual.
+\end{ejerciciobox}
+
+\begin{ejercicioprop}{Analizar las falacias en un escenario real}
+El 7 de diciembre de 2021, la región de centros de datos que Amazon Web Services opera en el este de Estados Unidos sufrió una interrupción de varias horas que afectó a numerosas aplicaciones conocidas. Revise el informe público que la empresa publicó sobre el incidente (\url{https://aws.amazon.com/message/12721}).  Identifique qué
+falacias\index{falacias de la computacion distribuida@falacias de la computación distribuida} de Deutsch se incumplieron y explique el impacto técnico de cada una.
+\end{ejercicioprop}

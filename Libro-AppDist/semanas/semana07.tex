@@ -1,0 +1,621 @@
+%  capitulo: Contenedores Docker y Orquestación con Docker Compose
+\chapter{Contenedores Docker y orquestación con Docker Compose}\label{cap:docker}
+\chaptermark{Contenedores Docker y Docker Compose}
+\mapacapitulo{%
+	\item Distinguir los contenedores\index{contenedor@contenedor} de las máquinas virtuales\index{maquina virtual@máquina virtual}.
+	\item Construir imágenes multietapa\index{construccion multietapa@construcción multietapa}\index{imagen de contenedor@imagen de contenedor} para un microservicio\index{microservicio@microservicio} Java.
+	\item Orquestar varios servicios con Docker\index{docker@Docker} Compose y un proxy inverso\index{proxy inverso@proxy inverso}.
+}{%
+	\item API\index{api@API} REST\index{rest@REST} con Spring Boot\index{spring boot@Spring Boot} (Cap.~\ref{cap:rest}).
+	\item Uso básico de la terminal.
+}
+
+% -------------------------------------------------------------
+\section{Virtualización vs. contenedores: el problema que resuelve Docker}
+% -------------------------------------------------------------
+
+Antes de Docker\index{docker@Docker}, el problema clásico en el desarrollo de software era:
+\textit{<<En mi máquina funciona>>}. Cada entorno (desarrollo, pruebas, producción)
+tenía diferentes versiones de SO, JDK, librerías, configuraciones. Los contenedores\index{contenedor@contenedor} resuelven esto empaquetando la aplicación junto con \emph{todo} lo que necesita para ejecutarse \parencite{bernstein2014}. A diferencia de una máquina virtual, que emula un equipo completo con su propio sistema operativo, un contenedor comparte el núcleo del sistema anfitrión, por lo que ocupa menos recursos y arranca en menos tiempo \parencite{pahl2019}.
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[lay/.style={rectangle, rounded corners=2pt, draw=#1, fill=white, minimum width=1.9cm, minimum height=0.45cm},
+			bar/.style={rectangle, rounded corners=2pt, minimum width=5.8cm, minimum height=0.6cm, font=\bfseries}]
+			% Máquinas virtuales
+			\node[font=\bfseries] at (2.9,5.55) {Máquinas virtuales};
+			\foreach \x/\n/\c in {1.6/1/practiceBlue, 4.2/2/uteqDark}{
+				\node[lay=\c] at (\x,4.2) {App \n};
+				\node[lay=\c] at (\x,3.65) {Bibliotecas \n};
+				\node[lay=\c, fill=gray!15] at (\x,3.1) {SO invitado \n};
+				\node[rectangle, rounded corners=3pt, draw=\c, thick, minimum width=2.3cm, minimum height=2.3cm, label={[font=\bfseries, text=\c]above:VM \n}] at (\x,3.65) {};
+			}
+			\node[bar, fill=noteLight, draw=noteOrange] at (2.9,1.55) {Hipervisor (VMware, KVM, Hyper-V)};
+			\node[bar, fill=gray!20, draw=gray] at (2.9,0.8) {SO anfitrión};
+			\node[bar, fill=gray!40, draw=gray] at (2.9,0.05) {Hardware (CPU, RAM, disco)};
+			\node[font=\itshape, text=gray] at (2.9,-0.65) {Tamaño: GB por VM \quad Arranque: minutos};
+			% Contenedores
+			\node[font=\bfseries] at (10.0,5.55) {Contenedores Docker};
+			\foreach \x/\n/\c in {8.7/1/practiceBlue, 11.3/2/uteqDark}{
+				\node[lay=\c] at (\x,4.2) {App \n};
+				\node[lay=\c] at (\x,3.65) {Bibliotecas \n};
+				\node[rectangle, rounded corners=3pt, draw=\c, thick, minimum width=2.3cm, minimum height=1.75cm, label={[font=\bfseries, text=\c]above:Contenedor \n}] at (\x,3.92) {};
+			}
+			\node[bar, fill=uteqLight, draw=uteqGreen] at (10.0,2.3) {Imagen base compartida (JDK 25)};
+			\node[bar, fill=uteqGreen, draw=uteqDark, text=white] at (10.0,1.55) {Docker Engine (runtime)};
+			\node[bar, fill=gray!20, draw=gray] at (10.0,0.8) {SO anfitrión (kernel compartido)};
+			\node[bar, fill=gray!40, draw=gray] at (10.0,0.05) {Hardware (CPU, RAM, disco)};
+			\node[font=\itshape, text=uteqDark] at (10.0,-0.65) {Tamaño: MB por contenedor \quad Arranque: segundos};
+			\node[font=\Large\bfseries, text=gray] at (6.45,3.6) {vs.};
+		\end{tikzpicture}
+	\caption{Comparación: VMs incluyen un SO Guest completo por VM. Los contenedores
+         comparten el kernel del SO Host, son mucho más ligeros y arrancan en segundos.}
+\label{fig:vm_vs_containers}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{VMs vs Contenedores: no son competidores sino complementarios. En la nube,
+         los contenedores corren \emph{dentro} de VMs.}
+	\label{tab:vm_cont_tabla}
+	\rowcolors{2}{white}{gray!8}
+	\begin{tabularx}{\linewidth}{@{}>{\bfseries}l X X@{}}
+		\toprule
+		\rowcolor{uteqLight}Característica & \textbf{Máquinas virtuales} & \textbf{Contenedores Docker} \\
+		\midrule
+		Aislamiento & Completo (hipervisor) & Espacios de nombres de Linux \\
+		Tiempo de inicio & 1--5 minutos & 1--5 segundos \\
+		Tamaño típico & 2--20 GB & 50--500 MB \\
+		SO invitado & Uno por VM & No (kernel compartido) \\
+		Portabilidad & Limitada (imagen grande) & Alta (Docker Hub) \\
+		Sobrecarga de CPU/RAM & Alta (hipervisor) & Casi nula ($<1$\,\%) \\
+		Uso ideal & Aislar sistemas operativos distintos & Microservicios, CI/CD \\
+		Herramientas & VMware, VirtualBox & Docker, Podman \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+% -------------------------------------------------------------
+\section{Conceptos clave de Docker}
+Docker\index{docker@Docker} permite empaquetar una aplicación junto con todo lo que necesita para ejecutarse, de modo que funcione igual en cualquier computadora \parencite{dockerdocs2024}. Para usarlo con soltura basta con dominar tres conceptos, imagen, contenedor\index{contenedor@contenedor} y registro, y entender el sistema de capas con el que se construye una imagen.
+
+% -------------------------------------------------------------
+
+\subsection{Imagen, contenedor y registro}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.6cm and 1.5cm]
+  % Dockerfile
+  \node[rectangle, fill=javaLight, draw=javaBrown, rounded corners=4pt,
+        minimum width=2.8cm, minimum height=1.2cm, align=center]
+        (df) {Dockerfile\\{instrucciones de build}};
+
+  % docker build
+  \node[rectangle, fill=noteLight, draw=noteOrange, rounded corners=4pt,
+        minimum width=2.8cm, minimum height=1.2cm, align=center,
+        right=1.5cm of df]
+        (img) {Imagen Docker\\{.tar de capas inmutables}};
+
+  % docker run (múltiples contenedores)
+  \node[rectangle, fill=uteqLight, draw=uteqGreen, rounded corners=4pt,
+        minimum width=2.5cm, minimum height=1.0cm, align=center,
+        above right=0.8cm and 1.2cm of img]
+        (c1) {Contenedor 1\\{proceso en ejecución}};
+  \node[rectangle, fill=uteqLight, draw=uteqGreen, rounded corners=4pt,
+        minimum width=2.5cm, minimum height=1.0cm, align=center,
+        right=1.2cm of img]
+        (c2) {Contenedor 2\\{proceso en ejecución}};
+  \node[rectangle, fill=uteqLight, draw=uteqGreen, rounded corners=4pt,
+        minimum width=2.5cm, minimum height=1.0cm, align=center,
+        below right=0.8cm and 1.2cm of img]
+        (c3) {Contenedor 3\\{proceso en ejecución}};
+
+  % Docker Hub / Registry
+  \node[rectangle, fill=practiceLight, draw=practiceBlue, rounded corners=4pt,
+        minimum width=2.8cm, minimum height=1.2cm, align=center,
+        above=1.5cm of img]
+        (hub) {Docker Hub / Registry\\{repositorio de imágenes}};
+
+  % Flechas
+  \draw[-Stealth, thick, javaBrown]
+    (df) -- node[above]{\texttt{docker build}} (img);
+  \draw[-Stealth, thick, uteqGreen]
+    (img) -- node[above, sloped]{\texttt{docker run}} (c1);
+  \draw[-Stealth, thick, uteqGreen]
+    (img) -- node[above]{\texttt{docker run}} (c2);
+  \draw[-Stealth, thick, uteqGreen]
+    (img) -- node[below, sloped]{\texttt{docker run}} (c3);
+  \draw[Stealth-Stealth, thick, practiceBlue]
+    (img) -- node[right]{\texttt{push / pull}} (hub);
+\end{tikzpicture}
+\caption{Flujo Docker: el Dockerfile describe cómo construir una imagen. Una imagen
+         puede instanciarse en múltiples contenedores\index{contenedor@contenedor} simultáneos.}
+\label{fig:docker_flujo}
+\end{figure}
+
+\subsection{Sistema de capas de una imagen Docker}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.0cm]
+  % Capas apiladas de abajo a arriba
+  \foreach \y/\colbg/\colbr/\lbl/\desc in {
+    0/gray!30/gray!70!black/{Capa 0: SO Base}/{ubuntu:26.04 (read-only)},
+    0.8/blue!12/practiceBlue/{Capa 1: JDK}/{eclipse-temurin:25-jre (read-only)},
+    1.6/uteqLight/uteqGreen/{Capa 2: JAR}/{COPY target/app.jar --- 25 MB (read-only)},
+    2.4/noteLight/noteOrange/{Capa 3: Config}/{ENV JAVA\_OPTS=''-Xmx512m'' (read-only)},
+    3.2/javaLight/javaBrown/{Capa 4: Contenedor}/{Capa de escritura --- volátil (read-write)}
+  }{
+    \fill[\colbg, draw=\colbr, rounded corners=2pt]
+      (0,\y*1.1) rectangle (11, \y*1.1+0.95);
+    \node[font=\bfseries, text=\colbr, anchor=west]
+      at (0.2, \y*1.1+0.6) {\lbl};
+    \node[anchor=west]
+      at (0.2, \y*1.1+0.2) {\desc};
+  }
+  % Flecha
+  \draw[-Stealth, very thick, gray!60]
+    (-0.5, 0) -- (-0.5, 4.5) node[above] {arriba};
+  \node[rotate=90, text=gray] at (-1.0, 2.0) {capas superpuestas};
+\end{tikzpicture}
+\caption{Sistema de capas de Docker. Las capas inferiores son inmutables y compartidas
+         entre imágenes. Solo la capa del contenedor\index{contenedor@contenedor} activo tiene escritura.}
+\label{fig:docker_capas}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Dockerfile: construir la imagen del microservicio}
+Un Dockerfile\index{dockerfile@Dockerfile} es el archivo de texto que describe, paso a paso, cómo construir una imagen \parencite{dockerdocs2024}. Para el servicio se usa una construcción multietapa\index{construccion multietapa@construcción multietapa}, que separa la compilación de la ejecución y produce imágenes pequeñas; después se construye la imagen y se ejecuta el contenedor\index{contenedor@contenedor}.
+
+% -------------------------------------------------------------
+
+\subsection{Construcción multietapa}
+
+El patrón \textit{multi-stage} usa dos etapas en el mismo Dockerfile\index{dockerfile@Dockerfile}:
+la primera compila el código (imagen grande con JDK y Maven), la segunda solo copia
+el JAR compilado (imagen pequeña sin herramientas de build):
+
+\begin{lstlisting}[style=BashStyle, caption={Dockerfile multi-stage para svc-estudiantes}]
+# ========================================================
+# ETAPA 1: BUILD --- imagen oficial de Maven con JDK 25
+# ========================================================
+FROM maven:3.10-eclipse-temurin-25 AS builder
+
+WORKDIR /build
+
+# Copiar SOLO el pom.xml primero (aprovecha cache de Docker)
+COPY pom.xml .
+# Descargar dependencias (esta capa se cachea si pom.xml no cambia)
+RUN mvn dependency:go-offline -q
+
+# Ahora copiar el código fuente y compilar
+COPY src ./src
+RUN mvn package -DskipTests -q
+
+# ========================================================
+# ETAPA 2: RUNTIME --- imagen mínima solo con JRE y el JAR
+# ========================================================
+FROM eclipse-temurin:25-jre-resolute AS runtime
+
+# Usuario no-root por seguridad (buena práctica)
+RUN groupadd -r appgroup && useradd -r -g appgroup appuser
+
+WORKDIR /app
+
+# Copiar SOLO el JAR desde la etapa builder
+COPY --from=builder /build/target/svc-estudiantes-*.jar app.jar
+
+# Cambiar al usuario no-root
+USER appuser
+
+# Puerto que expone la aplicación Spring Boot
+EXPOSE 8080
+
+# Variables de entorno con valores por defecto
+ENV JAVA_OPTS="-Xmx512m -Xms256m" \
+    SPRING_PROFILES_ACTIVE=prod \
+    TZ=America/Guayaquil
+
+# Punto de entrada con exec form (permite senales del SO)
+ENTRYPOINT ["sh", "-c", "java $JAVA_OPTS -jar app.jar"]
+\end{lstlisting}
+
+\subsection{Construcción y ejecución de la imagen}
+
+\begin{idebox}{Construir y Ejecutar la Imagen Docker\index{imagen de contenedor@imagen de contenedor}\index{docker@Docker} desde IntelliJ}
+\resetpasos
+\paso{Verificar que Docker Desktop está corriendo (ícono de ballena en la barra del sistema).}
+\paso{En IntelliJ, abrir la \textbf{Terminal} integrada (Alt+F12) en la raíz del proyecto.}
+\paso{Compilar el JAR:}
+\begin{terminalbox}
+\texttt{\$ ./mvnw package -DskipTests}\\
+\texttt{[INFO] BUILD SUCCESS}\\
+\texttt{[INFO] svc-estudiantes-0.0.1-SNAPSHOT.jar}
+\end{terminalbox}
+\paso{Construir la imagen Docker:}
+\begin{terminalbox}
+\texttt{\$ docker build -t svc-estudiantes:1.0 .}\\
+\texttt{[+] Building 45.3s (12/12) FINISHED}
+\end{terminalbox}
+\paso{Verificar que la imagen se creó:}
+\begin{terminalbox}
+\texttt{\$ docker images | grep svc-estudiantes}\\
+\texttt{svc-estudiantes   1.0   a3f2b...   2 min ago   185MB}
+\end{terminalbox}
+\paso{Ejecutar el contenedor:}
+\begin{terminalbox}
+\texttt{\$ docker run -d --name estudiantes -p 8080:8080 svc-estudiantes:1.0}\\
+\texttt{d4e7f3a1b9c2...}
+\end{terminalbox}
+\paso{Verificar que está corriendo:}
+\begin{terminalbox}
+\texttt{\$ docker ps}\\
+\texttt{CONTAINER ID   IMAGE                PORTS                  STATUS}\\
+\texttt{d4e7f3a1b9c2   svc-estudiantes:1.0  0.0.0.0:8080->8080/tcp  Up}
+\end{terminalbox}
+\paso{Probar: \url{http://localhost:8080/swagger-ui.html}}
+\paso{Ver logs del contenedor:}
+\begin{terminalbox}
+\texttt{\$ docker logs -f estudiantes}\\
+\texttt{Tomcat started on port 8080}
+\end{terminalbox}
+\paso{Detener y eliminar:}
+\begin{terminalbox}
+\texttt{\$ docker stop estudiantes \&\& docker rm estudiantes}
+\end{terminalbox}
+\end{idebox}
+
+% -------------------------------------------------------------
+\section{Docker Compose: orquestación de múltiples servicios}
+% -------------------------------------------------------------
+
+Docker\index{docker@Docker} Compose permite definir y ejecutar una aplicación de varios contenedores\index{contenedor@contenedor} a partir de un único archivo YAML \parencite{dockerdocs2024}. Resulta adecuado para levantar en un solo equipo todos los servicios de un entorno de desarrollo; cuando los contenedores deben repartirse entre las máquinas de un clúster, se usan orquestadores como Kubernetes, heredero de los sistemas Borg y Omega de Google, que deciden en qué máquina se ejecuta cada contenedor y lo reemplazan si falla \parencite{burns2016}.
+El trabajo con Compose avanza en cuatro pasos: la arquitectura del sistema completo, el archivo \texttt{docker-compose.yml} comentado línea por línea, la configuración de Nginx\index{nginx@Nginx} como proxy inverso\index{proxy inverso@proxy inverso} y la puesta en marcha con su verificación.
+
+
+\subsection{Arquitectura del sistema completo}
+
+La Figura~\ref{fig:docker_compose_arch} muestra el sistema que se levantará con un solo archivo. Además del servicio y de su base de datos PostgreSQL aparecen dos piezas nuevas. Nginx\index{nginx@Nginx} es un servidor web que aquí actúa como \textbf{proxy inverso\index{proxy inverso@proxy inverso}}: recibe todas las peticiones de los clientes y las reparte entre las dos copias del servicio, que es la escalabilidad\index{escalabilidad@escalabilidad} horizontal descrita en el Capítulo~\ref{cap:fundamentos} \parencite{vanSteen2023}. Redis\index{redis@Redis} es un almacén de pares clave-valor que mantiene los datos en memoria \parencite{cattell2011}; se usa como \textbf{caché\index{cache@caché}}, es decir, como un almacén rápido donde el servicio deja los resultados de consultas frecuentes para no repetirlas contra PostgreSQL.
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[comp/.style={rectangle, rounded corners=4pt, draw=#1, thick, fill=white, minimum width=3.1cm, minimum height=1.2cm, align=center},
+			vol/.style={cylinder, shape border rotate=90, draw=gray!60, fill=gray!15, minimum width=1.3cm, minimum height=0.8cm, aspect=0.25}]
+			\node[rectangle, rounded corners=3pt, draw=gray!60, fill=gray!15, minimum width=2.2cm, minimum height=1.0cm, align=center] (ext) at (0.6,4.8) {Cliente externo};
+			\node[comp=practiceBlue] (nginx) at (0.6,1.5) {\textbf{Nginx}\\puertos 80/443};
+			\node[comp=uteqGreen] (svc1) at (5.0,2.7) {\textbf{svc-estudiantes}\\réplica 1 (:8081)};
+			\node[comp=uteqGreen] (svc2) at (5.0,0.3) {\textbf{svc-estudiantes}\\réplica 2 (:8082)};
+			\node[comp=practiceBlue] (pg) at (9.6,2.7) {\textbf{PostgreSQL 19}\\puerto 5432};
+			\node[comp=warnRed] (redis) at (9.6,0.3) {\textbf{Redis 8}\\puerto 6379};
+			\node[vol, right=0.6cm of pg] (vpg) {vol-pg};
+			\node[vol, right=0.6cm of redis] (vre) {vol-redis};
+			\begin{scope}[on background layer]
+				\node[rectangle, rounded corners=8pt, draw=gray!50, dashed, fill=gray!4, fit=(nginx)(svc1)(svc2)(pg)(redis)(vpg)(vre), inner sep=14pt, label={[text=gray]above right:Red Docker \texttt{distapp-network}}] {};
+			\end{scope}
+			\draw[-Stealth, thick, gray] (ext) -- (nginx);
+			\draw[-Stealth, thick, practiceBlue] (nginx.east) -- node[above, sloped]{balanceo} (svc1.west);
+			\draw[-Stealth, thick, practiceBlue] (nginx.east) -- (svc2.west);
+			\draw[-Stealth, thick, uteqGreen] (svc1.east) -- node[above]{JDBC} (pg.west);
+			\draw[-Stealth, thick, uteqGreen] (svc2.east) -- (pg.south west);
+			\draw[-Stealth, thick, dashed, warnRed] (svc1.south east) -- node[pos=0.3, below, sloped]{caché} (redis.north west);
+			\draw[-Stealth, thick, dashed, warnRed] (svc2.east) -- (redis.west);
+			\draw[thick, dashed, gray] (pg) -- (vpg);
+			\draw[thick, dashed, gray] (redis) -- (vre);
+		\end{tikzpicture}
+	\caption{Stack completo orquestado con Docker Compose: Nginx como gateway,
+         2 réplicas\index{replica@réplica} de svc-estudiantes con balanceo de carga,
+         PostgreSQL y Redis con volúmenes persistentes.}
+\label{fig:docker_compose_arch}
+\end{figure}
+
+\subsection{docker-compose.yml completo y comentado}
+\begin{lstlisting}[style=BashStyle, caption={docker\index{docker@Docker}-compose.yml --- Stack de desarrollo completo}]
+# Docker Compose (Compose Specification) --- Stack: svc-estudiantes + PostgreSQL + Redis + Nginx
+# Nota: el atributo de nivel superior 'version' es obsoleto y ya no se declara.
+
+# -- Servicios ---------------------------------------------------
+services:
+
+  # -- Base de datos relacional ----------------------------------
+  postgres:
+    image: postgres:19-alpine
+    container_name: distapp-postgres
+    environment:
+      POSTGRES_DB:       distapp_db
+      POSTGRES_USER:     distapp_usr
+      POSTGRES_PASSWORD: distapp_pass
+    ports:
+      - "5432:5432"           # Exponer para conexion desde IntelliJ DataGrip
+    volumes:
+      - vol-postgres:/var/lib/postgresql        # Persistencia (PostgreSQL 18+ usa esta ruta)
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql  # Script inicial
+    networks:
+      - distapp-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U distapp_usr -d distapp_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # -- Cache en memoria ------------------------------------------
+  redis:
+    image: redis:8-alpine
+    container_name: distapp-redis
+    command: redis-server --requirepass redis_pass_2026
+    ports:
+      - "6379:6379"
+    volumes:
+      - vol-redis:/data
+    networks:
+      - distapp-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "redis_pass_2026", "ping"]
+      interval: 10s
+
+  # -- Microservicio principal (2 replicas) ----------------------
+  svc-estudiantes:
+    build:
+      context: .                      # Buscar Dockerfile en el directorio actual
+      dockerfile: Dockerfile
+    image: svc-estudiantes:latest
+    deploy:
+      replicas: 2                     # Dos instancias para alta disponibilidad
+    environment:
+      SPRING_DATASOURCE_URL:       jdbc:postgresql://postgres:5432/distapp_db
+      SPRING_DATASOURCE_USERNAME:  distapp_usr
+      SPRING_DATASOURCE_PASSWORD:  distapp_pass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      SPRING_DATA_REDIS_HOST:      redis
+      SPRING_DATA_REDIS_PORT:      6379
+      SPRING_DATA_REDIS_PASSWORD:  redis_pass_2026
+      SPRING_PROFILES_ACTIVE:      prod
+      JAVA_OPTS:                   "-Xmx512m -Xms256m"
+    depends_on:
+      postgres:
+        condition: service_healthy   # Esperar a que PG este listo
+      redis:
+        condition: service_healthy
+    networks:
+      - distapp-network
+    restart: unless-stopped
+
+  # -- API Gateway / Reverse Proxy -------------------------------
+  nginx:
+    image: nginx:1.30-alpine
+    container_name: distapp-nginx
+    ports:
+      - "80:80"                        # Puerto público
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - svc-estudiantes
+    networks:
+      - distapp-network
+
+# -- Redes -------------------------------------------------------
+networks:
+  distapp-network:
+    driver: bridge
+    name: distapp-network
+
+# -- Volúmenes persistentes --------------------------------------
+volumes:
+  vol-postgres:
+    name: distapp-postgres-data
+  vol-redis:
+    name: distapp-redis-data
+\end{lstlisting}
+\subsection{Configuración de Nginx como proxy inverso}
+
+\begin{lstlisting}[style=BashStyle, caption={nginx\index{nginx@Nginx}/nginx.conf --- Load balancer hacia las réplicas\index{replica@réplica}}]
+events { worker_connections 1024; }
+
+http {
+    # Pool de servidores (Docker Compose maneja la resolución DNS)
+    upstream svc_estudiantes {
+        server svc-estudiantes:8080;   # Docker balancea entre réplicas
+        keepalive 32;
+    }
+
+    server {
+        listen 80;
+        server_name localhost;
+
+        # Enrutar /api/ -> microservicio
+        location /api/ {
+            proxy_pass         http://svc_estudiantes;
+            proxy_set_header   Host              $host;
+            proxy_set_header   X-Real-IP         $remote_addr;
+            proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+            proxy_set_header   X-Forwarded-Proto $scheme;
+
+            # Timeouts
+            proxy_connect_timeout 5s;
+            proxy_read_timeout    30s;
+        }
+
+        # Redirigir Swagger UI
+        location /swagger-ui.html {
+            proxy_pass http://svc_estudiantes/swagger-ui.html;
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{Puesta en marcha y verificación del stack}
+
+Con el archivo de Compose y la configuración de Nginx\index{nginx@Nginx} listos, el stack se levanta con un solo comando y se comprueba servicio por servicio.
+
+\begin{idebox}{Levantar el Stack Completo con Docker\index{docker@Docker} Compose}
+\resetpasos
+\paso{En la raíz del proyecto (donde está \code{docker-compose.yml}), abrir Terminal en IntelliJ.}
+\paso{Construir las imágenes y levantar todos los servicios:}
+\begin{terminalbox}
+\texttt{\$ docker compose up --build -d}\\
+\texttt{[+] Building svc-estudiantes ... done}\\
+\texttt{[+] Running postgres      ... Started}\\
+\texttt{[+] Running redis         ... Started}\\
+\texttt{[+] Running svc-estudiantes ... Started (2 replicas)}\\
+\texttt{[+] Running nginx         ... Started}
+\end{terminalbox}
+\paso{Verificar estado de los servicios:}
+\begin{terminalbox}
+\texttt{\$ docker compose ps}\\
+\texttt{NAME                     STATUS    PORTS}\\
+\texttt{distapp-nginx            Up        0.0.0.0:80->80/tcp}\\
+\texttt{distapp-postgres         Up        0.0.0.0:5432->5432/tcp}\\
+\texttt{distapp-redis            Up        0.0.0.0:6379->6379/tcp}\\
+\texttt{svc-estudiantes-1        Up        (internal)}\\
+\texttt{svc-estudiantes-2        Up        (internal)}
+\end{terminalbox}
+\paso{Probar el servicio vía Nginx (puerto 80):}
+\begin{terminalbox}
+\texttt{\$ curl http://localhost/api/v1/estudiantes}\\
+\texttt{\{''content'':[],''totalElements'':0,...\}}
+\end{terminalbox}
+\paso{Ver logs en tiempo real:}
+\begin{terminalbox}
+\texttt{\$ docker compose logs -f svc-estudiantes}
+\end{terminalbox}
+\paso{Ver estadísticas de recursos:}
+\begin{terminalbox}
+\texttt{\$ docker stats -{}-no-stream}\\
+\texttt{NAME              CPU \%   MEM USAGE / LIMIT}\\
+\texttt{svc-estudiantes-1  0.5\%   280MiB / 512MiB}\\
+\texttt{distapp-postgres   0.1\%   45MiB  / 256MiB}
+\end{terminalbox}
+\paso{Conectar a PostgreSQL desde IntelliJ DataGrip:
+  Host: \code{localhost}, Port: \code{5432}, DB: \code{distapp\_db},
+  User: \code{distapp\_usr}, Password: \code{distapp\_pass}}
+\paso{Detener todo el stack (sin borrar datos):}
+\begin{terminalbox}
+\texttt{\$ docker compose down}
+\end{terminalbox}
+\paso{Detener \emph{y} eliminar volúmenes (reset completo):}
+\begin{terminalbox}
+\texttt{\$ docker compose down -v}
+\end{terminalbox}
+\end{idebox}
+
+% -------------------------------------------------------------
+\section{Comandos Docker esenciales}
+% -------------------------------------------------------------
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[
+			cat/.style={rectangle, rounded corners=4pt, draw=#1, thick, fill=white, text width=6.6cm, inner sep=6pt, font=\ttfamily, align=left, minimum height=3.1cm, anchor=north west}]
+			\node[cat=uteqDark, fill=uteqLight] (a) at (0,0) {{\normalfont\bfseries\color{uteqDark} Imágenes}\\[3pt]docker images\\docker pull ubuntu:26.04\\docker build -t app .\\docker push app\\docker rmi app\\docker image prune};
+			\node[cat=practiceBlue, fill=practiceLight] (b) at (7.2,0) {{\normalfont\bfseries\color{practiceBlue} Contenedores}\\[3pt]docker run -d -p 8080:8080 app\\docker ps -a\\docker stop ID\\docker start ID\\docker rm ID\\docker exec -it ID bash};
+			\node[cat=noteOrange, fill=noteLight] (c) at (0,-3.5) {{\normalfont\bfseries\color{noteOrange} Inspección}\\[3pt]docker logs -f ID\\docker stats -{}-no-stream\\docker inspect ID\\docker diff ID\\docker top ID\\docker port ID};
+			\node[cat=uteqGreen, fill=uteqLight] (d) at (7.2,-3.5) {{\normalfont\bfseries\color{uteqDark} Compose}\\[3pt]docker compose up -d\\docker compose down\\docker compose ps\\docker compose logs -f\\docker compose up -d -{}-scale svc=3\\docker compose exec svc bash};
+		\end{tikzpicture}
+	\caption{Comandos Docker organizados por categoría. Los más usados en el día a día.}
+\label{fig:docker_comandos}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Variables de entorno y perfiles de Spring Boot}
+% -------------------------------------------------------------
+
+\begin{lstlisting}[style=BashStyle, caption={application-prod.properties --- Perfil de producción para Docker\index{docker@Docker}}]
+# Activo cuando SPRING_PROFILES_ACTIVE=prod (en docker-compose.yml)
+
+# -- Base de datos PostgreSQL ------------------------------------
+spring.datasource.url=${SPRING_DATASOURCE_URL}
+spring.datasource.username=${SPRING_DATASOURCE_USERNAME}
+spring.datasource.password=${SPRING_DATASOURCE_PASSWORD}
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=false
+
+# -- Redis cache -------------------------------------------------
+spring.data.redis.host=${SPRING_REDIS_HOST:localhost}
+spring.data.redis.port=${SPRING_REDIS_PORT:6379}
+spring.data.redis.password=${SPRING_REDIS_PASSWORD:}
+
+# -- Sin H2 console ----------------------------------------------
+spring.h2.console.enabled=false
+
+# -- Actuator solo en endpoints seguros --------------------------
+management.endpoints.web.exposure.include=health,info,metrics
+management.endpoint.health.show-details=when_authorized
+\end{lstlisting}
+
+\begin{notabox}
+  La notación \code{\$\{VARIABLE:valor\_por\_defecto\}} de Spring permite usar
+  variables de entorno (definidas en \code{docker-compose.yml} o en el SO) con
+  un valor fallback. Esto hace que la app funcione tanto en Docker como localmente
+  sin cambiar el código.
+\end{notabox}
+
+% -------------------------------------------------------------
+
+%------------------------------------------------------------
+\section{Un entorno reproducible para el equipo de Andesur}
+%------------------------------------------------------------
+
+Con tres servicios, dos motores de bases de datos y un bus de eventos\index{bus de mensajes@bus de mensajes}, el equipo de Andesur necesita que cualquier integrante pueda levantar la plataforma completa en su equipo y que lo que se prueba sea lo mismo que se despliega. Los contenedores\index{contenedor@contenedor} resuelven ambos problemas \parencite{bernstein2014}.
+La solución se construye en tres pasos: una imagen por servicio, la configuración fuera de la imagen y la plataforma completa levantada con un solo comando.
+
+
+\subsection{Una imagen por servicio}
+
+Cada servicio tiene su propio Dockerfile\index{dockerfile@Dockerfile} multietapa\index{construccion multietapa@construcción multietapa}: la primera etapa compila con Maven y la segunda copia solo el JAR sobre una imagen con el entorno de ejecución de Java, sin el compilador. La imagen resultante se etiqueta con el identificador del commit que la produjo, de modo que siempre se sabe qué versión del código corre en cada entorno \parencite{dockerdocs2024}.
+
+\subsection{Configuración fuera de la imagen}
+
+Las credenciales y las direcciones de las bases de datos no se incluyen en la imagen. Se inyectan como variables de entorno que activan el perfil de Spring Boot\index{spring boot@Spring Boot} correspondiente, de modo que la misma imagen sirve para desarrollo, pruebas y producción.
+
+\subsection{La plataforma completa con un solo comando}
+
+Un archivo de Docker\index{docker@Docker} Compose describe la plataforma de desarrollo: los tres servicios y sus bases de datos, cada uno con su comprobación de salud. Las piezas de infraestructura que se estudian más adelante, como la base de documentos de las notificaciones y el bus de eventos\index{bus de mensajes@bus de mensajes}, se añaden al mismo archivo a medida que el caso las incorpora. Las dependencias se declaran con la condición de servicio saludable, de modo que \texttt{svc-matriculas} no arranca hasta que su base de datos acepta conexiones.
+
+Con este archivo, la incorporación de un nuevo integrante al equipo se reduce a clonar el repositorio y ejecutar \texttt{docker compose up}. El mismo archivo se usa en el pipeline de integración del Capítulo~\ref{cap:pruebas}, lo que elimina las diferencias entre el entorno del desarrollador y el de verificación.
+
+\section{Ejercicios resueltos}
+% -------------------------------------------------------------
+
+\ejercicio{Tamaño y velocidad de imágenes}
+\textquestiondown{}Por qué el multi-stage build en Docker\index{docker@Docker} reduce el tamaño de la imagen final\index{imagen de contenedor@imagen de contenedor}?
+
+\textbf{Solución}: En un build de una sola etapa, la imagen final contiene el JDK
+(~350 MB), Maven (~100 MB), las dependencias descargadas (~200 MB) y el JAR final
+(~25 MB): total $\approx$ 675 MB. Con multi-stage, la imagen de runtime solo contiene
+el JRE (~180 MB) + el JAR (~25 MB): total $\approx$ 205 MB --- una reducción del 70\%.
+Menor imagen = transferencia más rápida, menor superficie de ataque.
+
+\ejercicio{Diagnóstico de contenedor que no inicia}
+Al ejecutar \code{docker compose up}, el servicio \code{svc-estudiantes} cae
+repetidamente. \textquestiondown{}Cómo diagnosticar y resolver?
+
+\textbf{Solución}:
+\begin{lstlisting}[style=BashStyle]
+# 1. Ver logs del servicio que falla
+docker compose logs svc-estudiantes
+
+# Si el error es "Connection refused" a PostgreSQL:
+# El servicio inicio antes que Postgres estuviera listo
+# -> Solucionar con depends_on + healthcheck (ya incluido en el compose)
+
+# 2. Ver estado de todos los servicios
+docker compose ps
+
+# 3. Acceder al contenedor para depurar
+docker compose exec svc-estudiantes bash
+# Dentro: probar conexion
+curl http://localhost:8080/actuator/health
+\end{lstlisting}
+
+\ejercicio{Diferencia entre \texttt{docker run} y \texttt{docker compose up}}
+\begin{tabular}{p{3.5cm} p{4.5cm} p{4.5cm}}
+\hline
+ & \texttt{docker run} & \texttt{docker compose up} \\
+\hline
+Gestiona & Un contenedor & Múltiples servicios \\
+Redes & Configura manualmente & Crea red automáticamente \\
+Volúmenes & Configura manualmente & Define en YAML \\
+Dependencias & No gestiona orden & \code{depends\_on} \\
+Uso ideal & Pruebas rápidas & Entorno completo \\
+\hline
+\end{tabular}

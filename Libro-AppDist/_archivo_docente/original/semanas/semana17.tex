@@ -1,0 +1,601 @@
+% semana17.tex -- Semana 17: Pruebas, CI/CD y Observabilidad
+\chapter{Semana 17: Pruebas, Integración Continua y Observabilidad}
+\semanacab{21 -- 27 de septiembre de 2026}{17}
+\begin{rabox}{Aplica prácticas de ingeniería de software moderna: pruebas automatizadas,
+pipelines CI/CD y observabilidad para construir sistemas distribuidos mantenibles
+y confiables en producción.}
+\end{rabox}
+
+% -------------------------------------------------------------
+\section{Pirámide de Pruebas en Sistemas Distribuidos}
+% -------------------------------------------------------------
+
+La pirámide de pruebas define cuántas pruebas de cada tipo debe tener un sistema.
+En microservicios, se agrega la capa de pruebas de contrato entre servicios:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  % Pirámide de pruebas
+  % Capa 1 (base): Unit tests
+  \fill[uteqLight, draw=uteqGreen, rounded corners=2pt]
+    (0,0) -- (12,0) -- (10,1.6) -- (2,1.6) -- cycle;
+  \node[font=\bfseries, text=uteqDark] at (6, 0.75)
+    {Pruebas Unitarias (Unit Tests) --- JUnit 5 + Mockito};
+  \node[font=\tiny, text=uteqGreen] at (6, 0.25)
+    {~70\% del total --- rápidas ($<$1s), sin red, sin BD};
+
+  % Capa 2: Integration tests
+  \fill[practiceLight, draw=practiceBlue, rounded corners=2pt]
+    (2,1.7) -- (10,1.7) -- (8.5,3.3) -- (3.5,3.3) -- cycle;
+  \node[font=\bfseries, text=practiceBlue] at (6, 2.45)
+    {Pruebas de Integración --- Testcontainers + Spring};
+  \node[font=\tiny, text=practiceBlue] at (6, 1.95)
+    {~20\% --- con BD real en Docker, APIs reales};
+
+  % Capa 3: Contract tests
+  \fill[noteLight, draw=noteOrange, rounded corners=2pt]
+    (3.5,3.4) -- (8.5,3.4) -- (7.2,5.0) -- (4.8,5.0) -- cycle;
+  \node[font=\bfseries, text=noteOrange] at (6, 4.15)
+    {Pruebas de Contrato --- Pact};
+  \node[font=\tiny, text=noteOrange] at (6, 3.65)
+    {Entre productor y consumidor};
+
+  % Capa 4 (cima): E2E
+  \fill[warnLight, draw=warnRed, rounded corners=2pt]
+    (4.8,5.1) -- (7.2,5.1) -- (6.3,6.5) -- (5.7,6.5) -- cycle;
+  \node[font=\bfseries\tiny, text=warnRed] at (6, 5.75) {E2E};
+  \node[font=\tiny, text=warnRed, rotate=90] at (6.6, 5.5) {$\sim$5\%};
+
+  % Etiquetas de velocidad
+  \draw[Stealth-Stealth, thick, gray!60]
+    (12.5, 0) -- (12.5, 6.5) node[midway, right, font=\scriptsize, text=gray, align=center]
+    {Velocidad\\(lento $\uparrow$)};
+  \draw[Stealth-Stealth, thick, gray!60]
+    (-0.5, 0) -- (-0.5, 6.5) node[midway, left, font=\scriptsize, text=gray, align=center]
+    {Costo\\(alto $\uparrow$)};
+\end{tikzpicture}
+\caption{Pirámide de Pruebas para microservicios. La base ancha indica
+         ``muchas pruebas unitarias''. E2E son pocas pero cubren flujos críticos.}
+\label{fig:test_pyramid}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Pruebas Unitarias con JUnit 5 y Mockito}
+% -------------------------------------------------------------
+
+\begin{lstlisting}[style=JavaStyle, caption={EstudianteServiceTest.java --- Pruebas unitarias con Mockito}]
+package ec.edu.uteq.svcestudiantes.service;
+
+import ec.edu.uteq.svcestudiantes.dto.*;
+import ec.edu.uteq.svcestudiantes.exception.*;
+import ec.edu.uteq.svcestudiantes.model.Estudiante;
+import ec.edu.uteq.svcestudiantes.repository.EstudianteRepository;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.*;
+import org.mockito.junit.jupiter.MockitoExtension;
+import java.time.LocalDate;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.BDDMockito.*;
+
+/**
+ * Pruebas unitarias del EstudianteService.
+ * No usa Spring Boot Context --- carga en <10ms.
+ * El repositorio es un Mock (Mockito) --- no toca la BD.
+ */
+@ExtendWith(MockitoExtension.class)
+@DisplayName("Pruebas Unitarias: EstudianteService")
+class EstudianteServiceTest {
+
+    @Mock
+    private EstudianteRepository repo;  // Mock --- no BD real
+
+    @InjectMocks
+    private EstudianteServiceImpl service;  // Clase bajo prueba
+
+    private EstudianteRequestDTO dto;
+    private Estudiante estudiante;
+
+    @BeforeEach
+    void setUp() {
+        // Datos de prueba reutilizables
+        dto = new EstudianteRequestDTO(
+            "0102030405", "Ana Torres", "ana@uteq.edu.ec",
+            LocalDate.of(2000, 5, 15), 7);
+
+        estudiante = Estudiante.builder()
+            .id(1L).cedula("0102030405").nombre("Ana Torres")
+            .email("ana@uteq.edu.ec").nivel(7).activo(true)
+            .build();
+    }
+
+    // -- Test: Crear estudiante exitosamente ----------------
+    @Test
+    @DisplayName("Crear estudiante --- cedula y email unicos --- debe retornar DTO con ID")
+    void crear_whenCedulaYEmailUnicos_returnsDTO() {
+        // GIVEN (Arrange)
+        given(repo.existsByCedula("0102030405")).willReturn(false);
+        given(repo.existsByEmail("ana@uteq.edu.ec")).willReturn(false);
+        given(repo.save(any(Estudiante.class))).willReturn(estudiante);
+
+        // WHEN (Act)
+        EstudianteResponseDTO result = service.crear(dto);
+
+        // THEN (Assert)
+        assertThat(result).isNotNull();
+        assertThat(result.id()).isEqualTo(1L);
+        assertThat(result.nombre()).isEqualTo("Ana Torres");
+        assertThat(result.activo()).isTrue();
+
+        // Verificar que se llamo al repositorio exactamente 1 vez
+        then(repo).should(times(1)).save(any(Estudiante.class));
+    }
+
+    // -- Test: Crear con cedula duplicada ------------------
+    @Test
+    @DisplayName("Crear estudiante --- cédula duplicada --- debe lanzar ConflictoException")
+    void crear_whenCedulaDuplicada_throwsConflicto() {
+        // GIVEN
+        given(repo.existsByCedula("0102030405")).willReturn(true);
+
+        // WHEN / THEN
+        assertThatThrownBy(() -> service.crear(dto))
+            .isInstanceOf(ConflictoException.class)
+            .hasMessageContaining("0102030405");
+
+        // El save NUNCA debe llamarse cuando hay conflicto
+        then(repo).should(never()).save(any());
+    }
+
+    // -- Test: Buscar por ID inexistente -------------------
+    @Test
+    @DisplayName("Buscar por ID --- ID no existe --- debe lanzar RecursoNoEncontradoException")
+    void buscarPorId_whenNotExists_throwsNotFound() {
+        // GIVEN
+        given(repo.findById(999L)).willReturn(Optional.empty());
+
+        // WHEN / THEN
+        assertThatThrownBy(() -> service.buscarPorId(999L))
+            .isInstanceOf(RecursoNoEncontradoException.class)
+            .hasMessageContaining("999");
+    }
+
+    // -- Test: Eliminar (baja logica) ----------------------
+    @Test
+    @DisplayName("Eliminar --- ID existente --- debe marcar activo=false")
+    void eliminar_whenExists_setActivoFalse() {
+        // GIVEN
+        given(repo.findById(1L)).willReturn(Optional.of(estudiante));
+        given(repo.save(any(Estudiante.class))).willReturn(estudiante);
+
+        // WHEN
+        service.eliminar(1L);
+
+        // THEN: Capturar el argumento pasado al save y verificar activo=false
+        var captor = ArgumentCaptor.forClass(Estudiante.class);
+        then(repo).should().save(captor.capture());
+        assertThat(captor.getValue().getActivo()).isFalse();
+    }
+}
+\end{lstlisting}
+
+% -------------------------------------------------------------
+\section{Pruebas de Integración con Testcontainers}
+% -------------------------------------------------------------
+
+Testcontainers levanta contenedores Docker reales (PostgreSQL, Redis) durante
+las pruebas de integración. Garantiza que el código funciona contra la BD real,
+no contra H2 en memoria:
+
+\begin{lstlisting}[style=JavaStyle, caption={pom.xml --- Dependencias para pruebas (dentro de <dependencies>)}]
+<!-- JUnit 5 + Spring Boot Test -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-test</artifactId>
+    <scope>test</scope>
+</dependency>
+
+<!-- Testcontainers: PostgreSQL real en Docker durante tests -->
+<dependency>
+    <groupId>org.testcontainers</groupId>
+    <artifactId>postgresql</artifactId>
+    <scope>test</scope>
+</dependency>
+<dependency>
+    <groupId>org.testcontainers</groupId>
+    <artifactId>junit-jupiter</artifactId>
+    <scope>test</scope>
+</dependency>
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={EstudianteIntegrationTest.java --- Test con PostgreSQL real via Testcontainers}]
+package ec.edu.uteq.svcestudiantes;
+
+import ec.edu.uteq.svcestudiantes.dto.*;
+import org.junit.jupiter.api.*;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.*;
+import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.http.*;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.*;
+import java.time.LocalDate;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+/**
+ * Pruebas de integración: levanta el contexto Spring completo
+ * + PostgreSQL real en un contenedor Docker (Testcontainers).
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@Testcontainers                // Testcontainers maneja el ciclo de vida
+@DisplayName("Integracion: API REST con PostgreSQL real")
+class EstudianteIntegrationTest {
+
+    // Contenedor PostgreSQL compartido por todos los tests (más rápido)
+    @Container
+    static PostgreSQLContainer<?> postgres =
+        new PostgreSQLContainer<>("postgres:16-alpine")
+            .withDatabaseName("distapp_test")
+            .withUsername("test_user")
+            .withPassword("test_pass");
+
+    // Spring Boot usa las propiedades del contenedor levantado
+    @DynamicPropertySource
+    static void overrideProps(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url",      postgres::getJdbcUrl);
+        registry.add("spring.datasource.username", postgres::getUsername);
+        registry.add("spring.datasource.password", postgres::getPassword);
+    }
+
+    @Autowired
+    private TestRestTemplate restTemplate;   // Cliente HTTP para tests
+
+    @Test
+    @DisplayName("POST /api/v1/estudiantes --- debe retornar 201 y Location header")
+    void crearEstudiante_returns201ConLocation() {
+        var dto = new EstudianteRequestDTO(
+            "1234567890", "Carlos Mendoza", "carlos@uteq.edu.ec",
+            LocalDate.of(1999, 3, 20), 6);
+
+        var response = restTemplate.postForEntity(
+            "/api/v1/estudiantes", dto, EstudianteResponseDTO.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().id()).isPositive();
+        assertThat(response.getHeaders().getLocation()).isNotNull();
+    }
+
+    @Test
+    @DisplayName("GET /api/v1/estudiantes/999 --- debe retornar 404")
+    void obtenerEstudiante_notFound_returns404() {
+        var response = restTemplate.getForEntity(
+            "/api/v1/estudiantes/999", String.class);
+
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+    }
+}
+\end{lstlisting}
+
+\begin{idebox}{Ejecutar Pruebas en IntelliJ IDEA}
+\resetpasos
+\paso{Click derecho en la carpeta \code{src/test/java} $\to$ \textbf{Run Tests in...}}
+\paso{IntelliJ muestra la vista \textbf{Run} con árbol de pruebas. Verde = pasó, Rojo = falló.}
+\paso{Para Testcontainers: verificar que Docker Desktop está corriendo antes de ejecutar.}
+\paso{Ver cobertura: menú \textbf{Run} $\to$ \textbf{Run ... with Coverage}. Genera reporte HTML.}
+\paso{Objetivo de cobertura recomendado: $\geq$70\% en servicios, $\geq$90\% en lógica crítica.}
+\end{idebox}
+
+% -------------------------------------------------------------
+\section{Pipeline CI/CD con GitHub Actions}
+% -------------------------------------------------------------
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize, node distance=0.3cm and 0.5cm,
+  pstep/.style={rectangle, draw=uteqGreen, fill=uteqLight, rounded corners=3pt,
+               minimum width=2.2cm, minimum height=1.0cm, align=center, font=\scriptsize}]
+
+  % Pasos del pipeline
+  \node[pstep, align=center] (push) {git push\\origin main};
+  \node[pstep, right=0.5cm of push, align=center] (trigger) {GitHub\\Trigger};
+  \node[pstep, right=0.5cm of trigger, align=center] (checkout) {Checkout\\código};
+  \node[pstep, right=0.5cm of checkout, align=center] (jdk) {Setup\\JDK 21};
+  \node[pstep, right=0.5cm of jdk, align=center] (test) {mvn test\\(unit)};
+  \node[pstep, right=0.5cm of test, fill=noteLight, draw=noteOrange, align=center] (itest) {mvn verify\\(integration)};
+
+  % Segunda fila
+  \node[pstep, below=1.0cm of itest, fill=practiceLight, draw=practiceBlue, align=center]
+    (build) {docker build\\push registry};
+  \node[pstep, left=0.5cm of build, fill=practiceLight, draw=practiceBlue, align=center]
+    (security) {Trivy scan\\(vulnerab.)};
+  \node[pstep, left=0.5cm of security, fill=javaLight, draw=javaBrown, align=center]
+    (deploy_stg) {Deploy a\\Staging};
+  \node[pstep, left=0.5cm of deploy_stg, fill=uteqLight, draw=uteqGreen, align=center]
+    (smoke) {Smoke\\tests};
+  \node[pstep, left=0.5cm of smoke, fill=uteqDark, draw=uteqDark, text=white, align=center]
+    (deploy_prod) {Deploy a\\Producción};
+
+  % Flechas
+  \foreach \from/\to in {push/trigger, trigger/checkout, checkout/jdk,
+                          jdk/test, test/itest, itest/build,
+                          build/security, security/deploy_stg,
+                          deploy_stg/smoke, smoke/deploy_prod}{
+    \draw[-Stealth, thick, uteqGreen] (\from) -- (\to);
+  }
+
+  % Etiqueta fallo
+  \node[rectangle, fill=warnLight, draw=warnRed, rounded corners=2pt,
+        font=\tiny, minimum width=1.5cm, align=center]
+        (fail) at (4.5, -1.5) {FAIL\\Notificación\\Slack/email};
+  \draw[-Stealth, dashed, warnRed] (test.south) -- ++(0,-0.5) -| (fail.north);
+  \draw[-Stealth, dashed, warnRed] (itest.south) -- (fail.north);
+\end{tikzpicture}
+\caption{Pipeline CI/CD completo con GitHub Actions. Cada push activa el pipeline.
+         Si una prueba falla, el deploy no se ejecuta.}
+\label{fig:cicd_pipeline}
+\end{figure}
+\begin{lstlisting}[style=BashStyle, caption={.github/workflows/ci-cd.yml --- Pipeline completo con GitHub Actions}]
+name: CI/CD --- svc-estudiantes
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+env:
+  REGISTRY:     ghcr.io
+  IMAGE_NAME:   ${{ github.repository }}/svc-estudiantes
+
+jobs:
+  # -- JOB 1: Pruebas -----------------------------------------
+  test:
+    name: Pruebas Unitarias e Integración
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout del código
+        uses: actions/checkout@v4
+
+      - name: Configurar JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Ejecutar pruebas unitarias
+        run: mvn test -q
+
+      - name: Ejecutar pruebas de integración (Testcontainers)
+        run: mvn verify -P integration-tests -q
+        # Testcontainers usa el Docker del runner de GitHub (ubuntu-latest tiene Docker)
+
+      - name: Publicar reporte de cobertura
+        uses: codecov/codecov-action@v4
+        with:
+          file: target/site/jacoco/jacoco.xml
+
+  # -- JOB 2: Build y push imagen Docker ----------------------
+  build-push:
+    name: Construir y Publicar Imagen Docker
+    runs-on: ubuntu-latest
+    needs: test                    # Solo si las pruebas pasaron
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login al Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build y Push imagen Docker
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}
+
+      - name: Escanear vulnerabilidades con Trivy
+        uses: aquasecurity/trivy-action@master
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:latest
+          severity: CRITICAL,HIGH
+          exit-code: '1'           # Falla si hay vulnerabilidades críticas
+
+  # -- JOB 3: Deploy ------------------------------------------
+  deploy:
+    name: Deploy a Producción
+    runs-on: ubuntu-latest
+    needs: build-push
+    environment: production        # Requiere aprobación manual en GitHub
+
+    steps:
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          host:     ${{ secrets.PROD_HOST }}
+          username: ${{ secrets.PROD_USER }}
+          key:      ${{ secrets.PROD_SSH_KEY }}
+          script: |
+            cd /opt/distapp
+            docker compose pull svc-estudiantes
+            docker compose up -d --no-deps svc-estudiantes
+            docker compose ps
+\end{lstlisting}
+% -------------------------------------------------------------
+\section{Observabilidad: Los Tres Pilares}
+% -------------------------------------------------------------
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small]
+  % Los tres pilares
+  % Logs
+  \fill[uteqLight, draw=uteqGreen, rounded corners=5pt] (0,0) rectangle (4.5,4.5);
+  \node[font=\LARGE, text=uteqDark] at (2.25,3.9) {Logs};
+  \node[font=\bfseries, text=uteqDark] at (2.25,3.3) {Registros};
+  \node[font=\scriptsize, align=center, text=uteqDark] at (2.25,2.0)
+    {Eventos textuales con timestamp.\\\textquestiondown{}Qu\'{e} ocurri\'{o}?\\Herramientas: Logback, ELK Stack};
+  % Metricas
+  \fill[practiceLight, draw=practiceBlue, rounded corners=5pt] (5,0) rectangle (9.5,4.5);
+  \node[font=\LARGE, text=practiceBlue] at (7.25,3.9) {M\'{e}tricas};
+  \node[font=\bfseries, text=practiceBlue] at (7.25,3.3) {M\'{e}tricas};
+  \node[font=\scriptsize, align=center, text=practiceBlue] at (7.25,2.0)
+    {Valores num\'{e}ricos agregados.\\\textquestiondown{}Cu\'{a}nto? \\\textquestiondown{}Con qu\'{e} frecuencia?\\Herramientas: Micrometer, Prometheus};
+  % Trazas
+  \fill[noteLight, draw=noteOrange, rounded corners=5pt] (10,0) rectangle (14.5,4.5);
+  \node[font=\LARGE, text=noteOrange] at (12.25,3.9) {Trazas};
+  \node[font=\bfseries, text=noteOrange] at (12.25,3.3) {Trazas Distribuidas};
+  \node[font=\scriptsize, align=center, text=noteOrange] at (12.25,2.0)
+    {Flujo de req. entre servicios.\\\textquestiondown{}D\'{o}nde est\'{a} el cuello?\\Herramientas: OpenTelemetry, Jaeger};
+  % Flecha de observabilidad
+  \draw[Stealth-Stealth, very thick, gray!60]
+    (0,-0.5) -- (14.5,-0.5) node[midway, below, font=\small]
+    {Observabilidad = capacidad de entender el sistema DESDE AFUERA};
+\end{tikzpicture}
+\caption{Los tres pilares de la observabilidad en sistemas distribuidos.
+         Juntos permiten diagnosticar cualquier problema en producción.}
+\label{fig:tres_pilares}
+\end{figure}
+
+\subsection{Spring Boot Actuator + Micrometer}
+
+\begin{lstlisting}[style=JavaStyle, caption={pom.xml --- Dependencias de observabilidad}]
+<!-- Spring Boot Actuator: endpoints de salud y métricas -->
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-actuator</artifactId>
+</dependency>
+
+<!-- Micrometer + Prometheus: exportar métricas -->
+<dependency>
+    <groupId>io.micrometer</groupId>
+    <artifactId>micrometer-registry-prometheus</artifactId>
+</dependency>
+
+<!-- OpenTelemetry: trazas distribuidas -->
+<dependency>
+    <groupId>io.micrometer</groupId>
+    <artifactId>micrometer-tracing-bridge-otel</artifactId>
+</dependency>
+<dependency>
+    <groupId>io.opentelemetry.instrumentation</groupId>
+    <artifactId>opentelemetry-spring-boot-starter</artifactId>
+    <version>2.3.0</version>
+</dependency>
+\end{lstlisting}
+
+\begin{lstlisting}[style=BashStyle, caption={Configuración de Actuator y Prometheus}]
+# -- Actuator ------------------------------------------------
+management.endpoints.web.exposure.include=health,info,metrics,prometheus
+management.endpoint.health.show-details=always
+management.endpoint.prometheus.enabled=true
+
+# -- OpenTelemetry: exportar trazas a Jaeger -----------------
+management.tracing.sampling.probability=1.0
+otel.exporter.otlp.endpoint=http://jaeger:4318
+
+# -- Información de la app (aparece en /actuator/info) --------
+info.app.name=svc-estudiantes
+info.app.version=@project.version@
+info.app.java=@java.version@
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={Métricas personalizadas con Micrometer}]
+import io.micrometer.core.instrument.*;
+import org.springframework.stereotype.Service;
+
+@Service
+public class EstudianteServiceImpl implements EstudianteService {
+
+    private final Counter estudiantesCreados;
+    private final Timer  tiempoCreacion;
+
+    public EstudianteServiceImpl(EstudianteRepository repo,
+                                  MeterRegistry registry) {
+        this.repo = repo;
+        // Métricas personalizadas registradas en Prometheus
+        this.estudiantesCreados = Counter.builder("estudiantes.creados.total")
+            .description("Total de estudiantes creados")
+            .tag("servicio", "svc-estudiantes")
+            .register(registry);
+
+        this.tiempoCreacion = Timer.builder("estudiantes.creacion.duracion")
+            .description("Tiempo de creacion de estudiantes")
+            .register(registry);
+    }
+
+    @Override
+    public EstudianteResponseDTO crear(EstudianteRequestDTO dto) {
+        return tiempoCreacion.record(() -> {
+            // ... lógica de creación ...
+            estudiantesCreados.increment();
+            return toDTO(repo.save(nuevo));
+        });
+    }
+}
+\end{lstlisting}
+
+% -------------------------------------------------------------
+\section{Ejercicios}
+% -------------------------------------------------------------
+
+\ejercicio{Clasificar pruebas en la pirámide}
+\begin{tabular}{p{7cm} p{5cm}}
+\hline
+\textbf{Prueba} & \textbf{Tipo} \\
+\hline
+Verificar que \code{service.crear(dto)} lanza \code{ConflictoException} & Unitaria (Mockito) \\
+Crear estudiante via \texttt{POST /api} y verificar registro en PostgreSQL & Integración (Testcontainers) \\
+Simular 1000 usuarios en Semana de exámenes & Performance (Locust) \\
+Verificar que svc-notas cumple contrato de svc-estudiantes & Contrato (Pact) \\
+Flujo completo: login $\to$ buscar estudiante $\to$ registrar nota & E2E (Selenium/Playwright) \\
+\hline
+\end{tabular}
+
+\ejercicio{Interpretar métricas de Prometheus}
+En Grafana se observa que \code{http\_server\_requests\_seconds\_p99} sube de 200ms
+a 3000ms a las 18:00 todos los días. \textquestiondown{}Qué podría estar ocurriendo?
+
+\textbf{Respuesta}: El percentil 99 de respuesta sube a 3 segundos a las 18:00.
+Hipótesis: (1) pico de tráfico al cierre de jornada laboral; (2) tarea programada
+(batch job) a las 18:00 que satura la BD; (3) garbage collection del JVM; (4) expiración
+de cache Redis forzando consultas a la BD. Siguiente paso: correlacionar con métricas de
+BD (conexiones activas), CPU del JVM, y logs de errores en ese horario.
+
+\begin{practicabox}{Taller 17: CI/CD y Pruebas Automatizadas (FORM-TL-17)}
+\textbf{Objetivo}: Agregar pruebas unitarias e integración al \code{svc-estudiantes}
+y crear un pipeline GitHub Actions.
+
+\textbf{Actividades}:
+\begin{enumerate}
+  \item Escribir mínimo 5 pruebas unitarias del \code{EstudianteService} con JUnit 5 + Mockito.
+  \item Escribir 3 pruebas de integración con Testcontainers + PostgreSQL.
+  \item Configurar JaCoCo para cobertura --- objetivo: $\geq$70\%.
+  \item Crear el archivo \code{.github/workflows/ci.yml} con los pasos: checkout, setup-jdk, test.
+  \item Hacer un commit que rompa una prueba y verificar que GitHub Actions muestra ERROR.
+  \item Reparar la prueba, hacer commit y verificar que el pipeline vuelve a verde.
+  \item Agregar Spring Boot Actuator y verificar \code{/actuator/health}.
+\end{enumerate}
+
+\textbf{Entregables}:
+\begin{itemize}
+  \item Repositorio GitHub con las pruebas y el workflow de CI.
+  \item Captura del pipeline GitHub Actions en verde (todas las pruebas pasaron).
+  \item Reporte de cobertura JaCoCo (HTML).
+  \item Reflexión: \textquestiondown{}qué errores detectaron las pruebas que no se habrían detectado manualmente?
+\end{itemize}
+\end{practicabox}

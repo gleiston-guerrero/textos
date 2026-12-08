@@ -1,0 +1,574 @@
+%  capitulo: Seguridad y Confiabilidad en Sistemas Distribuidos
+\chapter{Seguridad y confiabilidad en sistemas distribuidos}\label{cap:seguridad}
+\chaptermark{Seguridad y confiabilidad}
+
+\mapacapitulo{%
+	\item Analizar las amenazas de un sistema distribuido\index{sistema distribuido@sistema distribuido} con STRIDE\index{stride@STRIDE}.
+	\item Proteger mensajes con AES\index{aes@AES}-GCM y HMAC\index{hmac@HMAC} en Java.
+	\item Detectar fallos por latido\index{latido (heartbeat)@latido (heartbeat)} y expresar el servicio comprometido en un SLA\index{acuerdo de nivel de servicio@acuerdo de nivel de servicio}.
+}{%
+	\item Modelos de comunicación (Cap.~\ref{cap:comunicacion}).
+	\item Nociones básicas de criptografía.
+}
+
+\section{Amenazas y vulnerabilidades en entornos distribuidos}
+
+Los sistemas distribuidos\index{sistema distribuido@sistema distribuido}, al operar sobre redes abiertas, presentan una superficie
+de ataque mucho mayor que los sistemas centralizados\index{sistema centralizado@sistema centralizado}.  Uno de los modelos de amenazas más difundidos es \textbf{STRIDE\index{stride@STRIDE}}, desarrollado en Microsoft \parencite{shostack2014, xiong2019}:
+
+\noindent\begin{tabularx}{\linewidth}{@{}llX@{}}
+  \toprule
+  \rowcolor{uteqLight}
+  \textbf{Letra} & \textbf{Amenaza} & \textbf{Descripción y ejemplo en SD} \\
+  \midrule
+  S & Spoofing       & Falsificar la identidad de un nodo. Ej.: un servicio se hace pasar por la BD. \\
+  T & Tampering      & Alterar datos en tránsito. Ej.: modificar un mensaje JSON en la red. \\
+  R & Repudiation    & Negar haber realizado una acción. Ej.: cliente niega haber pedido algo. \\
+  I & Info Disclosure & Exponer datos confidenciales. Ej.: logs que muestran contraseñas. \\
+  D & Denial of Service & Agotar recursos. Ej.: miles de equipos saturan con peticiones el servidor de matrícula. \\
+  E & Elevation of Privilege & Obtener permisos superiores. Ej.: inyección SQL para acceder como admin. \\
+  \bottomrule
+\end{tabularx}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.6cm and 1.2cm]
+  % Componentes
+  \node[client] (cli) {Cliente};
+  \node[rectangle, rounded corners=8pt, right=0.9cm of cli] (inet) {Internet};
+  \node[server, right=0.9cm of inet] (gw) {Servidor web};
+  \node[server, right=0.9cm of gw] (svc) {Aplicación};
+  \node[database, right=0.8cm of svc] (db) {BD};
+
+  % Flujo normal
+  \draw[arrow] (cli) -- (inet);
+  \draw[arrow] (inet) -- (gw);
+  \draw[arrow] (gw) -- (svc);
+  \draw[arrow] (svc) -- (db);
+
+  % Ataques
+  \node[rectangle, fill=warnLight, draw=warnRed, rounded corners=2pt,
+        above=0.8cm of inet, font=\bfseries, text=warnRed,
+        minimum width=2.2cm] (mitm) {MitM / Sniffing};
+  \draw[failarrow] (mitm.south) -- (inet.north);
+
+  \node[rectangle, fill=warnLight, draw=warnRed, rounded corners=2pt,
+        above=0.8cm of gw, font=\bfseries, text=warnRed,
+        minimum width=2.0cm] (ddos) {DDoS};
+  \draw[failarrow] (ddos.south) -- (gw.north);
+
+  \node[rectangle, fill=warnLight, draw=warnRed, rounded corners=2pt,
+        below=0.8cm of svc, font=\bfseries, text=warnRed,
+        minimum width=2.2cm] (sqlinj) {Inyección SQL};
+  \draw[failarrow] (sqlinj.north) -- (svc.south);
+
+  % Contramedidas
+  \node[note, below=0.3cm of inet] {Contramedida:\\TLS 1.3};
+  \node[note, below=0.3cm of gw] {Contramedida:\\limitación de tasa};
+  \node[note, below=0.3cm of sqlinj] {Contramedida: consultas\\parametrizadas};
+\end{tikzpicture}
+\caption{Mapa de amenazas en una arquitectura distribuida típica y sus contramedidas.}
+\label{fig:amenazas}
+\end{figure}
+
+\section{Criptografía aplicada a sistemas distribuidos}
+Los mensajes de un sistema distribuido\index{sistema distribuido@sistema distribuido} atraviesan redes que no controla quien los envía, por lo que deben protegerse en dos aspectos: que nadie pueda leerlos y que nadie pueda alterarlos sin que se note. La comparación entre el cifrado simétrico\index{cifrado simetrico@cifrado simétrico} y el asimétrico abre el tema; después se implementa en Java el cifrado AES\index{aes@AES} y, finalmente, el código HMAC\index{hmac@HMAC}, que autentica un mensaje sin necesidad de cifrarlo.
+
+
+\subsection{Cifrado simétrico vs.\ asimétrico}
+
+En el \textbf{cifrado simétrico\index{cifrado simetrico@cifrado simétrico}}, el emisor y el receptor usan la misma clave secreta para cifrar y descifrar; es eficiente, pero exige que ambas partes compartan la clave de antemano por un medio seguro. El \textbf{cifrado asimétrico\index{cifrado asimetrico@cifrado asimétrico}}, o de clave pública, resuelve ese problema con un par de claves: la clave pública puede difundirse libremente y solo la clave privada correspondiente permite descifrar o firmar \parencite{diffie1976}. El algoritmo RSA ofreció un método concreto para ambas operaciones: cifrar con la clave pública del destinatario y firmar digitalmente con la clave privada del emisor \parencite{rivest1978}. Como los algoritmos de clave pública son mucho más lentos que los simétricos, los protocolos de red como TLS\index{tls@TLS} los combinan: usan la criptografía asimétrica para autenticar a las partes y acordar una clave de sesión, y la criptografía simétrica para cifrar los datos \parencite{kurose2021}. Una tercera herramienta, la función hash criptográfica, no cifra, sino que resume el mensaje en un valor de tamaño fijo; combinada con una clave secreta en el esquema HMAC\index{hmac@HMAC}, permite verificar que un mensaje no fue alterado \parencite{bellare1996}. La Tabla~\ref{tab:cripto} resume las tres técnicas.
+
+\begin{table}[H]
+	\centering
+	\caption{Técnicas criptográficas y su uso en sistemas distribuidos.}
+	\label{tab:cripto}
+	\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}p{3.6cm}X@{}}
+		\toprule
+		\textbf{Técnica} & \textbf{Claves} & \textbf{Uso típico} \\
+		\midrule
+		Simétrica & Una clave compartida & Cifrar grandes volúmenes de datos en un canal o en disco \\
+		Asimétrica & Par de claves pública y privada & Acordar claves de sesión y firmar digitalmente \\
+		HMAC & Una clave compartida y una función hash & Comprobar la integridad y el origen de un mensaje \\
+		\bottomrule
+	\end{tabularx}
+\end{table}
+
+\subsection{Implementación en Java: cifrado AES y HMAC}
+
+El ejemplo cifra con AES\index{aes@AES} en modo GCM (\textit{Galois/Counter Mode}), que en una sola operación cifra el mensaje y calcula una etiqueta de autenticación; si el mensaje cifrado se altera en tránsito, la etiqueta deja de coincidir y el receptor lo rechaza al descifrar \parencite{mcgrew2004}.
+
+\begin{idebox}{IntelliJ IDEA -- Proyecto Maven: seguridad-distribuida}
+\resetpasos
+\paso{Crear proyecto Maven \code{seguridad-distribuida} con Java 25.}
+\paso{Agregar dependencia en \code{pom.xml}:}
+\begin{lstlisting}[style=JavaStyle, language=XML]
+<dependency>
+    <groupId>org.bouncycastle</groupId>
+    <artifactId>bcprov-jdk18on</artifactId>
+    <version>1.87</version>
+</dependency>
+\end{lstlisting}
+\paso{Crear el paquete \code{com.example.distribuidas.seguridad} y
+  la clase \code{CifradoAES.java}:}
+\end{idebox}
+
+\begin{lstlisting}[style=JavaStyle, caption={CifradoAES.java -- AES-GCM con generación de clave segura}]
+package com.example.distribuidas.seguridad;
+
+import javax.crypto.*;
+import javax.crypto.spec.*;
+import java.security.*;
+import java.util.Base64;
+
+/**
+ * Implementacion de cifrado simetrico AES-256-GCM.
+ * GCM (Galois/Counter Mode) proporciona autenticacion integrada (AEAD).
+ * Es el modo recomendado para sistemas distribuidos en 2026.
+ */
+public class CifradoAES {
+
+    private static final String ALGORITMO = "AES/GCM/NoPadding";
+    private static final int BITS_CLAVE   = 256;
+    private static final int LONGITUD_IV  = 12;   // 96 bits recomendado para GCM
+    private static final int BITS_TAG     = 128;  // tag de autenticacion GCM
+
+    /** Genera una clave AES-256 aleatoria y criptograficamente segura. */
+    public static SecretKey generarClave() throws NoSuchAlgorithmException {
+        KeyGenerator generador = KeyGenerator.getInstance("AES");
+        generador.init(BITS_CLAVE, new SecureRandom());
+        return generador.generateKey();
+    }
+
+    /**
+     * Cifra un mensaje con AES-256-GCM.
+     *
+     * @param textoPlano texto a cifrar
+     * @param clave      clave AES-256
+     * @return arreglo de bytes: [IV (12 bytes) | ciphertext+tag]
+     */
+    public static byte[] cifrar(String textoPlano, SecretKey clave)
+            throws GeneralSecurityException {
+        // Generar IV aleatorio unico por cada cifrado
+        byte[] iv = new byte[LONGITUD_IV];
+        new SecureRandom().nextBytes(iv);
+
+        Cipher cifrador = Cipher.getInstance(ALGORITMO);
+        GCMParameterSpec parametros = new GCMParameterSpec(BITS_TAG, iv);
+        cifrador.init(Cipher.ENCRYPT_MODE, clave, parametros);
+
+        byte[] ciphertext = cifrador.doFinal(
+            textoPlano.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+
+        // Concatenar IV + ciphertext para transmision
+        byte[] resultado = new byte[LONGITUD_IV + ciphertext.length];
+        System.arraycopy(iv, 0, resultado, 0, LONGITUD_IV);
+        System.arraycopy(ciphertext, 0, resultado, LONGITUD_IV, ciphertext.length);
+        return resultado;
+    }
+
+    /**
+     * Descifra un mensaje cifrado con AES-256-GCM.
+     * Si el mensaje fue alterado, GCM lanzara AEADBadTagException.
+     */
+    public static String descifrar(byte[] mensajeCifrado, SecretKey clave)
+            throws GeneralSecurityException {
+        // Extraer IV de los primeros 12 bytes
+        byte[] iv = new byte[LONGITUD_IV];
+        System.arraycopy(mensajeCifrado, 0, iv, 0, LONGITUD_IV);
+
+        byte[] ciphertext = new byte[mensajeCifrado.length - LONGITUD_IV];
+        System.arraycopy(mensajeCifrado, LONGITUD_IV, ciphertext, 0, ciphertext.length);
+
+        Cipher descifrador = Cipher.getInstance(ALGORITMO);
+        GCMParameterSpec parametros = new GCMParameterSpec(BITS_TAG, iv);
+        descifrador.init(Cipher.DECRYPT_MODE, clave, parametros);
+
+        byte[] textoPlano = descifrador.doFinal(ciphertext);
+        return new String(textoPlano, java.nio.charset.StandardCharsets.UTF_8);
+    }
+
+    /** Convierte bytes a Base64 para transmision como texto. */
+    public static String aBase64(byte[] datos) {
+        return Base64.getEncoder().encodeToString(datos);
+    }
+
+    public static byte[] deBase64(String base64) {
+        return Base64.getDecoder().decode(base64);
+    }
+
+    // Demo
+    public static void main(String[] args) throws Exception {
+        System.out.println("=== Demo AES-256-GCM ===\n");
+
+        SecretKey clave = generarClave();
+        System.out.println("Clave generada (Base64): "
+            + aBase64(clave.getEncoded()).substring(0, 20) + "...");
+
+        String mensajeOriginal = "Token de sesión del usuario: 7f3a9c2e41b8...";
+        System.out.println("Mensaje original: " + mensajeOriginal);
+
+        // Cifrar
+        byte[] cifrado = cifrar(mensajeOriginal, clave);
+        System.out.println("Mensaje cifrado (Base64): "
+            + aBase64(cifrado).substring(0, 40) + "...");
+
+        // Descifrar
+        String descifrado = descifrar(cifrado, clave);
+        System.out.println("Mensaje descifrado: " + descifrado);
+
+        System.out.println("\nIntegridad verificada: "
+            + mensajeOriginal.equals(descifrado));
+
+        // Simular alteracion del ciphertext
+        System.out.println("\n--- Simulando ataque de alteracion ---");
+        byte[] alterado = cifrado.clone();
+        alterado[15] ^= 0xFF;  // alterar un byte del ciphertext
+        try {
+            descifrar(alterado, clave);
+        } catch (AEADBadTagException e) {
+            System.out.println("ALERTA: Mensaje alterado detectado! " +
+                e.getClass().getSimpleName());
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{HMAC: autenticación de mensajes sin cifrado}
+
+En ocasiones no se necesita confidencialidad sino solo \textbf{integridad y autenticidad}
+de los mensajes.  Para eso se usa HMAC\index{hmac@HMAC} (Hash-based Message Authentication Code):
+
+\begin{lstlisting}[style=JavaStyle, caption={HMAC.java -- Firma y verificación de mensajes}]
+package com.example.distribuidas.seguridad;
+
+import javax.crypto.Mac;
+import javax.crypto.spec.SecretKeySpec;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.util.Base64;
+import java.util.Arrays;
+
+/**
+ * Implementacion de HMAC-SHA256 para autenticacion de mensajes.
+ * Usado en: firma de tokens de sesión y de mensajes entre servicios.
+ */
+public class HMAC {
+
+    private static final String ALGORITMO = "HmacSHA256";
+
+    /**
+     * Calcula el HMAC-SHA256 de un mensaje.
+     *
+     * @param mensaje  datos a firmar (como bytes UTF-8)
+     * @param claveSec clave secreta compartida entre emisor y receptor
+     * @return firma HMAC de 32 bytes
+     */
+    public static byte[] firmar(String mensaje, byte[] claveSec)
+            throws NoSuchAlgorithmException, InvalidKeyException {
+        Mac mac = Mac.getInstance(ALGORITMO);
+        SecretKeySpec claveSpec = new SecretKeySpec(claveSec, ALGORITMO);
+        mac.init(claveSpec);
+        return mac.doFinal(mensaje.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    /**
+     * Verifica la firma HMAC de un mensaje.
+     * Usa comparacion en tiempo constante para evitar timing attacks.
+     */
+    public static boolean verificar(String mensaje, byte[] firmaEsperada,
+                                    byte[] claveSec)
+            throws NoSuchAlgorithmException, InvalidKeyException {
+        byte[] firmaCalculada = firmar(mensaje, claveSec);
+        // MessageDigest.isEqual hace comparacion en tiempo constante
+        return java.security.MessageDigest.isEqual(firmaCalculada, firmaEsperada);
+    }
+
+    public static void main(String[] args) throws Exception {
+        // Clave compartida (en produccion: derivar con PBKDF2 o HKDF)
+        byte[] claveSecreta = "s3cr3t0-Demo-2026-SD!".getBytes();
+
+        String payload = "{\"userId\":\"42\",\"role\":\"estudiante\",\"exp\":1800000}";
+        System.out.println("Payload: " + payload);
+
+        // Firmar
+        byte[] firma = firmar(payload, claveSecreta);
+        String firmaB64 = Base64.getEncoder().encodeToString(firma);
+        System.out.println("Firma HMAC-SHA256: " + firmaB64);
+
+        // Verificar (caso correcto)
+        boolean valido = verificar(payload, firma, claveSecreta);
+        System.out.println("Verificacion (original): " + valido);
+
+        // Verificar (payload alterado)
+        String payloadAlterado = payload.replace("estudiante", "admin");
+        boolean invalido = verificar(payloadAlterado, firma, claveSecreta);
+        System.out.println("Verificacion (alterado):  " + invalido);
+    }
+}
+\end{lstlisting}
+
+\section{Tolerancia a fallos: detección y recuperación}
+Un sistema tolerante a fallos sigue prestando su servicio aunque alguno de sus componentes falle \parencite{vanSteen2023}. Para lograrlo hace falta saber qué puede fallar, tener con qué reemplazarlo y detectar el fallo a tiempo. Por eso el tema avanza desde la clasificación de los fallos, pasa por la redundancia\index{redundancia@redundancia} como base de toda recuperación y termina con una implementación en Java de un mecanismo de latido\index{latido (heartbeat)@latido (heartbeat)} (\textit{heartbeat}) y conmutación por error\index{conmutacion por error (failover)@conmutación por error (failover)} (\textit{failover}).
+
+
+\subsection{Clasificación de fallos en sistemas distribuidos}
+
+Conviene distinguir tres conceptos que el lenguaje cotidiano confunde: la causa de un problema (\textit{fault}), el estado incorrecto que esa causa produce dentro del sistema (\textit{error}) y la desviación del servicio que llega a percibir el usuario (\textit{failure}) \parencite{avizienis2004}. La Figura~\ref{fig:fallos} agrupa los fallos en dos familias. En los fallos de proceso, un proceso puede detenerse y no volver (\textit{crash-stop}), detenerse y reiniciarse más tarde (\textit{crash-recovery}) o comportarse de forma arbitraria \parencite{vanSteen2023}; este último caso, llamado bizantino, incluye enviar información contradictoria a distintos destinatarios \parencite{lamport1982}. En los fallos de comunicación, los mensajes pueden perderse o llegar con retraso \parencite{coulouris2012}, y la red puede dividirse en grupos de nodos que no logran comunicarse entre sí, lo que se denomina partición \parencite{gilbert2002}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  grow=right, level distance=2.8cm,
+  level 1/.style={sibling distance=3.2cm},
+  level 2/.style={sibling distance=1.1cm},
+  edge from parent/.style={draw, arrow}]
+\node[process, minimum width=2cm] {Fallos en SD}
+  child { node[server, minimum width=2.2cm, xshift=0.5cm, align=center]
+    {Fallo de\\proceso}
+    child { node[note, minimum width=2cm] {Crash-stop} }
+    child { node[note, minimum width=2cm] {Crash-recovery} }
+    child { node[note, minimum width=2cm] {Bizantino} }
+  }
+  child { node[server, minimum width=2.2cm, xshift=0.5cm, align=center]
+    {Fallo de\\comunicación}
+    child { node[note, minimum width=2cm] {Pérdida} }
+    child { node[note, minimum width=2cm] {Retraso} }
+    child { node[note, minimum width=2cm] {Partición} }
+  };
+\end{tikzpicture}
+\caption{Taxonomía de fallos en sistemas distribuidos.}
+\label{fig:fallos}
+\end{figure}
+
+\subsection{Redundancia como base de la recuperación}
+
+Toda técnica de tolerancia a fallos\index{tolerancia a fallos@tolerancia a fallos} se apoya en alguna forma de redundancia\index{redundancia@redundancia}, que puede ser de tres tipos \parencite{vanSteen2023}. La redundancia de información añade datos adicionales, como los códigos de detección y corrección de errores, para reconstruir lo que se pierde o se corrompe. La redundancia temporal repite una operación cuando falla, lo que resulta eficaz ante fallos transitorios siempre que la operación sea idempotente\index{idempotencia@idempotencia}. La redundancia física, por último, añade procesos o equipos de reserva capaces de asumir el trabajo de un componente caído.
+
+La detección por latido\index{latido (heartbeat)@latido (heartbeat)} y la conmutación por error\index{conmutacion por error (failover)@conmutación por error (failover)} que se implementan a continuación combinan los dos últimos tipos: el monitor detecta que un nodo dejó de responder y transfiere su trabajo a una réplica\index{replica@réplica}, que vuelve a ejecutar las operaciones pendientes. Un detector basado en plazos puede equivocarse, porque un nodo muy lento parece caído; por eso estos mecanismos se conocen como detectores de fallos no fiables y los protocolos que los usan deben tolerar sus errores \parencite{chandra1996}.
+
+\subsection{Implementación de Heartbeat y Failover en Java}
+
+\begin{lstlisting}[style=JavaStyle, caption={MonitorHeartbeat.java -- Deteccion de fallos por latido\index{latido (heartbeat)@latido (heartbeat)}}]
+package com.example.distribuidas.confiabilidad;
+
+import java.net.*;
+import java.time.*;
+import java.util.concurrent.*;
+import java.util.function.Consumer;
+import java.util.logging.Logger;
+
+/**
+ * Monitorea la disponibilidad de nodos remotos mediante heartbeat.
+ * Si un nodo no responde en el umbral configurado, dispara una accion.
+ *
+ * Implementa el patron Fail-Fast: detectar el fallo rapidamente y actuar.
+ */
+public class MonitorHeartbeat {
+
+    private static final Logger log =
+        Logger.getLogger(MonitorHeartbeat.class.getName());
+
+    private final String host;
+    private final int puerto;
+    private final int timeoutMs;
+    private final int intervaloMs;
+    private final Consumer<Boolean> callbackEstado;
+
+    private volatile boolean ultimoEstado = true;
+    private Instant ultimoHeartbeat = Instant.now();
+    private ScheduledFuture<?> tarea;
+
+    /**
+     * @param host         IP o hostname del nodo a monitorear
+     * @param puerto       puerto TCP a verificar
+     * @param timeoutMs    timeout de conexion en ms
+     * @param intervaloMs  intervalo entre heartbeats en ms
+     * @param callback     funcion llamada con true=activo / false=caido
+     */
+    public MonitorHeartbeat(String host, int puerto, int timeoutMs,
+                             int intervaloMs, Consumer<Boolean> callback) {
+        this.host = host;
+        this.puerto = puerto;
+        this.timeoutMs = timeoutMs;
+        this.intervaloMs = intervaloMs;
+        this.callbackEstado = callback;
+    }
+
+    /** Inicia el monitoreo en un hilo programado. */
+    public void iniciar(ScheduledExecutorService scheduler) {
+        tarea = scheduler.scheduleAtFixedRate(
+            this::verificarNodo, 0, intervaloMs, TimeUnit.MILLISECONDS);
+        log.info(String.format("Monitor iniciado para %s:%d " +
+            "(timeout=%dms, intervalo=%dms)",
+            host, puerto, timeoutMs, intervaloMs));
+    }
+
+    public void detener() {
+        if (tarea != null) tarea.cancel(false);
+    }
+
+    private void verificarNodo() {
+        boolean activo = false;
+        try (Socket socket = new Socket()) {
+            socket.connect(
+                new InetSocketAddress(host, puerto),
+                timeoutMs
+            );
+            activo = true;
+            ultimoHeartbeat = Instant.now();
+        } catch (Exception e) {
+            log.warning(String.format("Heartbeat fallido para %s:%d - %s",
+                host, puerto, e.getMessage()));
+        }
+
+        // Notificar cambio de estado
+        if (activo != ultimoEstado) {
+            ultimoEstado = activo;
+            String estado = activo ? "RECUPERADO" : "CAIDO";
+            System.out.printf("[%s] Nodo %s:%d -> %s%n",
+                LocalTime.now(), host, puerto, estado);
+            callbackEstado.accept(activo);
+        }
+    }
+
+    public boolean estaActivo() { return ultimoEstado; }
+    public Instant getUltimoHeartbeat() { return ultimoHeartbeat; }
+
+    /** Demo con dos nodos: uno real (el servidor TCP multihilo) y uno falso. */
+    public static void main(String[] args) throws InterruptedException {
+        ScheduledExecutorService scheduler =
+            Executors.newScheduledThreadPool(4);
+
+        // Monitor para el servidor TCP multihilo
+        MonitorHeartbeat monitorReal = new MonitorHeartbeat(
+            "localhost", 9000, 1000, 2000,
+            activo -> {
+                if (!activo) {
+                    System.out.println("[FAILOVER] Activando nodo de respaldo...");
+                    // Aqui iria la logica de failover
+                }
+            }
+        );
+
+        // Monitor para un host inexistente (siempre falla)
+        MonitorHeartbeat monitorFalso = new MonitorHeartbeat(
+            "192.168.99.99", 9000, 500, 3000,
+            activo -> System.out.println("[FAILOVER] Nodo 99.99: " + activo)
+        );
+
+        monitorReal.iniciar(scheduler);
+        monitorFalso.iniciar(scheduler);
+
+        // Correr 15 segundos
+        Thread.sleep(15_000);
+        monitorReal.detener();
+        monitorFalso.detener();
+        scheduler.shutdown();
+
+        System.out.println("Estado final nodo real: " + monitorReal.estaActivo());
+    }
+}
+\end{lstlisting}
+
+\section{Acuerdos de nivel de servicio (SLA)}
+
+\begin{defbox}{SLA -- Service Level Agreement}
+Un \textbf{SLA\index{acuerdo de nivel de servicio@acuerdo de nivel de servicio}} es el contrato formal entre un proveedor de servicios y un cliente
+que define los niveles de calidad comprometidos: disponibilidad\index{disponibilidad@disponibilidad}, latencia, throughput
+y los procedimientos de penalización por incumplimiento \parencite{vanSteen2023}.
+\end{defbox}
+
+\begin{figure}[H]
+	\centering
+	\begin{tikzpicture}
+		\begin{axis}[
+			title={Tiempo de caída máximo por nivel de disponibilidad},
+			xlabel={Disponibilidad comprometida},
+			ylabel={Minutos de caída por año (escala log.)},
+			symbolic x coords={99\%, 99{,}9\%, 99{,}99\%, 99{,}999\%},
+			xtick=data,
+			ybar, bar width=1.1cm,
+			ymode=log, log origin=infty,
+			ymin=1, ymax=30000,
+			width=11cm, height=6.5cm,
+			nodes near coords,
+			point meta=explicit symbolic,
+			every node near coord/.append style={text=uteqDark},
+			axis lines=left,
+			enlarge x limits=0.2,
+			ymajorgrids, grid style={gray!25}
+		]
+			\addplot[fill=uteqGreen!70, draw=uteqDark] coordinates {
+				(99\%, 5256) [5256 min]
+				(99{,}9\%, 525.6) [525,6 min]
+				(99{,}99\%, 52.56) [52,6 min]
+				(99{,}999\%, 5.256) [5,3 min]
+			};
+		\end{axis}
+	\end{tikzpicture}
+	\caption{Minutos de caída permitidos por año según el nivel de disponibilidad del SLA ($525\,600$ minutos por año).}
+	\label{fig:sla_chart}
+\end{figure}
+
+%------------------------------------------------------------
+\section{Proteger la matrícula de Andesur y comprometer su servicio}
+%------------------------------------------------------------
+
+Una vez definida la comunicación entre sedes, el equipo de Andesur precisa dos tipos de requisitos que no aparecen en los casos de uso: qué amenazas debe resistir la plataforma y qué nivel de servicio se compromete a ofrecer durante la matrícula.
+
+\subsection{Modelo de amenazas con STRIDE}
+
+El equipo aplica STRIDE\index{stride@STRIDE} sobre el flujo de matrícula, recorriendo cada elemento del diagrama de flujo de datos y preguntando qué categoría de amenaza le afecta \parencite{shostack2014}. Las amenazas priorizadas y sus contramedidas se resumen así:
+
+\begin{itemize}
+	\item \textbf{Suplantación:} un tercero se matricula en nombre de otro estudiante; se mitiga con autenticación basada en tokens firmados (Capítulo~\ref{cap:fullstack}).
+	\item \textbf{Manipulación:} se alteran los mensajes entre sedes; se mitiga con TLS\index{tls@TLS} en el transporte y con HMAC\index{hmac@HMAC} en los eventos internos.
+	\item \textbf{Repudio:} un estudiante niega haber anulado una matrícula; se mitiga con un registro de auditoría con marcas de tiempo lógicas.
+	\item \textbf{Denegación de servicio:} el pico legítimo de matrícula se confunde con un ataque; se mitiga con límites de tasa por usuario en la puerta de enlace.
+\end{itemize}
+
+\subsection{Objetivos de nivel de servicio para el periodo de matrícula}
+
+La dirección académica no necesita la misma disponibilidad\index{disponibilidad@disponibilidad} todo el año. Durante las 72 horas de matrícula el equipo se compromete a una disponibilidad del 99,9\,\% para la operación de reserva de cupo, lo que equivale a un máximo de unos 4,3 minutos de indisponibilidad en ese periodo. Fuera de él, el objetivo se relaja al 99,5\,\% mensual, lo que deja margen para mantenimientos planificados.
+
+Para que estos objetivos sean verificables se definen indicadores medibles: porcentaje de reservas respondidas con éxito y percentil 95 del tiempo de respuesta de la reserva. El mecanismo de latido\index{latido (heartbeat)@latido (heartbeat)} y conmutación por error\index{conmutacion por error (failover)@conmutación por error (failover)} es la primera línea de defensa para cumplirlos, y el Capítulo~\ref{cap:pruebas} muestra cómo medirlos en producción.
+
+%------------------------------------------------------------
+\section{Ejercicios}
+%------------------------------------------------------------
+
+\begin{ejerciciobox}{Calcular métricas de SLA para el sistema bancario BancoSur}
+El sistema de créditos del banco ficticio BancoSur tiene los siguientes datos del año 2025:
+\begin{itemize}
+  \item Total de incidentes: 3
+  \item Tiempos de caída: 45 min, 120 min, 18 min
+  \item El SLA\index{acuerdo de nivel de servicio@acuerdo de nivel de servicio} comprometido es de 99.95\% de disponibilidad\index{disponibilidad@disponibilidad} anual.
+\end{itemize}
+
+\textbf{Calcule}: (a) disponibilidad real alcanzada; (b) si se cumplió el SLA;
+(c) el tiempo total de penalización según la cláusula ``por cada hora de
+incumplimiento se descuenta el 5\% de la factura mensual de \$12.000''.
+
+\textbf{Solución:}
+
+\textbf{(a)} Total de caída: $45 + 120 + 18 = 183$ minutos $= 3{,}05$ h.
+
+Horas en el año: $365 \times 24 = 8.760$ h.
+
+\[
+D_{\text{real}} = \frac{8.760 - 3{,}05}{8.760} \times 100 = 99{,}9652\%
+\]
+
+\textbf{(b)} SLA comprometido: 99.95\%.  Tiempo permitido:
+$0{,}0005 \times 8.760 \times 60 = 262{,}8$ min.
+
+Tiempo real de caída: 183 min $<$ 262.8 min. \\
+\textbf{SLA cumplido}: la disponibilidad real (99.965\%) supera el comprometido (99.95\%).
+
+\textbf{(c)} No aplican penalizaciones en este caso pues el SLA se cumplió.
+
+Si el incidente de 120 min hubiera sido de 300 min, el total sería $45+300+18=363$ min,
+superando el límite en $363-262{,}8=100{,}2$ min $\approx 1{,}67$ h de incumplimiento.
+Penalización: $1{,}67 \times 5\% \times \$12.000 = \$1.002$.
+\end{ejerciciobox}
