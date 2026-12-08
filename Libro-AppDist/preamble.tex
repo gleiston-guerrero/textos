@@ -18,8 +18,11 @@
 \usepackage{mathtools}
 
 % ── GEOMETRÍA ────────────────────────────────────────────────
-\usepackage[top=2.5cm,bottom=2.8cm,left=3.0cm,right=2.5cm,
-            headheight=15pt]{geometry}
+% Márgenes de libro a doble cara: interior < exterior y superior < inferior
+% (proporción interior:superior:exterior:inferior = 22:27:33:36 mm).
+% La anchura de caja (155 mm) se conserva para no alterar el ajuste de líneas.
+\usepackage[a4paper,twoside,inner=22mm,outer=33mm,top=27mm,bottom=36mm,
+	headheight=15pt,headsep=7mm,footskip=12mm]{geometry}
 \usepackage{setspace}
 \onehalfspacing
 \raggedbottom
