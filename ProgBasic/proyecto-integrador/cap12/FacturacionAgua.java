@@ -48,6 +48,8 @@ public class FacturacionAgua {
 			} while (consumo < 0);
 
 			// Cargo por consumo con bloques acumulativos (if-else if-else)
+			// Cada bloque se cobra a su propio precio: un consumo de 20 m3
+			// paga 15 m3 al precio del bloque 1 y solo 5 m3 al del bloque 2
 			double cargoConsumo;
 			if (consumo <= 15) {
 				cargoConsumo = consumo * PRECIO_BLOQUE1;

@@ -2305,6 +2305,7 @@ public class RegistroNotas {
 				
 			\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				Los asistentes de inteligencia artificial (IA) generativa explican conceptos, proponen ejemplos y escriben código en segundos. Hoy conviven asistentes de conversación de uso general, a los que se plantean preguntas en lenguaje natural, y asistentes integrados en los entornos de desarrollo, que sugieren código mientras se escribe; las recomendaciones de esta guía valen para ambos. Esa capacidad favorece el aprendizaje autónomo, pero tiene un costo cuando se usa mal: el asistente puede dar respuestas convincentes y equivocadas, y quien le delega el razonamiento termina con programas que funcionan sin comprenderlos~\cite{Becker2023Programming,Denny2024Computing}. La evidencia con principiantes muestra que la herramienta ayuda más a quien ya razona sobre el problema y puede crear una falsa sensación de dominio en quien solo copia la solución~\cite{Prather2024Widening}. Por eso, esta guía propone usar la IA como un tutor que pregunta, explica y revisa, no como un sustituto del esfuerzo propio, en línea con las orientaciones de la UNESCO para la educación~\cite{Miao2023Guidance}. Al final de cada capítulo se indica qué pedirle, qué instrucciones conviene escribirle y cómo verificar lo que responde.
@@ -4723,6 +4724,7 @@ fread(buffer, 1, longitud, archivo); \end{lstlisting}
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				En este capítulo, la IA generativa sirve como compañera de práctica para conversiones y representaciones numéricas. Sin embargo, el cálculo es precisamente un terreno en el que los modelos de lenguaje se equivocan con facilidad, porque producen el texto más probable en lugar de ejecutar las operaciones. Un asistente puede explicar con claridad el complemento a dos y, en la misma respuesta, convertir mal un número de diez dígitos; por eso, cada resultado que entregue debe contrastarse con el procedimiento del capítulo o con un programa~\cite{Becker2023Programming}.
@@ -7087,6 +7089,7 @@ FinAlgoritmo \end{lstlisting}
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				Los contenidos de este capítulo, desde los componentes del computador hasta la formulación de un problema informacional, se prestan a un uso conversacional de la IA generativa. Su aporte más valioso está en la formulación del problema: el asistente puede representar a un usuario de la organización para que el lector practique cómo identificar entradas, procesos, salidas y restricciones. Conviene recordar, sin embargo, que el asistente no conoce la organización real; los requisitos verdaderos solo pueden obtenerse de las personas que trabajan en ella~\cite{Miao2023Guidance}.
@@ -9517,9 +9520,9 @@ FinAlgoritmo \end{lstlisting}
 					\subsubsection{Conectores}
 						Los conectores se emplean en los diagramas de flujo para indicar la continuidad lógica del proceso cuando el flujo no puede representarse de manera completamente lineal o cuando resulta conveniente interrumpirlo y retomarlo en otro punto del diagrama (ver Figura \ref{fig:DFConectores}). Su uso permite evitar cruces innecesarios de líneas, mejorar la claridad visual y facilitar la comprensión del algoritmo, especialmente en procesos extensos o con múltiples ramificaciones~\cite{Joyanes2007Fundamentos,Manzano2017Programacion}.
 						
-						Los conectores ayudan al diseñador a comprender que el flujo de control de un algoritmo puede continuar en otra ubicación sin que ello implique una ruptura lógica. La Figura~\ref{fig:DFConectorInterno} muestra el \emph{conector en la misma página}, representado por un pequeño círculo, el cual se utiliza cuando el flujo se retoma dentro del mismo diagrama. Este tipo de conector se identifica mediante una letra o número que debe coincidir exactamente con el punto de continuidad correspondiente. Por ejemplo, un círculo con la letra A al final de una columna continúa en otro círculo A.
+						Los conectores ayudan al diseñador a comprender que el flujo de control de un algoritmo puede continuar en otra ubicación sin que ello implique una ruptura lógica. La Figura~\ref{fig:DFConectorInterno} muestra el \emph{conector en la misma página}, representado por un pequeño círculo, el cual se utiliza cuando el flujo se retoma dentro del mismo diagrama. Este tipo de conector se identifica mediante un número que debe coincidir exactamente con el punto de continuidad correspondiente. Por ejemplo, un círculo con el número 1 al final de una columna continúa en otro círculo 1.
 						
-						Por su parte, la Figura~\ref{fig:DFConectorExterno} presenta el \emph{conector fuera de página}, empleado cuando el flujo continúa en otra página del diagrama. Este símbolo permite mantener la legibilidad del algoritmo cuando su extensión excede el espacio disponible, asegurando que la secuencia lógica se preserve de forma clara y ordenada. El uso correcto de ambos tipos de conectores contribuye a que los lectores diseñen diagramas más estructurados y comprendan mejor el recorrido del control en un programa, aunque su exceso suele indicar que conviene dividir el algoritmo en subprocesos~\cite{Joyanes2007Fundamentos,Kendall2014Systems}. En diagramas pequeños rara vez son necesarios.
+						Por su parte, la Figura~\ref{fig:DFConectorExterno} presenta el \emph{conector fuera de página}, empleado cuando el flujo continúa en otra página del diagrama. Se identifica con una letra mayúscula, como A, repetida en la página donde el flujo continúa, lo que preserva la secuencia lógica cuando el diagrama excede el espacio disponible. El uso correcto de ambos tipos de conectores contribuye a que los lectores diseñen diagramas más estructurados y comprendan mejor el recorrido del control en un programa, aunque su exceso suele indicar que conviene dividir el algoritmo en subprocesos~\cite{Joyanes2007Fundamentos,Kendall2014Systems}. En diagramas pequeños rara vez son necesarios.
 						
 						% ------------------------------------------------------------
 						% 15) Conectores (misma página y fuera de página)
@@ -9900,7 +9903,50 @@ FinAlgoritmo \end{lstlisting}
 
 						\begin{figure}[htbp]
 							\centering
-							\includegraphics[width=0.78\textwidth]{dfs/fig2.9.1.2a.png}
+							\begin{minipage}[c][1.0339\textwidth][c]{\textwidth}
+								\centering
+								\begin{tikzpicture}[x=1cm, y=1.03cm]
+									% Columna principal: entrada de datos e iteración contador-acumulador
+									\node[dfterminal] (ini) at (4.6,0) {Inicio};
+									\node[dfproceso] (var) at (4.6,-1.45) {Var:\\cantidad, contador: entero\\valor, suma, promedio: real};
+									\dfpantalla{mc}{at={(4.6,-3.0)}}{“Digite la cantidad\\de valores”}
+									\dfmanual{lc}{at={(4.6,-4.2)}, minimum height=0.45cm, inner ysep=2pt}{cantidad}
+									\node[dfproceso] (s0) at (4.6,-5.35) {suma $\leftarrow$ 0};
+									\node[dfproceso] (c0) at (4.6,-6.5) {contador $\leftarrow$ 0};
+									\coordinate (union) at (4.6,-7.25);
+									\node[dfdecision] (dec) at (4.6,-8.25) {contador $<$ cantidad};
+									\dfpantalla{mv}{at={(4.6,-9.85)}}{“Digite un valor”}
+									\dfmanual{lv}{at={(4.6,-11.0)}, minimum height=0.45cm, inner ysep=2pt}{valor}
+									\node[dfproceso] (acu) at (4.6,-12.15) {suma $\leftarrow$ suma + valor};
+									\node[dfproceso] (inc) at (4.6,-13.3) {contador $\leftarrow$ contador + 1};
+									% Columna derecha: validación y cálculo final
+									\node[dfdecision] (val) at (10.75,-9.85) {cantidad $\leq$ 0};
+									\dfpantalla{err}{at={(8.85,-11.6)}}{“No se puede calcular\\el promedio.\\No hay datos.”}
+									\node[dfproceso] (pro) at (12.65,-11.6) {promedio $\leftarrow$\\suma / cantidad};
+									\dfpantalla{res}{at={(12.65,-13.3)}}{“El promedio de los ”,\\cantidad, “ valores es: ”,\\promedio}
+									\node[dfconector] (cf) at (10.75,-14.55) {};
+									\node[dfterminal] (fin) at (10.75,-15.35) {Fin};
+									% Flujo
+									\draw[dfflecha] (ini) -- (var);
+									\draw[dfflecha] (var) -- (mc);
+									\draw[dfflecha] (mc) -- (lc-arriba);
+									\draw[dfflecha] (lc) -- (s0);
+									\draw[dfflecha] (s0) -- (c0);
+									\draw[dfflecha] (c0) -- (dec);
+									\draw[dfflecha] (dec.south) -- node[dfrotulo, right, pos=0.35] {Sí} (mv);
+									\draw[dfflecha] (mv) -- (lv-arriba);
+									\draw[dfflecha] (lv) -- (acu);
+									\draw[dfflecha] (acu) -- (inc);
+									\draw[dfflecha] (inc.south) -- ++(0,-0.45) -| (1.0,-7.25) -- (union);
+									\draw[dfflecha] (dec.east) -| node[dfrotulo, above, pos=0.2] {No} (val.north);
+									\draw[dfflecha] (val.west) -| node[dfrotulo, above, pos=0.25] {Sí} (err.north);
+									\draw[dfflecha] (val.east) -| node[dfrotulo, above, pos=0.25] {No} (pro.north);
+									\draw[dfflecha] (pro) -- (res);
+									\draw[dfflecha] (err.south) |- (cf.west);
+									\draw[dfflecha] (res.south) |- (cf.east);
+									\draw[dfflecha] (cf) -- (fin);
+								\end{tikzpicture}
+							\end{minipage}
 							\caption{Diagrama de flujo para calcular el promedio de \texttt{N} valores ingresados por el usuario mediante un esquema contador--acumulador}
 							\fuente{Elaboración propia.}
 							\label{fig:promedioNValores}
@@ -10097,23 +10143,23 @@ FinAlgoritmo \end{lstlisting}
 								\node[dfterminal] (ini) at (10.4,0) {Inicio};
 								\node[dfproceso] (var) at (10.4,-1.35) {Var:\\a, b, c: real\\discriminante, x1, x2: real};
 								\dfpantalla{ma}{at={(10.4,-2.75)}}{“Ingrese el valor de a:”}
-								\dfmanual{a}{at={(10.4,-3.75)}}{a}
+								\dfmanual{a}{at={(10.4,-3.75)}, minimum height=0.45cm, inner ysep=2pt}{a}
 								\dfpantalla{mb}{at={(10.4,-4.75)}}{“Ingrese el valor de b:”}
-								\dfmanual{b}{at={(10.4,-5.75)}}{b}
+								\dfmanual{b}{at={(10.4,-5.75)}, minimum height=0.45cm, inner ysep=2pt}{b}
 								\dfpantalla{mc}{at={(10.4,-6.75)}}{“Ingrese el valor de c:”}
-								\dfmanual{c}{at={(10.4,-7.75)}}{c}
+								\dfmanual{c}{at={(10.4,-7.75)}, minimum height=0.45cm, inner ysep=2pt}{c}
 								\node[dfdecision, minimum width=2.6cm] (d0) at (10.4,-9.0) {a = 0};
 								% Rama Sí: no es una ecuación cuadrática
-								\dfpantalla{noe}{at={(13.75,-10.3)}}{“No es una\\ecuación\\cuadrática”}
+								\dfpantalla{noe}{at={(13.85,-10.3)}}{“No es una\\ecuación\\cuadrática”}
 								% Rama No: cálculo del discriminante
 								\node[dfproceso, text width=3.1cm] (disc) at (6.9,-9.0) {discriminante\\$\leftarrow$ b\textasciicircum 2 $-$ 4*a*c};
 								\node[dfdecision] (dpos) at (6.9,-10.6) {discriminante > 0};
 								% discriminante > 0: dos raíces reales
-								\node[dfproceso] (x1) at (10.6,-12.1) {x1\\$\leftarrow$ ($-$b + raiz2(discriminante))\\/ (2*a)};
-								\node[dfproceso] (x2) at (10.6,-13.75) {x2\\$\leftarrow$ ($-$b $-$ raiz2(discriminante))\\/ (2*a)};
-								\dfpantalla{m2}{at={(10.6,-15.3)}}{“La ecuación tiene dos raíces\\reales diferentes:”}
-								\dfpantalla{px1}{at={(10.6,-16.45)}}{“x1 = ”, x1}
-								\dfpantalla{px2}{at={(10.6,-17.55)}}{“x2 = ”, x2}
+								\node[dfproceso] (x1) at (10.45,-12.1) {x1 $\leftarrow$ ($-$b + raiz2(discriminante)) / (2*a)};
+								\node[dfproceso] (x2) at (10.45,-13.75) {x2 $\leftarrow$ ($-$b $-$ raiz2(discriminante)) / (2*a)};
+								\dfpantalla{m2}{at={(10.45,-15.3)}}{“La ecuación tiene dos raíces\\reales diferentes:”}
+								\dfpantalla{px1}{at={(10.45,-16.45)}}{“x1 = ”, x1}
+								\dfpantalla{px2}{at={(10.45,-17.55)}}{“x2 = ”, x2}
 								% discriminante <= 0
 								\node[dfdecision] (dz) at (3.85,-12.1) {discriminante = 0};
 								\node[dfproceso] (xd) at (5.75,-13.75) {x1\\$\leftarrow$ $-$b / (2*a)};
@@ -11014,7 +11060,50 @@ FinAlgoritmo \end{lstlisting}
 						
 						\begin{figure}[htbp]
 							\centering
-							\includegraphics[width=0.55\textwidth]{dfs/fig2.9.5.2.png}
+							\begin{minipage}[c][1.0361\textwidth][c]{\textwidth}
+								\centering
+								\begin{tikzpicture}[x=1cm, y=0.84cm]
+									% Columna principal: declaración y lectura de los tres valores
+									\node[dfterminal] (ini) at (7.0,0) {Inicio};
+									\node[dfproceso] (var) at (7.0,-1.35) {Var:\\a, b, c, mayor: real};
+									\dfpantalla{ma}{at={(7.0,-2.75)}}{“Ingrese el primer valor”}
+									\dfmanual{a}{at={(7.0,-3.95)}, minimum height=0.45cm, inner ysep=2pt}{a}
+									\dfpantalla{mb}{at={(7.0,-5.15)}}{“Ingrese el segundo valor”}
+									\dfmanual{b}{at={(7.0,-6.35)}, minimum height=0.45cm, inner ysep=2pt}{b}
+									\dfpantalla{mc}{at={(7.0,-7.55)}}{“Ingrese el tercer valor”}
+									\dfmanual{c}{at={(7.0,-8.75)}, minimum height=0.45cm, inner ysep=2pt}{c}
+									% Decisiones anidadas
+									\node[dfdecision] (d1) at (7.0,-10.4) {a $\geq$ b Y a $\geq$ c};
+									\node[dfproceso] (ya) at (10.9,-12.0) {mayor $\leftarrow$ a};
+									\node[dfdecision] (d2) at (3.55,-12.0) {b $\geq$ a Y b $\geq$ c};
+									\node[dfproceso] (yb) at (5.55,-13.75) {mayor $\leftarrow$ b};
+									\node[dfproceso] (yc) at (1.55,-13.75) {mayor $\leftarrow$ c};
+									% Convergencia, salida y fin
+									\node[dfconector] (k2) at (3.55,-15.05) {};
+									\node[dfconector] (k1) at (7.0,-15.85) {};
+									\dfpantalla{res}{at={(7.0,-17.05)}}{“El valor mayor es: ”, mayor}
+									\node[dfterminal] (fin) at (7.0,-18.35) {Fin};
+									% Flujo
+									\draw[dfflecha] (ini) -- (var);
+									\draw[dfflecha] (var) -- (ma);
+									\draw[dfflecha] (ma) -- (a-arriba);
+									\draw[dfflecha] (a) -- (mb);
+									\draw[dfflecha] (mb) -- (b-arriba);
+									\draw[dfflecha] (b) -- (mc);
+									\draw[dfflecha] (mc) -- (c-arriba);
+									\draw[dfflecha] (c) -- (d1);
+									\draw[dfflecha] (d1.east) -| node[dfrotulo, above, pos=0.25] {Sí} (ya.north);
+									\draw[dfflecha] (d1.west) -| node[dfrotulo, above, pos=0.25] {No} (d2.north);
+									\draw[dfflecha] (d2.east) -| node[dfrotulo, above, pos=0.3] {Sí} (yb.north);
+									\draw[dfflecha] (d2.west) -| node[dfrotulo, above, pos=0.3] {No} (yc.north);
+									\draw[dfflecha] (yc.south) |- (k2.west);
+									\draw[dfflecha] (yb.south) |- (k2.east);
+									\draw[dfflecha] (k2.south) |- (k1.west);
+									\draw[dfflecha] (ya.south) |- (k1.east);
+									\draw[dfflecha] (k1) -- (res);
+									\draw[dfflecha] (res) -- (fin);
+								\end{tikzpicture}
+							\end{minipage}
 							\caption{Determinación del valor mayor entre tres números ingresados por el usuario}
 							\fuente{Elaboración propia.}
 							\label{fig:mayor_tres_valores}
@@ -11278,7 +11367,51 @@ FinAlgoritmo \end{lstlisting}
 						
 						\begin{figure}[htbp]
 							\centering
-							\includegraphics[width=0.60\textwidth]{dfs/fig2.9.6.2.png}
+							\begin{minipage}[c][1.1430\textwidth][c]{\textwidth}
+								\centering
+								\begin{tikzpicture}[x=1cm, y=0.85cm]
+									% Columna principal: declaración y lectura de los dos enteros
+									\node[dfterminal] (ini) at (6.6,0) {Inicio};
+									\node[dfproceso] (var) at (6.6,-1.35) {Var:\\num1, num2, resto, aux: entero};
+									\dfpantalla{m1}{at={(6.6,-2.75)}}{“Digite el primer número”}
+									\dfmanual{l1}{at={(6.6,-3.95)}, minimum height=0.45cm, inner ysep=2pt}{num1}
+									\dfpantalla{m2}{at={(6.6,-5.15)}}{“Ingrese el segundo valor”}
+									\dfmanual{l2}{at={(6.6,-6.35)}, minimum height=0.45cm, inner ysep=2pt}{num2}
+									% Intercambio inicial para que num1 sea el mayor
+									\node[dfdecision] (d1) at (6.6,-7.95) {num1 $<$ num2};
+									\node[dfproceso] (i1) at (2.6,-9.45) {aux $\leftarrow$ num1};
+									\node[dfproceso] (i2) at (2.6,-10.65) {num1 $\leftarrow$ num2};
+									\node[dfproceso] (i3) at (2.6,-11.85) {num2 $\leftarrow$ aux};
+									\node[dfconector] (k1) at (6.6,-12.95) {};
+									% Iteración de Euclides
+									\coordinate (union) at (6.6,-13.65);
+									\node[dfdecision] (d2) at (6.6,-14.75) {num2 $>$ 0};
+									\node[dfproceso] (r1) at (6.6,-16.3) {resto $\leftarrow$ num1 MOD num2};
+									\node[dfproceso] (r2) at (6.6,-17.5) {num1 $\leftarrow$ num2};
+									\node[dfproceso] (r3) at (6.6,-18.7) {num2 $\leftarrow$ resto};
+									\dfpantalla{res}{at={(11.5,-16.3)}}{“El MCD es: ”, num1}
+									\node[dfterminal] (fin) at (11.5,-17.6) {Fin};
+									% Flujo
+									\draw[dfflecha] (ini) -- (var);
+									\draw[dfflecha] (var) -- (m1);
+									\draw[dfflecha] (m1) -- (l1-arriba);
+									\draw[dfflecha] (l1) -- (m2);
+									\draw[dfflecha] (m2) -- (l2-arriba);
+									\draw[dfflecha] (l2) -- (d1);
+									\draw[dfflecha] (d1.west) -| node[dfrotulo, above, pos=0.25] {Sí} (i1.north);
+									\draw[dfflecha] (i1) -- (i2);
+									\draw[dfflecha] (i2) -- (i3);
+									\draw[dfflecha] (d1.east) -- ++(2.6,0) node[dfrotulo, above, pos=0.3] {No} |- (k1.east);
+									\draw[dfflecha] (i3.south) |- (k1.west);
+									\draw[dfflecha] (k1) -- (d2);
+									\draw[dfflecha] (d2.south) -- node[dfrotulo, right, pos=0.35] {Sí} (r1);
+									\draw[dfflecha] (r1) -- (r2);
+									\draw[dfflecha] (r2) -- (r3);
+									\draw[dfflecha] (r3.south) -- ++(0,-0.5) -| (3.4,-13.65) -- (union);
+									\draw[dfflecha] (d2.east) -| node[dfrotulo, above, pos=0.25] {No} (res.north);
+									\draw[dfflecha] (res) -- (fin);
+								\end{tikzpicture}
+							\end{minipage}
 							\caption{Cálculo del MCD de dos enteros mediante el algoritmo de Euclides utilizando la operación módulo}
 							\fuente{Elaboración propia.}
 							\label{fig:mcdEuclides}
@@ -11985,13 +12118,13 @@ vector[j] <- auxiliar \end{lstlisting}
 								\node[dfproceso] (var) at (2.64,-1.73) {Var:\\cantidad, i, j: entero\\vector[ ], auxiliar: real};
 								\node[dfproceso] (i0) at (2.64,-3.15) {i $\leftarrow$ 0};
 								\dfpantalla{mc}{at={(2.64,-4.57)}}{“Digite la cantidad de\\valores a ordenar”}
-								\dfmanual{cant}{at={(2.64,-5.81)}}{cantidad}
+								\dfmanual{cant}{at={(2.64,-5.81)}, minimum height=0.45cm, inner ysep=2pt}{cantidad}
 								\node[dfdecision] (dc) at (2.64,-7.17) {cantidad <= 0};
 								\dfpantalla{err}{at={(7.18,-5.81)}}{“La cantidad debe\\ser mayor que cero”}
 								% Lectura de los valores
 								\node[dfdecision] (dI) at (2.64,-8.85) {i < cantidad};
 								\dfpantalla{mv}{at={(2.64,-10.23)}}{“Digite el valor ”, i+1}
-								\dfmanual{vi}{at={(2.64,-11.51)}}{vector[i]}
+								\dfmanual{vi}{at={(2.64,-11.51)}, minimum height=0.45cm, inner ysep=2pt}{vector[i]}
 								\node[dfproceso] (inc) at (2.64,-12.92) {i $\leftarrow$ i + 1};
 								% Ordenamiento
 								\node[dfproceso] (i0b) at (8.63,-9.43) {i $\leftarrow$ 0};
@@ -12000,11 +12133,11 @@ vector[j] <- auxiliar \end{lstlisting}
 								\node[dfdecision] (d3) at (8.63,-13.06) {j < cantidad};
 								\node[dfproceso] (ii) at (12.73,-13.98) {i $\leftarrow$ i + 1};
 								\node[dfdecision] (d4) at (8.63,-14.69) {vector[i] < vector[j]};
-								\node[dfproceso] (x1) at (8.63,-16.11) {auxiliar $\leftarrow$ vector[i]};
-								\node[dfproceso] (x2) at (8.63,-16.99) {vector[i] $\leftarrow$ vector[j]};
-								\node[dfproceso] (x3) at (8.63,-17.81) {vector[j] $\leftarrow$ auxiliar};
-								\node[dfconector] (cj) at (8.63,-18.67) {};
-								\node[dfproceso] (jinc) at (8.63,-19.51) {j $\leftarrow$ j + 1};
+								\node[dfproceso] (x1) at (8.63,-16.0) [minimum height=0.6cm] {auxiliar $\leftarrow$ vector[i]};
+								\node[dfproceso] (x2) at (8.63,-17.05) [minimum height=0.6cm] {vector[i] $\leftarrow$ vector[j]};
+								\node[dfproceso] (x3) at (8.63,-18.1) [minimum height=0.6cm] {vector[j] $\leftarrow$ auxiliar};
+								\node[dfconector] (cj) at (8.63,-19.0) {};
+								\node[dfproceso] (jinc) at (8.63,-19.85) [minimum height=0.6cm] {j $\leftarrow$ j + 1};
 								% Salida del vector ordenado
 								\node[dfdesde, minimum width=3.6cm] (para) at (2.85,-14.87) {i $\leftarrow$ 0, cantidad $-$ 1, 1};
 								\dfpantalla{ov}{at={(2.85,-16.2)}}{vector[i]}
@@ -12364,9 +12497,9 @@ FinAlgoritmo \end{lstlisting}
 							\dfpantalla{err}{at={(6.6,-9.75)}}{“Error: la cantidad de valores\\debe ser mayor o igual que 2.\\Intente de nuevo.”}
 							\node[dfproceso] (s0) at (3.32,-12.82) {suma $\leftarrow$ 0};
 							\node[dfproceso] (q0) at (3.32,-14.42) {sumaCuadrados $\leftarrow$ 0};
-							\node[dfconector, minimum size=0.6cm, font=\footnotesize] (pa) at (3.32,-16.11) {A};
+							\node[dfconector, minimum size=0.6cm, font=\footnotesize] (pa) at (3.32,-16.11) {1};
 							% Segunda columna
-							\node[dfconector, minimum size=0.6cm, font=\footnotesize] (pb) at (12.1,-0.68) {A};
+							\node[dfconector, minimum size=0.6cm, font=\footnotesize] (pb) at (12.1,-0.68) {1};
 							\node[dfdesde] (p1) at (12.1,-2.17) {i $\leftarrow$ 1, n, 1};
 							\dfpantalla{md}{at={(12.1,-3.65)}}{“Ingrese el dato ”, i, “:”}
 							\dfmanual{dm}{at={(12.1,-5.02)}}{datos[i $-$ 1]}
@@ -12720,10 +12853,10 @@ FinAlgoritmo \end{lstlisting}
 							\dfmanual{ba}{at={(3.4,-7.75)}}{base}
 							\node[dfdecision] (db) at (3.4,-9.15) {base >= 10 o\\base <= 1};
 							\dfpantalla{err}{at={(5.65,-10.4)}}{“Error: la base debe\\ser mayor que 1\\y menor que 10.”}
-							\node[dfproceso] (r0) at (3.4,-11.9) {resultado $\leftarrow$ “”};
-							\node[dfconector, minimum size=0.6cm, font=\footnotesize] (pa) at (3.4,-13.1) {A};
+							\node[dfproceso] (r0) at (3.4,-11.9) {resultado $\leftarrow$ “\,”};
+							\node[dfconector, minimum size=0.6cm, font=\footnotesize] (pa) at (3.4,-13.1) {1};
 							% Conversión por divisiones sucesivas
-							\node[dfconector, minimum size=0.6cm, font=\footnotesize] (pb) at (11.0,0) {A};
+							\node[dfconector, minimum size=0.6cm, font=\footnotesize] (pb) at (11.0,0) {1};
 							\node[dfdecision] (d0) at (11.0,-1.3) {num = 0};
 							\node[dfproceso, minimum width=1.9cm] (cero) at (14.4,-2.4) {resultado\\$\leftarrow$ “0”};
 							\node[dfdecision] (dn) at (11.0,-3.2) {num >= base};
@@ -12755,8 +12888,8 @@ FinAlgoritmo \end{lstlisting}
 							\draw[dfflecha] (dn.south) -- node[dfrotulo, right] {Sí} (re.north);
 							\draw[dfflecha] (re) -- (co);
 							\draw[dfflecha] (co) -- (dv);
-							\draw[dfflecha] (dv.south) -- ++(0,-0.3) -| (8.1,-2.45) -- (11.0,-2.45);
-							\draw[dfflecha] (dn.east) -- node[dfrotulo, above] {No} (13.75,-3.2) |- (11.0,-8.35) -- (cf.north);
+							\draw[dfflecha] (dv.south) -- ++(0,-0.35) -| (8.1,-2.45) -- (11.0,-2.45);
+							\draw[dfflecha] (dn.east) -- node[dfrotulo, above] {No} (13.75,-3.2) |- (cf.east);
 							\draw[dfflecha] (cf) -- (j1);
 							\draw[dfflecha] (cero.south) |- (j1.east);
 							\draw[dfflecha] (j1) -- (dg);
@@ -13052,6 +13185,7 @@ FinAlgoritmo \end{lstlisting}
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				Diseñar algoritmos es la habilidad central de este capítulo y, por eso, también es aquella en la que delegar el trabajo al asistente causa más daño. Si la IA escribe el algoritmo, el lector solo aprende a leerlo; si el lector lo escribe y la IA lo revisa, el aprendizaje se mantiene y la revisión lo refuerza~\cite{Prather2024Widening,Denny2024Computing}. La regla práctica es sencilla: primero el algoritmo propio, después la conversación con el asistente.
@@ -14081,6 +14215,7 @@ reprobado(Estudiante). \end{lstlisting}
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				Un asistente de IA traduce una solución de un lenguaje a otro en segundos, y esa capacidad convierte el estudio de los paradigmas en un terreno propicio para experimentar: el lector puede ver el mismo problema resuelto en estilo imperativo, orientado a objetos, funcional y declarativo, y concentrarse en comparar las ideas. Lo que el asistente no puede hacer por el lector es formarse el criterio para elegir entre esas soluciones, que es el objetivo del capítulo~\cite{Prather2023Robots}.
@@ -14377,7 +14512,7 @@ Files.write(Paths.get("auditoria_ingresos.txt"),
 (registro + System.lineSeparator()).getBytes(),
 StandardOpenOption.CREATE, StandardOpenOption.APPEND); \end{lstlisting}
 						
-						\textbf{Salida a base de datos (idea general).} El Listado de código~\ref{lst:SalidaBDIdea} esboza la inserción del resultado en una base de datos, opción adecuada cuando otros sistemas deben consultar la información.
+						\textbf{Salida a base de datos (idea general).} El Listado de código~\ref{lst:SalidaBDIdea} esboza la inserción del resultado en una base de datos, opción adecuada cuando otros sistemas deben consultar la información. Los signos de interrogación reservan valores asignados antes de ejecutar la inserción.
 
 						\begin{lstlisting}[style=javaStyle,caption={Idea general de inserción en BD (salida) (Java)},label={lst:SalidaBDIdea}]
 String sql = "INSERT INTO ingresos(id_empleado, hora_ingreso, estado, minutos_tarde) VALUES(?,?,?,?)";
@@ -14470,7 +14605,7 @@ String sql = "INSERT INTO ingresos(id_empleado, hora_ingreso, estado, minutos_ta
 							\draw [arrow] (decision) -- node[left]{Sí} (process);
 							\draw [arrow] (decision) -- node[above]{No} (error);
 							
-							\draw [arrow] (error) |- (input);
+							\draw [arrow] (error) |- ($(start.south)!0.5!(input.north)$);
 							
 							\draw [arrow] (process) -- (logic);
 							\draw [arrow] (logic) -- (output);
@@ -14960,7 +15095,7 @@ while (true) {
 				%---------------------------------------------------------
 				\subsection{Presentación de resultados}
 				%---------------------------------------------------------
-					La presentación de resultados es la etapa final del procesamiento de datos y tiene un impacto directo en la utilidad de la aplicación para el usuario. Un resultado correcto pero mal presentado puede inducir a errores.
+					La presentación de resultados es la etapa final del procesamiento de datos y tiene un impacto directo en la utilidad de la aplicación para el usuario. Un resultado correcto pero mal presentado puede inducir a errores de interpretación y a decisiones equivocadas dentro de la organización.
 					
 					La presentación de resultados incluye \textbf{clases y métodos} para salida, \textbf{formato}, y (en SI reales) \textbf{distribución} hacia usuarios correctos y canales correctos. En Java, la salida puede ir a consola (\texttt{System.out}), archivos (\texttt{Files}), logs (\texttt{java.util.logging} u otros), o interfaces gráficas/web/móvil en etapas posteriores~\cite{Pressman2019Software,Laudon2020Management}. Cualquiera que sea el destino, conviene definir el formato del resultado en un solo lugar del programa, para que un cambio de presentación no obligue a modificar los cálculos.
 					
@@ -15185,6 +15320,7 @@ idEmpleado, horaIngreso, estado, minutosTarde);\end{lstlisting}
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				Con este capítulo comienza la escritura de programas en Java y, con ella, aparecen los primeros mensajes de error del compilador. En esta etapa, la IA generativa resulta especialmente útil como intérprete de esos mensajes, siempre que se le pida explicar y no corregir. Los estudios con principiantes muestran que las sugerencias automáticas de código pueden interrumpir el razonamiento de quien está aprendiendo y crear la impresión de avanzar sin comprender lo que se escribe~\cite{Prather2024Widening}.
@@ -15511,7 +15647,7 @@ System.out.println(nombre);        // CARLOS \end{lstlisting}
 						\texttt{variableCadena.metodo(argumentos);}
 					\end{center}
 					
-					Esto significa que primero se escribe el nombre de la variable que contiene la cadena, seguido de un punto (\texttt{.}) y posteriormente el nombre del método que se desea ejecutar. El Listado de código \ref{lst:metodosStringBasico} presenta algunos ejemplos básicos de uso de métodos de la clase \texttt{String}.
+					Esto significa que primero se escribe el nombre de la variable que contiene la cadena, seguido de un punto (\texttt{.}) y posteriormente el nombre del método que se desea ejecutar. Si el método necesita datos, estos se escriben entre los paréntesis, separados por comas; si no los necesita, los paréntesis quedan vacíos, pero nunca se omiten, como ocurre en \texttt{texto.length()}. El Listado de código \ref{lst:metodosStringBasico} presenta algunos ejemplos básicos de uso de métodos de la clase \texttt{String}.
 					
 					\begin{lstlisting}[style=javaStyle,caption={Uso básico de métodos de la clase String (Java)},label={lst:metodosStringBasico}]
 // Cadena de ejemplo
@@ -15585,6 +15721,7 @@ String mayusculas = texto.toUpperCase(); \end{lstlisting}
 					\begin{lstlisting}[style=javaStyle,caption={Operaciones comunes con cadenas (Java)},label={lst:operacionesString}]
 String texto = "Aprender Java es interesante";
 
+// Ningún método modifica texto: cada uno devuelve un valor nuevo
 int longitud = texto.length();                       // 28
 String palabra = texto.substring(9, 13);             // "Java"
 boolean contiene = texto.contains("Java");           // true
@@ -15619,7 +15756,7 @@ boolean mismaReferencia = (a == b);     // false: objetos distintos \end{lstlist
 					
 					En Java, dichas tareas se implementan mediante métodos provistos por la clase \texttt{String}. Dado que \texttt{String} es un tipo inmutable, cada operación que aparenta modificar el contenido (como concatenar o transformar a mayúsculas) produce en realidad una nueva instancia. En consecuencia, el diseño del programa debe considerar el contexto: en operaciones puntuales, el uso de \texttt{String} es suficiente; en construcción incremental repetida, conviene usar \texttt{StringBuilder}~\cite{Bloch2018EffectiveJava}.
 					
-					La sintaxis general para invocar un método de \texttt{String} sigue el patrón:
+					La sintaxis general para invocar un método de \texttt{String} sigue el patrón que se muestra a continuación. Es la misma notación de punto que se emplea con cualquier objeto en Java: a la izquierda del punto va la variable que guarda la cadena y, a la derecha, el método con sus argumentos entre paréntesis~\cite{Deitel2025Java}:
 					\[
 					\texttt{objetoString.metodo(argumentos)}
 					\]
@@ -15697,7 +15834,7 @@ boolean terminaConIa = nombre.endsWith("ia");   // true si termina con "ia" \end
 				%----------------------------------------
 					Las variables constituyen uno de los mecanismos fundamentales mediante los cuales un programa puede almacenar y manipular información durante su ejecución. Para que una variable pueda utilizarse dentro de un programa, primero debe ser declarada. La declaración de una variable consiste en indicar al compilador el tipo de dato que la variable almacenará y el nombre que permitirá referenciarla dentro del programa. Este proceso establece la existencia de la variable dentro del ámbito correspondiente y define el tipo de operaciones que pueden realizarse con ella~\cite{Sebesta2018Concepts,Pierce2002Types}.
 					
-					En el lenguaje Java, la declaración de una variable se realiza especificando primero el tipo de dato y posteriormente el identificador que representará la variable dentro del código. El Listado de código \ref{lst:DeclaracionVariables} muestra algunos ejemplos simples de declaración de variables utilizando distintos tipos de datos.
+					En el lenguaje Java, la declaración de una variable se realiza especificando primero el tipo de dato y posteriormente el identificador que representará la variable dentro del código, y la instrucción se cierra con un punto y coma. El Listado de código \ref{lst:DeclaracionVariables} muestra algunos ejemplos simples de declaración de variables utilizando distintos tipos de datos.
 					
 					\begin{lstlisting}[style=javaStyle,caption={Ejemplos de declaración de variables en Java},label={lst:DeclaracionVariables}]
 int edad;
@@ -15706,7 +15843,7 @@ String nombre; \end{lstlisting}
 					
 					En el Listado de código \ref{lst:DeclaracionVariables}, cada instrucción indica al compilador que el programa utilizará una variable con un nombre determinado y un tipo específico de dato. Por ejemplo, la variable \texttt{edad} se declara como un valor entero, lo que significa que podrá almacenar únicamente números enteros. De manera similar, \texttt{promedio} se declara como un valor de tipo \texttt{double}, lo cual permite almacenar números reales con parte decimal, mientras que \texttt{nombre} se declara como un objeto de tipo \texttt{String}, utilizado para representar texto.
 					
-					Una vez declarada la variable, el siguiente paso consiste en asignarle un valor inicial. Este proceso se denomina inicialización y consiste en asociar a la variable un dato concreto que podrá ser utilizado posteriormente en operaciones o cálculos. El Listado de código \ref{lst:InicializacionVariablesNumeros} presenta un ejemplo sencillo de inicialización de variables.
+					Una vez declarada la variable, el siguiente paso consiste en asignarle un valor inicial. Este proceso se denomina inicialización y consiste en asociar a la variable un dato concreto que podrá ser utilizado posteriormente en operaciones o cálculos, ya sea al declararla o más adelante. El Listado de código \ref{lst:InicializacionVariablesNumeros} presenta un ejemplo sencillo de inicialización de variables.
 					
 					\begin{lstlisting}[style=javaStyle,caption={Inicialización de variables numéricas y de texto (Java)},label={lst:InicializacionVariablesNumeros}]
 int edad = 18;
@@ -15997,7 +16134,7 @@ if (true) {
 					
 					En el Listado de código \ref{lst:AmbitoVariable}, la variable \texttt{numero} se declara dentro del bloque delimitado por las llaves del \texttt{if}. Como consecuencia, dicha variable solo puede utilizarse dentro de ese bloque. Mientras la ejecución del programa se encuentra dentro del bloque, la variable existe y puede emplearse normalmente; sin embargo, una vez que el flujo de ejecución abandona el bloque, la variable deja de existir y cualquier intento de acceder a ella produciría un error de compilación.
 					
-					Comprender el ámbito de las variables contribuye a escribir programas más claros y seguros. Declarar las variables lo más cerca posible del lugar donde serán utilizadas reduce la probabilidad de errores, facilita la comprensión del código y mejora su mantenibilidad. Además, este principio permite controlar con mayor precisión el ciclo de vida de los datos utilizados dentro de un algoritmo~\cite{Pressman2019Software,Sommerville2015Software}.
+					Comprender el ámbito de las variables contribuye a escribir programas más claros y seguros. Declarar las variables lo más cerca posible del lugar donde serán utilizadas reduce la probabilidad de errores, evita reutilizar por accidente un valor antiguo, facilita la comprensión del código y mejora su mantenibilidad. Además, este principio permite controlar con mayor precisión el ciclo de vida de los datos utilizados dentro de un algoritmo~\cite{Pressman2019Software,Sommerville2015Software}.
 					
 					Cuando en un programa existen variables con el mismo nombre declaradas en distintos ámbitos, el lenguaje Java aplica una regla de resolución conocida como \textit{alcance léxico} (\textit{lexical scope}). Según esta regla, el compilador busca primero la variable dentro del ámbito más cercano al punto donde se utiliza. Si encuentra una variable con ese nombre en el bloque actual, utilizará dicha variable; de lo contrario, continuará buscando en los ámbitos externos hasta encontrar una definición válida. Este mecanismo permite que diferentes partes del programa utilicen nombres similares sin interferir entre sí, aunque también puede dar lugar a situaciones en las que una variable interna oculte temporalmente a otra declarada en un ámbito más externo~\cite{Sebesta2018Concepts,Pierce2002Types}. El Listado de código \ref{lst:ShadowingEjemplo} muestra un ejemplo sencillo de este comportamiento.
 					
@@ -16238,7 +16375,7 @@ int resultado = 5 + 3 * 2; \end{lstlisting}
 					
 					En muchos lenguajes de programación, incluidos Java y otros lenguajes imperativos modernos, la mayoría de los operadores aritméticos son asociativos por la izquierda. Esto significa que, cuando varios operadores del mismo tipo aparecen consecutivamente en una expresión, la evaluación se realiza de izquierda a derecha. Comprender esta regla resulta fundamental para interpretar correctamente el resultado de las operaciones y evitar errores de razonamiento durante el desarrollo de programas, de acuerdo con lo señalado por \textcite{Sebesta2018Concepts}. Esta regla rara vez se nota con la suma, pero cambia el resultado en la resta y en la división, como muestra el ejemplo siguiente.
 					
-					Un ejemplo ilustrativo se presenta en el Listado de código \ref{lst:AsociatividadEjemplo}, donde se comparan dos expresiones aparentemente similares que producen resultados distintos debido a la forma en que se agrupan las operaciones. Conviene calcular a mano el valor de cada variable antes de leer los comentarios del listado, que indican el resultado que produce Java.
+					Un ejemplo ilustrativo se presenta en el Listado de código \ref{lst:AsociatividadEjemplo}, donde se comparan dos expresiones aparentemente similares que producen resultados distintos debido a la forma en que se agrupan las operaciones. Conviene calcular a mano el valor de cada variable antes de leer los comentarios del listado, que indican el resultado que produce Java. Si los resultados coinciden con los comentarios, la regla está comprendida; si no, conviene revisar cómo se agrupan los operandos.
 					
 					\begin{lstlisting}[style=javaStyle,caption={Evaluación de expresiones considerando la asociatividad de operadores (Java)},label={lst:AsociatividadEjemplo}]
 int a = 10 - 5 - 2;      // equivale a (10 - 5) - 2
@@ -16374,13 +16511,13 @@ boolean aprobado = cumplePromedio && cumpleAsistencia; \end{lstlisting}
 					
 					En términos generales, la conversión implícita se produce cuando un tipo de dato de menor capacidad o precisión se transforma en otro de mayor capacidad. Este proceso suele denominarse \textit{ensanchamiento de tipo} (\textit{widening conversion}), ya que el valor pasa a representarse en un dominio más amplio. Por ejemplo, un valor entero puede convertirse automáticamente en un número de punto flotante, ya que el formato de punto flotante dispone de un rango de representación mayor que permite almacenar el valor original sin modificaciones, según documenta \textcite{Bloch2018EffectiveJava}. En sentido contrario, de \texttt{double} a \texttt{int}, la conversión ya no es automática.
 					
-					El ejemplo del Listado de código \ref{lst:ConversionImplicita} muestra un caso típico de conversión implícita en Java:
+					El ejemplo del Listado de código \ref{lst:ConversionImplicita} muestra un caso típico de conversión implícita en Java, que conviene ejecutar mostrando también el contenido de \texttt{valor}: la salida será \texttt{5.0}, con la parte decimal añadida por la conversión:
 					
 					\begin{lstlisting}[style=javaStyle,caption={Conversión implícita de datos (Java)},label={lst:ConversionImplicita}]
 int numero = 5;
 double valor = numero; \end{lstlisting}
 					
-					En este fragmento de código, el valor entero almacenado en la variable \texttt{numero} se convierte automáticamente en un valor de tipo \texttt{double} cuando se asigna a la variable \texttt{valor}. El lenguaje realiza esta conversión de manera transparente para el programador, interpretando el entero como un número real equivalente.
+					En este fragmento de código, el valor entero almacenado en la variable \texttt{numero} se convierte automáticamente en un valor de tipo \texttt{double} cuando se asigna a la variable \texttt{valor}. El lenguaje realiza esta conversión de manera transparente para el programador, interpretando el entero como un número real equivalente, pues todo valor \texttt{int} cabe exactamente en un \texttt{double}~\cite{Gosling2014JavaLanguageSpec}.
 					
 					Desde la perspectiva del desarrollo de SI, este mecanismo es especialmente útil cuando los programas combinan distintos tipos de datos en operaciones aritméticas o cálculos estadísticos, como promedios, tasas o indicadores derivados de conteos enteros. Sin embargo, es importante comprender que la conversión automática solo se produce cuando el lenguaje puede garantizar que el valor original se representará correctamente en el nuevo tipo. Cuando existe la posibilidad de pérdida de precisión o reducción del rango representable, el lenguaje requiere una conversión explícita indicada por el programador, tal como describen \textcite{Sebesta2018Concepts,Pressman2019Software}.
 					
@@ -16594,6 +16731,7 @@ try {
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				Los tipos de datos, las expresiones y las conversiones son contenidos en los que el asistente puede explicar con precisión y, a la vez, equivocarse en el resultado de una expresión concreta. Java ofrece una herramienta ideal para resolver esa duda: \texttt{jshell}, incluida desde la versión~9, evalúa cualquier expresión al instante y muestra su valor y su tipo. La combinación de ambos, el asistente para explicar y \texttt{jshell} para comprobar, permite aprender sin depender de la palabra de ninguno~\cite{Kazemitabaar2023Studying}.
@@ -17017,9 +17155,9 @@ public static void main(String[] args) {
 
 				La Tabla~\ref{tab:eqCuadraticaEquivalencia} presenta la correspondencia entre las instrucciones del algoritmo \textit{EcuacionCuadratica} y los fragmentos de código que implementan dicha lógica en el programa desarrollado en Java. Esta comparación permite observar cómo cada operación definida en el algoritmo —como la declaración de variables, la lectura de datos, las evaluaciones condicionales y el cálculo del discriminante— se traduce en construcciones concretas del lenguaje de programación. Asimismo, la tabla pone de manifiesto que algunas expresiones algorítmicas deben adaptarse a las convenciones del lenguaje, como ocurre con el cálculo de la raíz cuadrada mediante el método \texttt{Math.sqrt()} o con el uso del objeto \texttt{Scanner} para la lectura de datos desde el teclado. De esta manera, la relación establecida entre el algoritmo y el programa facilita comprender el proceso de transformación de una solución conceptual en un programa ejecutable.
 				
-				El programa resuelve el problema desde el punto de vista algebraico, pero su comportamiento numérico merece una revisión adicional. Las variables de tipo \texttt{double} se almacenan en el formato binario de 64 bits definido por el estándar IEEE~754, que ofrece entre 15 y 17 dígitos decimales significativos~\cite{IEEE2019Standard754,Gosling2014JavaLanguageSpec}. La primera consecuencia afecta a la comparación \texttt{discriminante == 0.0}: como muchos valores decimales no tienen representación binaria exacta, un discriminante que matemáticamente vale cero puede obtenerse como un número muy pequeño, positivo o negativo, y el programa clasificaría la ecuación como si tuviera dos raíces reales distintas o dos raíces complejas~\cite{Goldberg1991What}. Por esta razón, cuando los coeficientes provienen de mediciones o de cálculos previos, se prefiere comparar contra una tolerancia, por ejemplo \texttt{Math.abs(discriminante) <= epsilon}, y elegir \texttt{epsilon} en proporción a la magnitud de los coeficientes y no como una constante arbitraria~\cite{Chapra2014Numerical,Goldberg1991What}.
+				El programa resuelve el problema algebraicamente, pero su comportamiento numérico merece otra revisión. Las variables de tipo \texttt{double} se almacenan en el formato binario de 64 bits definido por el estándar IEEE~754, que ofrece entre 15 y 17 dígitos decimales significativos~\cite{IEEE2019Standard754,Gosling2014JavaLanguageSpec}. La primera consecuencia afecta a la comparación \texttt{discriminante == 0.0}: como muchos valores decimales no tienen representación binaria exacta, un discriminante que matemáticamente vale cero puede obtenerse como un número muy pequeño, positivo o negativo, y el programa clasificaría la ecuación como si tuviera dos raíces reales distintas o dos raíces complejas~\cite{Goldberg1991What}. Por esta razón, cuando los coeficientes provienen de mediciones o de cálculos previos, se prefiere comparar contra una tolerancia, por ejemplo \texttt{Math.abs(discriminante) <= epsilon}, y elegir \texttt{epsilon} en proporción a la magnitud de los coeficientes y no como una constante arbitraria~\cite{Chapra2014Numerical,Goldberg1991What}.
 				
-				La segunda consecuencia es la cancelación sustractiva. Cuando $b^2$ es mucho mayor que $|4ac|$, el valor de $\sqrt{b^2-4ac}$ es casi igual a $|b|$, y una de las expresiones $-b \pm \sqrt{b^2-4ac}$ resta dos cantidades prácticamente iguales; los dígitos comunes se anulan y la raíz de menor magnitud se obtiene con muy pocos dígitos correctos~\cite{Goldberg1991What,Chapra2014Numerical}. Con $a = 1$, $b = 10^{8}$ y $c = 1$, la fórmula del programa entrega $x_1 \approx -7.45 \times 10^{-9}$, mientras que la raíz exacta, redondeada, es $-1.0 \times 10^{-8}$: un error relativo cercano al 25\,\%. La alternativa consiste en racionalizar el numerador, lo que conduce a la expresión equivalente $x = 2c \,/\, \bigl(-b \mp \sqrt{b^2-4ac}\bigr)$; se emplea la fórmula clásica para la raíz en la que $-b$ y el término $\mp\sqrt{b^2-4ac}$ tienen el mismo signo y la forma racionalizada para la otra, de modo que nunca se restan cantidades casi iguales~\cite{Goldberg1991What,Chapra2014Numerical}. Estos casos extremos, junto con un caso por cada signo del discriminante y el caso $a = 0$, conforman un conjunto mínimo de pruebas para validar el programa antes de usarlo con datos reales.
+				La segunda consecuencia es la cancelación sustractiva. Cuando $b^2$ es mucho mayor que $|4ac|$, $\sqrt{b^2-4ac}$ es casi igual a $|b|$, y una de las expresiones $-b \pm \sqrt{b^2-4ac}$ resta dos cantidades prácticamente iguales; los dígitos comunes se anulan y la raíz de menor magnitud se obtiene con pocos dígitos correctos~\cite{Goldberg1991What,Chapra2014Numerical}. Con $a = 1$, $b = 10^{8}$ y $c = 1$, el programa entrega $x_1 \approx -7.45 \times 10^{-9}$, y la raíz exacta, redondeada, es $-1.0 \times 10^{-8}$: un error relativo cercano al 25\,\%. La alternativa es racionalizar el numerador, que conduce a la expresión equivalente $x = 2c \,/\, \bigl(-b \mp \sqrt{b^2-4ac}\bigr)$; se emplea la fórmula clásica para la raíz en la que $-b$ y el término $\mp\sqrt{b^2-4ac}$ tienen el mismo signo y la forma racionalizada para la otra, de modo que nunca se restan cantidades casi iguales~\cite{Goldberg1991What,Chapra2014Numerical}. Estos casos extremos, junto con uno por cada signo del discriminante y el caso $a = 0$, forman el conjunto mínimo de pruebas del programa.
 				
 				Un tercer aspecto concierne a los valores especiales que el estándar IEEE~754 incorpora en el tipo \texttt{double}. En Java, la división de un valor distinto de cero entre \texttt{0.0} no lanza una excepción, sino que produce un infinito con signo, y operaciones indefinidas como \texttt{0.0 / 0.0} producen el valor \texttt{NaN} (\textit{not a number}); además, toda comparación numérica en la que interviene \texttt{NaN} devuelve \texttt{false}~\cite{Gosling2014JavaLanguageSpec,IEEE2019Standard754}. Si un coeficiente llegara a ser infinito o \texttt{NaN}, el discriminante también lo sería y las condiciones \texttt{discriminante > 0.0} y \texttt{discriminante == 0.0} resultarían falsas y el programa informaría unas raíces complejas sin sentido. Una validación previa con \texttt{Double.isFinite()} sobre los coeficientes y sobre el discriminante evita ese comportamiento silencioso, pues detecta los datos inválidos en el punto de entrada en lugar de permitir que se propaguen~\cite{McConnell2004Code,Bloch2018EffectiveJava}. La comprobación sobre el discriminante no es redundante: si se introduce $b = 10^{200}$, el dato es finito, pero el cálculo de $b^2$ supera el mayor valor representable en \texttt{double} y produce \texttt{Infinity}, de modo que un coeficiente válido puede generar un resultado intermedio inválido~\cite{IEEE2019Standard754}.
 				
@@ -17062,7 +17200,7 @@ public static void main(String[] args) {
 						\texttt{double b;} \newline
 						\texttt{double c;}
 						&
-						Las variables reales del algoritmo se implementan en Java utilizando el tipo \texttt{double}, que permite representar números reales de doble precisión. \\
+						Las variables reales del algoritmo se implementan en Java utilizando el tipo \texttt{double}, que permite representar números reales de doble precisión. Cada variable se declara en una línea propia para conservar la correspondencia con el algoritmo, aunque también podrían declararse juntas: \texttt{double a, b, c;}. \\
 						
 						
 						\texttt{1.2 discriminante: real}
@@ -17084,7 +17222,7 @@ public static void main(String[] args) {
 						&
 						\texttt{System.out.print("Ingrese el valor de a: ");}
 						&
-						La instrucción de salida del algoritmo se implementa con \texttt{System.out.print()}, que muestra el mensaje al usuario. \\
+						La instrucción de salida del algoritmo se implementa con \texttt{System.out.print()}, que muestra el mensaje al usuario sin saltar de línea; así, el valor se escribe a continuación del mensaje. \\
 						
 						
 						\texttt{3 Leer a}
@@ -17098,35 +17236,35 @@ public static void main(String[] args) {
 						&
 						\texttt{System.out.print("Ingrese el valor de b: ");}
 						&
-						Mensaje que solicita el segundo coeficiente de la ecuación. \\
+						Mensaje que solicita el segundo coeficiente de la ecuación. Repite el patrón del paso 2: cada lectura va precedida de un mensaje que indica qué dato se espera. \\
 						
 						
 						\texttt{5 Leer b}
 						&
 						\texttt{b = entrada.nextDouble();}
 						&
-						Lectura del valor del coeficiente \(b\). \\
+						Lectura del valor del coeficiente \(b\) con el mismo método \texttt{nextDouble()}, de modo que también admite valores negativos y con decimales. \\
 						
 						
 						\texttt{6 Escribir "Ingrese el valor de c:"}
 						&
 						\texttt{System.out.print("Ingrese el valor de c: ");}
 						&
-						Mensaje para solicitar el tercer coeficiente. \\
+						Mensaje para solicitar el tercer coeficiente, que corresponde al término independiente de la ecuación. \\
 						
 						
 						\texttt{7 Leer c}
 						&
 						\texttt{c = entrada.nextDouble();}
 						&
-						Lectura del valor del coeficiente \(c\). \\
+						Lectura del valor del coeficiente \(c\). Con esta instrucción concluye la entrada de datos y comienza la parte del programa que toma decisiones. \\
 						
 						
 						\texttt{8 Si a = 0 Entonces}
 						&
 						\texttt{if (a == 0)}
 						&
-						Condición que verifica si el coeficiente \(a\) es cero. Si esto ocurre, la expresión deja de ser una ecuación cuadrática. \\
+						Condición que verifica si el coeficiente \(a\) es cero. Si esto ocurre, la expresión deja de ser una ecuación cuadrática. La igualdad se escribe con \texttt{==}, porque \texttt{=} es el operador de asignación; confundirlos aquí produce un error de compilación. \\
 						
 						
 						\texttt{8.1 Escribir "No es una ecuación cuadrática"}
@@ -17140,7 +17278,7 @@ public static void main(String[] args) {
 						&
 						\texttt{discriminante = (b * b) - (4 * a * c);}
 						&
-						Cálculo del discriminante de la ecuación cuadrática. En Java se utiliza multiplicación explícita en lugar del operador de potencia. \\
+						Cálculo del discriminante de la ecuación cuadrática. En Java se utiliza multiplicación explícita en lugar del operador de potencia, porque el lenguaje no tiene un operador para elevar; la alternativa es \texttt{Math.pow(b, 2)}. \\
 						
 						
 						\texttt{8.4 Si discriminante > 0 Entonces}
@@ -17161,7 +17299,7 @@ public static void main(String[] args) {
 						&
 						\texttt{x2 = (-b - Math.sqrt(discriminante)) / (2 * a);}
 						&
-						Cálculo de la segunda raíz real de la ecuación. \\
+						Cálculo de la segunda raíz real de la ecuación. Solo cambia el signo que precede a \texttt{Math.sqrt()}, que corresponde al $\pm$ de la fórmula general. \\
 						
 						
 						\texttt{8.4.3 Escribir "La ecuación tiene dos raíces reales diferentes"}
@@ -17175,7 +17313,7 @@ public static void main(String[] args) {
 						&
 						\texttt{System.out.println("x1 = " + x1);}
 						&
-						Salida del valor de la primera raíz real. \\
+						Salida del valor de la primera raíz real. El operador \texttt{+} une el texto con el número, que Java convierte automáticamente en cadena. \\
 						
 						
 						\texttt{8.4.5 Escribir "x2 = ", x2}
@@ -17224,7 +17362,7 @@ public static void main(String[] args) {
 						&
 						\texttt{entrada.close();}
 						&
-						Cierre del recurso de entrada. Esta instrucción pertenece a la implementación en Java y no forma parte del algoritmo conceptual. \\
+						Cierre del recurso de entrada. Pertenece a la implementación en Java y no forma parte del algoritmo conceptual. \\
 						
 					\end{longtable}
 					
@@ -17307,52 +17445,52 @@ public class Palindromo {
 						\texttt{String palabra;} \newline
 						\texttt{String invertida = "";}
 						&
-						Las variables de tipo \textit{cadena} del algoritmo se implementan en Java mediante el tipo \texttt{String}, utilizado para almacenar secuencias de caracteres. \\
+						Las variables \textit{cadena} del algoritmo se implementan en Java con el tipo \texttt{String}, que almacena secuencias de caracteres. \\
 						
 						\texttt{1.2 i, longPal: entero}
 						&
 						\texttt{for (int i = palabra.length() - 1; i >= 0; i--)}
 						&
-						Las variables enteras utilizadas para controlar el recorrido de la cadena se implementan con el tipo \texttt{int}. En Java, la variable de control \texttt{i} se declara directamente dentro de la estructura \texttt{for}. \\
+						Las variables enteras usadas para controlar el recorrido de la cadena se implementan con el tipo \texttt{int}. En Java, la variable de control \texttt{i} se declara directamente dentro de la estructura \texttt{for}. \\
 						
 						
 						\texttt{2 Escribir "Ingrese una palabra"}
 						&
 						\texttt{System.out.print("Ingrese una palabra: ");}
 						&
-						La instrucción de salida del algoritmo se implementa en Java mediante \texttt{System.out.print()}, que muestra el mensaje al usuario. \\
+						La instrucción de salida del algoritmo se escribe en Java con \texttt{System.out.print()}, que muestra el mensaje al usuario. \\
 						
 						
 						\texttt{3 Leer palabra}
 						&
 						\texttt{String palabra = sc.nextLine();}
 						&
-						La lectura de la cadena se realiza utilizando el objeto \texttt{Scanner} y el método \texttt{nextLine()}, que captura una línea completa de texto. \\
+						La lectura de la cadena se realiza mediante el objeto \texttt{Scanner} y el método \texttt{nextLine()}, que lee una línea completa de texto. \\
 						
 						\texttt{4 longPal $\leftarrow$ longitud(palabra)}
 						&
 						\texttt{palabra.length()}
 						&
-						La función algorítmica \textit{longitud()} se implementa en Java mediante el método \texttt{length()}, que devuelve la cantidad de caracteres de la cadena. En el programa este valor se utiliza directamente en el ciclo. \\
+						La función algorítmica \textit{longitud()} se implementa en Java mediante el método \texttt{length()}, que devuelve la cantidad de caracteres de la cadena. El programa usa ese dato en el ciclo. \\
 						
 						
 						\texttt{5 invertida $\leftarrow$ ""}
 						&
 						\texttt{String invertida = "";}
 						&
-						Inicialización de la cadena que almacenará la palabra invertida. \\
+						Inicialización de la cadena para la palabra invertida. \\
 						
 						\texttt{6 Para i desde longPal hasta 1 con paso -1 hacer}
 						&
 						\texttt{for (int i = palabra.length() - 1; i >= 0; i--)}
 						&
-						El ciclo \textit{Para} del algoritmo se implementa en Java mediante la estructura \texttt{for}. El recorrido se realiza desde el último índice de la cadena hasta el primero, disminuyendo el valor del índice en cada iteración. \\
+						El ciclo \textit{Para} del algoritmo se implementa en Java mediante la estructura \texttt{for}. El recorrido va del último índice de la cadena al primero, disminuyendo el índice en cada iteración. \\
 						
 						\texttt{6.1 invertida $\leftarrow$ invertida + subcadena(palabra, i, 1)}
 						&
 						\texttt{invertida += palabra.charAt(i);}
 						&
-						La operación de concatenación del algoritmo se implementa mediante el operador \texttt{+=}. El método \texttt{charAt(i)} permite acceder al carácter ubicado en la posición \texttt{i} de la cadena. \\
+						La concatenación del algoritmo se implementa con el operador \texttt{+=}; \texttt{charAt(i)} extrae el carácter de la posición \texttt{i}. \\
 						
 						\texttt{7 FinPara}
 						&
@@ -17364,32 +17502,32 @@ public class Palindromo {
 						&
 						\texttt{if (palabra.equals(invertida))}
 						&
-						La comparación entre cadenas se realiza en Java mediante el método \texttt{equals()}, ya que el operador \texttt{==} compara referencias y no el contenido de las cadenas. \\
+						La comparación entre cadenas se hace en Java mediante el método \texttt{equals()}, porque \texttt{==} compara referencias, no contenidos. \\
 						
 						\texttt{8.1 Escribir palabra, " es palabra palíndroma"}
 						&
 						\texttt{System.out.println(palabra + " es palabra palíndroma");}
 						&
-						Salida del mensaje cuando la palabra coincide con su versión invertida. \\
+						Salida del aviso cuando la palabra coincide con su inversión. \\
 						
 						\texttt{8.2 SiNo}
 						&
 						\texttt{\} else \{}
 						&
-						La estructura alternativa del algoritmo se implementa mediante \texttt{else}. \\
+						La rama alternativa del algoritmo se expresa con \texttt{else}. \\
 						
 						
 						\texttt{8.3 Escribir palabra, " NO es palabra palíndroma"}
 						&
 						\texttt{System.out.println(palabra + " NO es palabra palíndroma");}
 						&
-						Mensaje mostrado cuando la palabra no coincide con su versión invertida. \\
+						Mensaje cuando la cadena no coincide con su inversión. \\
 						
 						\texttt{FinAlgoritmo}
 						&
 						\texttt{sc.close();}
 						&
-						Cierre del flujo de entrada utilizado para leer datos desde el teclado. Esta instrucción pertenece a la implementación en Java y no forma parte del algoritmo conceptual. \\
+						Cierre del flujo de entrada usado al leer del teclado. Pertenece a la implementación en Java y no al algoritmo conceptual. \\
 						
 					\end{longtable}
 					
@@ -17508,7 +17646,7 @@ public class EdadExacta {
 					\texttt{int mesNacimiento;} \newline
 					\texttt{int anioNacimiento;}
 					&
-					Las variables del algoritmo que representan la fecha de nacimiento se implementan en Java con el tipo \texttt{int}. Aunque los nombres no son idénticos, la función que cumplen dentro de la solución es equivalente. \\
+					Las variables del algoritmo que representan la fecha de nacimiento se implementan en Java con el tipo \texttt{int}. Aunque los nombres no son idénticos, cumplen la misma función. \\
 					
 					
 					\texttt{1.2 anioHoy, mesHoy, diaHoy: entero}
@@ -17517,7 +17655,7 @@ public class EdadExacta {
 					\texttt{int mesActual;} \newline
 					\texttt{int anioActual;}
 					&
-					Las variables asociadas con la fecha actual también se implementan con el tipo \texttt{int}. En Java se emplean nombres distintos, pero semánticamente corresponden a las mismas unidades temporales definidas en el algoritmo. \\
+					Las variables asociadas con la fecha actual también se implementan con el tipo \texttt{int}. En Java los nombres cambian, pero corresponden a las mismas unidades del algoritmo. \\
 					
 					
 					\texttt{1.3 edadAnio, edadMes, edadDia: entero}
@@ -17526,7 +17664,7 @@ public class EdadExacta {
 					\texttt{int meses;} \newline
 					\texttt{int anios;}
 					&
-					Las variables del algoritmo que almacenan el resultado final de la edad se representan en Java mediante variables enteras. En este caso, el programa utiliza nombres más breves, pero con el mismo propósito lógico. \\
+					Las variables del algoritmo que almacenan el resultado final de la edad se representan en Java mediante variables enteras. El programa usa nombres más breves, con el mismo propósito. \\
 					
 					
 					\texttt{2. anioHoy $\leftarrow$ obtenerAnio(obtenerFecha())}
@@ -17534,63 +17672,63 @@ public class EdadExacta {
 					\texttt{LocalDate fechaActual = LocalDate.now();} \newline
 					\texttt{anioActual = fechaActual.getYear();}
 					&
-					La obtención del año actual no se implementa con funciones abstractas como en el algoritmo, sino mediante la clase \texttt{LocalDate} de Java. Primero se obtiene la fecha del sistema y luego se extrae el año. \\
+					La obtención del año actual no se implementa con funciones abstractas como en el algoritmo, sino mediante la clase \texttt{LocalDate} de Java. Se obtiene la fecha del sistema y su año. \\
 					
 					
 					\texttt{3. mesHoy $\leftarrow$ obtenerMes(obtenerFecha())}
 					&
 					\texttt{mesActual = fechaActual.getMonthValue();}
 					&
-					La extracción del mes actual se implementa mediante el método \texttt{getMonthValue()}, que devuelve el número del mes contenido en la fecha actual del sistema. \\
+					El mes actual se obtiene con el método \texttt{getMonthValue()}, que devuelve el número de mes de la fecha del sistema. \\
 					
 					
 					\texttt{4. diaHoy $\leftarrow$ obtenerDia(obtenerFecha())}
 					&
 					\texttt{diaActual = fechaActual.getDayOfMonth();}
 					&
-					La obtención del día actual se implementa con el método \texttt{getDayOfMonth()}, que devuelve el día del mes correspondiente a la fecha del sistema. \\
+					La obtención del día actual se implementa con el método \texttt{getDayOfMonth()}, que devuelve el día de la fecha del sistema. \\
 					
 					
 					\texttt{5. Escribir "Digite el anio de nacimiento"}
 					&
 					\texttt{System.out.print("Ingrese el anio de nacimiento: ");}
 					&
-					La instrucción de salida del algoritmo encuentra su correspondencia en la instrucción \texttt{System.out.print()} del programa Java. \\
+					La instrucción de salida del algoritmo corresponde a la instrucción \texttt{System.out.print()} del programa Java. \\
 					
 					
 					\texttt{6. Leer anioNac}
 					&
 					\texttt{anioNacimiento = entrada.nextInt();}
 					&
-					La lectura del año de nacimiento se implementa mediante el objeto \texttt{Scanner} y el método \texttt{nextInt()}. \\
+					La lectura del año de nacimiento usa \texttt{Scanner} y \texttt{nextInt()}. \\
 					
 					
 					\texttt{7. Escribir "Digite el mes de nacimiento"}
 					&
 					\texttt{System.out.print("Ingrese el mes de nacimiento: ");}
 					&
-					El algoritmo solicita el mes de nacimiento mediante una salida en pantalla; en Java esta acción se implementa mediante \texttt{System.out.print()}. \\
+					El algoritmo solicita el mes de nacimiento mediante una salida en pantalla; en Java se usa \texttt{System.out.print()}. \\
 					
 					
 					\texttt{8. Leer mesNac}
 					&
 					\texttt{mesNacimiento = entrada.nextInt();}
 					&
-					La lectura del mes de nacimiento se implementa directamente con \texttt{nextInt()}. \\
+					El mes de nacimiento se lee de forma directa con \texttt{nextInt()}. \\
 					
 					
 					\texttt{9. Escribir "Digite el dia de nacimiento"}
 					&
 					\texttt{System.out.print("Ingrese el dia de nacimiento: ");}
 					&
-					La solicitud del día de nacimiento se traduce en el programa mediante una instrucción de salida estándar. \\
+					La solicitud del día de nacimiento se traduce en otra salida. \\
 					
 					
 					\texttt{10. Leer diaNac}
 					&
 					\texttt{diaNacimiento = entrada.nextInt();}
 					&
-					La lectura del día de nacimiento también se implementa con el método \texttt{nextInt()} del objeto \texttt{Scanner}. \\
+					La lectura del día de nacimiento también usa \texttt{nextInt()}. \\
 					
 					
 					\texttt{11. Si (anioNac > anioHoy OR ... ) Entonces}
@@ -17599,21 +17737,21 @@ public class EdadExacta {
 					\texttt{\ \ || (anioNacimiento == anioActual \&\& mesNacimiento > mesActual)} \newline
 					\texttt{\ \ || (anioNacimiento == anioActual \&\& mesNacimiento == mesActual \&\& diaNacimiento > diaActual)) \{}
 					&
-					La validación lógica de consistencia temporal es equivalente: en ambos casos se comprueba si la fecha de nacimiento es posterior a la fecha actual. En Java, los operadores lógicos \texttt{OR} y \texttt{AND} del algoritmo se expresan como \texttt{||} y \texttt{\&\&}, y los nombres abreviados del algoritmo (\texttt{anioNac}, \texttt{anioHoy}, etc.) corresponden a las variables \texttt{anioNacimiento}, \texttt{anioActual}, etc., declaradas en el programa. \\
+					La validación lógica de consistencia temporal es equivalente: en ambos casos se comprueba si la fecha de nacimiento es posterior a la fecha actual. En Java, los operadores lógicos \texttt{OR} y \texttt{AND} del algoritmo se expresan como \texttt{||} y \texttt{\&\&}, y los nombres abreviados del algoritmo (\texttt{anioNac}, \texttt{anioHoy}, etc.) corresponden a las variables \texttt{anioNacimiento}, \texttt{anioActual}, etc. \\
 					
 					
 					\texttt{11.1 Escribir "La fecha de nacimiento no puede ser mayor que la fecha actual."}
 					&
 					\texttt{System.out.println("La fecha de nacimiento es incorrecta.");}
 					&
-					Ambas instrucciones cumplen la misma función: informar que la fecha de nacimiento ingresada no pertenece al dominio válido del problema. El mensaje del programa es más breve, pero semánticamente equivalente. \\
+					Ambas instrucciones cumplen la misma función: informar que la fecha de nacimiento ingresada no pertenece al dominio válido del problema. El mensaje del programa es más breve. \\
 					
 					
 					\texttt{11.2 FinAlgoritmo}
 					&
 					No existe una instrucción equivalente explícita.
 					&
-					En el algoritmo se indica explícitamente que la ejecución termina en este punto. En Java, aunque no aparece una sentencia \texttt{return}, el resto del código se encuentra en el bloque \texttt{else}, por lo que la ejecución práctica también se detiene respecto del cálculo de la edad. La equivalencia es funcional, aunque no textual. \\
+					En el algoritmo se indica explícitamente que la ejecución termina en este punto. En Java, aunque no aparece una sentencia \texttt{return}, el resto del código se encuentra en el bloque \texttt{else}, por lo que la ejecución práctica también se detiene respecto del cálculo de la edad. La equivalencia es funcional. \\
 					
 					
 					\texttt{13. edadAnio $\leftarrow$ anioHoy - anioNac}
@@ -17622,7 +17760,7 @@ public class EdadExacta {
 					o bien \newline
 					\texttt{anios = anioActual - anioNacimiento - 1;}
 					&
-					No existe una traducción literal inmediata, porque el programa Java reorganiza el cálculo de la edad en función de una condición previa sobre los meses. Mientras el algoritmo calcula primero la diferencia simple y corrige después mediante préstamos, el programa anticipa parte de esa corrección en la estructura condicional sobre los meses. \\
+					No existe una traducción literal inmediata, porque el programa Java reorganiza el cálculo de la edad según una condición previa sobre los meses. Mientras el algoritmo calcula primero la diferencia y corrige después mediante préstamos, el programa anticipa una parte de esa corrección. \\
 					
 					
 					\texttt{14. edadMes $\leftarrow$ mesHoy - mesNac}
@@ -17631,7 +17769,7 @@ public class EdadExacta {
 					o bien \newline
 					\texttt{meses = mesActual + 12 - mesNacimiento;}
 					&
-					El algoritmo realiza inicialmente una resta directa y luego corrige si el resultado es negativo. En cambio, el programa Java implementa una variante equivalente desde el punto de vista lógico: cuando el mes de nacimiento supera al mes actual, agrega doce meses y descuenta un año de manera anticipada. \\
+					El algoritmo realiza inicialmente una resta directa y luego corrige si el resultado es negativo. En cambio, el programa Java implementa una variante equivalente desde el punto de vista lógico: cuando el mes de nacimiento supera al mes actual, agrega doce meses y resta un año de antemano. \\
 					
 					
 					\texttt{15. edadDia $\leftarrow$ diaHoy - diaNac}
@@ -17640,63 +17778,63 @@ public class EdadExacta {
 					o bien \newline
 					\texttt{dias = diaActual + 30 - diaNacimiento;}
 					&
-					De forma análoga al caso anterior, el algoritmo plantea primero una resta simple y después corrige si el resultado es negativo. El programa Java adelanta la corrección cuando el día de nacimiento es mayor que el día actual. \\
+					De forma análoga, el algoritmo plantea primero una resta simple y luego corrige si el resultado es negativo. El programa adelanta la corrección si el día de nacimiento es mayor. \\
 					
 					
 					\texttt{16. Si edadDia < 0 Entonces}
 					&
 					\texttt{if (diaNacimiento > diaActual) \{}
 					&
-					No existe equivalencia literal, pero sí equivalencia lógica. La condición del algoritmo verifica si la diferencia de días fue negativa; el programa Java expresa esa misma situación comparando directamente el día de nacimiento con el día actual. \\
+					No existe equivalencia literal, pero sí equivalencia lógica. La condición del algoritmo verifica si la diferencia de días fue negativa; el programa Java expresa esa misma situación comparando el día de nacimiento con el día actual. \\
 					
 					
 					\texttt{16.1 edadDia $\leftarrow$ edadDia + 30}
 					&
 					\texttt{dias = diaActual + 30 - diaNacimiento;}
 					&
-					La corrección por préstamo de días se implementa en el programa incorporando directamente el valor 30 al cálculo de \texttt{dias}. Aunque la forma sintáctica cambia, la operación matemática es equivalente. \\
+					La corrección por préstamo de días se implementa sumando directamente el valor 30 al cálculo de \texttt{dias}. Aunque la forma sintáctica cambia, la operación es equivalente. \\
 					
 					
 					\texttt{16.2 edadMes $\leftarrow$ edadMes - 1}
 					&
 					\texttt{meses = meses - 1;}
 					&
-					La disminución de un mes, producto del préstamo realizado para ajustar los días, se conserva de manera directa en el programa Java. \\
+					La disminución de un mes, producto del préstamo realizado para ajustar los días, se conserva en el programa Java. \\
 					
 					
 					\texttt{17. FinSi}
 					&
 					\texttt{\}}
 					&
-					El cierre del bloque condicional se representa en Java mediante la llave de cierre correspondiente. \\
+					El cierre del bloque condicional es la llave de cierre. \\
 					
 					
 					\texttt{18. Si edadMes < 0 Entonces}
 					&
 					\texttt{if (mesNacimiento > mesActual) \{}
 					&
-					El algoritmo revisa si la diferencia de meses fue negativa; el programa Java detecta esa situación comparando directamente el mes de nacimiento con el mes actual. Ambas formulaciones son equivalentes desde el punto de vista lógico, aunque no desde la forma textual. \\
+					El algoritmo revisa si la diferencia de meses fue negativa; el programa Java detecta esa situación comparando directamente el mes de nacimiento con el mes actual. Ambas formulaciones son equivalentes en lo lógico, no en lo textual. \\
 					
 					
 					\texttt{18.1 edadMes $\leftarrow$ edadMes + 12}
 					&
 					\texttt{meses = mesActual + 12 - mesNacimiento;}
 					&
-					La corrección de meses mediante préstamo de un año se implementa directamente dentro del cálculo de \texttt{meses}, sin pasar por un valor negativo intermedio. \\
+					La corrección de meses mediante préstamo de un año se implementa en el cálculo de \texttt{meses}, sin un valor negativo. \\
 					
 					
 					\texttt{18.2 edadAnio $\leftarrow$ edadAnio - 1}
 					&
 					\texttt{anios = anioActual - anioNacimiento - 1;}
 					&
-					La disminución de un año como consecuencia del préstamo de doce meses se refleja de manera directa en la asignación utilizada por el programa Java. \\
+					La disminución de un año como consecuencia del préstamo de doce meses se refleja de forma directa en una asignación. \\
 					
 					
 					\texttt{19. FinSi}
 					&
 					\texttt{\}}
 					&
-					Corresponde al cierre del bloque condicional que ajusta la edad en años y meses. \\
+					Cierre del bloque condicional que ajusta los años y meses. \\
 					
 					
 					\texttt{20. Escribir "Su edad es: ", edadAnio, " anios ", edadMes, " meses ", edadDia, " dias"}
@@ -17706,14 +17844,14 @@ public class EdadExacta {
 					\texttt{System.out.println("Meses: " + meses);} \newline
 					\texttt{System.out.println("Dias: " + dias);}
 					&
-					La salida final del algoritmo se implementa en Java mediante varias instrucciones \texttt{println()}. Aunque el algoritmo presenta toda la información en una sola instrucción conceptual, el programa distribuye la salida en varias líneas para mejorar la legibilidad del resultado. \\
+					La salida final del algoritmo se implementa en Java mediante varias instrucciones \texttt{println()}. Aunque el algoritmo presenta toda la información en una sola instrucción conceptual, el programa reparte la salida en varias líneas para leerla mejor. \\
 					
 					
 					\texttt{FinAlgoritmo}
 					&
 					\texttt{entrada.close();}
 					&
-					El cierre del recurso de entrada es una operación propia de la implementación en Java y no forma parte del algoritmo conceptual. Se incluye como buena práctica para liberar el recurso asociado al teclado. \\
+					El cierre del recurso de entrada es una operación propia de la implementación en Java y no forma parte del algoritmo conceptual. Se incluye para liberar el recurso del teclado. \\
 					
 				\end{longtable}
 				
@@ -17847,102 +17985,102 @@ public class MCD {
 						\texttt{int resto;} \newline
 						\texttt{int aux;}
 						&
-						Las variables declaradas en el algoritmo se implementan en Java mediante variables de tipo entero. Cada una cumple una función específica dentro del cálculo del MCD. \\
+						Las variables declaradas en el algoritmo se implementan en Java como enteros. Cada una cumple su función en el cálculo. \\
 						
 						\texttt{2. Escribir "Digite el primer numero"}
 						&
 						\texttt{System.out.print("Digite el primer numero: ");}
 						&
-						La instrucción de salida del algoritmo se implementa mediante \texttt{System.out.print()}, que muestra el mensaje en pantalla para solicitar el primer valor. \\
+						La instrucción de salida se escribe con \texttt{System.out.print()}, que muestra el mensaje que pide el primer valor. \\
 						
 						\texttt{3. Leer num1}
 						&
 						\texttt{num1 = entrada.nextInt();}
 						&
-						La lectura del primer número se realiza utilizando el objeto \texttt{Scanner} y el método \texttt{nextInt()}. \\
+						La lectura del primer número se hace con \texttt{Scanner} y \texttt{nextInt()}. \\
 						
 						\texttt{4. Escribir "Digite el segundo numero"}
 						&
 						\texttt{System.out.print("Digite el segundo numero: ");}
 						&
-						El programa solicita al usuario el segundo valor mediante otra instrucción de salida estándar. \\
+						El programa solicita el segundo valor con otra salida estándar. \\
 						
 						\texttt{5. Leer num2}
 						&
 						\texttt{num2 = entrada.nextInt();}
 						&
-						La lectura del segundo número se realiza mediante el mismo mecanismo de entrada de datos. \\
+						La lectura del segundo número usa el mismo mecanismo. \\
 						
 						
 						\texttt{6. Si num1 < num2 Entonces}
 						&
 						\texttt{if (num1 < num2) \{}
 						&
-						La estructura condicional del algoritmo se implementa mediante una sentencia \texttt{if}. \\
+						La condición del algoritmo se implementa con un \texttt{if}. \\
 			
 						\texttt{6.1 aux $\leftarrow$ num1}
 						&
 						\texttt{aux = num1;}
 						&
-						La variable auxiliar almacena temporalmente el valor del primer número para poder realizar el intercambio. \\
+						La variable auxiliar almacena el valor del primer número. \\
 						
 						
 						\texttt{6.2 num1 $\leftarrow$ num2}
 						&
 						\texttt{num1 = num2;}
 						&
-						Se asigna el valor del segundo número al primero como parte del proceso de intercambio. \\
+						Se asigna el segundo número al primero en el intercambio. \\
 						
 						
 						\texttt{6.3 num2 $\leftarrow$ aux}
 						&
 						\texttt{num2 = aux;}
 						&
-						El valor original del primer número se recupera desde la variable auxiliar para completar el intercambio. \\
+						El primer número se recupera desde la variable auxiliar. \\
 						
 						\texttt{7. Mientras num2 <> 0 hacer}
 						&
 						\texttt{while (num2 != 0) \{}
 						&
-						La estructura iterativa del algoritmo se implementa mediante el ciclo \texttt{while}, el cual se ejecuta mientras el segundo número sea distinto de cero. \\
+						La estructura iterativa del algoritmo se implementa mediante el ciclo \texttt{while}, que se repite mientras el segundo no sea cero. \\
 						
 						\texttt{7.1 resto $\leftarrow$ num1 MOD num2}
 						&
 						\texttt{resto = num1 \% num2;}
 						&
-						La operación de residuo del algoritmo se implementa en Java mediante el operador \texttt{\%}. \\
+						La operación de residuo se implementa en Java mediante \texttt{\%}. \\
 						
 						
 						\texttt{7.2 num1 $\leftarrow$ num2}
 						&
 						\texttt{num1 = num2;}
 						&
-						El segundo número pasa a ocupar la posición del primero como parte del proceso iterativo del algoritmo de Euclides. \\
+						El segundo número pasa a ocupar la posición del primero. \\
 						
 						\texttt{7.3 num2 $\leftarrow$ resto}
 						&
 						\texttt{num2 = resto;}
 						&
-						El residuo calculado se convierte en el nuevo segundo operando para la siguiente iteración. \\
+						El residuo calculado pasa a ser el segundo operando. \\
 						
 						
 						\texttt{8. FinMientras}
 						&
 						\texttt{\}}
 						&
-						Cierre del ciclo iterativo que implementa el núcleo del algoritmo de Euclides. \\
+						Cierre del ciclo que implementa el núcleo del algoritmo. \\
 						
 						\texttt{9. Escribir "El MCD es", num1}
 						&
 						\texttt{System.out.println("El MCD es: " + num1);}
 						&
-						Una vez finalizado el ciclo, el valor almacenado en \texttt{num1} corresponde al máximo común divisor de los números originales y se muestra en pantalla. \\
+						Una vez finalizado el ciclo, el valor almacenado en \texttt{num1} corresponde al máximo común divisor de los números. \\
 						
 						\texttt{FinAlgoritmo}
 						&
 						\texttt{entrada.close();}
 						&
-						El cierre del flujo de entrada constituye una práctica recomendable en Java para liberar el recurso asociado al objeto \texttt{Scanner}. \\
+						El cierre del flujo de entrada constituye una práctica recomendable en Java para liberar el recurso del \texttt{Scanner}. \\
 						
 					\end{longtable}
 				\finhorizontal
@@ -18345,7 +18483,7 @@ public class MCM {
 					
 					Para un lector principiante, esta observación es muy valiosa porque ayuda a superar una idea engañosa: pensar que programar consiste solamente en escribir instrucciones que “hacen cosas”. En realidad, lo importante es comprender qué debe ocurrir con la información en cada momento. Un programa que recibe un valor y lo imprime sin analizarlo apenas está comenzando a trabajar con la información; un programa que revisa si ese valor es aceptable, decide qué camino seguir y produce una respuesta coherente ya está mostrando un comportamiento más cercano al de un sistema real. Aprender a programar exige, por tanto, pasar del dato aislado a la acción justificada. Esa transición es una de las primeras habilidades que el lector debe consolidar si desea construir soluciones útiles y no solo fragmentos de código que funcionan de forma mecánica, según documentan \textcite{Farrell2018Programming,Gaddis2022Starting,Pressman2019Software}.
 					
-					Además, cuando se entiende que todo programa transforma datos en acciones, el lector empieza a percibir la programación como una actividad significativa. La entrada deja de ser un número cualquiera; pasa a ser una nota, una edad, un monto, una cantidad de productos o un valor de sensor. La salida deja de ser un mensaje genérico; pasa a representar una aceptación, un rechazo, una alerta o una confirmación. Esa cercanía con el contexto favorece la comprensión y fortalece la motivación, porque el lector advierte que incluso los programas más sencillos ya participan en situaciones auténticas de gestión de información~\cite{Kendall2014Systems,Laudon2020Management,Dietrich2020Teaching}. Comprender su lógica es, por tanto, comprender una parte del proceso organizacional.
+					Además, cuando se entiende que todo programa transforma datos en acciones, el lector empieza a percibir la programación como una actividad significativa. La entrada deja de ser un número cualquiera; pasa a ser una nota, una edad, un monto, una cantidad de productos o un valor de sensor. La salida deja de ser un mensaje genérico; pasa a representar una aceptación, un rechazo, una alerta o una confirmación. Esa cercanía con el contexto favorece la comprensión y fortalece la motivación, porque el lector advierte que incluso los programas más sencillos ya participan en situaciones auténticas de gestión de información~\cite{Kendall2014Systems,Laudon2020Management,Dietrich2020Teaching}. Comprender su lógica es, por tanto, comprender una parte del proceso organizacional. Por ello, los ejemplos de este capítulo parten de datos con significado concreto y reconocible.
 					
 					El control de la ejecución se comprende mejor cuando se observa en situaciones habituales. Una persona que llena un formulario en línea no siempre sigue un camino único: si olvida un campo obligatorio, el sistema le pide corregirlo; si escribe un correo en formato inválido, aparece una advertencia; si todos los datos están correctos, la operación continúa. Del mismo modo, una plataforma de biblioteca puede revisar si un libro está disponible antes de confirmar el préstamo, y un sistema escolar puede determinar si una calificación permite aprobar o si exige recuperación. Estos ejemplos muestran que el programa necesita adaptarse a lo que sucede, y esa adaptación solo es posible cuando la ejecución está organizada con criterio~\cite{Laudon2020Management,Ribas2021Information,Kendall2014Systems}. Sin esa organización, el programa solo podría seguir un camino fijo.
 					
@@ -18411,7 +18549,7 @@ public class MCM {
 				\subsection{Trazado manual con ejemplos simples}
 					Una de las estrategias más eficaces para comprender cómo funciona un programa consiste en simular su ejecución manualmente antes de llevarlo al computador. Esta práctica, conocida de manera informal como trazado manual o ejecución en papel, permite seguir cada instrucción y registrar cómo cambian los valores a medida que avanza el proceso. Lejos de ser un recurso infantil o provisional, constituye una herramienta pedagógica poderosa, especialmente en la formación inicial, porque obliga al lector a observar con detenimiento la lógica del algoritmo y a justificar cada transición de un paso al siguiente, según lo planteado por \textcite{Lister2004Learning,Robins2003Learning,Sentance2019PRIMM}.
 					
-					Cuando el lector realiza un trazado manual, deja de depender por completo de la máquina para saber si un programa tiene sentido. Puede anticipar resultados, detectar inconsistencias y descubrir errores antes de ejecutar el código. Esta práctica fortalece la comprensión porque convierte el algoritmo en una secuencia visible de estados: se ve qué dato entra, qué operación se realiza, qué valor cambia y qué decisión se toma después. El proceso se vuelve entonces más transparente, y con ello disminuye la impresión de que el programa actúa de manera opaca o difícil de seguir~\cite{Sorva2013NotionalMachines,Qian2018Students,Ahn2024LearnerCentered}.
+					Cuando el lector realiza un trazado manual, deja de depender por completo de la máquina para saber si un programa tiene sentido. Puede anticipar resultados, detectar inconsistencias y descubrir errores antes de ejecutar el código. Esta práctica fortalece la comprensión porque convierte el algoritmo en una secuencia visible de estados: se ve qué dato entra, qué operación se realiza, qué valor cambia y qué decisión se toma después. El proceso se vuelve entonces más transparente, y con ello disminuye la impresión de que el programa actúa de manera opaca o difícil de seguir, porque cada cambio de valor queda registrado por escrito~\cite{Sorva2013NotionalMachines,Qian2018Students,Ahn2024LearnerCentered}.
 					
 					En contextos informacionales, la ejecución en papel resulta particularmente útil cuando se trabaja con validaciones, registros, acumulaciones o clasificaciones. Por ejemplo, si un algoritmo revisa varias calificaciones o procesa un conjunto de cantidades, el trazado manual permite observar si cada dato está siendo tratado en el orden adecuado, si alguna condición se aplica demasiado pronto o demasiado tarde, y si el resultado final corresponde realmente a las operaciones realizadas. Esta revisión paciente enseña a pensar con disciplina y reduce la tendencia a escribir código improvisado con la esperanza de que el computador “resuelva” los vacíos de razonamiento~\cite{Pressman2019Software,Sommerville2015Software,Laudon2020Management}.
 					
@@ -18422,7 +18560,7 @@ public class MCM {
 				\subsection{Cómo cambian las variables durante la ejecución}
 					Comprender el cambio de las variables durante la ejecución es una de las claves más importantes para leer y construir programas con seguridad. Para un principiante, una variable puede parecer al inicio una simple caja donde se guarda un dato. Esa idea es útil, pero insuficiente. En realidad, el valor de una variable puede modificarse a lo largo del proceso y, con cada cambio, influir en decisiones posteriores, en cálculos intermedios y en el resultado final del algoritmo. Seguir esos cambios con atención permite entender que el programa no es estático, sino dinámico: evoluciona paso a paso conforme la información es procesada~\cite{Farrell2018Programming,Gaddis2022Starting,Sebesta2018Concepts}.
 					
-					Esta observación tiene un enorme valor explicativo porque muchos errores iniciales surgen de una comprensión incompleta del comportamiento de las variables. A veces el lector piensa que una variable conserva siempre el valor con el que empezó; otras veces no percibe que una nueva asignación reemplaza el contenido anterior; y en ocasiones pierde de vista que el resultado de una comparación depende del valor que la variable tenga precisamente en ese instante y no en uno previo o imaginado. Aprender a mirar las variables como elementos que cambian y que sostienen la memoria temporal del programa ayuda a desarrollar una comprensión mucho más sólida de la ejecución~\cite{Robins2003Learning,Lahtinen2005Study,Sorva2013NotionalMachines}.
+					Esta observación tiene un enorme valor explicativo porque muchos errores iniciales surgen de una comprensión incompleta del comportamiento de las variables. A veces el lector piensa que una variable conserva siempre el valor con el que empezó; otras veces no percibe que una nueva asignación reemplaza el contenido anterior, que ya no puede recuperarse; y en ocasiones pierde de vista que el resultado de una comparación depende del valor que la variable tenga precisamente en ese instante y no en uno previo o imaginado. Aprender a mirar las variables como elementos que cambian y que sostienen la memoria temporal del programa ayuda a desarrollar una comprensión mucho más sólida de la ejecución~\cite{Robins2003Learning,Lahtinen2005Study,Sorva2013NotionalMachines}.
 					
 					En aplicaciones informacionales, este seguimiento resulta especialmente importante porque muchas operaciones dependen de valores que se van actualizando. Un contador de registros procesados, un acumulador de montos, una bandera que indica si se halló un dato válido o una variable que almacena el estado de una operación son ejemplos frecuentes. Si el lector no entiende cómo cambian estos valores, difícilmente podrá explicar por qué el sistema produce cierto resultado o por qué una determinada decisión fue tomada. Por ello, seguir el cambio de las variables no es un detalle secundario, sino una parte central del razonamiento programador~\cite{Laudon2020Management,Kendall2014Systems,Pressman2019Software}.
 					
@@ -18440,7 +18578,7 @@ public class MCM {
 					
 					Escribir condiciones claras implica, en primer lugar, saber exactamente qué se desea comprobar. No basta con intuir que “hay que validar algo”; es necesario precisar si se quiere verificar un rango, una igualdad, una diferencia, una presencia de datos o una autorización. Cuanto más precisa sea la pregunta, más comprensible será el razonamiento que la acompaña. Esta práctica ayuda a que el lector deje de escribir comparaciones solo por imitación y empiece a utilizarlas con intención, como parte de una secuencia lógica bien definida~\cite{Farrell2018Programming,Gaddis2022Starting,Manzano2017Programacion}.
 					
-					También es conveniente que el lector se acostumbre a leer sus condiciones en lenguaje natural. Si una comparación no puede explicarse de forma sencilla con palabras, probablemente todavía no está bien pensada. Esta estrategia reduce la probabilidad de errores lógicos y favorece una comprensión más profunda del problema. En entornos educativos, dicha práctica ha mostrado valor porque ayuda a conectar el razonamiento cotidiano con la formalización progresiva que exige la programación~\cite{Futschek2006Algorithmic,Gomes2012Teaching,Ahn2024LearnerCentered}.
+					También es conveniente que el lector se acostumbre a leer sus condiciones en lenguaje natural, como “la edad es al menos dieciocho”. Si una comparación no puede explicarse de forma sencilla con palabras, probablemente todavía no está bien pensada. Esta estrategia reduce la probabilidad de errores lógicos y favorece una comprensión más profunda del problema. En entornos educativos, dicha práctica ha mostrado valor porque ayuda a conectar el razonamiento cotidiano con la formalización progresiva que exige la programación~\cite{Futschek2006Algorithmic,Gomes2012Teaching,Ahn2024LearnerCentered}.
 					
 					En aplicaciones informacionales, la claridad de las condiciones tiene además una repercusión directa sobre la calidad del sistema. Una comprobación mal formulada puede permitir registros inválidos, bloquear operaciones legítimas o conducir a clasificaciones incorrectas. Si un sistema académico evalúa de manera imprecisa una nota, si un formulario considera completo un campo vacío o si una aplicación administrativa no distingue adecuadamente entre un valor permitido y uno prohibido, el problema no será únicamente de escritura del código, sino de interpretación de la realidad que el software pretende representar. Por ello, la claridad de las condiciones no es solo una cuestión estilística, sino una exigencia vinculada con la confiabilidad del programa y con la integridad de la información procesada~\cite{Laudon2020Management,Kendall2014Systems,Bernstein2009Data}.
 					
@@ -18625,6 +18763,7 @@ public class MCM {
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				Este capítulo insiste en pensar un problema antes de programarlo y en seguir la ejecución paso a paso. Ambas habilidades pueden ejercitarse con un asistente de IA si se le asigna el papel adecuado: no el de quien resuelve, sino el de un interlocutor que pregunta y un revisor que compara. Usado así, el asistente amplía la práctica de trazado y de análisis sin quitarle al lector el trabajo de razonar~\cite{Becker2023Programming}.
@@ -18704,7 +18843,7 @@ if(nota >= 70){
 	System.out.println("Reprobado");
 } \end{lstlisting}
 					
-					En el segundo caso, ambas ramas tienen valor funcional. El algoritmo no queda completo si solo se define el resultado favorable. Obsérvese que la estructura doble no solo decide: también documenta la política académica que se está implementando. Esa capacidad para volver explícita una regla de negocio es una de las razones por las que las estructuras de selección ocupan un lugar central en el diseño de aplicaciones informacionales~\cite{Leidig2021Competency,Sommerville2015Software}.
+					En el segundo caso, ambas ramas tienen valor funcional. El algoritmo no queda completo si solo se define el resultado favorable, porque el desfavorable también exige respuesta. Obsérvese que la estructura doble no solo decide: también documenta la política académica que se está implementando. Esa capacidad para volver explícita una regla de negocio es una de las razones por las que las estructuras de selección ocupan un lugar central en el diseño de aplicaciones informacionales~\cite{Leidig2021Competency,Sommerville2015Software}.
 					
 					Los bloques alternativos permiten asociar consecuencias distintas a los resultados opuestos de una evaluación. En vez de dejar implícito lo que sucede cuando una condición falla, la estructura expresa con claridad qué ruta debe seguirse en cada caso. Esta explicitud es pedagógicamente valiosa porque fuerza a pensar el algoritmo como un espacio de decisiones completas y no solo como una secuencia de respuestas parciales, según documentan \textcite{Deitel2025Java,Halterman2018Fundamentals}.
 					
@@ -18783,7 +18922,7 @@ int numero = 10;
 if(numero > 0){
 	System.out.println("El número es positivo");
 } \end{lstlisting}
-				Las condiciones compuestas aparecen cuando una sola comparación no basta para representar la regla del problema. En tales casos, se combinan varias proposiciones mediante operadores lógicos como \texttt{\&\&} (conjunción), \texttt{||} (disyunción) y \texttt{!} (negación). Estas composiciones permiten modelar restricciones simultáneas, alternativas válidas o exclusiones. En un SI, es habitual exigir que un usuario cumpla varias condiciones a la vez, o que satisfaga al menos una de varias posibles credenciales~\cite{Sebesta2018Concepts,Deitel2025Java}. El Listado de código~\ref{lst:cap10-4} presenta un ejemplo de condición compuesta, en el que ambas condiciones deben cumplirse para conceder el permiso.
+				Las condiciones compuestas aparecen cuando una sola comparación no basta para representar la regla del problema. En tales casos, se combinan varias proposiciones mediante operadores lógicos como \texttt{\&\&} (conjunción), \texttt{||} (disyunción) y \texttt{!} (negación). Estas composiciones permiten modelar restricciones simultáneas, alternativas válidas o exclusiones. En un SI, es habitual exigir que un usuario cumpla varias condiciones a la vez, o que satisfaga al menos una de varias posibles credenciales~\cite{Sebesta2018Concepts,Deitel2025Java}. El Listado de código~\ref{lst:cap10-4} presenta un ejemplo de condición compuesta, en el que ambas condiciones deben cumplirse para conceder el permiso. Si cualquiera de las dos falla, el mensaje no se muestra.
 
 				\begin{lstlisting}[style=javaStyle,caption={Condición compuesta (Java)},label={lst:cap10-4}]
 int edad = 25;
@@ -18830,7 +18969,7 @@ switch(dia){
 	default:
 		System.out.println("Día no válido");
 } \end{lstlisting}
-				Un elemento didáctico decisivo en esta estructura es comprender que todos los \texttt{case} pertenecen al mismo bloque de selección y que el flujo puede continuar hacia casos posteriores si no se interrumpe explícitamente. Esta particularidad hace de \texttt{switch} una estructura potente, pero también propensa a errores si no se la entiende con precisión.
+				Un elemento didáctico decisivo en esta estructura es comprender que todos los \texttt{case} pertenecen al mismo bloque de selección y que el flujo puede continuar hacia casos posteriores si no se interrumpe explícitamente con una sentencia \texttt{break} o \texttt{return}. Esta particularidad hace de \texttt{switch} una estructura potente, pero también propensa a errores si no se la entiende con precisión.
 					
 				%---------------------------------------------------------
 				\subsection{Casos}
@@ -18857,7 +18996,7 @@ switch(mes){
 	default:
 		dias = -1;
 } \end{lstlisting}
-					En términos aplicados, este diseño es valioso porque hace visible la relación entre el dato de entrada y la categoría operativa que le corresponde. El algoritmo no “aprende” meses; refleja una regla del dominio. Por ello, el programador debe advertir que escribir un \texttt{switch} correcto exige comprender la estructura conceptual del problema y no solo recordar palabras reservadas.
+					En términos aplicados, este diseño es valioso porque hace visible la relación entre el dato de entrada y la categoría operativa que le corresponde. El algoritmo no “aprende” meses; refleja una regla del dominio. Nótese que el ejemplo omite, por simplicidad, el caso de los años bisiestos. Por ello, el programador debe advertir que escribir un \texttt{switch} correcto exige comprender la estructura conceptual del problema y no solo recordar palabras reservadas.
 					
 					En Java, \texttt{switch} no está pensado para intervalos arbitrarios de valores numéricos, como “entre 0 y 10” o “mayor que 100”. Para esas situaciones, \texttt{if-else} sigue siendo la herramienta más apropiada. La fortaleza de \texttt{switch} reside en la selección por coincidencia de valores discretos. Confundir estos dominios de uso conduce a diseños forzados o poco naturales, según lo planteado por \textcite{Deitel2025Java,Sebesta2018Concepts}.
 					
@@ -19067,6 +19206,7 @@ System.out.println(tipo); \end{lstlisting}
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				Las estructuras de selección concentran muchos de los errores lógicos más frecuentes en los programas: rangos que se superponen, valores que quedan sin clasificar y condiciones compuestas que no expresan lo que se pretendía. Un asistente de IA es un buen revisor de condiciones, siempre que se le pida señalar problemas en lugar de reescribir el código, porque el objetivo del capítulo es aprender a construir decisiones correctas~\cite{Denny2024Computing}.
@@ -19442,6 +19582,7 @@ System.out.println(sumaIncompleta + " " + sumaReiniciada + " " + suma); \end{lst
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				Los ciclos introducen un tipo de error que no existía en los programas secuenciales: la repetición que nunca termina o que se ejecuta una vez de más o de menos. Ante esos errores, el asistente puede ayudar a razonar sobre la variable de control, pero la comprensión de por qué un ciclo termina debe construirla el lector, porque es la base de todos los capítulos siguientes~\cite{Prather2023Robots}.
@@ -19492,7 +19633,7 @@ System.out.println(sumaIncompleta + " " + sumaReiniciada + " " + suma); \end{lst
 			
 			En aplicaciones informacionales reales, las estructuras de control aparecen en casi todos los procesos significativos. Un sistema académico las utiliza para validar matrículas, calcular estados de aprobación y restringir accesos; un sistema comercial las emplea para aplicar descuentos, autorizar pagos y clasificar inventarios; un sistema de monitoreo las aprovecha para reaccionar ante umbrales, disparar alertas y filtrar eventos. Aprender a programarlas no debe reducirse a memorizar la forma de \texttt{if}, \texttt{switch}, \texttt{while} o \texttt{for}; exige comprender la lógica de decisión, la organización de los bloques y las consecuencias de cada diseño sobre la claridad, la corrección y la extensibilidad del sistema~\cite{Leidig2021Competency,Sentance2019PRIMM,Sommerville2015Software}.
 			
-			Además, el dominio de estas estructuras fortalece una habilidad intelectual más amplia: la capacidad de descomponer un problema en estados, decisiones y repeticiones observables. La literatura sobre enseñanza de la programación ha mostrado de manera consistente que las mayores dificultades del principiante no provienen solo de la sintaxis, sino de la comprensión del comportamiento dinámico del programa, del seguimiento del estado y de la relación entre la intención algorítmica y la ejecución efectiva~\cite{Robins2003Learning,Lahtinen2005Study,Bennedsen2007Failure}. Por ello, el tratamiento de este capítulo debe ser simultáneamente técnico, pedagógico y aplicado.
+			Además, el dominio de estas estructuras fortalece una habilidad intelectual más amplia: la capacidad de descomponer un problema en estados, decisiones y repeticiones observables. La literatura sobre enseñanza de la programación ha mostrado de manera consistente que las mayores dificultades del principiante no provienen solo de la sintaxis, sino de la comprensión del comportamiento dinámico del programa, del seguimiento del estado y de la relación entre la intención algorítmica y la ejecución efectiva~\cite{Robins2003Learning,Lahtinen2005Study,Bennedsen2007Failure}. Quien domina esa relación puede predecir el resultado de un programa antes de ejecutarlo~\cite{Sorva2013NotionalMachines}. Por ello, el tratamiento de este capítulo debe ser simultáneamente técnico, pedagógico y aplicado.
 			
 			\section{Ejercicio integrador: control de calificaciones en una aplicación informacional}
 			%================================================================
@@ -20143,6 +20284,8 @@ public class FacturacionAgua {
 			} while (consumo < 0);
 
 			// Cargo por consumo con bloques acumulativos (if-else if-else)
+			// Cada bloque se cobra a su propio precio: un consumo de 20 m3
+			// paga 15 m3 al precio del bloque 1 y solo 5 m3 al del bloque 2
 			double cargoConsumo;
 			if (consumo <= 15) {
 				cargoConsumo = consumo * PRECIO_BLOQUE1;
@@ -20338,7 +20481,7 @@ public class CajeroAutomatico {
 	}
 } \end{lstlisting}
 
-					La autenticación usa un \texttt{while} con una condición compuesta de dos partes: el ciclo continúa mientras queden intentos y el usuario no se haya autenticado. La bandera \texttt{autenticado} y el contador \texttt{intentos} son las dos variables que pueden hacer falsa esa condición; si alguna de ellas no se actualizara dentro del cuerpo, el ciclo no terminaría. Al salir del ciclo, la evaluación directa de la bandera, \texttt{!autenticado}, distingue por cuál de las dos razones terminó, y la instrucción \texttt{return} finaliza el programa sin llegar al menú~\cite{Deitel2025Java}.
+					La autenticación usa un \texttt{while} con una condición compuesta de dos partes: el ciclo continúa mientras queden intentos y el usuario no se haya autenticado. La bandera \texttt{autenticado} y el contador \texttt{intentos} son las dos variables que pueden hacer falsa esa condición; si alguna de ellas no se actualizara dentro del cuerpo, el ciclo no terminaría. Por el cortocircuito de \texttt{\&\&}, una vez agotados los intentos, ya no se consulta la bandera. Al salir del ciclo, la evaluación directa de la bandera, \texttt{!autenticado}, distingue por cuál de las dos razones terminó, y la instrucción \texttt{return} finaliza el programa sin llegar al menú~\cite{Deitel2025Java}.
 
 					El menú combina \texttt{do-while} y \texttt{switch}, la misma pareja del primer ejercicio del capítulo: el menú debe mostrarse al menos una vez y cada opción conduce a un bloque distinto. Dentro del caso del retiro, la cadena \texttt{if-else if-else} verifica las reglas en un orden deliberado: primero la validez del monto, después el saldo y por último el límite diario, de modo que el mensaje que recibe el usuario indica la primera regla que su solicitud no cumple. Solo la rama final, en la que todas las reglas se cumplen, modifica el saldo, el total retirado en el día y el contador de transacciones. El cálculo de billetes aprovecha la división entera y el operador de residuo: para un retiro de 50, \texttt{50 / 20} es 2 y \texttt{(50 \% 20) / 10} es 1. Este cálculo supone que el cajero dispone de billetes suficientes de cada denominación; un sistema real consultaría además el inventario de la máquina y rechazaría la operación si no pudiera entregar el monto exacto. Esa verificación encajaría como una condición más del bloque \texttt{if-else}, antes de descontar el saldo, de modo que el cliente nunca perdería dinero por un retiro que no puede entregarse.
 
@@ -20539,6 +20682,7 @@ Transacciones realizadas: 2 \end{lstlisting}
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				Los ejercicios integradores de este capítulo se parecen a los encargos reales: un enunciado extenso, datos variados y una solución que combina decisiones y repeticiones. En este contexto, la IA generativa puede apoyar tres tareas distintas: aclarar el enunciado, generar datos de prueba y revisar el programa terminado. Ninguna de ellas reemplaza el diseño de la solución, que es el núcleo del aprendizaje y debe reflejar el trabajo propio~\cite{Miao2023Guidance}.
@@ -22235,6 +22379,7 @@ public class EstadisticasBasicasVector {
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				Los arreglos, las matrices y los registros cambian la forma de pensar los datos: ya no se maneja un valor aislado, sino una colección con índices. El asistente de IA puede ayudar a visualizar esas estructuras y a elegir entre ellas, y también a generar código de recorrido que, por su apariencia correcta, conviene revisar con especial atención en los límites de los índices~\cite{Kazemitabaar2023Studying}.
@@ -22669,6 +22814,7 @@ public class AnalisisNotas {
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				La modularidad marca un cambio en la relación con la IA generativa. Hasta aquí, el asistente servía sobre todo para explicar y revisar; desde este capítulo, cuando el lector sabe descomponer un problema y especificar un método, puede también pedirle que implemente métodos concretos a partir de una firma y una descripción precisas. La investigación sugiere que la capacidad de especificar con claridad qué debe hacer cada parte de un programa gana importancia en la era de la IA generativa~\cite{Denny2024Computing}.
@@ -23064,6 +23210,7 @@ public class RegistroAsistencia {
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				Los contratos de operación, con sus precondiciones y postcondiciones, describen lo que un módulo promete y lo que exige; la documentación técnica deja esa promesa por escrito. Un asistente de IA redacta comentarios y documentación con soltura, pero describe lo que el código hace, no lo que debería hacer. Por eso, en este capítulo su papel más valioso es el de detector de discrepancias entre el contrato, la documentación y la implementación~\cite{Becker2023Programming}.
@@ -23508,6 +23655,7 @@ public class ValidacionNotas {
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				La verificación y la depuración son, quizás, el terreno en el que la IA generativa resulta más útil para quien aprende: explica trazas de error, propone casos de prueba y sugiere refactorizaciones. También es el terreno en el que su uso exige más disciplina, porque una corrección propuesta por el asistente puede eliminar el síntoma sin resolver la causa. La regla de este capítulo se mantiene: ningún cambio se acepta sin una prueba que lo justifique~\cite{Prather2023Robots}.
@@ -24369,6 +24517,7 @@ try (PreparedStatement ps = conexion.prepareStatement(consulta)) {
 					
 				\end{enumerate}
 		
+			\clearpage
 			\section*{Guía para el uso de la inteligencia artificial generativa en el aprendizaje de la programación}
 			\markright{Guía para el uso de la IA generativa}
 				Construir una aplicación por incrementos, con componentes que comparten datos sin mezclar responsabilidades, es la síntesis de todo el libro. En esta etapa, la IA generativa puede apoyar la planificación de los incrementos, la revisión de la arquitectura y la generación de datos de prueba; además, puede convertirse en un componente más de la aplicación. Ambos usos exigen el mismo criterio desarrollado en los capítulos anteriores: comprender lo que se integra y verificar lo que se recibe~\cite{Denny2024Computing}.
