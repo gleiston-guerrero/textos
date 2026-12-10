@@ -952,13 +952,13 @@ BoldItalicFont = {*}
 \setcounter{page}{891}
 		\chapter{Proyecto integrador en SI \label{ch:chapter19}}
 		\aperturacapitulo
-			{Este capítulo reúne lo estudiado en un proyecto completo: un sistema de control de inventario y ventas para una pequeña empresa, con base de datos PostgreSQL y organizado según el patrón MVC. El desarrollo sigue un proceso iterativo e incremental basado en Scrum y organiza sus productos de trabajo de acuerdo con las normas IEEE e ISO/IEC/IEEE de IS, sin entrar en el detalle de cada una.}
+			{Este capítulo reúne lo estudiado en un proyecto completo: un sistema de control de inventario y ventas para una pequeña empresa, con base de datos PostgreSQL y organizado según el patrón MVC. El desarrollo sigue un proceso iterativo e incremental basado en Scrum y organiza sus productos de trabajo según las normas IEEE e ISO/IEC/IEEE de IS.}
 			{
 				\item Comparar los enfoques de desarrollo en cascada, iterativo e incremental y ágil.
 				\item Adaptar los roles, los eventos y los artefactos de Scrum a un proyecto individual.
-				\item Relacionar cada producto de trabajo con la norma IEEE o ISO/IEC/IEEE que lo orienta.
+				\item Relacionar cada producto de trabajo con su norma IEEE o ISO/IEC/IEEE.
 				\item Redactar requisitos e historias de usuario verificables para un SI.
-				\item Diseñar, implementar y probar en Java un sistema en capas con persistencia en base de datos.
+				\item Diseñar, implementar y probar en Java un sistema en capas con base de datos.
 				\item Planificar la verificación y la gestión de la configuración de cada incremento.
 			}
 			{
@@ -1055,9 +1055,9 @@ BoldItalicFont = {*}
 				\subsection{Métodos ágiles}
 					En 2001, un grupo de profesionales que practicaban métodos de desarrollo ligeros publicó el Manifiesto para el desarrollo ágil de software, que resume su postura en cuatro valores: los individuos y sus interacciones por encima de los procesos y las herramientas; el software que funciona por encima de la documentación exhaustiva; la colaboración con el cliente por encima de la negociación contractual; y la respuesta ante el cambio por encima del seguimiento de un plan. El propio manifiesto aclara que los elementos de la derecha tienen valor, pero que se valoran más los de la izquierda~\cite{Beck2001AgileManifesto}. Los métodos ágiles son, por tanto, métodos iterativos e incrementales que añaden un énfasis particular en la colaboración y en la adaptación continua.
 
-					Bajo ese marco común se agrupan propuestas con focos distintos: Programación Extrema (XP) se concentra en prácticas técnicas como la programación en parejas, las pruebas automatizadas y la integración continua; Kanban, en visualizar el flujo de trabajo y limitar el trabajo en curso; y Scrum, en la organización del equipo mediante ciclos de duración fija. Con el tiempo, estos métodos pasaron de aplicarse en equipos pequeños a influir en la forma de trabajar de organizaciones completas, y Scrum se convirtió en uno de los más difundidos~\cite{Hoda2018RiseAgile}. La Tabla~\ref{tab:enfoquesDesarrollo} compara los enfoques descritos.
+					Bajo ese marco común se agrupan propuestas con focos distintos: Programación Extrema (XP) se concentra en prácticas técnicas como la programación en parejas, las pruebas automatizadas y la integración continua; Kanban, en visualizar el flujo de trabajo y limitar el trabajo en curso; y Scrum, en la organización del equipo mediante ciclos de duración fija. Con el tiempo, estos métodos pasaron de aplicarse en equipos pequeños a influir en la forma de trabajar de organizaciones completas, y Scrum se convirtió en uno de los más difundidos~\cite{Hoda2018RiseAgile}. La Tabla~\ref{tab:enfoquesDesarrollo} compara los enfoques descritos según la planificación, las entregas, la respuesta al cambio, la documentación y la situación en que conviene cada uno. Ninguno es superior en todos los casos; la elección depende del proyecto.
 
-					\begin{table}[H]
+					\begin{table}[!htb]
 						\centering
 						\caption{Comparación entre enfoques de desarrollo de software}
 						\label{tab:enfoquesDesarrollo}
@@ -1141,7 +1141,7 @@ BoldItalicFont = {*}
 						\fuente{Elaboración propia a partir de~\cite{Schwaber2020Scrum}.}
 					\end{table}
 
-					Para sprints más cortos, la planificación, la revisión y la retrospectiva suelen durar menos~\cite{Schwaber2020Scrum}. Las duraciones fijas no son una formalidad: limitan el tiempo dedicado a reuniones y obligan a decidir con la información disponible, en lugar de postergar las decisiones a la espera de un análisis completo que en un problema complejo nunca llega.
+					Para sprints más cortos, la planificación, la revisión y la retrospectiva suelen durar menos~\cite{Schwaber2020Scrum}. Las duraciones fijas no son una formalidad: limitan el tiempo dedicado a reuniones y obligan a decidir con la información disponible, en lugar de postergar las decisiones a la espera de un análisis completo que en un problema complejo nunca llega. Un evento que se alarga pierde ese efecto, porque las decisiones vuelven a postergarse y el equipo deja de recibir retroalimentación a tiempo.
 
 				\subsection{Artefactos y compromisos}
 					Scrum define tres artefactos, cada uno asociado a un compromiso que da transparencia y foco al trabajo~\cite{Schwaber2020Scrum}. La pila del producto (\textit{product backlog}) es la lista ordenada y cambiante de todo lo que se necesita para mejorar el producto; su compromiso es el objetivo del producto, el estado futuro que el equipo persigue a largo plazo. La pila del sprint (\textit{sprint backlog}) reúne el objetivo del sprint, los elementos seleccionados para él y el plan para entregarlos; su compromiso es precisamente el objetivo del sprint. El incremento es un paso concreto hacia el objetivo del producto, que debe ser utilizable; su compromiso es la definición de terminado, la descripción formal del estado que debe alcanzar un elemento para formar parte del incremento.
@@ -1156,7 +1156,7 @@ BoldItalicFont = {*}
 				\subsection{Evidencia sobre la efectividad de los equipos Scrum}
 					Aplicar los eventos y los artefactos no garantiza por sí mismo buenos resultados. Verwijs y Russo estudiaron 1\,978 equipos Scrum, con datos de 4\,940 profesionales, y propusieron una teoría según la cual la efectividad de estos equipos depende de cinco factores principales: la capacidad de respuesta, es decir, entregar con frecuencia y adaptarse a lo que se aprende; la atención a los interesados y a sus necesidades; la mejora continua; la autonomía del equipo; y el apoyo de la dirección de la organización~\cite{Verwijs2023ScrumTeamEffectiveness}.
 
-					Para un desarrollador que comienza, la conclusión práctica es que Scrum funciona cuando se usa para lo que fue concebido: obtener retroalimentación temprana sobre un producto que funciona y mejorar de forma continua el producto y la manera de trabajar. Ese es el criterio con el que se organiza el proyecto integrador en la sección siguiente.
+					Para un desarrollador que comienza, la conclusión práctica es que Scrum funciona cuando se usa para lo que fue concebido: obtener retroalimentación temprana sobre un producto que funciona y mejorar de forma continua el producto y la manera de trabajar. Ese es el criterio con el que se organiza el proyecto integrador en la sección siguiente. En términos concretos, cada sprint del proyecto terminará con un programa que compila, se ejecuta y supera las pruebas de las historias incluidas en él, aunque todavía no ofrezca todas las funciones previstas; las funciones restantes esperan en la pila del producto hasta el sprint que las incorpore. Así, el avance se mide por lo que funciona, no por lo que se ha escrito.
 
 			\section{Organización del proyecto con Scrum}
 				Esta sección adapta el marco de trabajo descrito al tamaño del proyecto integrador, identifica las normas que orientan sus documentos y presenta el plan de sprints con el que se construirá el sistema.
@@ -1649,7 +1649,7 @@ public class ControladorVentas {
 
 					El Listado de código~\ref{lst:proyectoSistema} presenta la clase principal, que crea en orden la conexión, el DAO de PostgreSQL, el servicio, la vista y el controlador, y luego inicia el menú; si la conexión falla, informa el motivo y termina. La conexión y el \texttt{Scanner} se declaran en un \texttt{try} con recursos, que los cierra al terminar aunque ocurra un error~\cite{Bloch2018EffectiveJava}. Los datos de conexión se escriben en el código para simplificar el ejemplo; en un sistema real se leen de un archivo de configuración o de variables de entorno, porque una contraseña nunca debe quedar en el código fuente ni en el repositorio.
 
-					Para ejecutar el sistema se crea primero la base de datos \texttt{inventario} y se ejecuta en ella el guion del Listado de código~\ref{lst:proyectoSQL}, por ejemplo con \texttt{psql -U postgres -d inventario -f inventario.sql}. A continuación se descarga el controlador JDBC de PostgreSQL desde \url{https://jdbc.postgresql.org}, un archivo con un nombre como \texttt{postgresql-42.7.4.jar}, se copia en la carpeta del proyecto y se compila con \texttt{javac *.java}. Finalmente, el programa se ejecuta indicando el controlador en la ruta de clases: \texttt{java -cp ".;postgresql-42.7.4.jar" SistemaVentas} en Windows, o con dos puntos en lugar de punto y coma en Linux y macOS. La instrucción \texttt{switch} con flechas requiere Java~14 o posterior. Con versiones anteriores, el mismo menú puede escribirse con la forma tradicional de \texttt{case} y \texttt{break}; la lógica del programa no cambia, solo la sintaxis de cada alternativa.
+					Para ejecutar el sistema se crea primero la base de datos \texttt{inventario} y se ejecuta en ella el guion del Listado de código~\ref{lst:proyectoSQL}, por ejemplo con \texttt{psql -U postgres -d inventario -f inventario.sql}. A continuación se descarga el controlador JDBC de PostgreSQL desde \url{https://jdbc.postgresql.org}, un archivo con un nombre como \texttt{postgresql-42.7.4.jar}, se copia en la carpeta del proyecto y se compila con \texttt{javac *.java}. Finalmente, el programa se ejecuta indicando el controlador en la ruta de clases: \texttt{java -cp ".;postgresql-42.7.4.jar" SistemaVentas} en Windows, o con dos puntos en lugar de punto y coma en Linux y macOS. La instrucción \texttt{switch} con flechas requiere Java~14 o posterior. Con versiones anteriores, el mismo menú puede escribirse con la forma tradicional de \texttt{case} y \texttt{break}; la lógica del programa no cambia, solo la sintaxis de cada alternativa. Si la conexión falla, el programa informa la causa y termina sin abrir el menú, porque ninguna operación del sistema puede realizarse sin la base de datos. El mensaje incluye la descripción de la excepción para facilitar el diagnóstico.
 
 					\begin{lstlisting}[style=javaStyle,caption={Clase SistemaVentas, que ensambla el sistema (Java)},label={lst:proyectoSistema}]
 import java.sql.Connection;

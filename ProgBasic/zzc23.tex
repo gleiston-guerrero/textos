@@ -792,6 +792,22 @@ BoldItalicFont = {*}
 \makeatother
 
 \raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
 
 %---------------------------------------------------------
 % Inicio del documento
@@ -934,7 +950,7 @@ BoldItalicFont = {*}
 	\mainmatter
 \appendix
 \setcounter{chapter}{1}
-\setcounter{page}{949}
+\setcounter{page}{945}
 	\chapter{Codificación de caracteres: de ASCII a Unicode}
 		La \emph{codificación de caracteres} establece una correspondencia entre símbolos (letras, dígitos, signos, controles) y valores numéricos que un sistema digital puede almacenar, transmitir y procesar. En programación, este mapeo condiciona tareas tan diversas como validación de entradas, serialización de datos, interoperabilidad entre sistemas, normalización de texto y depuración de errores por interpretación de bytes. Por tal motivo, un aprendizaje riguroso de programación se beneficia cuando el programador distingue con precisión entre: (i) \emph{repertorio} de caracteres (qué símbolos existen), (ii) \emph{codificación} (cómo se traducen a números) y (iii) \emph{codificación de bytes} (cómo esos números se representan en memoria y en archivos)~\cite{Unicode2025Standard,ISOIEC6461991,Yergeau2003UTF8}.
 		
@@ -1234,7 +1250,7 @@ BoldItalicFont = {*}
 					\end{longtable}
 					}
 										
-					En síntesis, cuando un programa recibe un byte con valor 0x93, el símbolo resultante depende de la tabla: en Windows-1252 corresponde a comillas tipográficas (\textquotedblleft), mientras que en ISO/IEC 8859-1 ese valor se reserva para control C1. Esta diferencia explica fallas de interoperabilidad, aparición de caracteres ``extraños'' y necesidad de conversiones explícitas en lectura de archivos, de acuerdo con lo señalado por \textcite{Microsoft2021CodePage,Unicode2025Standard}. Por esa razón, al abrir un archivo de texto conviene saber con qué codificación se guardó, en lugar de suponerla.
+					En síntesis, cuando un programa recibe un byte con valor 0x93, el símbolo resultante depende de la tabla: en Windows-1252 corresponde a comillas tipográficas (\textquotedblleft), mientras que en ISO/IEC 8859-1 ese valor se reserva para control C1. Esta diferencia explica fallas de interoperabilidad, aparición de caracteres ``extraños'' y necesidad de conversiones explícitas en lectura de archivos, de acuerdo con lo señalado por \textcite{Microsoft2021CodePage,Unicode2025Standard}. Por esa razón, al abrir un archivo de texto conviene saber con qué codificación se guardó, en lugar de suponerla. En Java, esa codificación se indica de forma explícita al leer el archivo, por ejemplo con \texttt{StandardCharsets.UTF\_8}.
 					
 				\subsubsection*{Unicode y UTF-8: estándar global para texto}
 					Unicode define un repertorio amplio de caracteres (códigos U+XXXX) y asigna puntos de código a letras, símbolos, emoji y escrituras completas. En la práctica, UTF-8 codifica esos puntos de código en secuencias de 1 a 4 bytes: para U+0000 a U+007F coincide con ASCII, lo cual facilita compatibilidad con software heredado. Este diseño sugiere una práctica de programación recomendada: conservar UTF-8 como codificación por defecto en archivos y comunicaciones, y convertir a tablas de 8 bits únicamente cuando el contexto lo exija (por ejemplo, archivos legacy)~\cite{Unicode2025Standard,Yergeau2003UTF8}. Esta conversión debe hacerse en un único punto del programa, nunca de forma dispersa.
@@ -1268,6 +1284,8 @@ BoldItalicFont = {*}
 				\[
 				U+00F1 = 00000000\ 11110001_2
 				\]
+				Como el punto de código no cabe en 7 bits, UTF-8 usa la forma de dos bytes, que ofrece 11 bits: cinco en el primero, tras el prefijo \texttt{110}, y seis en el segundo, tras el prefijo \texttt{10}.
+
 				Distribución en UTF-8 (2 bytes):
 				\[
 				\underbrace{11000011}_{\text{Byte 1}}

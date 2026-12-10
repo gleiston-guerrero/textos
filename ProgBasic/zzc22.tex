@@ -792,6 +792,22 @@ BoldItalicFont = {*}
 \makeatother
 
 \raggedbottom
+% Sin líneas viudas ni huérfanas: ningún párrafo deja una sola línea al pie ni al comienzo de una página
+\widowpenalty=10000
+\clubpenalty=10000
+\makeatletter\@clubpenalty=10000
+% Un listado no se corta entre su última línea, el filete inferior del marco y su título
+\lst@AddToHookAtTop{DeInit}{\ifvmode\nobreak\fi}
+% Un listado de hasta 40 líneas no se divide; uno mayor deja al menos 3 líneas a cada lado del corte (el total se toma del .aux)
+\newcount\lstzz@n \newcount\lstzz@k \newcount\lstzz@id
+\def\lstzzset#1#2{\expandafter\gdef\csname lstzz@N@#1\endcsname{#2}}
+\lst@AddToHook{Init}{\lst@ifdisplaystyle\global\advance\lstzz@id\@ne\global\lstzz@k\z@\expandafter\ifx\csname lstzz@N@\the\lstzz@id\endcsname\relax\global\lstzz@n\z@\else\global\lstzz@n\csname lstzz@N@\the\lstzz@id\endcsname\relax\fi\fi}
+\newif\iflstzzlibre % \lstzzlibretrue antes de un listado permite dividirlo donde haga falta (p. ej., junto a una figura)
+\def\lstzz@pen{\lst@ifdisplaystyle\global\advance\lstzz@k\@ne\iflstzzlibre\else\ifnum\lstzz@n>\z@\@tempswafalse\ifnum\lstzz@n<41 \@tempswatrue\fi\ifnum\lstzz@k<4 \@tempswatrue\fi\ifnum\numexpr\lstzz@n-\lstzz@k\relax<2 \@tempswatrue\fi\if@tempswa\nobreak\fi\else\ifnum\lstzz@k=\@ne\nobreak\fi\fi\fi\fi}
+\def\lst@NewLine{\ifx\lst@OutputBox\@gobble\else\par\lstzz@pen\noindent\hbox{}\fi\global\advance\lst@newlines\m@ne\lst@newlinetrue}
+\lst@AddToHook{DeInit}{\global\lstzzlibrefalse\lst@ifdisplaystyle\immediate\write\@auxout{\string\lstzzset{\the\lstzz@id}{\the\lstzz@k}}\fi}
+\AtBeginDocument{\let\lstMakeCaptionOriginal\lst@MakeCaption\def\lst@MakeCaption#1{\if b#1\ifvmode\nobreak\fi\fi\lstMakeCaptionOriginal{#1}}}
+\makeatother
 
 %---------------------------------------------------------
 % Inicio del documento
@@ -934,7 +950,7 @@ BoldItalicFont = {*}
 	\mainmatter
 \appendix
 \setcounter{chapter}{0}
-\setcounter{page}{943}
+\setcounter{page}{939}
 	\chapter{Operaciones bit a bit, máscaras y estados}		
 		Las operaciones bit a bit permiten manipular directamente los bits que componen un valor almacenado en memoria. En lenguajes como C y C++, estas operaciones actúan sobre representaciones binarias completas (palabras de 8, 16, 32 o 64 bits), mientras que los operadores lógicos trabajan sobre valores booleanos derivados de expresiones. Distinguir entre ambos niveles resulta fundamental en programación de SI cuando se diseñan mecanismos de control de estados, permisos y banderas codificadas dentro de variables enteras.
 		
