@@ -1,0 +1,493 @@
+%  capitulo: Computación Paralela y Distribuida
+\chapter{Computación paralela y distribuida}\label{cap:paralela}
+
+\mapacapitulo{%
+	\item Clasificar arquitecturas paralelas con la taxonomía de Flynn.
+	\item Estimar la aceleración\index{aceleracion (speedup)@aceleración (speedup)} máxima con la ley de Amdahl\index{ley de amdahl@ley de Amdahl}.
+	\item Paralelizar tareas en Java con ejecutores, CompletableFuture\index{completablefuture@CompletableFuture} y Fork/Join\index{fork/join@Fork/Join}.
+}{%
+	\item Hilos\index{hilo@hilo} en Java (Cap.~\ref{cap:comunicacion}).
+	\item Complejidad de algoritmos.
+}
+
+% -------------------------------------------------------------
+\section{Fundamentos y taxonomía de Flynn}
+% -------------------------------------------------------------
+
+\begin{defbox}{Computación Paralela}
+La \textbf{computación paralela} es el uso simultáneo de múltiples recursos
+computacionales (cores, procesadores, nodos) para resolver un problema más
+rápidamente, dividiendo el trabajo en tareas que se ejecutan concurrentemente.
+\end{defbox}
+
+Michael Flynn clasificó los sistemas de computación según el número de flujos de instrucciones y de datos que manejan simultáneamente \parencite{flynn1972}.
+
+\begin{figure}[H]
+	\centering
+	\hyphenpenalty=10000
+		\begin{tikzpicture}[cel/.style={rectangle, rounded corners=4pt, draw=uteqDark, fill=uteqLight, align=center, text width=4.4cm, minimum height=2.65cm, inner sep=4pt},
+			hdr/.style={rectangle, rounded corners=3pt, fill=uteqDark, text=white, align=center, font=\bfseries}]
+			\node[hdr, text width=4.4cm, minimum height=0.7cm, font=\bfseries] at (0,1.9) {Un flujo de datos (SD)};
+			\node[hdr, text width=4.4cm, minimum height=0.7cm, font=\bfseries] at (5.1,1.9) {Múltiples flujos de datos (MD)};
+			\node[hdr, text width=2.35cm, minimum height=2.65cm, font=\bfseries] at (-3.65,0) {Una instrucción\\(SI)};
+			\node[hdr, text width=2.35cm, minimum height=2.65cm, font=\bfseries] at (-3.65,-2.85) {Múltiples\\instrucciones (MI)};
+			\node[cel, fill=gray!10] at (0,0) {\textbf{SISD}\\[2pt]{CPU clásica de un núcleo:\\procesamiento secuencial}};
+			\node[cel, fill=practiceLight, draw=practiceBlue] at (5.1,0) {\textbf{SIMD}\\[2pt]{GPU, NEON, AVX:\\una instrucción sobre\\muchos datos (vectorial)}};
+			\node[cel, fill=noteLight, draw=noteOrange] at (0,-2.85) {\textbf{MISD}\\[2pt]{Poco común: pipelines\\redundantes para\\tolerancia a fallos}};
+			\node[cel, fill=uteqGreen, text=white, very thick] (mimd) at (5.1,-2.85) {\textbf{MIMD}\\[2pt]{Multinúcleo y clústeres:\\paralelismo real}\\[3pt]{\bfseries Base de los sistemas distribuidos}};
+		\end{tikzpicture}
+	\caption{Taxonomía de Flynn --- clasificación de arquitecturas de computación}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Ley de Amdahl}
+% -------------------------------------------------------------
+
+\begin{defbox}{Ley de Amdahl}
+La \textbf{Ley de Amdahl\index{ley de amdahl@ley de Amdahl}} establece el límite teórico de mejora de velocidad
+(\emph{speedup\index{aceleracion (speedup)@aceleración (speedup)}}) al paralelizar una tarea. Si una fracción $p$ del trabajo puede
+paralelizarse y el resto $(1-p)$ es inherentemente serial:
+\[
+  S(n) = \frac{1}{(1-p) + \dfrac{p}{n}}
+\]
+donde $n$ es el número de procesadores y $S$ es el speedup máximo alcanzable \parencite{amdahl1967, hennessy2019}.
+\end{defbox}
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}
+			\begin{axis}[width=11.5cm, height=7cm, xlabel={Número de procesadores ($n$)}, ylabel={Speedup ($S$)}, xmin=1, xmax=64, ymin=0, ymax=21, ytick={0,2,4,10,20}, grid=major, grid style={gray!20}, axis lines=left, tick label style={font=}, label style={font=}, clip=false]
+				\foreach \l in {2,4,10,20}{\edef\tmp{\noexpand\addplot[dashed, gray!60, domain=1:64, forget plot] {\l};}\tmp}
+				\addplot[very thick, warnRed, smooth, samples=80, domain=1:64] {1/(0.05+0.95/x)} node[right, text=warnRed] {$p=95$\,\% (límite $20\times$)};
+				\addplot[very thick, noteOrange, smooth, samples=80, domain=1:64] {1/(0.10+0.90/x)} node[right, text=noteOrange] {$p=90$\,\% (límite $10\times$)};
+				\addplot[very thick, practiceBlue, smooth, samples=80, domain=1:64] {1/(0.25+0.75/x)} node[right, text=practiceBlue] {$p=75$\,\% (límite $4\times$)};
+				\addplot[very thick, uteqGreen, smooth, samples=80, domain=1:64] {1/(0.50+0.50/x)} node[right, text=uteqGreen] {$p=50$\,\% (límite $2\times$)};
+			\end{axis}
+		\end{tikzpicture}
+	\caption{Ley de Amdahl: el código serial limita el speedup máximo, independiente del número de procesadores}
+\end{figure}
+
+\begin{ejerciciobox}{Calcular la aceleración con la ley de Amdahl}
+Un sistema de procesamiento de imágenes tarda 100 segundos. El 80\% del tiempo
+es paralelizable (aplicación de filtros). Se tienen 8 núcleos disponibles.
+
+\begin{enumerate}
+  \item Calcula el speedup teórico con 8 núcleos.
+  \item Calcula el tiempo total esperado.
+  \item ?`Cuántos núcleos adicionales se necesitarían para reducir el tiempo a 25s?
+  \item ?`Cuál es el límite físico del speedup con infinitos procesadores?
+\end{enumerate}
+\end{ejerciciobox}
+
+\begin{tcolorbox}[title=Resolución --- Ley de Amdahl, colback=green!4, colframe=uteqGreen]
+\textbf{Datos}: $p=0.80$, $n=8$, $T_0=100$s
+
+\textbf{1)} $S(8) = \dfrac{1}{(1-0.80) + \dfrac{0.80}{8}} = \dfrac{1}{0.20 + 0.10} = \dfrac{1}{0.30} \approx \mathbf{3.33}$
+
+\textbf{2)} $T_8 = \dfrac{100}{3.33} \approx \mathbf{30\ \text{segundos}}$
+
+\textbf{3)} Para $T=25$s: $S=4$
+$4 = \dfrac{1}{0.20 + \dfrac{0.80}{n}}$ $\Rightarrow$ $0.25 = 0.20 + \dfrac{0.80}{n}$
+$\Rightarrow$ $n = \dfrac{0.80}{0.05} = \mathbf{16\ \text{nucleos}}$
+
+\textbf{4)} $S_{\max} = \dfrac{1}{1-p} = \dfrac{1}{0.20} = \mathbf{5x}$
+(nunca se puede superar 5x sin importar cuantos núcleos se agreguen)
+\end{tcolorbox}
+
+% -------------------------------------------------------------
+\section{Concurrencia en Java con java.util.concurrent}
+% -------------------------------------------------------------
+
+Java proporciona el paquete \textbf{java.util.concurrent} para gestionar hilos\index{hilo@hilo}, grupos de hilos y tareas asíncronas de forma eficiente \parencite{goetz2006}. A continuación se recorren sus tres herramientas principales, de la más general a la más especializada.
+\begin{elementos}{Tres herramientas de java.util.concurrent}
+	\elemento{ExecutorService}{Reparte tareas entre un grupo fijo de hilos reutilizables.}
+	\elemento{CompletableFuture}{Encadena y combina tareas asíncronas sin bloquear al programa.}
+	\elemento{Fork/Join}{Divide un problema grande en partes que se resuelven en paralelo.}
+\end{elementos}
+
+
+\subsection{ExecutorService: grupos de hilos y tareas}
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[iface/.style={rectangle, rounded corners=3pt, draw=practiceBlue, fill=practiceLight, align=center, minimum width=3.6cm, minimum height=0.95cm},
+			cls/.style={rectangle, rounded corners=3pt, draw=uteqDark, fill=uteqLight, align=center, minimum width=3.6cm, minimum height=0.95cm},
+			ext/.style={-{Triangle[open]}, thick, practiceBlue},
+			impl/.style={-{Triangle[open]}, thick, dashed, uteqDark},
+			crea/.style={-Stealth, thick, dotted, noteOrange}]
+			\def\ifc{{\itshape\guillemotleft interface\guillemotright}\\}
+			\node[iface] (ex) at (0,4.4) {\ifc Executor};
+			\node[iface] (es) at (0,2.7) {\ifc ExecutorService};
+			\node[iface] (ses) at (-4.6,1) {\ifc ScheduledExecutorService};
+			\node[cls] (tpe) at (0,1) {ThreadPoolExecutor};
+			\node[cls] (fjp) at (4.4,1) {ForkJoinPool};
+			\draw[ext] (es) -- (ex);
+			\draw[ext] (ses) |- ([yshift=-2mm]es.west);
+			\draw[impl] (tpe) -- (es);
+			\draw[impl] (fjp) |- ([yshift=-2mm]es.east);
+			\node[rectangle, rounded corners=3pt, draw=noteOrange, fill=noteLight, align=left] (fab) at (0,-1.2) {\textbf{Executors} \ {\itshape(clase fábrica)}\\[2pt]\texttt{newFixedThreadPool(n)} \quad \texttt{newCachedThreadPool()}\\\texttt{newSingleThreadExecutor()} \quad \texttt{newWorkStealingPool()}};
+			\draw[crea] (fab.north) ++(-1,0) -- node[left, text=noteOrange]{crea} ([xshift=-1cm]tpe.south);
+			\draw[crea] (fab.north east) ++(-0.5,0) -- node[right, text=noteOrange]{crea} (fjp.south);
+			\node[anchor=west, align=left] at (3.0,4.2) {\tikz\draw[ext] (0,0) -- (0.6,0); \ extiende\\\tikz\draw[impl] (0,0) -- (0.6,0); \ implementa};
+		\end{tikzpicture}
+	\caption[Jerarquía de interfaces de concurrencia en Java]{Jerarquía de interfaces de concurrencia en Java (paquete \texttt{java.util.concurrent}).}
+\end{figure}
+
+\begin{lstlisting}[style=JavaStyle, caption={ProcesadorImagenes.java --- ExecutorService\index{executorservice@ExecutorService} con Callable y Future}]
+package com.example.paralelo;
+
+import java.util.*;
+import java.util.concurrent.*;
+
+public class ProcesadorImagenes {
+
+    record Imagen(String nombre, int pixeles) {}
+    record ResultadoProcesado(String imagen, long tiempoMs, String estado) {}
+
+    /**
+     * Simula el procesamiento de filtros sobre una imagen.
+     * En un sistema real: redimensionar, aplicar filtros, comprimir.
+     */
+    static ResultadoProcesado procesarImagen(Imagen imagen) {
+        long inicio = System.currentTimeMillis();
+        try {
+            // Simula trabajo proporcional a pixeles (1ms por cada 1000 pixeles)
+            Thread.sleep(imagen.pixeles() / 1000);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return new ResultadoProcesado(imagen.nombre(), 0, "INTERRUMPIDO");
+        }
+        long tiempo = System.currentTimeMillis() - inicio;
+        return new ResultadoProcesado(imagen.nombre(), tiempo, "OK");
+    }
+
+    public static void main(String[] args) throws Exception {
+        List<Imagen> imagenes = List.of(
+            new Imagen("foto_001.jpg", 12_000_000),  // 12MP: ~12ms
+            new Imagen("foto_002.jpg",  8_000_000),  //  8MP: ~8ms
+            new Imagen("foto_003.jpg", 24_000_000),  // 24MP: ~24ms
+            new Imagen("foto_004.jpg", 16_000_000),  // 16MP: ~16ms
+            new Imagen("foto_005.jpg",  6_000_000),  //  6MP: ~6ms
+            new Imagen("foto_006.jpg", 20_000_000)   // 20MP: ~20ms
+        );
+
+        System.out.println("=== PROCESAMIENTO SECUENCIAL ===");
+        long t0 = System.currentTimeMillis();
+        imagenes.forEach(ProcesadorImagenes::procesarImagen);
+        long secuencial = System.currentTimeMillis() - t0;
+        System.out.printf("Tiempo secuencial: %d ms%n%n", secuencial);
+
+        System.out.println("=== PROCESAMIENTO PARALELO (4 hilos) ===");
+        int numHilos = 4;
+        ExecutorService pool = Executors.newFixedThreadPool(numHilos);
+
+        long t1 = System.currentTimeMillis();
+
+        // Enviar tareas al pool y obtener Futures
+        List<Future<ResultadoProcesado>> futuros = new ArrayList<>();
+        for (Imagen img : imagenes) {
+            Future<ResultadoProcesado> futuro = pool.submit(
+                () -> procesarImagen(img)
+            );
+            futuros.add(futuro);
+        }
+
+        // Recoger resultados (bloqueante)
+        for (Future<ResultadoProcesado> f : futuros) {
+            ResultadoProcesado r = f.get();  // espera completar
+            System.out.printf("  %s -> %dms (%s)%n",
+                              r.imagen(), r.tiempoMs(), r.estado());
+        }
+
+        long paralelo = System.currentTimeMillis() - t1;
+        System.out.printf("%nTiempo paralelo (%d hilos): %d ms%n", numHilos, paralelo);
+        System.out.printf("Speedup obtenido: %.2fx%n", (double) secuencial / paralelo);
+
+        pool.shutdown();
+    }
+}
+\end{lstlisting}
+
+\subsection{CompletableFuture: composición asíncrona}
+
+\texttt{CompletableFuture} (Java 8+) permite componer operaciones asíncronas en
+cadena, sin bloquear hilos\index{hilo@hilo}. Es ideal para llamadas a microservicios\index{microservicio@microservicio} en paralelo.
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[src/.style={rectangle, rounded corners=3pt, draw=uteqDark, fill=uteqLight, align=center, minimum width=2.4cm, minimum height=0.85cm},
+			op/.style={rectangle, rounded corners=3pt, draw=practiceBlue, fill=practiceLight, align=center, minimum width=2.4cm, minimum height=0.85cm},
+			arr/.style={-Stealth, thick, uteqDark}]
+			\node[font=\bfseries, text=gray!70!black] at (0,2.7) {Hilo A};
+			\node[font=\bfseries, text=gray!70!black] at (0,-0.4) {Hilo B};
+			\node[src] (t1) at (0,1.9) {\texttt{supplyAsync}\\(consulta a BD)};
+			\node[op] (o1) at (3,1.9) {\texttt{thenApply}\\(transformar)};
+			\node[src] (t2) at (0,0.4) {\texttt{supplyAsync}\\(llamada a API)};
+			\node[op] (o2) at (3,0.4) {\texttt{thenApply}\\(parsear JSON)};
+			\node[op, draw=noteOrange, fill=noteLight] (cb) at (6.1,1.15) {\texttt{thenCombine}\\(unir resultados)};
+			\node[op] (o3) at (9.1,1.15) {\texttt{thenApply}\\(enriquecer)};
+			\node[op, draw=warnRed, fill=warnLight] (ex) at (12.1,1.15) {\texttt{exceptionally}\\(valor por defecto)};
+			\node[src, fill=uteqGreen, text=white] (r) at (12.1,-0.5) {Respuesta final};
+			\draw[arr] (t1) -- (o1); \draw[arr] (t2) -- (o2);
+			\draw[arr] (o1.east) -| ([xshift=-4mm]cb.north);
+			\draw[arr] (o2.east) -| ([xshift=-4mm]cb.south);
+			\draw[arr] (cb) -- (o3); \draw[arr] (o3) -- (ex); \draw[arr] (ex) -- (r);
+			\begin{scope}[on background layer]
+				\fill[gray!8, rounded corners=4pt] (-1.4,1.3) rectangle (4.4,2.95);
+				\fill[gray!8, rounded corners=4pt] (-1.4,-0.65) rectangle (4.4,1.0);
+			\end{scope}
+		\end{tikzpicture}
+	\caption{Composición de CompletableFutures --- tareas en paralelo con combinación}
+\end{figure}
+
+\begin{lstlisting}[style=JavaStyle, caption={PedidoAsincronoService.java --- CompletableFuture\index{completablefuture@CompletableFuture} para microservicios}]
+package com.example.paralelo;
+
+import java.util.concurrent.*;
+import java.util.*;
+
+/**
+ * Simula la orquestacion asincrona de 3 microservicios para crear un pedido:
+ * 1. Verificar cliente (servicio de autenticacion)
+ * 2. Verificar stock (servicio de inventario)
+ * 3. Calcular precio con descuentos (servicio de pricing)
+ * Las tres verificaciones ocurren en PARALELO.
+ */
+public class PedidoAsincronoService {
+
+    // Pool compartido para operaciones asincronas
+    private static final ExecutorService POOL =
+        Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+
+    record ClienteVerificado(String cedula, boolean valido, String segmento) {}
+    record StockVerificado(String producto, int disponible, boolean suficiente) {}
+    record PrecioCalculado(String producto, double precioFinal, double descuento) {}
+    record Pedido(ClienteVerificado cliente, StockVerificado stock,
+                  PrecioCalculado precio, String estado) {}
+
+    /** Simula llamada al microservicio de clientes */
+    static ClienteVerificado verificarCliente(String cedula) {
+        simulateLatency(80);  // 80ms de latencia de red
+        return new ClienteVerificado(cedula, true, "Premium");
+    }
+
+    /** Simula llamada al microservicio de inventario */
+    static StockVerificado verificarStock(String producto, int cantidad) {
+        simulateLatency(120);  // 120ms
+        return new StockVerificado(producto, 50, cantidad <= 50);
+    }
+
+    /** Simula llamada al microservicio de pricing */
+    static PrecioCalculado calcularPrecio(String producto, String segmento) {
+        simulateLatency(60);  // 60ms
+        double base = 100.0;
+        double descuento = "Premium".equals(segmento) ? 0.15 : 0.05;
+        return new PrecioCalculado(producto, base * (1 - descuento), descuento);
+    }
+
+    private static void simulateLatency(int ms) {
+        try { Thread.sleep(ms); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+    }
+
+    public static Pedido crearPedido(String cedula, String producto, int cantidad)
+            throws Exception {
+
+        long inicio = System.currentTimeMillis();
+
+        // Lanzar las 3 verificaciones EN PARALELO
+        CompletableFuture<ClienteVerificado> cfCliente =
+            CompletableFuture.supplyAsync(() -> verificarCliente(cedula), POOL);
+
+        CompletableFuture<StockVerificado> cfStock =
+            CompletableFuture.supplyAsync(() -> verificarStock(producto, cantidad), POOL);
+
+        // El precio depende del segmento del cliente -> debe esperar al cliente
+        CompletableFuture<PrecioCalculado> cfPrecio = cfCliente
+            .thenApplyAsync(
+                cli -> calcularPrecio(producto, cli.segmento()), POOL
+            )
+            .exceptionally(ex -> {
+                System.err.println("[Pricing] Error: " + ex.getMessage());
+                return new PrecioCalculado(producto, 100.0, 0.0);  // fallback
+            });
+
+        // Esperar que TODOS terminen
+        CompletableFuture<Void> todos = CompletableFuture.allOf(cfCliente, cfStock, cfPrecio);
+        todos.get(5, TimeUnit.SECONDS);  // timeout de 5 segundos
+
+        long tiempo = System.currentTimeMillis() - inicio;
+
+        ClienteVerificado cliente = cfCliente.get();
+        StockVerificado   stock   = cfStock.get();
+        PrecioCalculado   precio  = cfPrecio.get();
+
+        String estado = (cliente.valido() && stock.suficiente()) ? "APROBADO" : "RECHAZADO";
+
+        System.out.printf("[Pedido] %s | Cliente: %s (%s) | Stock: %d und | Precio: $%.2f | Tiempo: %dms%n",
+            estado, cliente.cedula(), cliente.segmento(), stock.disponible(),
+            precio.precioFinal(), tiempo);
+
+        return new Pedido(cliente, stock, precio, estado);
+    }
+
+    public static void main(String[] args) throws Exception {
+        System.out.println("=== PEDIDO ASINCRONO CON CompletableFuture ===");
+        System.out.println("Tiempo esperado en secuencial: 80+120+60 = 260ms");
+        System.out.println("Tiempo esperado en paralelo: max(80, 120, 80+60) = 140ms");
+        System.out.println();
+
+        Pedido p = crearPedido("0101234567", "Laptop", 2);
+        System.out.println("Estado final: " + p.estado());
+
+        POOL.shutdown();
+    }
+}
+\end{lstlisting}
+
+\begin{idebox}{IDE: Ejecutar ProcesadorImagenes y PedidoAsincronoService}
+  \resetpasos
+  \paso{Abre IntelliJ IDEA $\rightarrow$ crea un proyecto Maven \texttt{paralelo-java}}
+  \paso{Agrega las clases \texttt{ProcesadorImagenes.java} y \texttt{PedidoAsincronoService.java}}
+  \paso{Click derecho sobre \texttt{ProcesadorImagenes.java} $\rightarrow$ ``Run''}
+  \paso{Observa la diferencia de tiempo entre procesamiento secuencial y paralelo}
+  \paso{Ejecuta \texttt{PedidoAsincronoService} y verifica que el tiempo paralelo}
+        es aproximadamente 140ms (no la suma 260ms)
+  \paso{Experimenta cambiando \texttt{numHilos} en ProcesadorImagenes y observa}
+        como el speedup se acerca al predicho por Amdahl
+\end{idebox}
+
+\subsection{Fork/Join: divide y vencerás en paralelo}
+
+El framework \textbf{Fork/Join\index{fork/join@Fork/Join}} (Java 7+) implementa el patrón divide y vencerás de forma paralela: divide el problema en subproblemas, los reparte entre un grupo fijo de hilos\index{hilo@hilo} y combina los resultados. Cada hilo guarda sus tareas pendientes en una cola propia y, cuando se queda sin trabajo, toma tareas de la cola de otro hilo, una técnica llamada robo de trabajo \parencite{lea2000}.
+
+\begin{lstlisting}[style=JavaStyle, caption={SumatoriaParalela.java --- ForkJoinPool con RecursiveTask}]
+package com.example.paralelo;
+
+import java.util.concurrent.*;
+import java.util.stream.LongStream;
+
+public class SumatoriaParalela extends RecursiveTask<Long> {
+
+    private static final int UMBRAL = 10_000;  // dividir si hay mas de 10k elementos
+    private final long[] datos;
+    private final int inicio;
+    private final int fin;
+
+    public SumatoriaParalela(long[] datos, int inicio, int fin) {
+        this.datos = datos; this.inicio = inicio; this.fin = fin;
+    }
+
+    @Override
+    protected Long compute() {
+        int tamano = fin - inicio;
+
+        if (tamano <= UMBRAL) {
+            // Caso base: calcular de forma secuencial
+            long suma = 0;
+            for (int i = inicio; i < fin; i++) suma += datos[i];
+            return suma;
+        }
+
+        // Caso recursivo: dividir y delegar
+        int medio = inicio + tamano / 2;
+        SumatoriaParalela izquierda = new SumatoriaParalela(datos, inicio, medio);
+        SumatoriaParalela derecha   = new SumatoriaParalela(datos, medio, fin);
+
+        izquierda.fork();   // ejecutar en paralelo
+        long sumaD = derecha.compute();   // calcular derecha en hilo actual
+        long sumaI = izquierda.join();    // esperar resultado izquierda
+
+        return sumaI + sumaD;
+    }
+
+    public static void main(String[] args) {
+        int N = 100_000_000;
+        long[] datos = LongStream.rangeClosed(1, N).toArray();
+        long esperado = (long) N * (N + 1) / 2;
+
+        // Secuencial
+        long t0 = System.currentTimeMillis();
+        long sumaSeq = 0;
+        for (long d : datos) sumaSeq += d;
+        System.out.printf("Secuencial: %d ms | suma=%d%n",
+                          System.currentTimeMillis()-t0, sumaSeq);
+
+        // Fork/Join
+        ForkJoinPool pool = ForkJoinPool.commonPool();
+        System.out.printf("Paralelismo del pool: %d hilos%n", pool.getParallelism());
+
+        long t1 = System.currentTimeMillis();
+        long sumaFJ = pool.invoke(new SumatoriaParalela(datos, 0, datos.length));
+        System.out.printf("Fork/Join: %d ms | suma=%d%n",
+                          System.currentTimeMillis()-t1, sumaFJ);
+
+        // Stream paralelo (alternativa mas simple)
+        long t2 = System.currentTimeMillis();
+        long sumaStream = LongStream.of(datos).parallel().sum();
+        System.out.printf("Stream paralelo: %d ms | suma=%d%n",
+                          System.currentTimeMillis()-t2, sumaStream);
+
+        System.out.println("Resultados correctos: " +
+            (sumaSeq == esperado && sumaFJ == esperado && sumaStream == esperado));
+    }
+}
+\end{lstlisting}
+
+% -------------------------------------------------------------
+
+%------------------------------------------------------------
+\section{Los reportes de fin de periodo de Andesur en paralelo}
+%------------------------------------------------------------
+
+Uno de los problemas que originaron el proyecto Andesur es que los reportes de fin de periodo tardaban más de seis horas. Cada reporte calcula, para unos 38\,000 estudiantes, el promedio ponderado del periodo, el estado académico y los indicadores por carrera y por sede.
+El análisis recorre la descomposición del cálculo, las partes que no admiten paralelismo, la aceleración\index{aceleracion (speedup)@aceleración (speedup)} esperada y los límites de añadir más núcleos.
+
+
+\subsection{Descomposición del cálculo}
+
+El cálculo del promedio de un estudiante no depende del de ningún otro, de modo que el trabajo admite paralelismo de datos. El equipo divide la lista de estudiantes en bloques y los procesa con un \texttt{ForkJoinPool}: cada tarea calcula los promedios de su bloque y devuelve un resumen parcial por carrera, que luego se combina con los demás \parencite{goetz2006}.
+
+\subsection{Partes que no admiten paralelismo}
+
+La consulta inicial de las calificaciones y la escritura final del reporte, en cambio, son secuenciales. La primera depende de la base de datos y la segunda genera un único documento, por lo que no se benefician de más hilos\index{hilo@hilo}.
+
+\subsection{Aceleración esperada}
+
+Las mediciones del sistema actual muestran que alrededor del 10\,\% del tiempo se dedica a esas partes secuenciales. Aplicando la ley de Amdahl\index{ley de amdahl@ley de Amdahl} con $f = 0{,}10$ y $N = 8$ núcleos, la aceleración\index{aceleracion (speedup)@aceleración (speedup)} máxima esperada es
+\begin{equation*}
+	S(8) = \frac{1}{0{,}10 + \frac{0{,}90}{8}} \approx 4{,}7.
+\end{equation*}
+
+El reporte bajaría de unas seis horas a algo más de una hora y cuarto.
+
+\subsection{Límites de añadir más núcleos}
+
+Duplicar los núcleos a 16 solo elevaría la aceleración\index{aceleracion (speedup)@aceleración (speedup)} a 6,4, porque la fracción secuencial pesa cada vez más. El equipo concluye que, para seguir mejorando, debe reducir la parte secuencial, por ejemplo leyendo las calificaciones de los tres nodos en paralelo, antes que comprar un servidor más grande.
+
+\section{Ejercicios de consolidación}
+% -------------------------------------------------------------
+
+\begin{ejerciciobox}{Aplicar la ley de Amdahl a casos reales}
+Un sistema de facturación procesa 10\,000 facturas por hora.
+El análisis muestra que el 70\% del tiempo es en calculos (paralelizable)
+y el 30\% en escrituras a BD (serial por integridad).
+\begin{enumerate}
+  \item Si se agregan 4 nodos de procesamiento, ?`cuanto speedup\index{aceleracion (speedup)@aceleración (speedup)} se obtiene?
+  \item ?`Cuántas facturas por hora se procesarían con 4 nodos?
+  \item ?`Tiene sentido agregar 16 nodos? Calcula y justifica.
+  \item ?`Cómo se podría reducir la fracción serial para mejorar la escalabilidad\index{escalabilidad@escalabilidad}?
+\end{enumerate}
+\end{ejerciciobox}
+
+\begin{ejerciciobox}{Componer tareas con CompletableFuture}
+Diseña (en pseudocódigo o Java) la orquestación asíncrona para la aprobación
+de un crédito bancario que requiere:
+\begin{itemize}
+  \item Verificación en buro de crédito (150ms)
+  \item Análisis de ingresos declarados (200ms)
+  \item Consulta de deudas activas (100ms)
+\end{itemize}
+Las tres consultas son independientes y deben ejecutarse en paralelo.
+Si cualquiera falla, retornar ``CRÉDITO DENEGADO'' como fallback.
+?`Cuál es el tiempo esperado con \texttt{CompletableFuture.allOf()}?
+\end{ejerciciobox}

@@ -1,0 +1,113 @@
+% ============================================================
+%  main.tex  –  Aplicaciones Distribuidas  UTEQ 2026-2027
+%  Documento maestro: incluye preamble y cada semana
+% ============================================================
+\documentclass[12pt,a4paper,openany]{book}
+\input{preamble}
+
+\begin{document}
+
+% ─────────────────── PORTADA ─────────────────────────────────
+\begin{titlepage}
+\centering
+\begin{tikzpicture}[remember picture, overlay]
+  \fill[uteqDark] (current page.north west) rectangle
+    ([yshift=-4cm] current page.north east);
+  \fill[uteqGreen] ([yshift=-4cm] current page.north west) rectangle
+    ([yshift=-4.4cm] current page.north east);
+\end{tikzpicture}
+
+\vspace*{1.5cm}
+{\color{white}\Large\bfseries UNIVERSIDAD TÉCNICA ESTATAL DE QUEVEDO}\\[0.3cm]
+{\color{white}\normalsize Facultad de Ciencias de la Computación}\\[0.15cm]
+{\color{white}\normalsize Carrera de Ingeniería de Software (Rediseño)}\\[3.5cm]
+
+{\Huge\bfseries\color{uteqDark} APLICACIONES}\\[0.3cm]
+{\Huge\bfseries\color{uteqDark} DISTRIBUIDAS}\\[0.5cm]
+{\color{uteqGreen}\rule{10cm}{2pt}}\\[0.5cm]
+{\large\bfseries\color{gray} Material Docente — Desarrollo Temático Semanal}\\[0.3cm]
+{\normalsize\color{gray} Código: ISR-701 \enspace|\enspace Créditos: 2.0 \enspace|\enspace
+7mo Nivel \enspace|\enspace Período 2026-2027 PPA}\\[2.5cm]
+
+\begin{tabular}{@{}rl@{}}
+  \textbf{Docente:}         & Guerrero Ulloa Gleiston Ciceron \\[4pt]
+  \textbf{Correo:}          & \texttt{gguerrero@uteq.edu.ec} \\[4pt]
+  \textbf{Modalidad:}       & Presencial \\[4pt]
+  \textbf{Horas semanales:} & 5 h (Contacto: 2 | Práct./Exp.: 3 | Autónomas: 1) \\[4pt]
+  \textbf{Prerrequisito:}   & Aplicaciones Móviles — 6to Nivel \\
+\end{tabular}
+
+\vfill
+{\color{uteqGreen}\rule{\linewidth}{1pt}}\\[0.3cm]
+{\small Quevedo — Los Ríos — Ecuador \quad|\quad 2026}
+\end{titlepage}
+
+% ─────────────────── PREFACIO ────────────────────────────────
+\chapter*{Prefacio}
+\addcontentsline{toc}{chapter}{Prefacio}
+
+Este material docente ha sido elaborado con el propósito de servir como texto guía
+completo para la asignatura \textbf{Aplicaciones Distribuidas} (ISR-701) de la
+Carrera de Ingeniería de Software de la UTEQ.  Cubre las 18 semanas del período
+2026-2027 PPA siguiendo fielmente el sílabo y el programa analítico aprobados.
+
+Cada capítulo corresponde a una semana de clases e incluye:
+
+\begin{itemize}
+  \item Desarrollo teórico amplio con definiciones formales, propiedades y análisis
+        crítico.
+  \item Diagramas TikZ originales para ilustrar conceptos arquitectónicos, protocolos
+        y flujos de datos.
+  \item Ejercicios resueltos paso a paso con código fuente completo, preferentemente
+        en \textbf{Java con Spring Boot}, complementado con Python, YAML y SQL según
+        el contexto.
+  \item Guías de laboratorio con instrucciones detalladas para
+        \textbf{IntelliJ IDEA} como IDE principal.
+  \item Actividades prácticas y ejercicios propuestos alineados con los mecanismos
+        de evaluación del sílabo (GA, TA, EV).
+\end{itemize}
+
+\noindent\textbf{Lenguaje principal:} Java 21 LTS con Spring Boot 3.x.  Las
+herramientas de orquestación y scripting utilizan Python 3.12, Bash y YAML.
+
+\noindent\textbf{Entorno de desarrollo:} IntelliJ IDEA Community/Ultimate 2024.x,
+Maven 3.9+, Docker Desktop 4.x, Git 2.x.
+
+\tableofcontents
+\listoffigures
+\listoftables
+
+% ─────────────────── PARTES Y SEMANAS ────────────────────────
+
+\part{Generalidades de los Sistemas Distribuidos}
+\input{semanas/semana01}
+\input{semanas/semana02}
+\input{semanas/semana03}
+\input{semanas/semana04}
+
+\part{Arquitecturas Distribuidas}
+\input{semanas/semana05}
+\input{semanas/semana06}
+\input{semanas/semana07}
+\input{semanas/semana08}
+
+\part{Bases de Datos Distribuidas}
+\input{semanas/semana09}
+\input{semanas/semana10}
+\input{semanas/semana11}
+
+\part{Computación Paralela y Distribuida}
+\input{semanas/semana12}
+\input{semanas/semana13}
+\input{semanas/semana14}
+
+\part{Desarrollo de Aplicaciones en Capas}
+\input{semanas/semana15}
+\input{semanas/semana16}
+\input{semanas/semana17}
+\input{semanas/semana18}
+
+% ─────────────────── BIBLIOGRAFÍA ────────────────────────────
+\printbibliography[title={Referencias Bibliográficas},heading=bibintoc]
+
+\end{document}

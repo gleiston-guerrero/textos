@@ -1,0 +1,537 @@
+% ============================================================
+%  preamble.tex  –  Aplicaciones Distribuidas
+%  Paquetes, colores, entornos y comandos personalizados
+% ============================================================
+
+% ── CODIFICACIÓN Y LENGUA ────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noindentfirst,es-tabla,es-ucroman]{babel}
+
+% ── TIPOGRAFÍA ───────────────────────────────────────────────
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{textcomp}
+
+% ── MATEMÁTICAS ──────────────────────────────────────────────
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+
+% ── GEOMETRÍA ────────────────────────────────────────────────
+% Márgenes de libro a doble cara: interior < exterior y superior < inferior
+% (proporción interior:superior:exterior:inferior = 22:27:33:36 mm).
+% La anchura de caja (155 mm) se conserva para no alterar el ajuste de líneas.
+\usepackage[a4paper,twoside,inner=22mm,outer=33mm,top=27mm,bottom=36mm,
+	headheight=15pt,headsep=7mm,footskip=12mm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\raggedbottom
+
+% ── GRÁFICOS Y DIAGRAMAS ─────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{subcaption}
+
+% ── TIKZ Y PGFPLOTS ──────────────────────────────────────────
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{pgf-umlsd}   % sequence diagrams
+\usepackage{pgf-umlcd}   % class diagrams
+
+\usetikzlibrary{
+  arrows, arrows.meta,
+  shapes, shapes.geometric, shapes.symbols,
+  positioning, calc, fit,
+  backgrounds, shadows,
+  decorations.pathreplacing,
+  decorations.markings,
+  matrix, chains,
+  patterns, patterns.meta,
+  trees, mindmap,
+  automata
+}
+
+% ── PALETA DE COLORES ────────────────────────────────────────
+\usepackage[table,xcdraw,dvipsnames]{xcolor}
+
+\definecolor{uteqGreen}     {RGB}{0,130,60}
+\definecolor{uteqDark}      {RGB}{0,80,35}
+\definecolor{uteqLight}     {RGB}{230,248,235}
+\definecolor{practiceBlue}  {RGB}{0,70,140}
+\definecolor{practiceLight} {RGB}{230,240,255}
+\definecolor{noteOrange}    {RGB}{200,100,0}
+\definecolor{noteLight}     {RGB}{255,240,220}
+\definecolor{codeGray}      {RGB}{248,248,248}
+\definecolor{codeBorder}    {RGB}{200,200,200}
+\definecolor{warnRed}       {RGB}{180,0,0}
+\definecolor{warnLight}     {RGB}{255,235,235}
+\definecolor{javaBrown}     {RGB}{139,90,43}
+\definecolor{javaLight}     {RGB}{255,248,220}
+\definecolor{ideGray}       {RGB}{43,43,43}
+\definecolor{ideLight}      {RGB}{240,240,240}
+\definecolor{exerciseViolet}{RGB}{90,0,130}
+\definecolor{exerciseLight} {RGB}{245,235,255}
+
+% TikZ predefined styles
+\tikzset{
+  server/.style={
+    rectangle, rounded corners=4pt,
+    draw=uteqDark, fill=uteqLight,
+    minimum width=2.2cm, minimum height=1.0cm,
+    font=\bfseries, text=uteqDark,
+    align=center
+  },
+  client/.style={
+    rectangle, rounded corners=4pt,
+    draw=practiceBlue, fill=practiceLight,
+    minimum width=2.0cm, minimum height=0.9cm,
+    font=\bfseries, text=practiceBlue,
+    align=center
+  },
+  database/.style={
+    cylinder, shape border rotate=90,
+    draw=uteqDark, fill=uteqLight,
+    minimum width=1.8cm, minimum height=1.2cm,
+    font=\bfseries, text=uteqDark
+  },
+  cloud/.style={
+    cloud, cloud puffs=12, cloud ignores aspect,
+    draw=gray, fill=gray!15,
+    minimum width=3cm, minimum height=1.5cm,
+    font=\bfseries
+  },
+  arrow/.style={-Stealth, thick, draw=uteqDark},
+  darrow/.style={Stealth-Stealth, thick, draw=gray},
+  msgarrow/.style={-Stealth, thick, draw=practiceBlue},
+  failarrow/.style={-Stealth, thick, draw=warnRed, dashed},
+  note/.style={
+    rectangle, rounded corners=2pt,
+    draw=noteOrange, fill=noteLight,
+    font={}, text=black,
+    inner sep=4pt, align=center
+  },
+  process/.style={
+    rectangle, rounded corners=4pt,
+    draw=practiceBlue, fill=practiceLight,
+    minimum width=2.4cm, minimum height=1cm,
+    font=\bfseries,
+    align=center
+  }
+}
+
+% ── TABLAS ───────────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{adjustbox}
+\usepackage{colortbl}
+\renewcommand{\arraystretch}{1.35}
+
+% ── CÓDIGO FUENTE ────────────────────────────────────────────
+\usepackage{listings}
+\usepackage{lstautogobble}
+
+% ── Java
+\lstdefinestyle{JavaStyle}{
+  language=Java,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!80!black}\bfseries,
+  keywordstyle=[2]\color{uteqDark}\bfseries,
+  commentstyle=\color{green!50!black}\itshape,
+  stringstyle=\color{red!70!black},
+  numberstyle=\tiny\color{gray},
+  backgroundcolor=\color{codeGray},
+  rulecolor=\color{codeBorder},
+  numbers=left, numbersep=8pt,
+  stepnumber=1,
+  breaklines=true, breakatwhitespace=false,
+  frame=single, framesep=5pt,
+  tabsize=4, showstringspaces=false,
+  captionpos=b, belowskip=0.8em, aboveskip=0.8em,
+  mathescape=false,
+  texcl=false,
+  morekeywords=[2]{@Override,@SpringBootApplication,@RestController,
+    @GetMapping,@PostMapping,@PutMapping,@DeleteMapping,
+    @Autowired,@Service,@Repository,@Entity,@Id,
+    @GeneratedValue,@Column,@Table,@RequestBody,
+    @PathVariable,@RequestParam,@Bean,@Configuration,
+    @Component,@Transactional,@Test,@BeforeEach,@AfterEach,
+    @ExtendWith,@MockitoExtension,@Mock,@InjectMocks},
+  autogobble=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1
+           {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1
+           {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ñ}{{\~N}}1
+           {¿}{{\textquestiondown}}1 {¡}{{\textexclamdown}}1
+}
+
+% ── Python
+\lstdefinestyle{PythonStyle}{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!80!black}\bfseries,
+  commentstyle=\color{green!50!black}\itshape,
+  stringstyle=\color{red!70!black},
+  numberstyle=\tiny\color{gray},
+  backgroundcolor=\color{codeGray},
+  rulecolor=\color{codeBorder},
+  numbers=left, numbersep=8pt,
+  breaklines=true, frame=single,
+  tabsize=4, showstringspaces=false,
+  captionpos=b, belowskip=0.8em, aboveskip=0.8em,
+  autogobble=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1
+           {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1
+           {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ñ}{{\~N}}1
+           {¿}{{\textquestiondown}}1 {¡}{{\textexclamdown}}1
+}
+
+% ── YAML / Docker
+\lstdefinestyle{YAMLStyle}{
+  language=bash,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue!80!black}\bfseries,
+  commentstyle=\color{green!50!black}\itshape,
+  stringstyle=\color{red!70!black},
+  numberstyle=\tiny\color{gray},
+  backgroundcolor=\color{ideLight},
+  rulecolor=\color{codeBorder},
+  numbers=left, numbersep=8pt,
+  breaklines=true, frame=single,
+  tabsize=2, showstringspaces=false,
+  captionpos=b, belowskip=0.8em, aboveskip=0.8em,
+  autogobble=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1
+           {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1
+           {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ñ}{{\~N}}1
+           {¿}{{\textquestiondown}}1 {¡}{{\textexclamdown}}1
+}
+
+% ── SQL
+\lstdefinestyle{SQLStyle}{
+  language=SQL,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{practiceBlue}\bfseries,
+  commentstyle=\color{green!50!black}\itshape,
+  stringstyle=\color{red!70!black},
+  numberstyle=\tiny\color{gray},
+  backgroundcolor=\color{codeGray},
+  rulecolor=\color{codeBorder},
+  numbers=left, numbersep=8pt,
+  breaklines=true, frame=single,
+  tabsize=4, showstringspaces=false,
+  captionpos=b, belowskip=0.8em, aboveskip=0.8em,
+  autogobble=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1
+           {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1
+           {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ñ}{{\~N}}1
+           {¿}{{\textquestiondown}}1 {¡}{{\textexclamdown}}1
+}
+
+% ── Terminal / Bash
+\lstdefinestyle{BashStyle}{
+  language=bash,
+  basicstyle=\ttfamily\small\color{white},
+  keywordstyle=\color{yellow!80!white}\bfseries,
+  commentstyle=\color{gray!60!white}\itshape,
+  stringstyle=\color{green!60!white},
+  backgroundcolor=\color{ideGray},
+  rulecolor=\color{black},
+  numbers=none, frame=single,
+  breaklines=true, tabsize=2,
+  captionpos=b, belowskip=0.8em, aboveskip=0.8em,
+  autogobble=true,
+  literate={$}{{\$}}1
+           {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1
+           {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1
+           {Ó}{{\'O}}1 {Ú}{{\'U}}1 {Ñ}{{\~N}}1
+           {¿}{{\textquestiondown}}1 {¡}{{\textexclamdown}}1
+}
+
+\lstset{style=JavaStyle}
+
+% Fix global catcode pollution from listings Java language driver.
+% The Java language in listings activates < and > for generics.
+% We reset > to normal (catcode 12) at document begin so TikZ works.
+\AtBeginDocument{%
+  \catcode`\>=12\relax
+  \catcode`\<=12\relax
+}
+
+% ── CAJAS ESPECIALES (tcolorbox) ─────────────────────────────
+\usepackage{pifont}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable,listings,theorems,most}
+
+% Objetivo del capítulo
+\newtcolorbox{rabox}[1]{
+  enhanced, breakable,
+  colback=uteqLight, colframe=uteqDark,
+  fonttitle=\bfseries\color{white},
+  title={Objetivo del capítulo},
+  before upper={#1},
+  arc=4pt, boxrule=1.2pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  drop shadow={opacity=0.25}
+}
+
+% Mapa del capítulo: objetivos y conocimientos previos
+\newcommand{\etiquetamapa}[1]{{\color{uteqDark}\bfseries #1}}
+\newcommand{\mapacapitulo}[2]{%
+	\par\medskip\noindent{\color{uteqGreen}\rule{\linewidth}{1.2pt}}\par\smallskip
+	\noindent\begin{minipage}[t]{0.57\linewidth}\raggedright
+		\etiquetamapa{Objetivos}\par\smallskip
+		\begin{enumerate}[leftmargin=1.4em, itemsep=2pt, topsep=0pt, label=\arabic*.]#1\end{enumerate}
+	\end{minipage}\hfill{\color{gray!50}\vrule width 0.5pt}\hfill
+	\begin{minipage}[t]{0.37\linewidth}\raggedright
+		\etiquetamapa{Conviene repasar}\par\smallskip
+		\begin{itemize}[leftmargin=1.2em, itemsep=2pt, topsep=0pt]#2\end{itemize}
+	\end{minipage}\par\smallskip
+	\noindent{\color{uteqGreen}\rule{\linewidth}{0.6pt}}\par\medskip}
+
+% Concepto/Definición
+\newtcolorbox{conceptobox}[1]{
+  enhanced, breakable,
+  colback=uteqLight, colframe=uteqGreen,
+  fonttitle=\bfseries\color{white},
+  title={\faBookOpen~Definición: #1},
+  arc=4pt, boxrule=1pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+% Caja de concepto sin ícono
+\newtcolorbox{defbox}[1]{
+  blanker, breakable,
+  borderline west={2pt}{0pt}{uteqGreen},
+  left=10pt, top=2pt, bottom=2pt,
+  before skip=10pt plus 2pt, after skip=10pt plus 2pt,
+  before upper={\noindent{\color{uteqDark}\bfseries #1.}\ \itshape}
+}
+
+% Teorema / Propiedad formal
+\newtcolorbox{teoremabox}[1]{
+  enhanced, breakable,
+  colback=blue!4, colframe=practiceBlue,
+  fonttitle=\bfseries\color{white},
+  title={Teorema / Propiedad: #1},
+  arc=4pt, boxrule=1pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+% Actividad Práctica
+\newtcolorbox{practicabox}[1]{
+  enhanced, breakable,
+  colback=practiceLight, colframe=practiceBlue,
+  fonttitle=\bfseries\color{white},
+  title={Actividad Práctica: #1},
+  arc=4pt, boxrule=1pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt
+}
+
+% Ejercicio resuelto
+\newtcolorbox{ejerciciobox}[1]{
+  enhanced, breakable,
+  colback=exerciseLight, colframe=exerciseViolet,
+  fonttitle=\bfseries\color{white},
+  title={Ejercicio resuelto: #1},
+  halign title=flush left, valign=center,
+  overlay unbroken and first={\node[circle, fill=white, draw=exerciseViolet, line width=0.9pt, minimum size=6.4mm, inner sep=0pt, text=exerciseViolet, font=\large] at ([xshift=5.2mm]title.west) {\ding{52}};},
+  arc=4pt, boxrule=1pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  toptitle=4.5pt, bottomtitle=4.5pt, lefttitle=12mm
+}
+
+% Ejercicio propuesto
+\newtcolorbox{ejercicioprop}[1]{
+  enhanced, breakable,
+  colback=yellow!8, colframe=orange!70!black,
+  fonttitle=\bfseries\color{white},
+  title={Ejercicio propuesto: #1},
+  halign title=flush left, valign=center,
+  overlay unbroken and first={\node[circle, fill=white, draw=orange!70!black, line width=0.9pt, minimum size=6.4mm, inner sep=0pt, text=orange!70!black, font=\large] at ([xshift=5.2mm]title.west) {\ding{46}};},
+  arc=4pt, boxrule=1pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  toptitle=4.5pt, bottomtitle=4.5pt, lefttitle=12mm
+}
+
+% Nota importante
+\newtcolorbox{notabox}{
+  blanker, breakable,
+  borderline north={0.5pt}{0pt}{noteOrange},
+  borderline south={0.5pt}{0pt}{noteOrange},
+  top=5pt, bottom=5pt, left=0pt, right=0pt,
+  before skip=10pt plus 2pt, after skip=10pt plus 2pt,
+  fontupper=\small,
+  before upper={\noindent{\bfseries\color{noteOrange}Nota.}\ }
+}
+
+% Guía de IDE paso a paso
+\newtcolorbox{idebox}[1]{
+  blanker, breakable,
+  borderline north={1.2pt}{0pt}{uteqDark},
+  borderline south={0.6pt}{0pt}{uteqDark},
+  top=5pt, bottom=6pt, left=0pt, right=0pt,
+  before skip=12pt plus 2pt, after skip=12pt plus 2pt,
+  before upper={\noindent{\color{uteqDark}\bfseries #1}\hfill{\small\color{gray!70!black}\itshape Paso a paso}\par\vspace{3pt}{\color{gray!45}\hrule height 0.4pt}\vspace{2pt}}
+}
+
+% Caja de IDE terminal
+\newtcolorbox{terminalbox}{
+  enhanced, breakable,
+  colback=ideGray, colframe=black,
+  fonttitle=\bfseries\color{white},
+  title={Terminal / Consola},
+  arc=2pt, boxrule=1pt,
+  left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+
+% Ejemplo
+\newtcolorbox{ejemplobox}[1]{
+  enhanced, breakable,
+  colback=green!5, colframe=uteqDark,
+  fonttitle=\bfseries\color{white},
+  title={Ejemplo: #1},
+  halign title=flush left, valign=center,
+  overlay unbroken and first={\node[circle, fill=white, draw=uteqDark, line width=0.9pt, minimum size=6.4mm, inner sep=0pt, text=uteqDark, font=\large] at ([xshift=5.2mm]title.west) {\ding{43}};},
+  arc=4pt, boxrule=0.8pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  toptitle=4.5pt, bottomtitle=4.5pt, lefttitle=12mm
+}
+
+% Caso de estudio
+\newtcolorbox{casobox}[1]{
+  enhanced, breakable,
+  colback=gray!8, colframe=gray!60,
+  fonttitle=\bfseries\color{white},
+  title={Caso de estudio: #1},
+  halign title=flush left, valign=center,
+  overlay unbroken and first={\node[circle, fill=white, draw=gray!60, line width=0.9pt, minimum size=6.4mm, inner sep=0pt, text=gray!60, font=\large] at ([xshift=5.2mm]title.west) {\ding{72}};},
+  arc=4pt, boxrule=0.8pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  toptitle=4.5pt, bottomtitle=4.5pt, lefttitle=12mm
+}
+
+% ── ÍNDICE ALFABÉTICO ───────────────────────────────────────
+\usepackage{imakeidx}
+\makeindex[title={Índice alfabético}, intoc, columns=2, options={-s indice.ist}]
+
+% ── HIPERVÍNCULOS ────────────────────────────────────────────
+\usepackage[hidelinks,
+  pdftitle={Aplicaciones Distribuidas},
+  pdfauthor={Gleiston Cicerón Guerrero Ulloa},
+  pdfsubject={Sistemas y aplicaciones distribuidas}]{hyperref}
+
+% ── REFERENCIAS BIBLIOGRÁFICAS ───────────────────────────────
+\usepackage{csquotes}
+\usepackage[backend=biber,bibstyle=ieee,citestyle=numeric-comp,sorting=none]{biblatex}
+\renewcommand*{\multicitedelim}{\addcomma}
+\addbibresource{referencias.bib}
+
+% ── ENCABEZADOS Y PIES ───────────────────────────────────────
+\usepackage{fancyhdr}
+\usepackage[fit]{truncate}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[LE,RO]{\small\thepage}
+\fancyhead[LO]{\small\itshape\truncate{0.86\textwidth}{\nouppercase{\rightmark}}}
+\fancyhead[RE]{\small\itshape\truncate{0.86\textwidth}{\nouppercase{\leftmark}}}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% ── TÍTULOS ──────────────────────────────────────────────────
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+  {\raggedright\normalfont\huge\bfseries\color{uteqDark}}
+  {\color{uteqGreen}\chaptertitlename\ \thechapter}{16pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{20pt}
+
+\titleformat{\section}
+  {\raggedright\normalfont\Large\bfseries\color{uteqDark}}
+  {\thesection}{1em}{}
+  [\color{uteqGreen}\titlerule]
+
+\titleformat{\subsection}
+  {\raggedright\normalfont\large\bfseries\color{practiceBlue}}
+  {\thesubsection}{1em}{}
+
+\titleformat{\subsubsection}
+  {\raggedright\normalfont\normalsize\bfseries\color{uteqDark}}
+  {\thesubsubsection}{1em}{}
+
+% ── LISTAS ───────────────────────────────────────────────────
+\usepackage{enumitem}
+\setlist[itemize,1]{leftmargin=1.6em, topsep=4pt, itemsep=2pt,
+  label=\textcolor{uteqGreen}{\textbullet}}
+\setlist[enumerate,1]{leftmargin=1.8em, topsep=4pt, itemsep=2pt}
+\setlist[enumerate,2]{leftmargin=1.4em, topsep=2pt, itemsep=1pt, label=\alph*.}
+
+% ── CONTADORES DE EJERCICIOS ─────────────────────────────────
+\newcounter{ejercicio}[chapter]
+\renewcommand{\theejercicio}{\thechapter.\arabic{ejercicio}}
+\newcommand{\ejercicio}[1]{\stepcounter{ejercicio}%
+  \subsubsection*{Ejercicio \theejercicio: #1}}
+
+% ── PASO NUMERADO ────────────────────────────────────────────
+\newcounter{paso}
+\newcommand{\resetpasos}{\setcounter{paso}{0}}
+\newcommand{\circnum}[1]{\tikz[baseline=(n.base)]\node[circle, fill=uteqGreen, text=white, inner sep=0pt, minimum size=1.25em, font=\footnotesize\bfseries] (n) {#1};}
+\newcommand{\paso}[1]{\stepcounter{paso}\par\smallskip\noindent\hangindent=2em\hangafter=1\makebox[2em][l]{\circnum{\arabic{paso}}}#1\par}
+
+% ── MISCELÁNEA ───────────────────────────────────────────────
+\usepackage{caption}
+\captionsetup{font=small, labelfont={bf,color=uteqDark}}
+\usepackage{wrapfig}
+\usepackage{mdframed}
+\usepackage{xspace}
+\usepackage{soul}     % subrayado, tachado
+
+% Comando para resaltar código inline
+\newcommand{\code}[1]{\texttt{\small\colorbox{codeGray}{#1}}}
+\newcommand{\java}[1]{\texttt{\small\textcolor{blue!70!black}{#1}}}
+\newcommand{\cmd}[1]{\texttt{\small\textcolor{uteqDark}{#1}}}
+
+
+% ── PÁGINAS DE PARTE ─────────────────────────────────────────
+\titleformat{\part}[display]
+	{\centering\normalfont\Huge\bfseries\color{uteqDark}}
+	{\textcolor{uteqGreen}{\Large\MakeUppercase{\partname}~\thepart}\\[10pt]\textcolor{uteqGreen}{\rule{0.4\textwidth}{1.2pt}}}
+	{14pt}
+	{}
+\assignpagestyle{\part}{empty}
+
+% ── TIPOGRAFÍA UNIFORME POR TIPO DE ELEMENTO ─────────────────
+% Figuras: todo el texto en \scriptsize; tablas: \small; código: \small (estilos lstlisting).
+\tikzset{every picture/.append style={execute at begin picture=\scriptsize}}
+\pgfplotsset{every axis/.append style={font=\scriptsize}}
+\AtBeginEnvironment{table}{\small}
+\appto{\bibsetup}{\raggedright}
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+% ------------------------------------------------------------
+% Organizador de elementos: anuncia los elementos que se desarrollan a continuación.
+% Uso: \begin{elementos}[columnas]{Título} \elemento{Término}{Descripción breve} ... \end{elementos}
+% Legible en impreso (escala de grises) y en digital: número en círculo, término en negrita y fondo claro con texto oscuro.
+% ------------------------------------------------------------
+\newcounter{elem}
+\newenvironment{elementos}[2][3]{%
+	\par\bigskip\setcounter{elem}{0}%
+	\noindent{\color{uteqDark}\bfseries\large #2}\par\nopagebreak\smallskip\nopagebreak
+	\begin{tcbraster}[raster columns=#1, raster equal height, raster column skip=6pt, raster row skip=6pt, raster before skip=0pt, raster after skip=0pt]%
+}{%
+	\end{tcbraster}\par\medskip
+}
+\newcommand{\elemento}[2]{%
+	\stepcounter{elem}%
+	\begin{tcolorbox}[enhanced, colback=uteqLight, colframe=uteqGreen, boxrule=0.6pt, arc=3pt, left=6pt, right=6pt, top=6pt, bottom=6pt, halign=center, valign=top, before upper={\hyphenpenalty=10000\exhyphenpenalty=10000}]
+		\circnum{\arabic{elem}}\par\smallskip
+		{\bfseries\color{uteqDark}#1}\par\smallskip
+		{\small #2}
+	\end{tcolorbox}%
+}

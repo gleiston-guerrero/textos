@@ -1,0 +1,630 @@
+% Fragmentos retirados del libro (material docente / de curso)
+% No se compila; se conserva solo como respaldo.
+
+% ===== Origen: semanas/semana01.tex =====
+\semanacab{04 -- 10 de mayo de 2026}{1}
+
+% ===== Origen: semanas/semana01.tex =====
+\begin{practicabox}{Mapa Conceptual Colaborativo: Ecosistema SD (FORM-MC-01)}
+\textbf{Objetivo:} Construir colectivamente el mapa del ecosistema de los sistemas
+distribuidos, relacionando definiciones, propiedades, ejemplos y desafíos.
+
+\textbf{Herramienta:} Miro o Lucidchart (el docente comparte tablero colaborativo).
+
+\textbf{Instrucciones:}
+\begin{enumerate}
+  \item Grupos de 3-4 personas (asignados por el docente).
+  \item Cada grupo ocupa una zona del tablero.
+  \item En 20 minutos construir el mapa con al menos:
+        \begin{itemize}
+          \item Definición central de SD.
+          \item 4 propiedades con ejemplos reales ecuatorianos o latinoamericanos.
+          \item 5 aplicaciones del mundo real clasificadas.
+          \item 3 falacias de Deutsch con su consecuencia técnica.
+        \end{itemize}
+  \item Presentación de 5 min por grupo.
+\end{enumerate}
+
+\textbf{Evaluación:} Completitud del mapa (40\%), precisión conceptual (40\%),
+creatividad en los ejemplos (20\%).
+
+\textbf{Entregable:} Exportar el tablero en PDF y subirlo al LMS antes del final
+de la clase.
+\end{practicabox}
+
+% ===== Origen: semanas/semana01.tex =====
+\subsection{Actividad Práctica de Clase}
+
+% ===== Origen: semanas/semana01.tex =====
+\section{Encuadre Académico}
+% -------------------------------------------------------------
+
+La asignatura \textbf{Aplicaciones Distribuidas} (ISR-701) constituye la cátedra integradora del
+séptimo período de la Carrera de Ingeniería de Software de la UTEQ.  Su razón de ser radica en
+un hecho irrefutable: la totalidad del software empresarial y de misión crítica que opera hoy en
+el mundo ---desde la banca en línea hasta los sistemas de salud, los servicios de streaming y las
+plataformas de comercio electrónico--- funciona sobre infraestructuras distribuidas.
+
+\subsection{Estructura del Curso}
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  \rowcolor{uteqLight}
+  \textbf{Componente} & \textbf{Detalle} \\
+  \midrule
+  Horas totales & 96 h (32 h contacto docente + 48 h presenciales + 16 h autónomas) \\
+  Horas semanales & 5 h (2 h contacto | 3 h práctico-experimental | 1 h autónoma) \\
+  Modalidad & Presencial \\
+  Evaluación & GA (Gestión del Aprendizaje) + TA (Trabajo Autónomo) + EV (Evaluaciones) \\
+  IDE principal & IntelliJ IDEA 2024.x \\
+  Lenguaje principal & Java 21 LTS + Spring Boot 3.x \\
+  Herramientas & Maven 3.9, Docker 4.x, Git 2.x, Postman \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Configuración del Entorno de Desarrollo (Primera Sesión)}
+
+Antes de continuar con la teoría, el estudiante debe dejar listo su entorno de trabajo.
+Seguir estos pasos garantiza reproducibilidad en todas las prácticas del curso.
+
+\begin{idebox}{Instalación y Configuración de IntelliJ IDEA + JDK 21}
+\resetpasos
+\paso{Descargar \textbf{IntelliJ IDEA Community Edition 2024.x} desde
+  \url{https://www.jetbrains.com/idea/download}.  La edición Community es gratuita
+  y suficiente para todo el curso.}
+\paso{Instalar \textbf{JDK 21 (LTS)} de Eclipse Adoptium (\url{https://adoptium.net}).
+  Elegir el instalador MSI (Windows) o PKG (macOS).  En Linux:}
+\begin{lstlisting}[style=BashStyle]
+  sudo apt install temurin-21-jdk   # Ubuntu/Debian
+\end{lstlisting}
+\paso{Instalar \textbf{Apache Maven 3.9+}.  En Linux/macOS usar SDKMAN:}
+\begin{lstlisting}[style=BashStyle]
+  curl -s "https://get.sdkman.io" | bash
+  sdk install maven 3.9.6
+\end{lstlisting}
+En Windows: descargar binarios desde \url{https://maven.apache.org/download.cgi}
+  y agregar \code{MAVEN\_HOME/bin} al \code{PATH}.
+
+\paso{Instalar \textbf{Docker Desktop 4.x} desde \url{https://www.docker.com/products/docker-desktop}.
+  Verificar la instalación:}
+\begin{lstlisting}[style=BashStyle]
+  docker --version   # Docker version 26.x.x
+  docker run hello-world
+\end{lstlisting}
+
+\paso{Abrir IntelliJ IDEA.  Ir a \textit{File $\to$ Settings $\to$ Build, Execution, Deployment
+  $\to$ Build Tools $\to$ Maven}.  Verificar que el campo ``Maven home path'' apunte al Maven
+  instalado.}
+\paso{Configurar el JDK en IntelliJ: \textit{File $\to$ Project Structure $\to$ SDKs $\to$ +
+  $\to$ Add JDK}.  Apuntar al directorio de instalación de Temurin 21.}
+\paso{Instalar plugins recomendados (\textit{File $\to$ Settings $\to$ Plugins}):
+  \textit{Lombok}, \textit{Spring Boot Assistant}, \textit{Docker}, \textit{GitToolBox},
+  \textit{Diagrams.net Integration}.}
+
+\medskip
+\textbf{Verificación:} crear un proyecto Maven simple y ejecutar:
+\begin{lstlisting}[style=BashStyle]
+mvn --version
+java --version
+\end{lstlisting}
+Ambos comandos deben mostrar versiones correctas.
+\end{idebox}
+
+
+% ===== Origen: semanas/semana02.tex =====
+\semanacab{11 -- 17 de mayo de 2026}{2}
+
+% ===== Origen: semanas/semana02.tex =====
+\begin{practicabox}{Taller: Modelado de Comunicación entre Procesos (FORM-TL-01)}
+\textbf{Objetivo:} Comparar las tres formas de comunicación vistas (Sockets,
+RMI, Lamport) mediante implementación y análisis.
+
+\textbf{Parte A --- Sockets}: Modificar el \code{ServidorTCP} para que soporte el
+protocolo:
+\begin{itemize}
+  \item Comando \code{LAMPORT} $\to$ el servidor responde su reloj de Lamport actual.
+  \item Comando \code{ESTADISTICAS} $\to$ retorna: clientes atendidos, mensajes totales,
+        tiempo de actividad.
+\end{itemize}
+
+\textbf{Parte B --- RMI}: Agregar a la \code{CalculadoraRemota} un método
+\code{potencia(double base, double exponente)} y un método \code{raizCuadrada(double n)}.
+Gestionar la excepción cuando \code{n < 0}.
+
+\textbf{Parte C --- Análisis}: Para la simulación de Lamport, agregar un cuarto
+proceso P4 que envíe mensajes a P2 y reciba de P3. Dibujar la traza resultante
+y calcular todos los valores del reloj de Lamport.
+
+\textbf{Entregable}: Repositorio GitHub con código completo + informe PDF (máx. 5 páginas)
+con diagramas de secuencia de cada protocolo.
+\end{practicabox}
+
+% ===== Origen: semanas/semana02.tex =====
+\subsection{Tarea Semana 2}
+
+% ===== Origen: semanas/semana03.tex =====
+\semanacab{18 -- 24 de mayo de 2026}{3}
+
+% ===== Origen: semanas/semana03.tex =====
+\begin{practicabox}{Análisis de Caso: Fallo en Sistema Distribuido Real (FORM-AC-01)}
+\textbf{Caso asignado}: Incidente de CrowdStrike (19 de julio de 2024) --- el mayor
+apagón informático de la historia hasta esa fecha.
+
+\textbf{Instrucciones:}
+\begin{enumerate}
+  \item Leer el postmortem oficial de CrowdStrike y los reportes de Microsoft
+        disponibles públicamente.
+  \item Identificar: tipo de fallo (STRIDE), componentes afectados (sistemas
+        bancarios, aerolíneas, hospitales en Ecuador).
+  \item Analizar qué mecanismos de tolerancia a fallos fallaron o no existían.
+  \item Proponer al menos \textbf{cinco} mejoras técnicas con justificación
+        (cifrado, heartbeat, canary releases, circuit breaker, etc.).
+\end{enumerate}
+
+\textbf{Entregable}: Informe académico individual TA-IND-01 (máx.\ 4 páginas,
+APA 7ma edición, al menos 3 referencias científicas).
+\end{practicabox}
+
+% ===== Origen: semanas/semana03.tex =====
+\subsection{Práctica de Clase -- Semana 3}
+
+% ===== Origen: semanas/semana04.tex =====
+\semanacab{25 -- 31 de mayo de 2026}{4}
+
+% ===== Origen: semanas/semana04.tex =====
+\begin{practicabox}{Evaluación de Progreso -- Unidad 1 (EV-SUM-01 / PE-U1)}
+\textbf{Sistema a implementar}: Mini-sistema distribuido de 3 nodos que combine:
+\begin{enumerate}
+  \item Comunicación TCP multihilo (Semana 2).
+  \item Relojes de Lamport sincronizados (Semana 2).
+  \item Protocolo de heartbeat entre nodos (Semana 3).
+  \item Algoritmo Bully para elegir coordinador (Semana 4).
+  \item El nodo coordinador ejecuta un mini 2PC cuando los otros dos nodos
+        escriben en un ``registro compartido'' (simulado con \code{ConcurrentHashMap}).
+\end{enumerate}
+
+\textbf{Rúbrica}:
+\begin{itemize}
+  \item Comunicación TCP funcional: 20\%.
+  \item Lamport correcto: 20\%.
+  \item Heartbeat + detección de fallo: 20\%.
+  \item Bully funcional: 20\%.
+  \item 2PC con caso de abort: 20\%.
+\end{itemize}
+
+\textbf{Repositorio}: código en GitHub con \code{README.md} que incluya instrucciones
+de ejecución y capturas de pantalla.
+\end{practicabox}
+
+% ===== Origen: semanas/semana05.tex =====
+\semanacab{01 -- 07 de junio de 2026}{5}
+
+% ===== Origen: semanas/semana05.tex =====
+\begin{practicabox}{Taller: Diseño de Arquitectura de Microservicios del PFC (FORM-TL-02)}
+\textbf{Objetivo}: Diseñar la arquitectura completa del Proyecto Final de Curso.
+
+\textbf{Instrucciones} (en grupos de 3-4):
+\begin{enumerate}
+  \item Definir el dominio de negocio del PFC usando Domain-Driven Design (DDD).
+        Identificar bounded contexts.
+  \item Diseñar al menos 4 microservicios independientes con base de datos propia.
+  \item Crear el diagrama de arquitectura con: API Gateway, microservicios,
+        bus de mensajes y BDs.
+  \item Clasificar las comunicaciones: síncronas (REST) vs.\ asíncronas (Kafka).
+  \item Identificar 3 patrones de microservicios a aplicar (Saga, CQRS, Circuit Breaker...).
+  \item Presentar en 10 minutos.
+\end{enumerate}
+\end{practicabox}
+
+% ===== Origen: semanas/semana06.tex =====
+\semanacab{08 -- 14 de junio de 2026}{6}
+
+% ===== Origen: semanas/semana06.tex =====
+\begin{practicabox}{Taller 6: API REST Completa con Documentación OpenAPI (FORM-TL-06)}
+\textbf{Objetivo}: Implementar \code{svc-estudiantes} con todas las capas y documentación.
+
+\textbf{Actividades}:
+\begin{enumerate}
+  \item Crear el proyecto con Spring Initializr siguiendo la Guía IDE de esta semana.
+  \item Implementar \emph{todas} las capas: Entidad, DTOs, Repository, Service, Controller.
+  \item Agregar el manejador global de excepciones con respuestas uniformes.
+  \item Integrar springdoc-openapi y documentar los endpoints con \code{@Operation}.
+  \item Datos de prueba: crear al menos 5 estudiantes con distintos niveles.
+  \item Probar \emph{todos} los casos: éxito (200, 201, 204) y error (404, 409, 422).
+  \item Ejecutar \code{SELECT * FROM estudiantes;} en la consola H2 y capturar pantalla.
+\end{enumerate}
+
+\textbf{Entregables}:
+\begin{itemize}
+  \item Repositorio GitHub con el código fuente completo.
+  \item Carpeta \code{capturas/} con screenshots de Swagger UI para cada código de estado.
+  \item Informe (2 páginas): decisiones de diseño, ventajas de DTOs, reflexión sobre REST.
+\end{itemize}
+\end{practicabox}
+
+% ===== Origen: semanas/semana07.tex =====
+\semanacab{15 -- 21 de junio de 2026}{7}
+
+% ===== Origen: semanas/semana07.tex =====
+\begin{practicabox}{Taller 7: Containerizar el Stack de Microservicios (FORM-TL-07)}
+\textbf{Objetivo}: Desplegar el \code{svc-estudiantes} de la Semana 6 con Docker Compose.
+
+\textbf{Actividades}:
+\begin{enumerate}
+  \item Crear el \code{Dockerfile} multi-stage en el proyecto svc-estudiantes.
+  \item Crear el \code{docker-compose.yml} con PostgreSQL + svc-estudiantes + Nginx.
+  \item Ejecutar \code{docker compose up --build -d} y verificar que todos los servicios inician.
+  \item Modificar \code{application-prod.properties} para conectar a PostgreSQL del compose.
+  \item Probar la API completa via Nginx (puerto 80) con Postman.
+  \item Ejecutar \code{docker stats} y registrar el consumo de memoria de cada servicio.
+  \item Comparar: ejecutar el JAR directo vs en Docker --- \textquestiondown{}diferencia de tiempo de inicio?
+\end{enumerate}
+
+\textbf{Entregables}:
+\begin{itemize}
+  \item Repositorio GitHub con \code{Dockerfile}, \code{docker-compose.yml}, \code{nginx.conf}.
+  \item Capturas: \code{docker compose ps} y pruebas Postman via Nginx.
+  \item Tabla de consumo de recursos (\code{docker stats}).
+  \item Reflexión (1 página): ventajas de contenedores en sistemas distribuidos.
+\end{itemize}
+\end{practicabox}
+
+% ===== Origen: semanas/semana09.tex =====
+\semanacab{29 de junio -- 5 de julio de 2026}{9}
+
+% ===== Origen: semanas/semana09.tex =====
+\begin{practicabox}{Practica Experimental PE-U3-1}
+\textbf{Duracion}: 3 horas | \textbf{Herramientas}: IntelliJ IDEA, Docker Desktop
+
+\textbf{Objetivo}: Implementar el sistema del Banco del Austro con dos nodos PostgreSQL.
+
+\textbf{Entregables}:
+\begin{itemize}
+  \item Repositorio Git con el proyecto Spring Boot
+  \item \texttt{docker-compose-bdd.yml} funcionando
+  \item Capturas de pantalla de las consultas distribuidas en Postman
+  \item Documento (max. 1 pagina): analisis CAP y reglas de Date aplicadas
+\end{itemize}
+
+\textbf{Reto adicional} (+1 punto): Implementa un endpoint
+\texttt{/api/banco/transferencia} que mueva saldo entre cuentas de diferentes
+nodos usando una transaccion manualmente coordinada (simula 2PC con rollback).
+\end{practicabox}
+
+% ===== Origen: semanas/semana10.tex =====
+\semanacab{6 -- 12 de julio de 2026}{10}
+
+% ===== Origen: semanas/semana10.tex =====
+\begin{practicabox}{Practica Experimental PE-U3-2}
+\textbf{Duracion}: 3 horas | \textbf{Herramientas}: IntelliJ IDEA, Docker, Postman
+
+Extiende el proyecto del Banco del Austro:
+\begin{itemize}
+  \item Implementa la tabla \texttt{pedidos} fragmentada horizontalmente en los dos nodos Docker
+  \item Implementa el \texttt{CatalogoDistribuido} y \texttt{PedidoService} del material
+  \item Agrega un endpoint \texttt{GET /api/pedidos/todos} que haga una union distribuida
+        de todos los fragmentos y devuelva todos los pedidos ordenados por ciudad
+  \item \textbf{Reto}: implementa un endpoint \texttt{GET /api/estadisticas/monto-por-ciudad}
+        que retorne el monto total de pedidos por ciudad consultando los fragmentos correctos
+\end{itemize}
+\end{practicabox}
+
+% ===== Origen: semanas/semana11.tex =====
+\semanacab{13 -- 19 de julio de 2026}{11}
+
+% ===== Origen: semanas/semana11.tex =====
+\begin{practicabox}{Practica Experimental PE-U3-3}
+\textbf{Duracion}: 3 horas | \textbf{Herramientas}: IntelliJ, Docker, Postman, Mongo Express
+
+\textbf{Objetivo}: Migrar el catalogo de productos de la cadena SuperMaxi a MongoDB.
+
+\textbf{Entregables}:
+\begin{itemize}
+  \item Documento MongoDB: \texttt{Producto\{id, nombre, categoria, precio, stockPorTienda:[]\}}
+  \item Repositorio con \texttt{findByCategoria()}, \texttt{findBySuperiorAPrecio(double)}
+  \item Endpoint \texttt{PATCH /productos/\{id\}/stock} que actualice el stock de una tienda
+        especifica usando operador \texttt{\$set} sobre el array
+  \item Comparativa (max. 1 pagina): justifica por que MongoDB es mejor que PostgreSQL para
+        este caso especifico de catalogo de productos
+\end{itemize}
+\end{practicabox}
+
+% ===== Origen: semanas/semana12.tex =====
+\semanacab{20 -- 26 de julio de 2026}{12}
+
+% ===== Origen: semanas/semana12.tex =====
+\begin{practicabox}{Practica Experimental PE-U4-1}
+\textbf{Duracion}: 3 horas | \textbf{Herramientas}: IntelliJ IDEA, Java 21
+
+\textbf{Objetivo}: Implementar un sistema de analisis de datos paralelo para
+el procesamiento de registros de transacciones bancarias.
+
+\textbf{Requerimientos}:
+\begin{itemize}
+  \item Generar aleatoriamente 1\,000\,000 de transacciones (id, monto, ciudad, estado)
+  \item Calcular secuencialmente: suma total, promedio, max y min por ciudad
+  \item Paralelizar con \texttt{ForkJoinPool} o \texttt{parallel()} streams
+  \item Comparar tiempos y calcular el speedup obtenido
+  \item Verificar que los resultados son identicos en ambos metodos
+  \item Graficar (con texto ASCII o en papel) la curva de Amdahl con el $p$ medido
+\end{itemize}
+
+\textbf{Entregable}: Repositorio Git + reporte con tiempos medidos y analisis de Amdahl.
+\end{practicabox}
+
+% ===== Origen: semanas/semana13.tex =====
+\semanacab{27 de julio -- 02 de agosto de 2026}{13}
+
+% ===== Origen: semanas/semana13.tex =====
+\begin{practicabox}{PE-U4b: Lambda de Notificaciones (GA-SUM-07)}
+Implementar y probar localmente la función \code{fn-notificacion-matricula}.
+
+\textbf{Opción A --- Prueba local con JUnit (sin AWS)}:
+\begin{enumerate}
+  \item Crear el proyecto Maven con las clases \code{MatriculaEvent},
+    \code{LambdaResponse} y \code{FnNotificacionMatricula}.
+  \item Ejecutar los 3 tests JUnit en IntelliJ: verificar que todos pasan (\checkmark).
+  \item Agregar un 4.º test que pruebe el período vacío.
+\end{enumerate}
+
+\textbf{Opción B --- Emulación con SAM CLI (requiere Docker Desktop)}:
+\begin{enumerate}
+  \item Completar el \code{template.yaml} y construir el JAR con \cmd{mvn package}.
+  \item Ejecutar \cmd{sam local invoke FnNotificacion --event evento.json}.
+  \item Probar los 3 casos: éxito, campo faltante, email inválido.
+\end{enumerate}
+
+\textbf{Opción C --- Cloud Run en GCP (Free Tier, sin tarjeta de crédito)}:
+\begin{enumerate}
+  \item Crear cuenta GCP en \url{https://rectangle, rounded corners=8pt.google.com/free}.
+  \item Desplegar el \code{svc-estudiantes} de la Semana 7 en Cloud Run
+    usando los comandos de la sección~\ref{sec:run}.
+  \item Compartir la URL pública y demostrar el endpoint \code{/api/v1/estudiantes}.
+\end{enumerate}
+\end{practicabox}
+
+% ===== Origen: semanas/semana13.tex =====
+\section{Práctica Guiada}
+%------------------------------------------------------------
+
+
+
+% ===== Origen: semanas/semana13.tex =====
+\section{Taller: Semana 13}
+%------------------------------------------------------------
+
+\begin{ejercicioprop}{FORM-TL-13: Arquitectura Cloud Serverless}
+\textbf{Contexto}: el Departamento de TI de UTEQ desea migrar el proceso de
+matrícula a la nube para evitar el colapso del servidor durante períodos de alta demanda.
+
+\begin{enumerate}
+  \item \textbf{(2 pts)} Explique con un diagrama el ciclo de vida de una función
+    Lambda (cold start $\to$ ejecución $\to$ idle $\to$ freeze $\to$ destroy) y señale
+    en qué fase se genera costo.
+
+  \item \textbf{(3 pts)} Diseñe la arquitectura serverless completa para el
+    sistema de matrícula con: API Gateway, al menos 3 funciones Lambda, una
+    base de datos gestionada, un servicio de mensajería y almacenamiento de
+    comprobantes. Puede usar AWS, GCP o Azure.
+
+  \item \textbf{(3 pts)} Implemente en Java la función
+    \code{fn-validar-prerrequisitos()} que reciba \code{cedulaEstudiante}
+    y \code{codigoMateria}, y retorne si el estudiante puede matricularse
+    (verifique en una lista estática que haya aprobado los prerrequisitos).
+    Incluya mínimo 2 pruebas JUnit con \code{@DisplayName}.
+
+  \item \textbf{(2 pts)} Compare el costo mensual de la arquitectura serverless
+    versus un servidor EC2 t3.small (\$15.18/mes), asumiendo 10\,000 matrículas
+    al mes, cada una con 3 invocaciones Lambda de 300 ms/512 MB.
+    Determine a partir de qué volumen de invocaciones es más económico el servidor.
+\end{enumerate}
+\end{ejercicioprop}
+
+% ===== Origen: semanas/semana14.tex =====
+\semanacab{03 -- 09 de agosto de 2026}{14}
+
+% ===== Origen: semanas/semana14.tex =====
+\begin{practicabox}{PE-U4: Evaluación Unidad 4 --- Pipeline de Procesamiento (EV-SUM-03)}
+\textbf{Implementar un pipeline de procesamiento de datos del PFC}:
+\begin{enumerate}
+  \item \textbf{Ingesta}: publicar eventos al topic Kafka cuando ocurran
+        operaciones CRUD en el sistema.
+  \item \textbf{Procesamiento}: consumer que lee los eventos y actualiza
+        un índice de búsqueda (puede ser un \code{ConcurrentHashMap} en memoria).
+  \item \textbf{Analítica}: job MapReduce que procesa el log de eventos diario
+        y genera estadísticas (eventos por tipo, por usuario, por hora).
+  \item \textbf{Visualización}: endpoint REST \code{GET /api/v1/estadisticas}
+        que retorna el resultado del job MapReduce.
+\end{enumerate}
+Demostrar con 1.000 eventos generados automáticamente que el pipeline procesa
+correctamente y que los consumer groups balancean la carga.
+\end{practicabox}
+
+% ===== Origen: semanas/semana14.tex =====
+\section{Taller: Semana 14}
+%------------------------------------------------------------
+
+\begin{ejercicioprop}{FORM-TL-14: MapReduce, Kafka y Procesamiento Distribuido}
+\begin{enumerate}
+  \item \textbf{(2 pts)} Dado un archivo de texto con 100.000 líneas de log de
+    acceso al sistema académico (formato: \code{2026-08-01T10:23:11 INFO cedula=0912345678 accion=LOGIN}),
+    implemente el algoritmo MapReduce en Java puro (sin Hadoop) para contar
+    el número de accesos por usuario. Use al menos 4 hilos en la fase Map.
+
+  \item \textbf{(3 pts)} Implemente el productor y consumidor Kafka para el
+    módulo principal de su PFC:
+    (a) Productor: publica un \code{EventoNegocio} por cada operación CRUD.
+    (b) Consumidor: lee los eventos y actualiza un contador en memoria.
+    (c) Configurar \code{docker-compose.yml} con Kafka + Zookeeper y demostrar
+    con logs que los mensajes se entregan y consumen.
+
+  \item \textbf{(3 pts)} Implemente el pipeline Kafka Streams del material
+    adaptado a su PFC. El pipeline debe:
+    (a) Filtrar eventos relevantes.
+    (b) Agrupar y contar por algún campo clave (carrera, periodo, tipo).
+    (c) Publicar los resultados en un topic de salida.
+    (d) Exponer el resultado vía REST en tiempo real.
+
+  \item \textbf{(2 pts)} Analice el patrón de comunicación de su pipeline:
+    \textquestiondown{}Dónde puede ocurrir pérdida de mensajes? Configure las propiedades
+    \code{acks=all}, \code{retries=3} y \code{enable.idempotence=true} en el
+    productor y explique qué garantías ofrecen.
+\end{enumerate}
+\end{ejercicioprop}
+
+% ===== Origen: semanas/semana15.tex =====
+\semanacab{10 -- 16 de agosto de 2026}{15}
+
+% ===== Origen: semanas/semana15.tex =====
+\begin{practicabox}{PE-U5a: Arquitectura en Capas del PFC (GA-SUM-08)}
+\textbf{Refactorizar el PFC} para que siga estrictamente la arquitectura N-Capas:
+\begin{enumerate}
+  \item Crear paquetes separados: \code{controller}, \code{service}, \code{repository},
+        \code{model}, \code{dto}, \code{config}, \code{exception}.
+  \item Implementar el patrón Circuit Breaker en al menos una llamada a servicio externo
+        (puede ser una URL HTTP ficticia).
+  \item Aplicar el patrón Strategy para los notificadores (email + sms).
+  \item Verificar SOLID: revisar cada clase con el checklist de los 5 principios.
+  \item Agregar al menos un patrón de los vistos en clase (Facade, Repository,
+        Strategy, Factory o Proxy).
+\end{enumerate}
+\end{practicabox}
+
+% ===== Origen: semanas/semana15.tex =====
+\begin{practicabox}{PE-U5a: Arquitectura en Capas del PFC (GA-SUM-08)}
+Refactorizar el Proyecto Final de Carrera (PFC) para que siga estrictamente
+la arquitectura N-Capas con los patrones aprendidos:
+
+\begin{enumerate}
+  \item \textbf{Estructura de paquetes}: crear los paquetes
+    \code{controller}, \code{service}, \code{repository}, \code{model},
+    \code{dto}, \code{config}, \code{exception}, \code{patrones}.
+
+  \item \textbf{Repository}: definir la interfaz del repositorio principal del PFC
+    e implementar una versión \code{InMemory} para pruebas.
+
+  \item \textbf{Strategy}: implementar al menos 2 estrategias de notificación
+    (email + sms) con el \code{NotificacionService} inyectado por Spring.
+
+  \item \textbf{Factory}: agregar el \code{ReporteFactory} con soporte para
+    PDF y CSV. Exponer el endpoint \code{GET /api/v1/reportes/{entidad}?tipo=CSV}.
+
+  \item \textbf{Checklist SOLID}: revisar cada clase del PFC contra las 5
+    preguntas del diagrama. Documentar al menos una refactorización aplicada.
+\end{enumerate}
+\end{practicabox}
+
+% ===== Origen: semanas/semana15.tex =====
+\section{Práctica Guiada}
+%------------------------------------------------------------
+
+
+
+% ===== Origen: semanas/semana15.tex =====
+\section{Taller: Semana 15}
+%------------------------------------------------------------
+
+\begin{ejercicioprop}{FORM-TL-15: Patrones de Diseño en el PFC}
+\textbf{Contexto}: el módulo de matrícula del PFC tiene el problema de que
+una sola clase \code{MatriculaManager} realiza validaciones, envía emails,
+genera reportes y persiste en BD.
+
+\begin{enumerate}
+  \item \textbf{(2 pts)} Identifique qué principios SOLID viola la clase
+    \code{MatriculaManager} y proponga la estructura de clases refactorizada
+    (puede usar un diagrama UML simplificado).
+
+  \item \textbf{(3 pts)} Implemente el patrón \textbf{Repository} completo:
+    interfaz \code{MatriculaRepository} con al menos 4 métodos relevantes para
+    su PFC, más una implementación \code{InMemory} para pruebas con mínimo
+    2 pruebas JUnit que validen su comportamiento.
+
+  \item \textbf{(3 pts)} Implemente el patrón \textbf{Strategy} para generar
+    comprobantes de matrícula en dos formatos: texto plano y JSON.
+    El servicio debe poder cambiar el formato sin modificar su código
+    (demuestre con una prueba unitaria que el mismo servicio produce ambos formatos).
+
+  \item \textbf{(2 pts)} Implemente el patrón \textbf{Proxy de caché} para el
+    repositorio: almacene los resultados de \code{buscarPorEstudiante()} en memoria
+    con TTL de 30 segundos. Mida y muestre en consola el tiempo ahorrado en la
+    segunda consulta versus la primera.
+\end{enumerate}
+\end{ejercicioprop}
+
+% ===== Origen: semanas/semana16.tex =====
+\semanacab{17 -- 23 de agosto de 2026}{16}
+
+% ===== Origen: semanas/semana16.tex =====
+\begin{practicabox}{PE-U5b: Integración Full-Stack del PFC (GA-SUM-09)}
+\textbf{Completar el PFC con las siguientes capas integradas}:
+\begin{enumerate}
+  \item \textbf{Backend}: al menos 2 microservicios Spring Boot con comunicación
+        Kafka entre ellos.
+  \item \textbf{Frontend}: React + TypeScript con al menos 4 páginas:
+        listado, detalle, creación y edición de recursos.
+  \item \textbf{API Gateway}: Nginx o Spring Cloud Gateway enrutando ambos servicios.
+  \item \textbf{Cache}: Redis para al menos un endpoint de lectura frecuente.
+  \item \textbf{Testing}: al menos 5 tests de integración con \code{@SpringBootTest}.
+  \item \textbf{Dockerización}: \code{docker-compose.yml} que levante todo con
+        \code{docker compose up}.
+\end{enumerate}
+\end{practicabox}
+
+% ===== Origen: semanas/semana16.tex =====
+\section{Taller: Semana 16}
+%------------------------------------------------------------
+
+\begin{ejercicioprop}{FORM-TL-16: Integración Full-Stack con Caché y Seguridad}
+\begin{enumerate}
+  \item \textbf{(2 pts)} Configure Redis en su PFC y aplique \code{@Cacheable}
+    al endpoint de lectura más utilizado. Demuestre con logs y Redis CLI que la
+    segunda llamada no accede a la BD (cache hit). Mida la diferencia de tiempos
+    entre cache miss y cache hit.
+
+  \item \textbf{(3 pts)} Implemente autenticación JWT completa:
+    (a) Endpoint \code{POST /api/v1/auth/login} que retorna el token.
+    (b) Filtro JWT que valida el token en cada request protegido.
+    (c) Al menos un endpoint protegido y uno público.
+    Demuestre con \code{curl} que sin token se recibe 401, y con token 200.
+
+  \item \textbf{(3 pts)} Complete el frontend React de su PFC con:
+    (a) Página de login que guarda el JWT en \code{localStorage}.
+    (b) Interceptor Axios que añade \code{Authorization: Bearer \{token\}} en
+    cada request.
+    (c) Redirect al login si el servidor responde 401 (token expirado).
+
+  \item \textbf{(2 pts)} Actualice el \code{docker-compose.yml} del PFC para
+    incluir Redis. Verifique que \code{docker compose up} levanta:
+    PostgreSQL, Redis, svc-backend, y el frontend estático servido por Nginx.
+    Comparta la URL pública si usó Cloud Run o Railway.
+\end{enumerate}
+\end{ejercicioprop}
+
+% ===== Origen: semanas/semana17.tex =====
+\semanacab{21 -- 27 de septiembre de 2026}{17}
+
+% ===== Origen: semanas/semana17.tex =====
+\begin{practicabox}{Taller 17: CI/CD y Pruebas Automatizadas (FORM-TL-17)}
+\textbf{Objetivo}: Agregar pruebas unitarias e integración al \code{svc-estudiantes}
+y crear un pipeline GitHub Actions.
+
+\textbf{Actividades}:
+\begin{enumerate}
+  \item Escribir mínimo 5 pruebas unitarias del \code{EstudianteService} con JUnit 5 + Mockito.
+  \item Escribir 3 pruebas de integración con Testcontainers + PostgreSQL.
+  \item Configurar JaCoCo para cobertura --- objetivo: $\geq$70\%.
+  \item Crear el archivo \code{.github/workflows/ci.yml} con los pasos: checkout, setup-jdk, test.
+  \item Hacer un commit que rompa una prueba y verificar que GitHub Actions muestra ERROR.
+  \item Reparar la prueba, hacer commit y verificar que el pipeline vuelve a verde.
+  \item Agregar Spring Boot Actuator y verificar \code{/actuator/health}.
+\end{enumerate}
+
+\textbf{Entregables}:
+\begin{itemize}
+  \item Repositorio GitHub con las pruebas y el workflow de CI.
+  \item Captura del pipeline GitHub Actions en verde (todas las pruebas pasaron).
+  \item Reporte de cobertura JaCoCo (HTML).
+  \item Reflexión: \textquestiondown{}qué errores detectaron las pruebas que no se habrían detectado manualmente?
+\end{itemize}
+\end{practicabox}
+

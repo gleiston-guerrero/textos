@@ -1,0 +1,281 @@
+% semana18.tex -- Semana 18: Tutoría Final y Cierre del Curso
+\chapter{Semana 18: Tutoría Final, Integración y Cierre del Curso}
+\semanacab{28 de septiembre -- 04 de octubre de 2026}{18}
+\begin{rabox}{Integra todos los conocimientos del curso en un proyecto completo,
+reflexiona sobre el aprendizaje obtenido y prepara la defensa del proyecto final.}
+\end{rabox}
+
+% -------------------------------------------------------------
+\section{Mapa de Todo el Curso: De los Fundamentos al Despliegue}
+% -------------------------------------------------------------
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize,
+  sem/.style={rectangle, draw=uteqGreen, fill=uteqLight, rounded corners=3pt,
+              minimum width=3.0cm, minimum height=0.9cm, align=center, font=\tiny\bfseries},
+  unit/.style={rectangle, draw=uteqDark, fill=uteqDark, text=white,
+               rounded corners=4pt, minimum width=3.5cm, minimum height=1.0cm,
+               align=center, font=\small\bfseries}]
+
+  % Unidad 1
+  \node[unit, align=center] (u1) at (0, 8) {Unidad 1\\Fundamentos SD};
+  \node[sem, below=0.2cm of u1, xshift=-1.8cm] (s1) {S1: Intro + Transparencias};
+  \node[sem, below=0.2cm of u1, xshift=1.8cm]  (s2) {S2: Comunicación + RMI};
+  \node[sem, below=1.2cm of u1, xshift=-1.8cm] (s3) {S3: Seguridad + Fallos};
+  \node[sem, below=1.2cm of u1, xshift=1.8cm]  (s4) {S4: CAP + 2PC + Bully};
+  \foreach \s in {s1,s2,s3,s4}{ \draw[uteqGreen] (u1) -- (\s); }
+
+  % Unidad 2
+  \node[unit, align=center] (u2) at (7.5, 8) {Unidad 2\\Arquitecturas};
+  \node[sem, below=0.2cm of u2, xshift=-1.8cm] (s5) {S5: Spring Boot Micro.};
+  \node[sem, below=0.2cm of u2, xshift=1.8cm]  (s6) {S6: APIs REST + OpenAPI};
+  \node[sem, below=1.2cm of u2, xshift=-1.8cm] (s7) {S7: Docker + Compose};
+  \node[sem, below=1.2cm of u2, xshift=1.8cm]  (s8) {S8: Tutoría Refuerzo};
+  \foreach \s in {s5,s6,s7,s8}{ \draw[practiceBlue] (u2) -- (\s); }
+
+  % Unidad 3
+  \node[unit, fill=noteOrange, align=center] (u3) at (0, 2.5) {Unidad 3\\BD Distribuidas};
+  \node[sem, above=0.2cm of u3, xshift=-1.8cm] (s9)  {S9: Fundamentos BDD};
+  \node[sem, above=0.2cm of u3, xshift=1.8cm]  (s10) {S10: Fragmentación + Rep.};
+  \node[sem, above=1.2cm of u3, xshift=0cm]    (s11) {S11: NoSQL + Concurrencia};
+  \foreach \s in {s9,s10,s11}{ \draw[noteOrange] (u3) -- (\s); }
+
+  % Unidad 4
+  \node[unit, fill=practiceBlue, align=center] (u4) at (7.5, 2.5) {Unidad 4\\Computación Paralela};
+  \node[sem, above=0.2cm of u4, xshift=-1.8cm] (s12) {S12: Paralelismo + Amdahl};
+  \node[sem, above=0.2cm of u4, xshift=1.8cm]  (s13) {S13: Cloud + Serverless};
+  \node[sem, above=1.2cm of u4, xshift=0cm]    (s14) {S14: MapReduce + Kafka};
+  \foreach \s in {s12,s13,s14}{ \draw[practiceBlue] (u4) -- (\s); }
+
+  % Unidad 5
+  \node[unit, fill=uteqDark, align=center] (u5) at (3.75, 0) {Unidad 5\\Aplicaciones en Capas};
+  \node[sem, above left=0.4cm and 1cm of u5]  (s15) {S15: Patrones N-capas};
+  \node[sem, above=0.4cm of u5]               (s16) {S16: Full-Stack Spring};
+  \node[sem, above right=0.4cm and 1cm of u5] (s17) {S17: Pruebas + CI/CD};
+  \node[sem, above=1.4cm of u5]               (s18) {S18: Tutoría Final};
+  \foreach \s in {s15,s16,s17,s18}{ \draw[uteqDark] (u5) -- (\s); }
+
+  % Conexion entre unidades
+  \draw[-Stealth, very thick, gray!50, dashed] (u1) -- (u2);
+  \draw[-Stealth, very thick, gray!50, dashed] (u2) -- (u3);
+  \draw[-Stealth, very thick, gray!50, dashed] (u3) -- (u4);
+  \draw[-Stealth, very thick, gray!50, dashed] (u4) -- (u5);
+\end{tikzpicture}
+\caption{Mapa completo del curso Aplicaciones Distribuidas --- 18 semanas organizadas
+         en 5 unidades que van de los fundamentos al despliegue en producción.}
+\label{fig:mapa_curso}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Proyecto Integrador Final: Sistema Distribuido Completo}
+% -------------------------------------------------------------
+
+\begin{defbox}{Descripción del Proyecto Final}
+Diseñar e implementar un \textbf{sistema distribuido real} que integre las
+tecnologías y patrones de las 5 unidades del curso. El sistema debe resolver
+un problema concreto del contexto universitario o empresarial ecuatoriano.
+
+\textbf{Requisitos técnicos mínimos}:
+\begin{enumerate}
+  \item \textbf{Arquitectura}: Al menos 3 microservicios independientes con comunicación REST y/o gRPC.
+  \item \textbf{Datos}: Usar BD distribuida (PostgreSQL con réplica, o combinación SQL+NoSQL).
+  \item \textbf{Contenedores}: Todo el sistema debe correr con \code{docker compose up}.
+  \item \textbf{API}: Documentada con OpenAPI 3 / Swagger UI.
+  \item \textbf{Pruebas}: Cobertura $\geq$60\% con JUnit 5 + Testcontainers.
+  \item \textbf{CI/CD}: Pipeline GitHub Actions con build + test + docker push.
+  \item \textbf{Observabilidad}: Spring Boot Actuator + al menos una métrica personalizada.
+\end{enumerate}
+\end{defbox}
+
+\subsection{Ejemplos de Proyectos Sugeridos}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  % Sistema de Notas UTEQ
+  \fill[uteqLight, draw=uteqGreen, rounded corners=5pt] (0,0) rectangle (4.5,3.5);
+  \node[font=\bfseries\small, text=uteqDark] at (2.25,3.1) {Sistema de Notas UTEQ};
+  \node[font=\tiny, align=center, text=uteqDark] at (2.25,1.7)
+    {svc-auth + svc-estudiantes\\svc-profesores + svc-notas\\PostgreSQL + Redis + Docker};
+  % E-Commerce Ecuatoriano
+  \fill[practiceLight, draw=practiceBlue, rounded corners=5pt] (4.8,0) rectangle (9.3,3.5);
+  \node[font=\bfseries\small, text=practiceBlue] at (7.05,3.1) {E-Commerce Ecuatoriano};
+  \node[font=\tiny, align=center, text=practiceBlue] at (7.05,1.7)
+    {svc-catalogo + svc-pedidos\\svc-pagos + svc-envios\\Kafka + MongoDB};
+  % Sistema Hospitalario
+  \fill[noteLight, draw=noteOrange, rounded corners=5pt] (9.6,0) rectangle (14.1,3.5);
+  \node[font=\bfseries\small, text=noteOrange] at (11.85,3.1) {Sistema Hospitalario};
+  \node[font=\tiny, align=center, text=noteOrange] at (11.85,1.7)
+    {svc-pacientes + svc-citas\\svc-recetas + svc-historial\\PostgreSQL + gRPC};
+\end{tikzpicture}
+\caption{Ejemplos de proyectos finales. Cada uno requiere mínimo 3 microservicios
+         comunicados, persistencia, Docker y pruebas automatizadas.}
+\label{fig:proyectos}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Rúbrica de Evaluación del Proyecto Final}
+% -------------------------------------------------------------
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  \matrix[matrix of nodes,
+    nodes={rectangle, draw=codeBorder, minimum height=0.85cm,
+           align=center, font=\scriptsize},
+    column 1/.style={nodes={fill=uteqLight, draw=uteqGreen,
+                     font=\bfseries\scriptsize, minimum width=3.5cm, align=left}},
+    column 2/.style={nodes={fill=codeGray, minimum width=7.5cm, align=left}},
+    column 3/.style={nodes={fill=noteLight, draw=noteOrange,
+                     font=\bfseries\small, minimum width=1.5cm}},
+    row 1/.style={nodes={fill=uteqGreen, text=white, font=\bfseries\small,
+                          minimum height=1.0cm}},
+    row sep=-\pgflinewidth, column sep=-\pgflinewidth
+  ]{
+    Criterio            & Descripción                                       & Pts. \\
+    Arquitectura        & Mín. 3 microservicios, comunicación correcta, API Gateway & 20   \\
+    Código Java         & Spring Boot, buenas prácticas, SOLID, DTOs, manejo errores & 20 \\
+    Base de datos       & Modelo correcto, queries, transacciones, réplica o NoSQL & 15  \\
+    Docker              & Dockerfile multi-stage, docker-compose funcional   & 10   \\
+    Pruebas             & JUnit 5 + Testcontainers, cobertura $\geq$60\%   & 15   \\
+    CI/CD               & GitHub Actions funcional, pipeline verde           & 10   \\
+    Documentación       & README, OpenAPI, decisiones de diseño              & 5    \\
+    Defensa oral        & Responder preguntas técnicas, demostrar comprensión & 5   \\
+    \textbf{TOTAL}      &                                                    & \textbf{100} \\
+  };
+\end{tikzpicture}
+\caption{Rúbrica de evaluación del Proyecto Integrador Final.}
+\label{fig:rubrica}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Reflexión Final: Tecnologías del Curso en el Mercado Laboral}
+% -------------------------------------------------------------
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\scriptsize]
+  % Gráfico de barras: demanda laboral de tecnologías del curso
+  \begin{axis}[
+    xbar, xmin=0, xmax=100,
+    width=12cm, height=8cm,
+    xlabel={Demanda en ofertas laborales Ecuador/LATAM (\%)},
+    symbolic y coords={
+      {OpenTelemetry},
+      {GitHub Actions CI/CD},
+      {Docker Compose},
+      {Kafka/Mensajería},
+      {Microservicios},
+      {Spring Boot},
+      {APIs REST},
+      {Java 21+}
+    },
+    ytick=data,
+    bar width=0.5cm,
+    nodes near coords,
+    nodes near coords align={horizontal},
+    every node near coord/.style={font=\tiny},
+    grid=major,
+    grid style={dashed, gray!30}
+  ]
+    \addplot[fill=uteqGreen, draw=uteqDark] coordinates {
+      (78,{Java 21+})
+      (85,{APIs REST})
+      (72,{Spring Boot})
+      (65,{Microservicios})
+      (48,{Kafka/Mensajería})
+      (60,{Docker Compose})
+      (55,{GitHub Actions CI/CD})
+      (35,{OpenTelemetry})
+    };
+  \end{axis}
+\end{tikzpicture}
+\caption{Demanda estimada de las tecnologías del curso en ofertas laborales de
+         Ingeniería de Software en Ecuador y Latinoamérica (2026).}
+\label{fig:demanda_laboral}
+\end{figure}
+
+% -------------------------------------------------------------
+\section{Preguntas Frecuentes para la Defensa}
+% -------------------------------------------------------------
+
+\begin{ejercicioprop}
+\textquestiondown{}Por qué usaron microservicios y no un monolito?
+
+\medskip
+\textbf{Respuesta esperada}: El equipo eligió microservicios porque [razón específica del
+proyecto: ej. distintos equipos trabajan en módulos diferentes, los módulos tienen
+picos de carga distintos, tecnologías diferentes por módulo]. Se aceptarían igual
+si dicen que empezaron con monolito y extrajeron servicios cuando el código creció,
+siguiendo el consejo de Martin Fowler.
+\end{ejercicioprop}
+
+\begin{ejercicioprop}
+\textquestiondown{}Cómo garantizan la consistencia de datos entre sus microservicios?
+
+\medskip
+\textbf{Respuesta esperada}: Cada microservicio tiene su propia BD (database-per-service
+pattern). Para operaciones que cruzan servicios, usamos [eventos asincrónicos con Kafka /
+Saga pattern / llamadas síncronas con rollback manual]. Aceptamos eventual consistency
+en [casos específicos] porque [justificación de negocio].
+\end{ejercicioprop}
+
+\begin{ejercicioprop}
+\textquestiondown{}Qué harían diferente si pudieran repetir el proyecto?
+
+\medskip
+\textbf{Respuesta esperada} (honesta y reflexiva): Empezaría con un monolito bien
+estructurado y luego extraería servicios. Agregaría las pruebas desde el inicio, no al
+final. Definiría los contratos de API (OpenAPI) antes de implementar.
+\end{ejercicioprop}
+
+% -------------------------------------------------------------
+\section{Cierre y Retroalimentación}
+% -------------------------------------------------------------
+
+\begin{practicabox}{Sesión de Defensa y Cierre (FORM-CIE-01)}
+\textbf{Agenda de la semana de cierre}:
+
+\begin{enumerate}
+  \item \textbf{[30 min]} Defensa del proyecto --- cada grupo tiene 15 minutos:
+    \begin{itemize}
+      \item 8 min: Demostración en vivo del sistema funcionando.
+      \item 5 min: Explicación de decisiones de arquitectura (máximo 3 diapositivas).
+      \item 2 min: Preguntas del docente sobre código específico.
+    \end{itemize}
+  \item \textbf{[15 min]} Retrospectiva del curso:
+    \begin{itemize}
+      \item \textquestiondown{}Qué aprendieron que no sabían al inicio?
+      \item \textquestiondown{}Qué les resultó más desafiante?
+      \item \textquestiondown{}Qué tecnología o patrón aplicarían ya en un trabajo real?
+    \end{itemize}
+  \item \textbf{[10 min]} Recursos para continuar aprendiendo:
+    \begin{itemize}
+      \item Certificaciones: AWS Cloud Practitioner, Spring Certified Professional.
+      \item Libros: \textit{Building Microservices} (Newman), \textit{Designing Data-Intensive Applications} (Kleppmann).
+      \item Proyectos open source para contribuir: Spring Boot, Micrometer.
+      \item Comunidades: JavaUG Ecuador, AWS User Group Guayaquil.
+    \end{itemize}
+\end{enumerate}
+
+\textbf{Entregable Final}:
+\begin{itemize}
+  \item Repositorio GitHub público con el sistema completo.
+  \item \code{README.md} con: descripción, arquitectura (diagrama), instrucciones para correr
+        con \code{docker compose up}, capturas del sistema funcionando.
+  \item Video de 3 min demostrando el sistema (subir a YouTube o Google Drive).
+\end{itemize}
+\end{practicabox}
+
+\begin{notabox}
+  \textbf{Mensaje final del curso}: Los sistemas distribuidos son inherentemente complejos.
+  La complejidad no se elimina --- se \emph{gestiona} con buenos patrones, pruebas automatizadas,
+  observabilidad y documentación. Un sistema distribuido mal diseñado es más difícil de mantener
+  que un monolito bien estructurado. La habilidad más valiosa que llevan de este curso no es
+  conocer Docker o Spring Boot --- es saber \emph{cuándo y por qué} usarlos.
+
+  \medskip
+  \textit{<<A distributed system is one in which the failure of a computer you didn't even know existed
+  can render your own computer unusable.>>} --- Leslie Lamport (1987)
+\end{notabox}

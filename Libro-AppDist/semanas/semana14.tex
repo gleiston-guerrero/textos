@@ -1,0 +1,616 @@
+% ============================================================
+%  capitulo: Procesamiento Masivo de Datos Distribuidos
+% ============================================================
+\chapter{Procesamiento masivo de datos distribuidos}\label{cap:datos-masivos}
+\chaptermark{Procesamiento masivo de datos}
+
+\mapacapitulo{%
+	\item Procesar grandes volúmenes de datos con el modelo MapReduce\index{mapreduce@MapReduce}.
+	\item Publicar y consumir eventos con Apache Kafka\index{apache kafka@Apache Kafka}.
+	\item Calcular indicadores en tiempo real con Kafka Streams\index{kafka streams@Kafka Streams}.
+}{%
+	\item Computación paralela (Cap.~\ref{cap:paralela}).
+	\item Docker\index{docker@Docker} Compose (Cap.~\ref{cap:docker}).
+}
+
+%------------------------------------------------------------
+\section{El paradigma MapReduce}
+MapReduce\index{mapreduce@MapReduce} es un modelo de programación para procesar grandes volúmenes de datos en muchas computadoras a la vez \parencite{dean2008}. Primero se describen sus fases \textit{map}, \textit{shuffle} y \textit{reduce}; después se implementa el ejemplo clásico de conteo de palabras en Java, sin bibliotecas externas.
+
+%------------------------------------------------------------
+
+\subsection{Fases map, shuffle y reduce}
+
+\begin{defbox}{MapReduce}
+\textbf{MapReduce\index{mapreduce@MapReduce}} es un modelo de programación para procesar grandes conjuntos
+de datos en paralelo sobre un clúster de máquinas comunes.  Fue formalizado por
+Google en 2004 \parencite{dean2008} y popularizado por Apache Hadoop, su implementación de código abierto \parencite{shvachko2010}.
+\end{defbox}
+
+Sistemas posteriores, como Apache Spark, generalizan el modelo y conservan los datos en memoria entre etapas, lo que acelera los cálculos que recorren los mismos datos varias veces \parencite{zaharia2016}.
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[mp/.style={rectangle, rounded corners=3pt, draw=uteqDark, fill=white, minimum width=2.4cm, minimum height=0.75cm, font=\bfseries},
+			rd/.style={rectangle, rounded corners=3pt, draw=practiceBlue, fill=white, align=center, minimum width=2.4cm, minimum height=0.95cm},
+			kv/.style={font=\ttfamily, align=center, text=black},
+			res/.style={rectangle, rounded corners=2pt, draw=uteqGreen, fill=uteqGreen, text=white, font=\ttfamily\bfseries, minimum width=2.4cm, minimum height=0.55cm},
+			arr/.style={-Stealth, thick, uteqDark},
+			fase/.style={font=\bfseries, anchor=north west}]
+			\node[rectangle, rounded corners=3pt, draw=gray!60, fill=gray!10, align=center, minimum width=3.4cm, minimum height=0.9cm] (in) at (0,0) {Datos de entrada\\{100 GB de logs, en bloques}};
+			\foreach \x/\i/\k in {-3.6/1/{(error,1)\\(error,1)\\(info,1)}, 0/2/{(warn,1)\\(error,1)\\(warn,1)}, 3.6/3/{(info,1)\\(error,1)\\(debug,1)}}{
+				\node[mp] (m\i) at (\x,-2.0) {Mapper \i};
+				\node[kv] (k\i) at (\x,-3.05) {\k};
+				\draw[arr] (in.south) -- (m\i.north);
+			}
+			\begin{scope}[on background layer]
+				\node[rectangle, rounded corners=5pt, draw=uteqGreen, fill=uteqLight, fit=(m1)(k1)(m3)(k3), inner xsep=0.45cm, inner ysep=0.3cm, yshift=0cm] (fm) {};
+			\end{scope}
+			\node[font=\bfseries, text=uteqDark, rotate=90, anchor=south] at (fm.west) {Fase Map};
+			\node[rectangle, rounded corners=3pt, draw=noteOrange, fill=noteLight, minimum width=10.8cm, minimum height=0.65cm] (sh) at (0,-4.45) {\textbf{Shuffle \& Sort}: se agrupan los pares por clave};
+			\foreach \i in {1,2,3}{\draw[arr] (fm.south -| m\i) -- (sh.north -| m\i);}
+			\node[rd] (r1) at (-3.6,-5.9) {\textbf{Reducer 1}\\{clave \texttt{error}}};
+			\node[rd] (r2) at (0,-5.9) {\textbf{Reducer 2}\\{claves \texttt{warn}, \texttt{info}}};
+			\node[rd] (r3) at (3.6,-5.9) {\textbf{Reducer 3}\\{clave \texttt{debug}}};
+			\begin{scope}[on background layer]
+				\node[rectangle, rounded corners=5pt, draw=practiceBlue, fill=practiceLight, fit=(r1)(r3), inner xsep=0.45cm, inner ysep=0.3cm, yshift=0cm] (fr) {};
+			\end{scope}
+			\node[font=\bfseries, text=practiceBlue, rotate=90, anchor=south] at (fr.west) {Fase Reduce};
+			\foreach \i in {1,2,3}{\draw[arr] (sh.south -| r\i) -- (fr.north -| r\i);}
+			\node[res] (o1) at (-3.6,-7.3) {error: 4};
+			\node[res] (o2) at (0,-7.3) {warn: 2, info: 2};
+			\node[res] (o3) at (3.6,-7.3) {debug: 1};
+			\foreach \i in {1,2,3}{\draw[arr] (r\i) -- (o\i);}
+		\end{tikzpicture}
+	\caption{Flujo de MapReduce: entrada $\to$ Map $\to$ Shuffle $\to$ Reduce $\to$ salida.}
+\label{fig:mapreduce}
+\end{figure}
+
+\subsection{Conteo de palabras en Java sin frameworks}
+
+\begin{idebox}{IntelliJ IDEA --- Proyecto Maven: mapreduce\index{mapreduce@MapReduce}-java}
+\resetpasos
+\paso{Crear proyecto Maven \code{mapreduce-java} con Java 25.  Sin dependencias
+  externas: implementaremos el patrón desde cero.}
+\paso{Crear el paquete \code{com.example.distribuidas.mapreduce} y las
+  clases siguientes:}
+\end{idebox}
+\begin{lstlisting}[style=JavaStyle, caption={WordCountMapReduce.java --- Conteo de palabras con patrón MapReduce}]
+package com.example.distribuidas.mapreduce;
+
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.stream.*;
+
+/**
+ * Implementacion del paradigma MapReduce en Java puro.
+ * Caso de uso: contar frecuencia de palabras en un corpus de textos.
+ *
+ * En Apache Hadoop cada Mapper corre en un nodo diferente del cluster;
+ * aqui los simulamos con ForkJoinPool (paralelismo local).
+ */
+public class WordCountMapReduce {
+
+    // -- Tipos funcionales -------------------------------------
+
+    /** Una función Mapper: toma un documento y emite pares (clave, valor). */
+    @FunctionalInterface
+    interface Mapper<K, V> {
+        List<Map.Entry<K, V>> map(String documento);
+    }
+
+    /** Una función Reducer: recibe clave + lista de valores y produce un resultado. */
+    @FunctionalInterface
+    interface Reducer<K, V, R> {
+        R reduce(K clave, List<V> valores);
+    }
+
+    // -- Motor MapReduce ---------------------------------------
+
+    /**
+     * Ejecuta un job MapReduce completo.
+     *
+     * @param documentos conjunto de entrada (simula bloques HDFS)
+     * @param mapper     funcion de mapeo
+     * @param reducer    funcion de reduccion
+     * @return mapa resultado {clave $\to$ valor reducido}
+     */
+    public static <K, V, R> Map<K, R> ejecutar(
+            List<String> documentos,
+            Mapper<K, V> mapper,
+            Reducer<K, V, R> reducer) {
+
+        System.out.printf("MapReduce con %d documentos en %d hilos%n",
+            documentos.size(),
+            ForkJoinPool.commonPool().getParallelism());
+
+        // FASE MAP: procesar cada documento en paralelo
+        System.out.println("--- FASE MAP ---");
+        List<Map.Entry<K, V>> paresIntermedios = documentos
+            .parallelStream()
+            .flatMap(doc -> {
+                List<Map.Entry<K, V>> pares = mapper.map(doc);
+                System.out.printf("[Mapper-%s] emitio %d pares%n",
+                    Thread.currentThread().getName(), pares.size());
+                return pares.stream();
+            })
+            .collect(Collectors.toList());
+
+        System.out.printf("Total pares intermedios: %d%n",
+            paresIntermedios.size());
+
+        // FASE SHUFFLE: agrupar por clave
+        System.out.println("--- FASE SHUFFLE & SORT ---");
+        Map<K, List<V>> agrupados = paresIntermedios.stream()
+            .collect(Collectors.groupingBy(
+                Map.Entry::getKey,
+                TreeMap::new,  // ordenar por clave
+                Collectors.mapping(Map.Entry::getValue, Collectors.toList())
+            ));
+
+        System.out.printf("Claves unicas: %d%n", agrupados.size());
+
+        // FASE REDUCE: reducir cada grupo en paralelo
+        System.out.println("--- FASE REDUCE ---");
+        Map<K, R> resultado = agrupados.entrySet()
+            .parallelStream()
+            .collect(Collectors.toMap(
+                Map.Entry::getKey,
+                e -> {
+                    R r = reducer.reduce(e.getKey(), e.getValue());
+                    // Solo imprimir las mas frecuentes para no saturar la consola
+                    if (r instanceof Long l && l >= 5) {
+                        System.out.printf("[Reducer] %s -> %d%n",
+                            e.getKey(), l);
+                    }
+                    return r;
+                },
+                (a, b) -> b,
+                TreeMap::new
+            ));
+
+        return resultado;
+    }
+
+    // -- Implementacion de Word Count -------------------------
+
+    /** Mapper: tokenizar documento y emitir (palabra, 1) por cada palabra. */
+    static List<Map.Entry<String, Long>> mapearPalabras(String documento) {
+        return Arrays.stream(documento
+                .toLowerCase()
+                .replaceAll("[^a-zA-Z\\s]", "")
+                .split("\\s+"))
+            .filter(p -> p.length() > 3)  // ignorar palabras cortas
+            .map(palabra -> Map.entry(palabra, 1L))
+            .collect(Collectors.toList());
+    }
+
+    /** Reducer: sumar todos los 1s para obtener la frecuencia total. */
+    static long reducirPalabras(String clave, List<Long> valores) {
+        return valores.stream().mapToLong(Long::longValue).sum();
+    }
+
+    public static void main(String[] args) {
+        // Corpus de documentos (en prod: bloques de HDFS)
+        List<String> corpus = List.of(
+            "Los sistemas distribuidos son sistemas de software que coordinan " +
+            "multiples computadoras para trabajar como uno solo",
+            "Java es el lenguaje preferido para sistemas distribuidos debido " +
+            "a su robustez su ecosistema y su portabilidad",
+            "Docker y Kubernetes permiten desplegar sistemas distribuidos " +
+            "de forma reproducible y escalable en la nube",
+            "Apache Kafka es un sistema de mensajeria distribuida " +
+            "que permite procesar millones de eventos por segundo",
+            "Spring Boot simplifica el desarrollo de microservicios en Java " +
+            "con configuracion automatica y arranque rapido de sistemas",
+            "Los algoritmos de consenso como Raft y Paxos coordinan " +
+            "nodos distribuidos para mantener consistencia de datos",
+            "La ley de Amdahl establece que el speedup esta limitado " +
+            "por la fraccion secuencial del programa paralelo",
+            "PostgreSQL soporta replicacion logica para distribuir datos " +
+            "entre multiples nodos con consistencia eventual"
+        );
+
+        System.out.println("=== Word Count con MapReduce ===\n");
+        long inicio = System.currentTimeMillis();
+
+        Map<String, Long> resultado = ejecutar(
+            corpus,
+            WordCountMapReduce::mapearPalabras,
+            WordCountMapReduce::reducirPalabras
+        );
+
+        System.out.printf("%nTiempo total: %d ms%n",
+            System.currentTimeMillis() - inicio);
+
+        // Mostrar top 10 palabras
+        System.out.println("\n=== TOP 10 PALABRAS MAS FRECUENTES ===");
+        resultado.entrySet().stream()
+            .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+            .limit(10)
+            .forEach(e ->
+                System.out.printf("  %-20s %d%n", e.getKey(), e.getValue()));
+    }
+}
+\end{lstlisting}
+%------------------------------------------------------------
+\section{Mensajería con Apache Kafka}
+Apache Kafka\index{apache kafka@Apache Kafka} es una plataforma de mensajería que guarda los eventos en un registro distribuido y permite que muchos servicios los publiquen y los consuman de forma independiente \parencite{wang2015}. El tema avanza en cuatro pasos: los conceptos de registro distribuido, tópico\index{topico@tópico} y partición; el entorno local con Docker\index{docker@Docker} y Spring Boot\index{spring boot@Spring Boot}; el evento de dominio con la creación de tópicos; y, por último, el productor y el consumidor de eventos.
+
+%------------------------------------------------------------
+
+\subsection{Registro distribuido, tópicos y particiones}
+
+\begin{defbox}{Apache Kafka}
+\textbf{Apache Kafka\index{apache kafka@Apache Kafka}} es un sistema de mensajería distribuida basado en un
+log de eventos inmutable y particionado.  Los productores publican eventos en
+\textit{topics}; los consumidores los leen de forma independiente y a su propio
+ritmo \parencite{wang2015}.
+\end{defbox}
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[svc/.style={rectangle, rounded corners=3pt, draw=practiceBlue, fill=practiceLight, align=center, minimum width=2.9cm, minimum height=0.95cm},
+			part/.style={rectangle, draw=uteqDark, fill=white, minimum width=0.62cm, minimum height=0.45cm, font=\ttfamily, inner sep=0pt},
+			arr/.style={-Stealth, thick, practiceBlue},
+			cons/.style={-Stealth, thick, dashed, uteqDark},
+			ttl/.style={font=\bfseries, text=uteqDark}]
+			\node[ttl] at (-5.4,2.1) {Productores};
+			\node[ttl] at (5.4,2.1) {Consumidores};
+			\node[svc] (p1) at (-5.4,1.0) {Servicio de matrícula};
+			\node[svc] (p2) at (-5.4,-0.6) {Servicio de notas};
+			% broker
+			\node[rectangle, rounded corners=5pt, draw=noteOrange, fill=noteLight, minimum width=5.0cm, minimum height=3.6cm] (k) at (0,0.2) {};
+			\node[font=\bfseries, text=noteOrange!80!black, anchor=north] at (k.north) {Broker Kafka};
+			\node[anchor=north] at ([yshift=-14pt]k.north) {topic \texttt{academia-eventos}};
+			\foreach \p/\y in {0/0.75, 1/0.05, 2/-0.65}{
+				\node[anchor=east] at (-1.25,\y) {P\p};
+				\foreach \j in {0,...,4}{\node[part] at (-0.95+\j*0.62,\y) {\ifnum\j=4 \dots\else e\j\fi};}
+			}
+			\node[text=gray!70!black] at (0.3,-1.2) {registro inmutable, orden por partición};
+			\node[svc] (c1) at (5.4,1.3) {Notificaciones};
+			\node[svc] (c2) at (5.4,0.2) {Auditoría};
+			\node[svc] (c3) at (5.4,-0.9) {Reportes};
+			\draw[arr] (p1.east) -- (k.west |- p1.east);
+			\draw[arr] (p2.east) -- (k.west |- p2.east);
+			\foreach \c in {c1,c2,c3}{\draw[cons] (k.east |- \c.west) -- (\c.west);}
+			\node[rectangle, rounded corners=2pt, draw=gray!50, fill=gray!8, align=center] at (0,-2.25) {Retención configurable (7 días por defecto); cada grupo de consumidores guarda su propio \emph{offset}};
+		\end{tikzpicture}
+	\caption{Arquitectura de Apache Kafka: un topic con 3 particiones y múltiples consumidores.}
+\label{fig:kafka}
+\end{figure}
+
+\subsection{Entorno local con Docker y Spring Boot}
+
+Para experimentar basta un broker de Kafka\index{apache kafka@Apache Kafka} en Docker\index{docker@Docker} y un proyecto Spring Boot\index{spring boot@Spring Boot} con el starter de Kafka configurado para serializar los eventos en JSON.
+
+\begin{idebox}{IntelliJ IDEA + Docker --- Kafka con Spring Boot}
+\resetpasos
+\paso{Levantar Kafka con Docker Compose:}
+\begin{lstlisting}[style=YAMLStyle]
+# docker-compose-kafka.yml
+# Kafka 4.x funciona solo en modo KRaft: ya no necesita ZooKeeper.
+# La imagen oficial arranca por defecto un broker de un nodo
+# (broker + controlador) que escucha en localhost:9092.
+services:
+  kafka:
+    image: apache/kafka:4.4.0
+    container_name: kafka
+    ports: ["9092:9092"]
+\end{lstlisting}
+\begin{lstlisting}[style=BashStyle]
+docker compose -f docker-compose-kafka.yml up -d
+\end{lstlisting}
+
+
+\paso{Agregar dependencia al \code{pom.xml}:}
+\begin{lstlisting}[style=JavaStyle, language=XML]
+<dependency>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-kafka</artifactId>   <!-- Spring Boot 4 -->
+</dependency>
+\end{lstlisting}
+
+
+\paso{Configurar \code{application.properties}:}
+\begin{lstlisting}[style=YAMLStyle]
+spring.kafka.bootstrap-servers=localhost:9092
+spring.kafka.consumer.group-id=academia-group
+spring.kafka.consumer.auto-offset-reset=earliest
+spring.kafka.producer.key-serializer=\
+  org.apache.kafka.common.serialization.StringSerializer
+spring.kafka.producer.value-serializer=\
+  org.springframework.kafka.support.serializer.JacksonJsonSerializer
+spring.kafka.consumer.value-deserializer=\
+  org.springframework.kafka.support.serializer.JacksonJsonDeserializer
+spring.kafka.consumer.properties[spring.json.trusted.packages]=\
+  com.example.distribuidas.kafka
+\end{lstlisting}
+
+
+\end{idebox}
+
+\subsection{Evento de dominio y creación de tópicos}
+
+El evento de matrícula se modela como un registro inmutable de Java, y una clase de configuración declara los tópicos\index{topico@tópico} para que Spring los cree al arrancar si todavía no existen.
+
+\begin{lstlisting}[style=JavaStyle, caption={EventoMatricula.java y KafkaConfig.java}]
+package com.example.distribuidas.kafka;
+
+import java.time.LocalDateTime;
+
+/** Evento de matrícula que viaja por Kafka. */
+public record EventoMatricula(
+    String id,
+    String cedula,
+    String codigoMateria,
+    String periodo,
+    String estado,    // PENDIENTE, CONFIRMADA, RECHAZADA
+    LocalDateTime timestamp
+) {}
+
+// ---------------------------------------------------------
+package com.example.distribuidas.kafka;
+
+import org.apache.kafka.clients.admin.*;
+import org.springframework.context.annotation.*;
+import java.util.List;
+
+@Configuration
+public class KafkaTopicConfig {
+
+    @Bean
+    public NewTopic topicMatriculas() {
+        return TopicBuilder.name("academia.matriculas")
+            .partitions(3)      // una particion por sede
+            .replicas(1)        // en dev: 1 replica
+            .build();
+    }
+
+    @Bean
+    public NewTopic topicNotificaciones() {
+        return TopicBuilder.name("academia.notificaciones")
+            .partitions(1)
+            .replicas(1)
+            .build();
+    }
+}
+\end{lstlisting}
+
+\subsection{Productor y consumidor de eventos}
+
+El productor publica cada evento con la cédula del estudiante como clave, y el consumidor lo procesa dentro de su grupo de consumidores\index{grupo de consumidores@grupo de consumidores}, de forma independiente del servicio que lo produjo.
+
+\begin{lstlisting}[style=JavaStyle, caption={ProductorMatricula.java y ConsumidorMatricula.java}]
+package com.example.distribuidas.kafka;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
+import org.springframework.stereotype.Service;
+import java.time.LocalDateTime;
+import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class ProductorMatricula {
+
+    private static final String TOPIC = "academia.matriculas";
+    private final KafkaTemplate<String, EventoMatricula> kafkaTemplate;
+
+    /**
+     * Publica un evento de matricula en Kafka.
+     * La cedula como key garantiza que los eventos del mismo estudiante
+     * van siempre a la misma particion (ordenamiento por estudiante).
+     */
+    public void publicarMatricula(String cedula, String materia,
+                                   String periodo) {
+        EventoMatricula evento = new EventoMatricula(
+            UUID.randomUUID().toString(),
+            cedula, materia, periodo,
+            "PENDIENTE",
+            LocalDateTime.now()
+        );
+
+        CompletableFuture<SendResult<String, EventoMatricula>> futuro =
+            kafkaTemplate.send(TOPIC, cedula, evento);
+
+        futuro.thenAccept(result -> {
+            log.info("Evento publicado: topic={}, particion={}, offset={}",
+                result.getRecordMetadata().topic(),
+                result.getRecordMetadata().partition(),
+                result.getRecordMetadata().offset());
+        }).exceptionally(ex -> {
+            log.error("Error publicando evento: {}", ex.getMessage());
+            return null;
+        });
+    }
+}
+
+// ---------------------------------------------------------
+
+package com.example.distribuidas.kafka;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.stereotype.Component;
+
+@Component
+@Slf4j
+public class ConsumidorMatricula {
+
+    /**
+     * Escucha el topic de matriculas y procesa cada evento.
+     * groupId = "notificacion-group" permite multiples instancias paralelas.
+     */
+    @KafkaListener(
+        topics   = "academia.matriculas",
+        groupId  = "notificacion-group",
+        concurrency = "3"   // 3 hilos consumidores, uno por particion
+    )
+    public void procesarEvento(EventoMatricula evento) {
+        log.info("Evento recibido: id={}, cedula={}, materia={}",
+            evento.id(), evento.cedula(), evento.codigoMateria());
+
+        // Simular logica de negocio
+        if (evento.estado().equals("PENDIENTE")) {
+            enviarEmail(evento.cedula(), evento.codigoMateria());
+            log.info("Email enviado para matricula: {}", evento.id());
+        }
+    }
+
+    private void enviarEmail(String cedula, String materia) {
+        // En prod: integrar con AWS SES o SendGrid
+        log.info("  [EMAIL] Para {} sobre {}", cedula, materia);
+    }
+}
+\end{lstlisting}
+
+
+%------------------------------------------------------------
+\section{Kafka Streams: procesamiento en tiempo real}
+%------------------------------------------------------------
+
+\begin{defbox}{Kafka Streams}
+\textbf{Kafka\index{apache kafka@Apache Kafka} Streams} es una librería Java para procesamiento de datos en
+tiempo real directamente sobre topics de Kafka. No requiere un clúster de procesamiento separado: se ejecuta dentro de la misma aplicación Spring Boot\index{spring boot@Spring Boot}.
+Soporta operaciones de transformación (\code{map}, \code{filter}),
+agregación (\code{groupBy}, \code{count}, \code{reduce}) y unión de streams.
+\end{defbox}
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[topic/.style={rectangle, rounded corners=3pt, draw=noteOrange, fill=noteLight, align=center, minimum width=3.0cm, minimum height=1.0cm},
+			op/.style={rectangle, rounded corners=3pt, draw=uteqDark, fill=uteqLight, align=center, minimum width=2.6cm, minimum height=1.0cm},
+			nota/.style={font=\itshape, text=gray!70!black, align=center},
+			arr/.style={-Stealth, thick, uteqDark}]
+			\node[topic] (src) at (0,0) {\textbf{Topic de entrada}\\{\ttfamily academia.matriculas}};
+			\node[op] (fil) at (3.8,0) {\texttt{filter()}\\{estado = APROBADO}};
+			\node[op] (map) at (7.1,0) {\texttt{map()}\\{extraer carrera}};
+			\node[op] (grp) at (10.4,0) {\texttt{groupBy()}\\{por carrera}};
+			\node[op] (cnt) at (10.4,-2.3) {\texttt{count()}\\{por carrera}};
+			\node[op, draw=practiceBlue, fill=practiceLight] (kt) at (6.2,-2.3) {\textbf{KTable}\\{almacén de estado}};
+			\node[topic] (sink) at (1.6,-2.3) {\textbf{Topic de salida}\\{\ttfamily academia.estadisticas}};
+			\draw[arr] (src) -- (fil); \draw[arr] (fil) -- (map); \draw[arr] (map) -- (grp); \draw[arr] (grp) -- (cnt); \draw[arr] (cnt) -- (kt); \draw[arr] (kt) -- (sink);
+			\node[nota] at (3.8,-0.95) {descarta PENDIENTE\\y RECHAZADO};
+			\node[nota] at (7.1,-0.95) {EventoMatricula\\$\to$ String};
+		\end{tikzpicture}
+	\caption{Topología Kafka Streams: pipeline de estadísticas en tiempo real.}
+\label{fig:kafka_streams}
+\end{figure}
+\begin{lstlisting}[style=JavaStyle,
+  caption={EstadisticasStreamsConfig.java --- Pipeline Kafka Streams en Spring Boot}]
+package com.example.distribuidas.kafka;
+
+import org.apache.kafka.common.serialization.Serdes;
+import org.apache.kafka.streams.*;
+import org.apache.kafka.streams.kstream.*;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.kafka.annotation.EnableKafkaStreams;
+
+/**
+ * Pipeline que cuenta matrículas aprobadas por carrera en tiempo real.
+ * Se actualiza con cada nuevo mensaje en academia.matriculas.
+ */
+@Configuration
+@EnableKafkaStreams
+public class EstadisticasStreamsConfig {
+
+    @Bean
+    public KStream<String, EventoMatricula> buildPipeline(
+            StreamsBuilder builder) {
+
+        // 1. Fuente: leer del topic de matrículas
+        KStream<String, EventoMatricula> stream =
+            builder.stream("academia.matriculas");
+
+        // 2. Filtrar: solo matriculas aprobadas
+        KStream<String, EventoMatricula> aprobadas = stream
+            .filter((key, evento) ->
+                evento != null && "APROBADO".equals(evento.estado()));
+
+        // 3. Transformar: extraer la carrera como nueva clave
+        KStream<String, Long> porCarrera = aprobadas
+            .map((key, evento) ->
+                KeyValue.pair(evento.carrera(), 1L));
+
+        // 4. Agrupar y contar
+        KTable<String, Long> conteo = porCarrera
+            .groupByKey()
+            .count(Materialized.as("conteo-por-carrera"));
+
+        // 5. Publicar resultado en topic de estadisticas
+        conteo.toStream()
+            .map((carrera, total) ->
+                KeyValue.pair(carrera,
+                    new EstadisticaCarrera(carrera, total)))
+            .to("academia.estadisticas");
+
+        // 6. También disponible como tabla interactiva (API REST)
+        return stream; // retornar el stream original para posible extensión
+    }
+}
+\end{lstlisting}
+\begin{lstlisting}[style=JavaStyle,
+  caption={EstadisticasController.java --- Consultar el estado del KTable vía REST}]
+@RestController
+@RequestMapping("/api/v1/estadisticas")
+@RequiredArgsConstructor
+public class EstadisticasController {
+
+    private final InteractiveQueryService queryService;
+
+    /**
+     * GET /api/v1/estadisticas/carreras
+     * Retorna el conteo en tiempo real desde el State Store de Kafka Streams.
+     */
+    @GetMapping("/carreras")
+    public ResponseEntity<Map<String, Long>> conteoPorCarrera() {
+        ReadOnlyKeyValueStore<String, Long> store =
+            queryService.getQueryableStore(
+                "conteo-por-carrera",
+                QueryableStoreTypes.keyValueStore());
+
+        Map<String, Long> resultado = new LinkedHashMap<>();
+        store.all().forEachRemaining(kv ->
+            resultado.put(kv.key, kv.value));
+
+        return ResponseEntity.ok(resultado);
+    }
+    /*
+     * Respuesta ejemplo:
+     * {
+     *   "Ingenieria de Software": 234,
+     *   "Ingenieria Ambiental": 187,
+     *   "Medicina Veterinaria": 156
+     * }
+     */
+}
+\end{lstlisting}
+
+%------------------------------------------------------------
+\section{Eventos de matrícula como flujo continuo en Andesur}
+%------------------------------------------------------------
+
+En la plataforma de Andesur, cada reserva, pago o anulación produce un evento. Hasta ahora esos eventos solo alimentaban las notificaciones; como Kafka\index{apache kafka@Apache Kafka} conserva los eventos en un registro que varios consumidores leen de forma independiente \parencite{wang2015}, esos mismos eventos alimentan ahora también los indicadores que la dirección académica consulta durante la matrícula.
+El diseño resuelve tres aspectos: las claves que preservan el orden de los eventos, el reparto en particiones\index{particion@partición} y grupos de consumidores\index{grupo de consumidores@grupo de consumidores}, y el cálculo de indicadores en tiempo real.
+
+
+\subsection{Claves que preservan el orden}
+
+\texttt{svc-matriculas} publica en el tópico\index{topico@tópico} \texttt{academia.matriculas} usando la cédula del estudiante como clave. Kafka\index{apache kafka@Apache Kafka} garantiza el orden solo dentro de una partición, y la clave asegura que todos los eventos de un mismo estudiante caigan en la misma partición, de modo que una anulación nunca se procese antes que la reserva que anula \parencite{apachekafka2024}.
+
+\subsection{Particiones y grupos de consumidores}
+
+El tópico\index{topico@tópico} se crea con seis particiones\index{particion@partición}, lo que permite hasta seis consumidores en paralelo dentro de cada grupo. \texttt{svc-notificaciones} y el nuevo servicio de indicadores forman grupos distintos, de modo que cada uno lee todos los eventos a su ritmo sin interferir con el otro.
+
+\subsection{Indicadores en tiempo real}
+
+Con Kafka\index{apache kafka@Apache Kafka} Streams, el servicio de indicadores agrupa los eventos por carrera y por sede en ventanas de cinco minutos y publica los resultados en un tópico\index{topico@tópico} de salida. El tablero de la dirección muestra así cuántas matrículas se confirman en cada momento y detecta, por ejemplo, que una carrera ha agotado sus paralelos y necesita abrir uno nuevo.
+
+El mismo flujo sustituye una parte de los reportes de fin de periodo: los conteos por carrera, que antes se calculaban en lote como en el ejemplo de MapReduce\index{mapreduce@MapReduce} \parencite{dean2008}, quedan disponibles en cuanto termina la matrícula.
+

@@ -1,0 +1,728 @@
+% ============================================================
+%  capitulo: Arquitectura en Capas y Patrones de Diseño
+% ============================================================
+\chapter{Arquitectura en capas y patrones de diseño}\label{cap:capas}
+
+\mapacapitulo{%
+	\item Organizar una aplicación en capas con responsabilidades separadas.
+	\item Aplicar los principios SOLID\index{solid, principios@SOLID, principios} al diseño de servicios.
+	\item Usar los patrones circuit breaker\index{circuit breaker@circuit breaker}, CQRS\index{cqrs@CQRS}, Repository\index{repository, patron@Repository, patrón} y Factory\index{factory, patron@Factory, patrón}.
+}{%
+	\item API\index{api@API} REST\index{rest@REST} con Spring Boot\index{spring boot@Spring Boot} (Cap.~\ref{cap:rest}).
+	\item Transacciones distribuidas\index{transaccion distribuida@transacción distribuida} (Cap.~\ref{cap:coordinacion}).
+}
+
+%------------------------------------------------------------
+\section{Arquitectura N-capas: separación de responsabilidades}
+%------------------------------------------------------------
+
+\begin{figure}[H]
+	\centering
+	\hyphenpenalty=10000
+		\begin{tikzpicture}[capa/.style={rectangle, rounded corners=3pt, minimum width=10.8cm, minimum height=0.95cm, align=left, text width=10.4cm},
+			pat/.style={rectangle, rounded corners=2pt, draw=noteOrange, fill=noteLight, align=center, text width=2.6cm, minimum height=0.95cm},
+			dep/.style={-Stealth, thick, gray!70!black}]
+			\foreach \y/\nm/\f/\d/\t in {0/pres/uteqLight/uteqDark/{\textbf{Presentación} \hfill {React, Angular, Thymeleaf, cliente REST}}, -1.35/api/practiceLight/practiceBlue/{\textbf{API / Controladores} \hfill {\texttt{@RestController}, DTO, validación}}, -2.7/svc/javaLight/javaBrown/{\textbf{Servicio / Negocio} \hfill {\texttt{@Service}, lógica, orquestación}}, -4.05/repo/exerciseLight/exerciseViolet/{\textbf{Repositorio / Datos} \hfill {\texttt{@Repository}, JPA, Spring Data}}, -5.4/db/gray!15/gray!60/{\textbf{Infraestructura} \hfill {PostgreSQL, Redis, Kafka, S3}}}{
+				\node[capa, fill=\f, draw=\d] (\nm) at (0,\y) {\t};
+			}
+			\foreach \a/\b in {pres/api, api/svc, svc/repo, repo/db}{\draw[dep] (\a.south) -- (\b.north);}
+			\node[pat, right=0.4cm of pres] {Patrón MVC};
+			\node[pat, right=0.4cm of svc] {Patrones Facade\\y Strategy};
+			\node[pat, right=0.4cm of repo] {Patrones Repository\\y DAO};
+			\draw[-Stealth, very thick, warnRed] ([xshift=-0.5cm]pres.north west) -- ([xshift=-0.5cm]db.south west) node[midway, sloped, above, font=\bfseries, text=warnRed] {las dependencias apuntan hacia abajo};
+		\end{tikzpicture}
+	\caption{Arquitectura N-Capas: cada capa solo conoce a la capa inmediatamente inferior.}
+\label{fig:n_capas}
+\end{figure}
+
+%------------------------------------------------------------
+\section{Principios SOLID en microservicios Java}
+SOLID\index{solid, principios@SOLID, principios} reúne cinco principios de diseño orientado a objetos que el lector conoce de sus cursos de programación. El tema los aplica a servicios distribuidos, profundiza en el principio abierto-cerrado con un ejemplo de código y termina con una lista de verificación para revisar un servicio.
+
+%------------------------------------------------------------
+
+\subsection{Los cinco principios aplicados a servicios}
+
+Los principios SOLID\index{solid, principios@SOLID, principios} nacieron para el diseño de clases, pero se trasladan con naturalidad a la escala de los servicios. La tabla siguiente muestra cómo se interpreta cada uno en el sistema académico.
+
+\medskip
+\noindent\begin{tabularx}{\linewidth}{@{}llX@{}}
+  \toprule
+  \rowcolor{uteqLight}
+  \textbf{Letra} & \textbf{Principio} & \textbf{Aplicación en Microservicios Java} \\
+  \midrule
+  S & Single Responsibility &
+    Cada servicio hace \textit{una sola cosa}: \code{svc-matricula} no envía emails
+    (eso es \code{svc-notificacion}). \\
+  O & Open/Closed &
+    Agregar nuevo tipo de notificación sin modificar el \code{NotificadorService}
+    (usar polimorfismo o Strategy). \\
+  L & Liskov Substitution &
+    \code{EmailNotificador} y \code{SMSNotificador} sustituyen a \code{Notificador}
+    sin cambiar el comportamiento esperado. \\
+  I & Interface Segregation &
+    No tener una interfaz \code{ServicioAcademico} enorme; separar en
+    \code{MatriculaService}, \code{NotaService}, \code{HorarioService}. \\
+  D & Dependency Inversión &
+    \code{MatriculaService} depende de la interfaz \code{EstudianteRepository},
+    no de \code{EstudianteRepositoryImpl}. \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Abierto a extensión, cerrado a modificación}
+
+\begin{ejerciciobox}{Aplicar el principio Open/Closed con el patrón Strategy}
+
+\textbf{Problema}: el sistema envía notificaciones solo por email.  Ahora se
+requiere soporte para SMS y WhatsApp sin modificar el código existente.
+
+\begin{lstlisting}[style=JavaStyle, caption={Patrón Strategy --- Notificadores intercambiables}]
+package com.example.distribuidas.patrones;
+
+import org.springframework.stereotype.*;
+import java.util.*;
+
+// -- Interfaz (Principio D: dependemos de abstracción) --------
+public interface Notificador {
+    /** Envía una notificación al destinatario. */
+    void notificar(String destinatario, String asunto, String cuerpo);
+
+    /** Identificador del tipo de notificador. */
+    String getTipo();
+}
+
+// -- Implementaciones concretas -------------------------------
+
+@Component("email")
+public class EmailNotificador implements Notificador {
+    @Override
+    public void notificar(String dest, String asunto, String cuerpo) {
+        System.out.printf("[EMAIL] To=%s Subject='%s' Body='%s'%n",
+            dest, asunto, cuerpo.substring(0, Math.min(50, cuerpo.length())));
+        // Integrar con AWS SES o JavaMail
+    }
+    @Override public String getTipo() { return "email"; }
+}
+
+@Component("sms")
+public class SMSNotificador implements Notificador {
+    @Override
+    public void notificar(String dest, String asunto, String cuerpo) {
+        System.out.printf("[SMS] To=%s Msg='%s'%n",
+            dest, cuerpo.substring(0, Math.min(160, cuerpo.length())));
+        // Integrar con Twilio API
+    }
+    @Override public String getTipo() { return "sms"; }
+}
+
+@Component("whatsapp")
+public class WhatsAppNotificador implements Notificador {
+    @Override
+    public void notificar(String dest, String asunto, String cuerpo) {
+        System.out.printf("[WHATSAPP] To=%s Msg='%s'%n", dest, cuerpo);
+        // Integrar con WhatsApp Business API
+    }
+    @Override public String getTipo() { return "whatsapp"; }
+}
+
+// -- Servicio que usa Strategy ---------------------------------
+
+@Service
+public class NotificacionService {
+
+    // Spring inyecta TODOS los Notificadores como mapa por su bean name
+    private final Map<String, Notificador> notificadores;
+
+    public NotificacionService(List<Notificador> lista) {
+        this.notificadores = new HashMap<>();
+        lista.forEach(n -> notificadores.put(n.getTipo(), n));
+        System.out.println("Notificadores disponibles: "
+            + notificadores.keySet());
+    }
+
+    /**
+     * Envia notificacion por el canal preferido del estudiante.
+     * OPEN/CLOSED: agregar nuevo notificador sin tocar este metodo.
+     */
+    public void notificar(String tipo, String destinatario,
+                           String asunto, String cuerpo) {
+        Notificador notif = notificadores.get(tipo);
+        if (notif == null) {
+            throw new IllegalArgumentException(
+                "Tipo de notificador no soportado: " + tipo
+                + ". Disponibles: " + notificadores.keySet());
+        }
+        notif.notificar(destinatario, asunto, cuerpo);
+    }
+
+    /** Notifica por todos los canales simultáneamente. */
+    public void notificarTodos(String destinatario,
+                                String asunto, String cuerpo) {
+        notificadores.values().parallelStream()
+            .forEach(n -> n.notificar(destinatario, asunto, cuerpo));
+    }
+}
+\end{lstlisting}
+\end{ejerciciobox}
+
+\subsection{Lista de verificación}
+
+Al revisar el diseño de una clase o de un servicio, la Figura~\ref{fig:solid_checklist} plantea una pregunta de control por cada principio.
+
+\begin{figure}[H]
+	\centering
+	\hyphenpenalty=10000
+		\begin{tikzpicture}[sol/.style={rectangle, rounded corners=5pt, draw=uteqGreen, fill=uteqLight, align=center, text width=2.6cm, minimum height=3.75cm, anchor=north}]
+			\foreach \i/\l/\n/\q in {0/S/{Single\\Responsibility}/{¿Esta clase tiene una sola razón para cambiar?}, 1/O/{Open/\\Closed}/{¿Se puede extender sin modificar el código?}, 2/L/{Liskov\\Substitution}/{¿Las subclases sustituyen a la clase base?}, 3/I/{Interface\\Segregation}/{¿Las interfaces son pequeñas y específicas?}, 4/D/{Dependency\\Inversion}/{¿Depende de abstracciones y no de clases concretas?}}{
+				\node[sol] at (\i*3.0,0) {{\bfseries\color{uteqDark}\l}\\[2pt]{\bfseries\n}\\[4pt]{\itshape\q}};
+			}
+		\end{tikzpicture}
+	\caption{Checklist SOLID: preguntas de validación para cada principio.}
+\label{fig:solid_checklist}
+\end{figure}
+
+%------------------------------------------------------------
+\section{Patrones de diseño clave para microservicios}
+Cuatro patrones resultan especialmente útiles en las aplicaciones formadas por servicios: dos propios de los microservicios\index{microservicio@microservicio} \parencite{richardson2019} y dos clásicos del diseño orientado a objetos y del acceso a datos \parencite{gamma1994, fowler2002}:
+
+\begin{elementos}[2]{Cuatro patrones de diseño}
+	\elemento{Circuit breaker}{Corta las llamadas a un servicio que falla para que el fallo no se propague.}
+	\elemento{CQRS}{Separa el modelo que escribe datos del modelo que los consulta.}
+	\elemento{Repository}{Aísla la lógica de negocio de los detalles de acceso a datos.}
+	\elemento{Factory}{Centraliza la creación de objetos para poder cambiar su tipo sin tocar a quien los usa.}
+\end{elementos}
+
+%------------------------------------------------------------
+
+\subsection{Circuit breaker: resiliencia ante fallos}
+
+\begin{figure}[H]
+	\centering
+	\hyphenpenalty=10000
+		\begin{tikzpicture}[est/.style={circle, minimum size=2.2cm, font=\bfseries, align=center, very thick},
+			nota/.style={rectangle, rounded corners=2pt, draw=gray!50, fill=gray!8, align=center, text width=2.9cm},
+			tr/.style={-Stealth, very thick},
+			lbl/.style={fill=white, inner sep=1.5pt}]
+			\node[est, fill=uteqLight, draw=uteqGreen, text=uteqDark] (c) at (0,0) {Cerrado};
+			\node[est, fill=warnLight, draw=warnRed, text=warnRed] (a) at (6.4,0) {Abierto};
+			\node[est, fill=noteLight, draw=noteOrange, text=noteOrange!80!black] (s) at (3.2,-3.6) {Semi-\\abierto};
+			\draw[tr, warnRed] (c) -- node[lbl, above=2pt, text=warnRed]{$N$ fallos consecutivos} (a);
+			\draw[tr, noteOrange] (a) to[bend left=20] node[lbl, right=3pt, text=noteOrange!80!black]{expira el tiempo de espera} (s);
+			\draw[tr, warnRed] (s) to[bend left=20] node[lbl, left=3pt, text=warnRed]{prueba fallida} (a);
+			\draw[tr, uteqGreen] (s) -- node[lbl, left=4pt, text=uteqGreen]{prueba exitosa} (c);
+			\node[nota, above=0.35cm of c] {Las peticiones pasan normalmente};
+			\node[nota, above=0.35cm of a] {Las peticiones fallan de inmediato (\emph{fail-fast})};
+			\node[nota, below=0.35cm of s] {Se permite una petición de prueba};
+		\end{tikzpicture}
+	\caption{Máquina de estados del patrón Circuit Breaker.}
+\label{fig:circuit_breaker}
+\end{figure}
+
+\begin{lstlisting}[style=JavaStyle, caption={CircuitBreaker.java --- Implementación manual del patrón}]
+package com.example.distribuidas.patrones;
+
+import java.time.*;
+import java.util.concurrent.atomic.*;
+import java.util.function.Supplier;
+
+/**
+ * Implementacion del patron Circuit Breaker.
+ * En produccion usar Resilience4j (@CircuitBreaker de Spring).
+ *
+ * Estados:
+ *  CERRADO   -> peticiones pasan, cuenta fallos
+ *  ABIERTO   -> rechaza peticiones inmediatamente (fast-fail)
+ *  SEMI-ABIERTO -> permite una peticion de prueba
+ */
+public class CircuitBreaker<T> {
+
+    enum Estado { CERRADO, ABIERTO, SEMI_ABIERTO }
+
+    private volatile Estado estado = Estado.CERRADO;
+    private final AtomicInteger fallosConsecutivos = new AtomicInteger(0);
+    private volatile Instant ultimoFallo = Instant.EPOCH;
+
+    private final int umbralFallos;          // fallos para abrir
+    private final Duration tiempoRecuperacion; // tiempo en ABIERTO
+    private final String nombre;
+
+    public CircuitBreaker(String nombre, int umbralFallos,
+                          Duration tiempoRecuperacion) {
+        this.nombre = nombre;
+        this.umbralFallos = umbralFallos;
+        this.tiempoRecuperacion = tiempoRecuperacion;
+    }
+
+    /**
+     * Ejecuta la operacion protegida por el circuit breaker.
+     *
+     * @param operacion la llamada al servicio remoto
+     * @return el resultado de la operacion
+     * @throws CircuitBreakerOpenException si el circuito está abierto
+     */
+    public T ejecutar(Supplier<T> operacion) {
+        verificarTransiciones();
+
+        if (estado == Estado.ABIERTO) {
+            System.out.printf("[%s] Circuito ABIERTO --- rechazando peticion%n",
+                nombre);
+            throw new CircuitBreakerOpenException(
+                "Servicio " + nombre + " no disponible temporalmente");
+        }
+
+        try {
+            T resultado = operacion.get();
+            onExito();
+            return resultado;
+        } catch (Exception e) {
+            onFallo();
+            throw e;
+        }
+    }
+
+    private void verificarTransiciones() {
+        if (estado == Estado.ABIERTO
+                && Duration.between(ultimoFallo, Instant.now())
+                   .compareTo(tiempoRecuperacion) >= 0) {
+            estado = Estado.SEMI_ABIERTO;
+            System.out.printf("[%s] Transicion: ABIERTO -> SEMI-ABIERTO%n",
+                nombre);
+        }
+    }
+
+    private void onExito() {
+        fallosConsecutivos.set(0);
+        if (estado == Estado.SEMI_ABIERTO) {
+            estado = Estado.CERRADO;
+            System.out.printf("[%s] Transicion: SEMI-ABIERTO -> CERRADO%n",
+                nombre);
+        }
+    }
+
+    private void onFallo() {
+        ultimoFallo = Instant.now();
+        int fallos = fallosConsecutivos.incrementAndGet();
+        System.out.printf("[%s] Fallo #%d de %d%n", nombre, fallos, umbralFallos);
+        if (fallos >= umbralFallos && estado == Estado.CERRADO) {
+            estado = Estado.ABIERTO;
+            System.out.printf("[%s] Transicion: CERRADO -> ABIERTO%n", nombre);
+        }
+    }
+
+    public Estado getEstado() { return estado; }
+
+    public static class CircuitBreakerOpenException extends RuntimeException {
+        public CircuitBreakerOpenException(String msg) { super(msg); }
+    }
+
+    // Demo
+    public static void main(String[] args) throws InterruptedException {
+        CircuitBreaker<String> cb = new CircuitBreaker<>(
+            "svc-externo", 3, Duration.ofSeconds(5));
+
+        int fallando = 0;
+        for (int i = 1; i <= 15; i++) {
+            final int intento = i;
+            final boolean falla = fallando++ < 5;
+
+            try {
+                String resultado = cb.ejecutar(() -> {
+                    if (falla) {
+                        throw new RuntimeException("Timeout de red #" + intento);
+                    }
+                    return "Respuesta OK #" + intento;
+                });
+                System.out.println("Resultado: " + resultado);
+            } catch (Exception e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+
+            Thread.sleep(1000);
+            if (i == 8) { fallando = 100; /* dejar de fallar */ }
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{CQRS: escrituras y lecturas separadas}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.6cm and 1.5cm]
+  \node[client] (client) {Cliente};
+
+  % Comandos (escritura)
+  \node[server, minimum width=2.8cm, below left=1.2cm and 2cm of client, align=center]
+    (cmd) {Command Handler\\(Escritura)};
+  \node[database, below=0.8cm of cmd] (dbw) {};
+  \node[below=0.0cm of dbw, font=\bfseries, align=center]{BD Escritura\\(normalizada)};
+
+  % Queries (lectura)
+  \node[server, minimum width=2.8cm, below right=1.2cm and 2cm of client, align=center]
+    (qry) {Query Handler\\(Lectura)};
+  \node[database, below=0.8cm of qry] (dbr) {};
+  \node[below=0.0cm of dbr, font=\bfseries, align=center]{BD Lectura\\(desnormalizada)};
+
+  % Sincronización
+  \node[rectangle, fill=noteLight, draw=noteOrange, rounded corners=2pt,
+        minimum width=3.5cm, minimum height=0.6cm,
+        below=2.5cm of client, font=\bfseries, align=center]
+    (sync) {Sincronización\\(Kafka / CDC)};
+
+  \draw[arrow] (client.south west) -- node[left]{WRITE} (cmd.north);
+  \draw[arrow] (client.south east) -- node[right]{READ} (qry.north);
+  \draw[arrow] (cmd) -- (dbw);
+  \draw[arrow, dashed] (dbw) -- node[below]{replicate} (sync);
+  \draw[arrow, dashed] (sync) -- (dbr);
+  \draw[arrow] (dbr) -- (qry);
+\end{tikzpicture}
+\caption{Patrón CQRS: separación física de escrituras y lecturas con sincronización eventual.}
+\label{fig:cqrs}
+\end{figure}
+
+
+\subsection{Repository: abstracción de la capa de datos}
+
+\begin{defbox}{Patrón Repository}
+El patrón \textbf{Repository\index{repository, patron@Repository, patrón}} actúa como una colección en memoria de objetos
+de dominio, abstrayendo la tecnología de persistencia subyacente.
+La capa de servicio trabaja contra una \emph{interfaz} de repositorio;
+la implementación concreta (JPA\index{jpa@JPA}, JDBC, MongoDB\index{mongodb@MongoDB}) es intercambiable
+sin afectar la lógica de negocio \parencite{fowler2002}.
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.5cm and 2.0cm]
+  \node[server, minimum width=3.2cm, align=center] (svc) {MatriculaService\\@Service};
+
+  \node[rectangle, draw=practiceBlue, fill=practiceLight, rounded corners=4pt,
+        minimum width=3.4cm, minimum height=0.8cm,
+        right=2.0cm of svc, align=center] (iface)
+    {\itshape \guillemotleft interface\guillemotright\\EstudianteRepository};
+
+  \node[server, minimum width=3.2cm, below right=0.8cm and 0.3cm of iface, align=center]
+    (jpa) {JpaEstudianteRepository\\@Repository (JPA)};
+  \node[server, minimum width=3.2cm, above right=0.8cm and 0.3cm of iface, align=center]
+    (mem) {InMemoryEstudianteRepository\\(para pruebas)};
+
+  \draw[arrow] (svc.east) -- node[above]{depende de} (iface.west);
+  \draw[arrow, dashed] (iface.south east) -- node[right]{implementa} (jpa.west);
+  \draw[arrow, dashed] (iface.north east) -- node[right]{implementa} (mem.west);
+
+  \node[database, below=1.0cm of jpa, minimum width=1.4cm] (db) {};
+  \node[below=0.05cm of db] {PostgreSQL};
+  \draw[arrow] (jpa.south) -- (db.north);
+
+  \node[note, below=0.3cm of mem, align=center]
+    {Sin BD real --- ideal\\para pruebas unitarias};
+\end{tikzpicture}
+\caption{Patrón Repository: el servicio depende solo de la interfaz, no de la implementación.}
+\label{fig:repository_pattern}
+\end{figure}
+
+\begin{lstlisting}[style=JavaStyle,
+  caption={EstudianteRepository.java --- Interfaz del repositorio}]
+package com.example.distribuidas.repository;
+
+import com.example.distribuidas.model.Estudiante;
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * Contrato del repositorio de estudiantes.
+ * Ninguna clase de servicio debe importar una implementacion concreta.
+ */
+public interface EstudianteRepository {
+
+    /** Guarda o actualiza un estudiante. */
+    Estudiante guardar(Estudiante estudiante);
+
+    /** Busca por cédula. */
+    Optional<Estudiante> buscarPorCedula(String cedula);
+
+    /** Retorna todos los estudiantes activos. */
+    List<Estudiante> listarActivos();
+
+    /** Elimina (lógicamente) un estudiante. */
+    void eliminar(String cedula);
+
+    /** Verifica si ya existe la cédula. */
+    boolean existePorCedula(String cedula);
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle,
+  caption={InMemoryEstudianteRepository.java --- Implementación para pruebas}]
+package com.example.distribuidas.repository;
+
+import com.example.distribuidas.model.Estudiante;
+import org.springframework.context.annotation.Profile;
+import org.springframework.stereotype.Repository;
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
+/**
+ * Repositorio en memoria. Activo solo con el perfil "test".
+ * Permite probar la capa de servicio sin necesitar base de datos.
+ */
+@Repository
+@Profile("test")
+public class InMemoryEstudianteRepository implements EstudianteRepository {
+
+    private final Map<String, Estudiante> almacen = new ConcurrentHashMap<>();
+
+    @Override
+    public Estudiante guardar(Estudiante e) {
+        almacen.put(e.getCedula(), e);
+        return e;
+    }
+
+    @Override
+    public Optional<Estudiante> buscarPorCedula(String cedula) {
+        return Optional.ofNullable(almacen.get(cedula));
+    }
+
+    @Override
+    public List<Estudiante> listarActivos() {
+        return almacen.values().stream()
+            .filter(Estudiante::isActivo)
+            .toList();
+    }
+
+    @Override
+    public void eliminar(String cedula) {
+        Estudiante e = almacen.get(cedula);
+        if (e != null) e.setActivo(false);
+    }
+
+    @Override
+    public boolean existePorCedula(String cedula) {
+        return almacen.containsKey(cedula);
+    }
+}
+\end{lstlisting}
+
+\subsection{Factory: creación flexible de objetos}
+
+\begin{defbox}{Patrón Factory Method / Abstract Factory}
+El patrón \textbf{Factory\index{factory, patron@Factory, patrón}} centraliza la lógica de creación de objetos.
+El cliente solicita un objeto sin especificar su clase concreta;
+la fábrica decide qué implementación instanciar según el contexto.
+Esto respeta el principio OCP: agregar nuevos tipos sin modificar
+el código existente.
+\end{defbox}
+
+\begin{lstlisting}[style=JavaStyle,
+  caption={ReporteFactory.java --- Fábrica de generadores de reportes}]
+package com.example.distribuidas.patrones;
+
+import org.springframework.stereotype.Component;
+import java.util.*;
+
+/** Tipos de reporte soportados */
+public enum TipoReporte { PDF, EXCEL, CSV, JSON }
+
+/** Interfaz común para todos los generadores */
+public interface GeneradorReporte {
+    byte[] generar(List<?> datos);
+    String getContentType();
+    String getExtension();
+}
+
+/** Implementación PDF */
+@Component
+class PdfGenerador implements GeneradorReporte {
+    @Override public byte[] generar(List<?> datos) {
+        // Usar iTextPDF / Apache PDFBox en producción
+        System.out.println("[PDF] Generando reporte con " + datos.size() + " registros");
+        return ("PDF-DATA-" + datos.size()).getBytes();
+    }
+    @Override public String getContentType() { return "application/pdf"; }
+    @Override public String getExtension() { return ".pdf"; }
+}
+
+/** Implementacion Excel */
+@Component
+class ExcelGenerador implements GeneradorReporte {
+    @Override public byte[] generar(List<?> datos) {
+        // Usar Apache POI en produccion
+        System.out.println("[EXCEL] Generando reporte con " + datos.size() + " filas");
+        return ("XLSX-DATA-" + datos.size()).getBytes();
+    }
+    @Override public String getContentType() {
+        return "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+    }
+    @Override public String getExtension() { return ".xlsx"; }
+}
+
+/** Implementacion CSV */
+@Component
+class CsvGenerador implements GeneradorReporte {
+    @Override public byte[] generar(List<?> datos) {
+        return datos.stream()
+            .map(Object::toString)
+            .reduce("", (a, b) -> a + b + "\n")
+            .getBytes();
+    }
+    @Override public String getContentType() { return "text/csv"; }
+    @Override public String getExtension() { return ".csv"; }
+}
+
+/**
+ * Fabrica central de generadores de reportes.
+ * Spring inyecta todas las implementaciones de GeneradorReporte.
+ */
+@Component
+public class ReporteFactory {
+
+    private final Map<TipoReporte, GeneradorReporte> generadores;
+
+    public ReporteFactory(PdfGenerador pdf, ExcelGenerador excel,
+                          CsvGenerador csv) {
+        generadores = Map.of(
+            TipoReporte.PDF,   pdf,
+            TipoReporte.EXCEL, excel,
+            TipoReporte.CSV,   csv
+        );
+    }
+
+    /**
+     * Retorna el generador apropiado segun el tipo solicitado.
+     * Agregar nuevos tipos sin modificar este metodo (OCP).
+     */
+    public GeneradorReporte crear(TipoReporte tipo) {
+        GeneradorReporte gen = generadores.get(tipo);
+        if (gen == null) {
+            throw new IllegalArgumentException(
+                "Tipo de reporte no soportado: " + tipo
+                + ". Disponibles: " + generadores.keySet());
+        }
+        return gen;
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle,
+  caption={ReporteController.java --- Uso del Factory en el controlador}]
+@RestController
+@RequestMapping("/api/v1/reportes")
+@RequiredArgsConstructor
+public class ReporteController {
+
+    private final ReporteFactory factory;
+    private final EstudianteService estudianteService;
+
+    /**
+     * GET /api/v1/reportes/estudiantes?tipo=PDF|EXCEL|CSV
+     * Ejemplo: curl -O -J "http://localhost:8080/api/v1/reportes/estudiantes?tipo=EXCEL"
+     */
+    @GetMapping("/estudiantes")
+    public ResponseEntity<byte[]> descargarReporte(
+            @RequestParam(defaultValue = "PDF") TipoReporte tipo) {
+
+        List<EstudianteResponseDTO> datos = estudianteService.listarTodos();
+        GeneradorReporte gen = factory.crear(tipo);
+        byte[] contenido = gen.generar(datos);
+
+        return ResponseEntity.ok()
+            .header(HttpHeaders.CONTENT_DISPOSITION,
+                "attachment; filename=\"estudiantes" + gen.getExtension() + "\"")
+            .contentType(MediaType.parseMediaType(gen.getContentType()))
+            .body(contenido);
+    }
+}
+\end{lstlisting}
+
+%------------------------------------------------------------
+\section{Patrones que sostienen la plataforma de Andesur}
+%------------------------------------------------------------
+
+Dos puntos frágiles del caso Andesur se resuelven con patrones de resiliencia y de lectura: la dependencia de la pasarela de pagos externa y la carga que los reportes imponen a la base de datos de matrículas.
+Se tratan tres situaciones: una pasarela de pagos que puede fallar, una saga\index{saga, patron@saga, patrón} en lugar del commit en dos fases\index{commit en dos fases@commit en dos fases} y unas lecturas separadas para los reportes.
+
+
+\subsection{Una pasarela de pagos que puede fallar}
+
+La pasarela de pagos es un sistema externo que Andesur no controla. Si deja de responder en pleno periodo de matrícula, cada petición de \texttt{svc-matriculas} quedaría esperando hasta agotar su tiempo límite y los hilos\index{hilo@hilo} del servicio se agotarían. El equipo envuelve la llamada en un \emph{circuit breaker\index{circuit breaker@circuit breaker}}: tras varios fallos consecutivos el circuito se abre, las nuevas reservas quedan en estado \emph{pendiente de pago} y el estudiante conserva su cupo durante un plazo fijo \parencite{richardson2019}.
+
+\subsection{Una saga en lugar del commit en dos fases}
+
+Esta decisión completa la del Capítulo~\ref{cap:coordinacion}. En lugar de mantener el commit en dos fases\index{commit en dos fases@commit en dos fases} entre matrícula y pago, la matrícula se confirma mediante una saga\index{saga, patron@saga, patrón}: reservar cupo, cobrar y confirmar. Si el cobro falla o vence el plazo, una acción compensatoria libera el cupo, sin dejar recursos bloqueados mientras se espera a la pasarela \parencite{garciamolina1987, richardson2019}.
+
+\subsection{Lecturas separadas para los reportes}
+
+Los reportes de la dirección consultan agregados por carrera, sede y periodo, mientras que las operaciones de matrícula escriben filas individuales con bloqueos. Mezclar ambas cargas en la misma base de datos haría que un reporte pesado retrasara las reservas. Con CQRS\index{cqrs@CQRS}, las escrituras siguen en el modelo transaccional y un modelo de lectura separado, alimentado por los eventos de Kafka\index{apache kafka@Apache Kafka} del Capítulo~\ref{cap:datos-masivos}, responde a los reportes \parencite{richardson2019}.
+
+El precio es que el modelo de lectura va unos segundos por detrás del de escritura. Para un reporte directivo ese retraso es irrelevante, pero el equipo cuida que ninguna decisión sobre cupos se tome con datos del modelo de lectura.
+
+%------------------------------------------------------------
+\section{Ejercicios resueltos}
+%------------------------------------------------------------
+
+\ejercicio{Identificar violaciones SOLID}
+Revisar el siguiente código y señalar qué principios viola:
+
+\begin{lstlisting}[style=JavaStyle]
+// CODIGO CON VIOLACIONES SOLID
+public class GestorAcademico {
+    public void registrarEstudiante(String nombre, String email) { /*...*/ }
+    public void enviarEmail(String email, String asunto)         { /*...*/ }
+    public void generarReportePDF(List<?> datos)                 { /*...*/ }
+    public void guardarEnBD(Object entidad)                      { /*...*/ }
+    public void calcularPromedioNotas(List<Double> notas)        { /*...*/ }
+    public void sincronizarConSistemaExterno()                   { /*...*/ }
+}
+\end{lstlisting}
+
+\textbf{Solución}: viola \textbf{S} (tiene 6 responsabilidades distintas) y \textbf{I}
+(una sola clase enorme en lugar de interfaces específicas). También viola \textbf{D}:
+si \code{guardarEnBD} usa JDBC directamente, el servicio depende de la implementación
+concreta. La refactorización separa las responsabilidades en estas piezas:
+\begin{itemize}
+	\item \code{EstudianteService}, con la lógica de negocio;
+	\item \code{EmailService} y \code{ReporteService}, con las notificaciones y los reportes;
+	\item \code{EstudianteRepository}, una interfaz para el acceso a datos;
+	\item \code{JdbcEstudianteRepository}, su implementación con JDBC.
+\end{itemize}
+
+\ejercicio{Aplicar el patrón Proxy para caché}
+Implementar un \code{CachingEstudianteRepository} que envuelva al repositorio JPA\index{jpa@JPA}
+y almacene resultados en un \code{ConcurrentHashMap} con TTL de 60 segundos.
+Si el dato está en caché\index{cache@caché} y no ha expirado, retornarlo sin consultar la BD.
+
+\textbf{Solución}: el Proxy implementa la misma interfaz \code{EstudianteRepository}
+que el repositorio real:
+
+\begin{lstlisting}[style=JavaStyle]
+@Repository @Primary
+public class CachingEstudianteRepository implements EstudianteRepository {
+
+    private final EstudianteRepository delegado;  // el JPA real
+    private final Map<String, CacheEntry<Estudiante>> cache
+        = new ConcurrentHashMap<>();
+    private static final Duration TTL = Duration.ofSeconds(60);
+
+    public CachingEstudianteRepository(
+            @Qualifier("jpa") EstudianteRepository delegado) {
+        this.delegado = delegado;
+    }
+
+    @Override
+    public Optional<Estudiante> buscarPorCedula(String cedula) {
+        CacheEntry<Estudiante> entrada = cache.get(cedula);
+        if (entrada != null && !entrada.haExpirado()) {
+            System.out.println("[CACHE HIT] cedula=" + cedula);
+            return Optional.of(entrada.valor());
+        }
+        Optional<Estudiante> resultado = delegado.buscarPorCedula(cedula);
+        resultado.ifPresent(e -> cache.put(cedula,
+            new CacheEntry<>(e, Instant.now().plus(TTL))));
+        return resultado;
+    }
+    // ... otros metodos delegan directamente
+    record CacheEntry<T>(T valor, Instant expira) {
+        boolean haExpirado() { return Instant.now().isAfter(expira); }
+    }
+}
+\end{lstlisting}

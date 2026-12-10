@@ -1,0 +1,548 @@
+%  capitulo: Coordinación y Consistencia Distribuida
+\chapter{Coordinación y consistencia distribuida}\label{cap:coordinacion}
+
+\mapacapitulo{%
+	\item Decidir qué garantía del teorema CAP\index{teorema cap@teorema CAP} priorizar para cada dato.
+	\item Explicar y simular la elección de líder\index{eleccion de lider@elección de líder} con el algoritmo Bully\index{bully, algoritmo@Bully, algoritmo}.
+	\item Coordinar transacciones con el commit en dos fases\index{commit en dos fases@commit en dos fases} y reconocer sus límites.
+}{%
+	\item Relojes lógicos\index{reloj logico@reloj lógico} (Cap.~\ref{cap:comunicacion}).
+	\item Tolerancia a fallos\index{tolerancia a fallos@tolerancia a fallos} (Cap.~\ref{cap:seguridad}).
+}
+
+\section{El teorema CAP y sus implicaciones}
+Cuando la red que une a los nodos se corta, un sistema distribuido\index{sistema distribuido@sistema distribuido} debe elegir entre responder siempre o responder siempre con datos correctos. El teorema CAP\index{teorema cap@teorema CAP} formaliza esa elección \parencite{brewer2012}. Primero se presenta su enunciado y las combinaciones posibles; luego, la consistencia eventual\index{consistencia eventual@consistencia eventual} que adoptan los sistemas que priorizan la disponibilidad\index{disponibilidad@disponibilidad}; y, por último, la gestión explícita de las particiones\index{particion@partición}, que matiza la elección según la operación.
+
+
+\subsection{Enunciado y combinaciones posibles}
+
+\begin{defbox}{Teorema CAP (Brewer, 2000)}
+En un sistema distribuido\index{sistema distribuido@sistema distribuido} es \textbf{imposible} garantizar simultáneamente las tres
+propiedades siguientes \parencite{brewer2012, gilbert2002}:
+\begin{enumerate}
+  \item \textbf{C}onsistencia (\textit{Consistency}): todos los nodos ven los mismos
+        datos en el mismo instante (equivalente a linealización).
+  \item \textbf{A}vailability (Disponibilidad\index{disponibilidad@disponibilidad}): toda petición recibe una respuesta
+        (sin garantía de que sea la más reciente).
+  \item \textbf{P}artition tolerance: el sistema funciona ante la pérdida arbitraria
+        de mensajes entre nodos.
+\end{enumerate}
+En redes reales, \textbf{P} es inevitable; por tanto el diseñador elige entre \textbf{CP} o \textbf{AP}.
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  % Triángulo CAP
+  \coordinate (C) at (0,3.5);
+  \coordinate (A) at (-3,0);
+  \coordinate (P) at (3,0);
+
+  \fill[uteqLight, opacity=0.5] (C) -- (A) -- (P) -- cycle;
+  \draw[thick, uteqDark] (C) -- (A) -- (P) -- cycle;
+
+  % Vértices
+  \node[circle, fill=uteqGreen, text=white, font=\bfseries, minimum size=1.1cm]
+    at (C) {C};
+  \node[circle, fill=practiceBlue, text=white, font=\bfseries, minimum size=1.1cm]
+    at (A) {A};
+  \node[circle, fill=exerciseViolet, text=white, font=\bfseries, minimum size=1.1cm]
+    at (P) {P};
+
+  % Etiquetas de vértices
+  \node[above=0.5cm of C, font=\bfseries, text=uteqDark]
+    {Consistencia};
+  \node[left=0.5cm of A, font=\bfseries, text=practiceBlue, align=right]
+    {Disponibilidad};
+  \node[right=0.5cm of P, font=\bfseries, text=exerciseViolet]
+    {Partición};
+
+  % Zonas
+  \node[note, text width=2.2cm, align=center]
+    at (3.2,2.3) {\textbf{CP}\\Banca y reserva de asientos};
+  \node[note, text width=5.2cm, align=center]
+    at (0,-1.4) {\textbf{AP}: redes sociales, carritos de compra, DNS};
+  \node[note, text width=2.2cm, align=center]
+    at (-3.2,2.3) {\textbf{CA}\\(solo con red confiable)\\Base de datos en un solo servidor};
+
+  % Leyenda: zona imposible
+  \node[circle, draw=warnRed, fill=warnLight, font=\bfseries,
+        minimum size=0.8cm, text=warnRed, align=center]
+    at (0,1.2) {C, A y P\\a la vez:\\imposible};
+\end{tikzpicture}
+\caption{El triángulo CAP: solo dos de las tres propiedades son alcanzables simultáneamente.}
+\label{fig:cap}
+\end{figure}
+
+\subsection{Consistencia eventual}
+
+En los sistemas AP, los datos convergen hacia un estado consistente con el tiempo,
+pero pueden ser temporalmente inconsistentes \parencite{vogels2009}.
+
+\begin{ejemplobox}{Consistencia eventual en el sistema de nombres de dominio}
+El DNS, estudiado en el curso de redes, es el ejemplo clásico de consistencia eventual\index{consistencia eventual@consistencia eventual} \parencite{vogels2009}. Cuando una organización cambia la dirección IP asociada a su dominio:
+\begin{enumerate}
+	\item El cambio se registra primero en los servidores autorizados del dominio.
+	\item Los servidores DNS de los proveedores de Internet guardan en caché\index{cache@caché} la dirección anterior durante el tiempo de vida que indica el registro, y solo entonces vuelven a consultarla.
+	\item Mientras ese tiempo no vence, dos usuarios de proveedores distintos pueden obtener direcciones diferentes para el mismo nombre, es decir, una lectura obsoleta.
+	\item Al vencer todas las cachés, cualquier consulta devuelve la nueva dirección: las copias han convergido.
+\end{enumerate}
+\textit{Compensación}: los cambios de dirección son poco frecuentes y una demora de minutos u horas es aceptable, a cambio de que el servicio responda siempre y con rapidez \parencite{kurose2021}.
+\end{ejemplobox}
+
+\subsection{Gestión explícita de las particiones}
+
+Las particiones\index{particion@partición} de red\index{particion de red@partición de red} son poco frecuentes, de modo que un sistema no tiene por qué renunciar a la consistencia o a la disponibilidad\index{disponibilidad@disponibilidad} durante todo su funcionamiento. Brewer propone tratar la partición como un estado excepcional que se gestiona en tres pasos: detectar que se ha producido, entrar en un modo particionado en el que se limitan las operaciones que podrían violar invariantes y, cuando la comunicación se restablece, ejecutar una recuperación que reconcilia los estados divergentes y compensa los errores cometidos durante el aislamiento \parencite{brewer2012}. Abadi añade que, incluso cuando la red funciona con normalidad, un sistema replicado debe elegir entre ofrecer baja latencia y ofrecer consistencia, porque mantener las réplicas\index{replica@réplica} sincronizadas exige esperar a que se comuniquen \parencite{abadi2012}.
+
+Este enfoque convierte la elección entre C y A en una decisión por operación y por momento, no en una propiedad fija del sistema. El caso Andesur aplica esa idea a los distintos datos de una plataforma de matrícula.
+
+\section{Algoritmos de coordinación: elección de líder}
+Muchos sistemas distribuidos\index{sistema distribuido@sistema distribuido} asignan a un nodo el papel de coordinador. Si ese nodo falla, los demás deben ponerse de acuerdo en quién lo reemplaza sin que exista una autoridad central que lo decida. El algoritmo Bully\index{bully, algoritmo@Bully, algoritmo} resuelve ese problema eligiendo al nodo activo de mayor identificador \parencite{vanSteen2023}; primero se explica su funcionamiento y después se simula en Java.
+
+
+\subsection{Funcionamiento del algoritmo Bully}
+
+El algoritmo Bully\index{bully, algoritmo@Bully, algoritmo} elige como líder al proceso activo con el \textbf{identificador más alto} \parencite{garciamolina1982, vanSteen2023}.
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[p/.style={circle, draw=practiceBlue, fill=practiceLight, font=\bfseries, text=practiceBlue, minimum size=0.95cm},
+			lead/.style={circle, draw=uteqDark, fill=uteqGreen, font=\bfseries, text=white, minimum size=0.95cm},
+			dead/.style={circle, draw=warnRed, fill=warnLight, font=\bfseries, text=warnRed, minimum size=0.95cm},
+			lab/.style={fill=white, inner sep=1pt}]
+			% (a) Elección
+			\node[font=\bfseries, anchor=west] at (-0.6,2.3) {(a) Elección iniciada por P3};
+			\foreach \i in {1,...,4}{\node[p] (a\i) at (\i*2.2,0) {P\i};}
+			\node[dead] (a5) at (11,0) {P5};
+			\draw[warnRed, thick] (a5.north west) -- (a5.south east) (a5.north east) -- (a5.south west);
+			\node[lab, text=warnRed, below=2pt of a5] {caído};
+			\node[p, fill=noteLight, draw=noteOrange, text=noteOrange] at (a3) {P3};
+			\draw[msgarrow] (a3) to[bend left=35] node[lab, above]{ELECTION} (a4);
+			\draw[msgarrow] (a3) to[bend left=45] node[lab, above, pos=0.6]{ELECTION} (a5);
+			\draw[-Stealth, thick, uteqDark, dashed] (a4) to[bend left=35] node[lab, below]{OK} (a3);
+			\node[lab, text=gray, align=center] at (6.6,-1.25) {P3 detecta la caída de P5 y envía ELECTION\\a los procesos con identificador mayor; P4 responde OK.};
+			% (b) Coordinación
+			\node[font=\bfseries, anchor=west] at (-0.6,-2.6) {(b) P4 se proclama líder};
+			\foreach \i in {1,...,3}{\node[p] (b\i) at (\i*2.2,-4.6) {P\i};}
+			\node[lead] (b4) at (8.8,-4.6) {P4};
+			\node[dead] (b5) at (11,-4.6) {P5};
+			\draw[warnRed, thick] (b5.north west) -- (b5.south east) (b5.north east) -- (b5.south west);
+			\foreach \i/\b in {3/30, 2/40, 1/45}{\draw[-Stealth, thick, uteqGreen] (b4) to[bend left=\b] (b\i);}
+			\node[lab, text=uteqDark] at (5.5,-6.15) {COORDINATOR: P4 anuncia que es el nuevo líder};
+		\end{tikzpicture}
+	\caption{Algoritmo Bully: P3 inicia la elección al detectar que P5 (líder) ha caído.}
+\label{fig:bully}
+\end{figure}
+
+\subsection{Simulación del algoritmo Bully en Java}
+
+La siguiente clase simula en Java el escenario de la Figura~\ref{fig:bully}.
+
+\begin{lstlisting}[style=JavaStyle, caption={BullyElection.java -- Algoritmo Bully\index{bully, algoritmo@Bully, algoritmo} simulado}]
+package com.example.distribuidas.coordinacion;
+
+import java.util.*;
+import java.util.concurrent.*;
+import java.util.concurrent.atomic.*;
+
+/**
+ * Simulacion del Algoritmo Bully para eleccion de lider.
+ * Los procesos se comunican mediante BlockingQueue (simula mensajes en red).
+ */
+public class BullyElection {
+
+    enum TipoMensaje { ELECTION, OK, COORDINATOR }
+
+    record Mensaje(TipoMensaje tipo, int emisor, int destino) {}
+
+    static class Proceso implements Runnable {
+        final int id;
+        final int totalProcesos;
+        final BlockingQueue<Mensaje>[] buzones;
+        volatile boolean activo;
+        volatile int liderActual = -1;
+        volatile boolean enEleccion = false;
+        static final AtomicInteger liderId = new AtomicInteger(-1);
+
+        @SuppressWarnings("unchecked")
+        Proceso(int id, int total, BlockingQueue<Mensaje>[] buzones,
+                boolean activo) {
+            this.id = id;
+            this.totalProcesos = total;
+            this.buzones = buzones;
+            this.activo = activo;
+        }
+
+        @Override
+        public void run() {
+            Thread.currentThread().setName("Proceso-" + id);
+            System.out.printf("[P%d] Iniciado. Activo=%b%n", id, activo);
+
+            while (activo) {
+                try {
+                    Mensaje msg = buzones[id].poll(500, TimeUnit.MILLISECONDS);
+                    if (msg != null) procesarMensaje(msg);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+            System.out.printf("[P%d] Finalizado.%n", id);
+        }
+
+        void procesarMensaje(Mensaje msg) {
+            switch (msg.tipo()) {
+                case ELECTION -> {
+                    System.out.printf("[P%d] Recibe ELECTION de P%d%n",
+                        id, msg.emisor());
+                    // Responder OK al emisor (soy mas grande)
+                    enviar(TipoMensaje.OK, msg.emisor());
+                    // Iniciar mi propia eleccion si no la tengo activa
+                    if (!enEleccion) iniciarEleccion();
+                }
+                case OK -> {
+                    System.out.printf("[P%d] Recibe OK de P%d " +
+                        "-> alguien mas grande existe%n", id, msg.emisor());
+                    enEleccion = false; // otro tomara el control
+                }
+                case COORDINATOR -> {
+                    liderActual = msg.emisor();
+                    liderId.set(liderActual);
+                    enEleccion = false;
+                    System.out.printf("[P%d] NUEVO LIDER: P%d%n",
+                        id, liderActual);
+                }
+            }
+        }
+
+        void iniciarEleccion() {
+            enEleccion = true;
+            System.out.printf("[P%d] Iniciando ELECTION...%n", id);
+            boolean hayMasGrande = false;
+
+            // Enviar ELECTION a todos los procesos con ID mayor
+            for (int i = id + 1; i < totalProcesos; i++) {
+                enviar(TipoMensaje.ELECTION, i);
+                hayMasGrande = true;
+            }
+
+            // Si no hay nadie mas grande, me proclamo lider
+            if (!hayMasGrande) {
+                proclamarLider();
+            } else {
+                // Esperar respuesta OK (timeout 1.5s)
+                CompletableFuture.delayedExecutor(1500, TimeUnit.MILLISECONDS)
+                    .execute(() -> {
+                        if (enEleccion) {
+                            // Nadie respondio -> soy el mas grande activo
+                            proclamarLider();
+                        }
+                    });
+            }
+        }
+
+        void proclamarLider() {
+            liderActual = id;
+            liderId.set(id);
+            enEleccion = false;
+            System.out.printf("[P%d] Me proclamo LIDER! " +
+                "Enviando COORDINATOR a todos.%n", id);
+            for (int i = 0; i < totalProcesos; i++) {
+                if (i != id) enviar(TipoMensaje.COORDINATOR, i);
+            }
+        }
+
+        void enviar(TipoMensaje tipo, int destino) {
+            if (destino < totalProcesos) {
+                try {
+                    buzones[destino].put(new Mensaje(tipo, id, destino));
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
+
+        void simularFallo() {
+            System.out.printf("[P%d] *** SIMULANDO FALLO ***%n", id);
+            activo = false;
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    public static void main(String[] args) throws Exception {
+        final int N = 5;
+        BlockingQueue<Mensaje>[] buzones = new BlockingQueue[N];
+        for (int i = 0; i < N; i++) {
+            buzones[i] = new LinkedBlockingQueue<>();
+        }
+
+        // Crear procesos (todos activos inicialmente)
+        Proceso[] procs = new Proceso[N];
+        for (int i = 0; i < N; i++) {
+            procs[i] = new Proceso(i, N, buzones, true);
+        }
+
+        ExecutorService exec = Executors.newFixedThreadPool(N);
+        for (Proceso p : procs) exec.submit(p);
+
+        // Inicialmente P4 (id=4, el mayor) es lider
+        procs[4].proclamarLider();
+        Thread.sleep(1000);
+
+        System.out.println("\n--- Simulando fallo del lider P4 ---\n");
+        procs[4].simularFallo();
+
+        // P1 detecta el fallo e inicia eleccion
+        Thread.sleep(500);
+        procs[1].iniciarEleccion();
+
+        Thread.sleep(3000);
+        System.out.printf("%nLider final elegido: P%d%n",
+            Proceso.liderId.get());
+
+        exec.shutdownNow();
+    }
+}
+\end{lstlisting}
+
+\section{Transacciones distribuidas: commit en dos fases (2PC)}
+Una transacción que modifica datos en dos o más nodos debe confirmarse en todos o en ninguno. El protocolo de commit en dos fases\index{commit en dos fases@commit en dos fases} es la solución clásica a ese problema \parencite{vanSteen2023}. Se presentan sus fases de votación y de decisión, se simula en Java y se analizan sus limitaciones, que explican por qué muchas aplicaciones buscan alternativas.
+
+
+\subsection{Fases de votación y de decisión}
+
+En la primera fase, el coordinador pide a cada participante que se prepare y emita su voto; en la segunda, difunde una decisión global: confirma la transacción solo si todos votaron a favor y la aborta en cualquier otro caso \parencite{gray2006, vanSteen2023}.
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[x=0.72cm, y=0.75cm,
+			actor/.style={rectangle, rounded corners=3pt, draw=#1, fill=white, font=\bfseries, text=#1, minimum width=3cm, minimum height=0.8cm},
+			msg/.style={-Stealth, thick, practiceBlue},
+			rsp/.style={-Stealth, thick, uteqDark, dashed},
+			lab/.style={fill=white, inner sep=1pt},
+			phase/.style={rectangle, rounded corners=2pt, draw=noteOrange, fill=noteLight, font=\bfseries, align=center}]
+			\node[actor=uteqDark] (C) at (0,0) {Coordinador};
+			\node[actor=practiceBlue] (A) at (5,0) {Participante 1};
+			\node[actor=practiceBlue] (B) at (10,0) {Participante 2};
+			\foreach \n in {C,A,B}{\draw[dashed, gray] (\n.south) -- ++(0,-12.2);}
+			% Fase 1
+			\node[phase, anchor=east] at (-2,-1.5) {FASE 1\\Votación};
+			\draw[msg] (0,-1) -- node[lab, above, pos=0.5]{PREPARE} (5,-1);
+			\draw[msg] (0,-1.9) -- node[lab, above, pos=0.75]{PREPARE} (10,-1.9);
+			\node[lab, text=practiceBlue, right=2pt] at (5,-2.7) {escribe log};
+			\node[lab, text=practiceBlue, right=2pt] at (10,-2.7) {escribe log};
+			\draw[rsp] (5,-3.6) -- node[lab, above, pos=0.5]{VOTE-COMMIT} (0,-3.6);
+			\draw[rsp] (10,-4.5) -- node[lab, above, pos=0.25]{VOTE-COMMIT} (0,-4.5);
+			% Decisión
+			\node[phase, anchor=east, fill=uteqLight, draw=uteqGreen] at (-2,-5.6) {DECISIÓN\\todos votaron COMMIT};
+			\filldraw[uteqDark] (0,-5.6) circle (3pt);
+			% Fase 2
+			\node[phase, anchor=east] at (-2,-7.8) {FASE 2\\Confirmación};
+			\draw[msg] (0,-6.8) -- node[lab, above, pos=0.5]{GLOBAL-COMMIT} (5,-6.8);
+			\draw[msg] (0,-7.7) -- node[lab, above, pos=0.75]{GLOBAL-COMMIT} (10,-7.7);
+			\draw[rsp] (5,-9) -- node[lab, above, pos=0.5]{ACK} (0,-9);
+			\draw[rsp] (10,-9.9) -- node[lab, above, pos=0.25]{ACK} (0,-9.9);
+			\node[phase, anchor=east, fill=uteqLight, draw=uteqGreen] at (-2,-11.2) {COMMIT\\completado};
+			\filldraw[uteqDark] (0,-11.2) circle (3pt);
+		\end{tikzpicture}
+	\caption{Diagrama de secuencia del protocolo 2PC (caso sin fallos).}
+\label{fig:2pc}
+\end{figure}
+
+\subsection{Simulación del protocolo en Java}
+
+La clase siguiente simula un coordinador y tres participantes, e incluye un escenario en el que uno de ellos falla y obliga a abortar la transacción.
+
+\begin{lstlisting}[style=JavaStyle, caption={Protocolo2PC.java -- Simulacion del commit en dos fases\index{commit en dos fases@commit en dos fases}}]
+package com.example.distribuidas.coordinacion;
+
+import java.util.*;
+import java.util.concurrent.*;
+
+/**
+ * Simulacion simplificada del protocolo Two-Phase Commit (2PC).
+ * En un sistema real, cada participante es un proceso/nodo distinto
+ * y los mensajes viajan por red.
+ */
+public class Protocolo2PC {
+
+    // Resultado de la votacion de cada participante
+    enum VotoParticipante { COMMIT, ABORT }
+    enum DecisionGlobal   { GLOBAL_COMMIT, GLOBAL_ABORT }
+
+    // -- Interfaz Participante --------------------------------
+    interface Participante {
+        String getNombre();
+        /** Fase 1: preparar y votar. */
+        VotoParticipante preparar(String transaccionId);
+        /** Fase 2: ejecutar la decision del coordinador. */
+        boolean aplicarDecision(DecisionGlobal decision, String txId);
+    }
+
+    // -- Participante BD que puede simular fallos -------------
+    static class ParticipanteBD implements Participante {
+        private final String nombre;
+        private final double probabilidadFallo; // 0.0 = nunca falla
+        private final Random rng = new Random();
+        private final Map<String, List<String>> log = new ConcurrentHashMap<>();
+
+        ParticipanteBD(String nombre, double probFallo) {
+            this.nombre = nombre;
+            this.probabilidadFallo = probFallo;
+        }
+
+        @Override
+        public String getNombre() { return nombre; }
+
+        @Override
+        public VotoParticipante preparar(String txId) {
+            // Simular fallo aleatorio
+            if (rng.nextDouble() < probabilidadFallo) {
+                System.out.printf("[%s] FALLO al preparar TX=%s -> ABORT%n",
+                    nombre, txId);
+                return VotoParticipante.ABORT;
+            }
+            // Escribir en log de preparacion (WAL)
+            log.computeIfAbsent(txId, k -> new ArrayList<>())
+               .add("PREPARED at " + System.currentTimeMillis());
+            System.out.printf("[%s] Preparado TX=%s -> VOTE-COMMIT%n",
+                nombre, txId);
+            return VotoParticipante.COMMIT;
+        }
+
+        @Override
+        public boolean aplicarDecision(DecisionGlobal decision, String txId) {
+            log.computeIfAbsent(txId, k -> new ArrayList<>())
+               .add(decision.name() + " at " + System.currentTimeMillis());
+            System.out.printf("[%s] Aplicando %s para TX=%s%n",
+                nombre, decision, txId);
+            // Simular retardo de disco
+            try { Thread.sleep(50); } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            return true;
+        }
+
+        public void mostrarLog() {
+            System.out.printf("[%s] Log: %s%n", nombre, log);
+        }
+    }
+
+    // -- Coordinador 2PC -------------------------------------
+    static class Coordinador {
+        private final List<Participante> participantes;
+
+        Coordinador(List<Participante> participantes) {
+            this.participantes = participantes;
+        }
+
+        /**
+         * Ejecuta el protocolo 2PC completo para una transaccion.
+         *
+         * @param txId identificador unico de la transaccion
+         * @return true si se hizo commit global; false si se aborto
+         */
+        public boolean ejecutar(String txId) {
+            System.out.println("\n=== 2PC TX=" + txId + " ===");
+            System.out.println("--- FASE 1: PREPARE ---");
+
+            // -- FASE 1: enviar PREPARE y recolectar votos ---
+            Map<String, VotoParticipante> votos = new LinkedHashMap<>();
+            for (Participante p : participantes) {
+                VotoParticipante voto = p.preparar(txId);
+                votos.put(p.getNombre(), voto);
+            }
+
+            System.out.println("Votos recibidos: " + votos);
+
+            // Determinar decision global
+            boolean todoComit = votos.values().stream()
+                .allMatch(v -> v == VotoParticipante.COMMIT);
+            DecisionGlobal decision = todoComit
+                ? DecisionGlobal.GLOBAL_COMMIT
+                : DecisionGlobal.GLOBAL_ABORT;
+
+            System.out.println("--- FASE 2: " + decision + " ---");
+
+            // -- FASE 2: enviar decision a todos -------------
+            boolean exito = true;
+            for (Participante p : participantes) {
+                exito &= p.aplicarDecision(decision, txId);
+            }
+
+            System.out.printf("Transaccion TX=%s: %s%n", txId,
+                exito && todoComit ? "COMPLETADA" : "ABORTADA");
+            return exito && todoComit;
+        }
+    }
+
+    public static void main(String[] args) {
+        List<Participante> participantes = List.of(
+            new ParticipanteBD("BD-Quevedo",     0.0),   // nunca falla
+            new ParticipanteBD("BD-Guayaquil",   0.0),   // nunca falla
+            new ParticipanteBD("BD-Quito",       0.0)    // nunca falla
+        );
+
+        Coordinador coord = new Coordinador(participantes);
+
+        // Caso 1: todos votan COMMIT (caso normal)
+        coord.ejecutar("TX-001");
+
+        // Caso 2: BD-Quito falla
+        List<Participante> conFallo = List.of(
+            new ParticipanteBD("BD-Quevedo",  0.0),
+            new ParticipanteBD("BD-Guayaquil",0.0),
+            new ParticipanteBD("BD-Quito",    1.0)   // siempre falla
+        );
+        new Coordinador(conFallo).ejecutar("TX-002");
+
+        // Mostrar logs
+        System.out.println("\n=== Logs de participantes ===");
+        participantes.forEach(p -> ((ParticipanteBD) p).mostrarLog());
+    }
+}
+\end{lstlisting}
+
+%------------------------------------------------------------
+\subsection{Limitaciones del protocolo}
+
+El commit en dos fases\index{commit en dos fases@commit en dos fases} garantiza la atomicidad, pero es un protocolo bloqueante. Si el coordinador falla después de que los participantes votaron a favor y antes de comunicar la decisión, ninguno de ellos puede decidir por su cuenta si confirmar o abortar, y todos conservan sus bloqueos hasta que el coordinador se recupera \parencite{gray2006, vanSteen2023}.
+
+Por esta razón, muchas aplicaciones formadas por varios servicios independientes, cada uno con su propia base de datos, evitan las transacciones distribuidas\index{transaccion distribuida@transacción distribuida} bloqueantes y prefieren secuencias de transacciones locales con acciones compensatorias, un enfoque que el Capítulo~\ref{cap:capas} retoma con el patrón saga\index{saga, patron@saga, patrón} \parencite{garciamolina1987, richardson2019}.
+
+\section{Cupos, catálogo y pagos: decisiones de consistencia en Andesur}
+%------------------------------------------------------------
+
+El caso Andesur obliga a aplicar el teorema CAP\index{teorema cap@teorema CAP} dato por dato, y no al sistema completo. La pregunta que se hace el equipo es qué ocurre con cada tipo de dato si una sede queda aislada de las demás.
+El análisis distingue el cupo, un dato que no admite lecturas obsoletas; el catálogo, que tolera retrasos; la coordinación entre el pago y la matrícula; y el riesgo de un coordinador que puede fallar.
+
+
+\subsection{El cupo, un dato sin lecturas obsoletas}
+
+Los cupos de un grupo de clase no admiten lecturas obsoletas: si dos sedes aceptaran a la vez la última plaza, el grupo quedaría sobrevendido, que es justamente uno de los fallos que motivaron el proyecto. Por eso el cupo se trata como un dato CP: ante una partición, la sede que no puede contactar al nodo responsable del paralelo rechaza la reserva y muestra un mensaje claro al estudiante \parencite{brewer2012}.
+
+\subsection{El catálogo, un dato que tolera retrasos}
+
+El catálogo de cursos tiene otro perfil. Cambia pocas veces por periodo y mostrar durante unos segundos una descripción desactualizada no causa daño, de modo que se trata como un dato AP con consistencia eventual\index{consistencia eventual@consistencia eventual} \parencite{vogels2009}. Esta distinción permite que la consulta del catálogo, que concentra la mayor parte del tráfico, siga disponible en todas las sedes aunque falle un enlace.
+
+\subsection{Coordinación entre el pago y la matrícula}
+
+La matrícula solo es válida si el pago se confirma, y ambos datos residen en servicios distintos. Una primera versión del equipo usa el protocolo de commit en dos fases\index{commit en dos fases@commit en dos fases}, con el servicio de matrícula como coordinador. El análisis revela su punto débil: si el coordinador falla después de la fase de votación, los participantes quedan bloqueados con el cupo retenido \parencite{vanSteen2023}.
+
+\subsection{Un coordinador que puede fallar}
+
+Para evitar que un fallo deje grupos bloqueados en pleno periodo de matrícula, el equipo designa por sede un coordinador elegido mediante un algoritmo de elección de líder\index{eleccion de lider@elección de líder}, de modo que otro nodo retome las transacciones pendientes si el coordinador cae. El Capítulo~\ref{cap:capas} retoma esta decisión y la sustituye por una alternativa que no bloquea los recursos.
+
+%------------------------------------------------------------
+\section{Ejercicio propuesto}
+%------------------------------------------------------------
+
+\begin{ejercicioprop}{Simular la elección de líder por votación}
+El algoritmo Bully\index{bully, algoritmo@Bully, algoritmo} elige como líder al proceso con el identificador más alto. Raft\index{raft@Raft}, un algoritmo de consenso\index{consenso@consenso} diseñado para ser más fácil de entender que Paxos, elige al líder por votación \parencite{lamport1998, ongaro2014}. Su fase de elección funciona así:
+\begin{itemize}
+	\item Cada nodo está en uno de tres estados: seguidor, candidato o líder, y guarda un número de \textbf{mandato} que crece en cada elección.
+	\item El líder envía periódicamente un mensaje de latido\index{latido (heartbeat)@latido (heartbeat)} a los seguidores. Un seguidor que no recibe ningún latido dentro de un plazo aleatorio se convierte en candidato, incrementa su mandato y pide el voto a los demás nodos.
+	\item Cada nodo vota a lo sumo una vez por mandato, y el candidato que obtiene la mayoría de los votos se convierte en líder.
+\end{itemize}
+Implemente en Java una simulación de esa fase con un hilo\index{hilo@hilo} por nodo y una cola de mensajes por nodo. Pruébela con cinco nodos, detenga dos de ellos a la vez y verifique que los tres restantes siguen eligiendo un líder. Explique por qué con tres nodos detenidos ya no es posible.
+\end{ejercicioprop}

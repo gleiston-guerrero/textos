@@ -1,0 +1,446 @@
+% ============================================================
+%  semana01.tex  --  Semana 1
+%  Unidad 1: Encuadre Académico y Fundamentos de SD
+% ============================================================
+\chapter{Semana 1: Encuadre Académico y Fundamentos de Sistemas Distribuidos}
+\semanacab{04 -- 10 de mayo de 2026}{1}
+
+\begin{rabox}{Analiza las características y principios de los sistemas distribuidos,
+evaluando sus ventajas, limitaciones y retos desde una perspectiva crítica e interdisciplinaria.}
+\end{rabox}
+
+% -------------------------------------------------------------
+\section{Encuadre Académico}
+% -------------------------------------------------------------
+
+La asignatura \textbf{Aplicaciones Distribuidas} (ISR-701) constituye la cátedra integradora del
+séptimo período de la Carrera de Ingeniería de Software de la UTEQ.  Su razón de ser radica en
+un hecho irrefutable: la totalidad del software empresarial y de misión crítica que opera hoy en
+el mundo ---desde la banca en línea hasta los sistemas de salud, los servicios de streaming y las
+plataformas de comercio electrónico--- funciona sobre infraestructuras distribuidas.
+
+\subsection{Estructura del Curso}
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  \rowcolor{uteqLight}
+  \textbf{Componente} & \textbf{Detalle} \\
+  \midrule
+  Horas totales & 96 h (32 h contacto docente + 48 h presenciales + 16 h autónomas) \\
+  Horas semanales & 5 h (2 h contacto | 3 h práctico-experimental | 1 h autónoma) \\
+  Modalidad & Presencial \\
+  Evaluación & GA (Gestión del Aprendizaje) + TA (Trabajo Autónomo) + EV (Evaluaciones) \\
+  IDE principal & IntelliJ IDEA 2024.x \\
+  Lenguaje principal & Java 21 LTS + Spring Boot 3.x \\
+  Herramientas & Maven 3.9, Docker 4.x, Git 2.x, Postman \\
+  \bottomrule
+\end{tabularx}
+
+\subsection{Configuración del Entorno de Desarrollo (Primera Sesión)}
+
+Antes de continuar con la teoría, el estudiante debe dejar listo su entorno de trabajo.
+Seguir estos pasos garantiza reproducibilidad en todas las prácticas del curso.
+
+\begin{idebox}{Instalación y Configuración de IntelliJ IDEA + JDK 21}
+\resetpasos
+\paso{Descargar \textbf{IntelliJ IDEA Community Edition 2024.x} desde
+  \url{https://www.jetbrains.com/idea/download}.  La edición Community es gratuita
+  y suficiente para todo el curso.}
+\paso{Instalar \textbf{JDK 21 (LTS)} de Eclipse Adoptium (\url{https://adoptium.net}).
+  Elegir el instalador MSI (Windows) o PKG (macOS).  En Linux:}
+\begin{lstlisting}[style=BashStyle]
+  sudo apt install temurin-21-jdk   # Ubuntu/Debian
+\end{lstlisting}
+\paso{Instalar \textbf{Apache Maven 3.9+}.  En Linux/macOS usar SDKMAN:}
+\begin{lstlisting}[style=BashStyle]
+  curl -s "https://get.sdkman.io" | bash
+  sdk install maven 3.9.6
+\end{lstlisting}
+En Windows: descargar binarios desde \url{https://maven.apache.org/download.cgi}
+  y agregar \code{MAVEN\_HOME/bin} al \code{PATH}.
+
+\paso{Instalar \textbf{Docker Desktop 4.x} desde \url{https://www.docker.com/products/docker-desktop}.
+  Verificar la instalación:}
+\begin{lstlisting}[style=BashStyle]
+  docker --version   # Docker version 26.x.x
+  docker run hello-world
+\end{lstlisting}
+
+\paso{Abrir IntelliJ IDEA.  Ir a \textit{File $\to$ Settings $\to$ Build, Execution, Deployment
+  $\to$ Build Tools $\to$ Maven}.  Verificar que el campo ``Maven home path'' apunte al Maven
+  instalado.}
+\paso{Configurar el JDK en IntelliJ: \textit{File $\to$ Project Structure $\to$ SDKs $\to$ +
+  $\to$ Add JDK}.  Apuntar al directorio de instalación de Temurin 21.}
+\paso{Instalar plugins recomendados (\textit{File $\to$ Settings $\to$ Plugins}):
+  \textit{Lombok}, \textit{Spring Boot Assistant}, \textit{Docker}, \textit{GitToolBox},
+  \textit{Diagrams.net Integration}.}
+
+\medskip
+\textbf{Verificación:} crear un proyecto Maven simple y ejecutar:
+\begin{lstlisting}[style=BashStyle]
+mvn --version
+java --version
+\end{lstlisting}
+Ambos comandos deben mostrar versiones correctas.
+\end{idebox}
+
+% -------------------------------------------------------------
+\section{\textquestiondown{}Qué es un Sistema Distribuido?}
+% -------------------------------------------------------------
+
+\begin{defbox}{Sistema Distribuido}
+Un \textbf{sistema distribuido} es una colección de elementos de cómputo autónomos que
+aparece ante sus usuarios como un único sistema coherente \parencite{vanSteen2023}.
+
+Más formalmente, Tanenbaum y van Steen establecen dos características esenciales:
+\begin{enumerate}
+  \item Los elementos de cómputo (\textit{nodos}) pueden ser hardware (computadores,
+        smartphones, dispositivos IoT) o procesos software.
+  \item Los usuarios \textbf{no perciben} la separación entre nodos; la distribución
+        es transparente.
+\end{enumerate}
+\end{defbox}
+
+La siguiente figura ilustra la diferencia fundamental entre un sistema centralizado,
+un sistema paralelo y un sistema distribuido:
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.6cm and 1.4cm, font=\small]
+
+  %% -- SISTEMA CENTRALIZADO ----------------------------------
+  \node[rectangle, draw=gray!60, fill=gray!10, rounded corners,
+        minimum width=3.8cm, minimum height=3.2cm, label=above:{\small\bfseries Centralizado}]
+        (c_frame) at (0,0) {};
+  \node[server, minimum width=2.6cm, align=center] (c_srv) at (0,0.3) {Servidor\\Único};
+  \node[database, below=0.3cm of c_srv] (c_db) {};
+  \draw[arrow] (c_srv) -- (c_db);
+
+  %% -- SISTEMA PARALELO -------------------------------------
+  \node[rectangle, draw=practiceBlue, fill=practiceLight, rounded corners,
+        minimum width=3.8cm, minimum height=3.2cm, label=above:{\small\bfseries Paralelo}]
+        (p_frame) at (5.2,0) {};
+  \node[server, minimum width=1.0cm, minimum height=0.7cm] (p1) at (4.3, 0.5) {CPU 1};
+  \node[server, minimum width=1.0cm, minimum height=0.7cm] (p2) at (5.5, 0.5) {CPU 2};
+  \node[server, minimum width=1.0cm, minimum height=0.7cm] (p3) at (6.7, 0.5) {CPU 3};
+  \node[rectangle, draw=gray, fill=gray!20, rounded corners=2pt,
+        minimum width=3.0cm, minimum height=0.6cm] (shmem) at (5.5,-0.5)
+        {\tiny Memoria Compartida};
+  \draw[darrow] (p1) -- (shmem);
+  \draw[darrow] (p2) -- (shmem);
+  \draw[darrow] (p3) -- (shmem);
+
+  %% -- SISTEMA DISTRIBUIDO ----------------------------------
+  \node[rectangle, draw=uteqGreen, fill=uteqLight, rounded corners,
+        minimum width=3.8cm, minimum height=3.2cm,
+        label=above:{\small\bfseries Distribuido}]
+        (d_frame) at (10.4,0) {};
+  \node[server, minimum width=1.0cm, minimum height=0.7cm] (d1) at (9.6, 0.5) {Nodo A};
+  \node[server, minimum width=1.0cm, minimum height=0.7cm] (d2) at (11.2, 0.5) {Nodo B};
+  \node[server, minimum width=1.0cm, minimum height=0.7cm] (d3) at (10.4,-0.5) {Nodo C};
+  \draw[arrow, bend left=20] (d1) to (d2);
+  \draw[arrow, bend left=20] (d2) to (d3);
+  \draw[arrow, bend left=20] (d3) to (d1);
+  \node[note, below=0.7cm of d3, xshift=0.8cm] {\footnotesize Red};
+
+  %% -- LEYENDA ----------------------------------------------
+  \node[note] at (0,-2.4) {\scriptsize Un único punto de fallo};
+  \node[note] at (5.2,-2.4) {\scriptsize Bus compartido de alta velocidad};
+  \node[note] at (10.4,-2.4) {\scriptsize Red heterogénea / Internet};
+\end{tikzpicture}
+\caption{Comparación entre sistemas centralizados, paralelos y distribuidos.}
+\label{fig:tipos_sistemas}
+\end{figure}
+
+\subsection{Características Esenciales}
+
+\subsubsection{Transparencia}
+
+La transparencia es la capacidad de ocultar la complejidad de la distribución al usuario
+y al programador de aplicaciones.  Van Steen y Tanenbaum \parencite{vanSteen2023} identifican
+\textbf{ocho tipos} de transparencia:
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  \rowcolor{uteqLight}
+  \textbf{Tipo} & \textbf{Descripción y Ejemplo} \\
+  \midrule
+  Acceso      & Se accede a recursos locales y remotos con las mismas operaciones.
+                Ejemplo: \code{file.read()} funciona igual en un archivo local o en NFS. \\
+  \midrule
+  Ubicación   & El usuario no sabe dónde está físicamente el recurso.
+                Ejemplo: una URL no revela el servidor que la sirve. \\
+  \midrule
+  Migración   & Los recursos pueden moverse sin afectar al usuario.
+                Ejemplo: una máquina virtual migra entre servidores. \\
+  \midrule
+  Reubicación & El recurso puede moverse \emph{mientras se usa}.
+                Ejemplo: handover en redes móviles. \\
+  \midrule
+  Réplica     & El sistema mantiene copias del recurso sin que el usuario lo sepa.
+                Ejemplo: DNS con múltiples servidores espejo. \\
+  \midrule
+  Concurrencia & Múltiples usuarios comparten el recurso sin interferirse.
+                Ejemplo: base de datos con control de concurrencia. \\
+  \midrule
+  Fallo       & Los fallos se ocultan y recuperan sin acción del usuario.
+                Ejemplo: reintentos automáticos en gRPC. \\
+  \midrule
+  Persistencia & No se distingue si el recurso está en memoria o disco.
+                Ejemplo: objetos persistentes en un ORM. \\
+  \bottomrule
+\end{tabularx}
+
+\subsubsection{Apertura (Openness)}
+
+Un sistema distribuido \textbf{abierto} expone interfaces bien definidas, documentadas y
+estándar.  Esto permite:
+\begin{itemize}
+  \item \textbf{Interoperabilidad}: sistemas de diferentes fabricantes interactúan.
+  \item \textbf{Portabilidad}: una aplicación puede moverse entre implementaciones del mismo
+        sistema.
+  \item \textbf{Extensibilidad}: se pueden añadir nuevos componentes o reemplazar
+        los existentes sin rediseñar el sistema completo.
+\end{itemize}
+
+\subsubsection{Escalabilidad}
+
+\begin{defbox}{Escalabilidad}
+Un sistema es \textbf{escalable} si puede crecer en tamaño (usuarios, datos, nodos) sin
+pérdida significativa de rendimiento \parencite{vanSteen2023}.
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, node distance=1.4cm and 2.0cm]
+
+  % Escalabilidad vertical
+  \node[server, minimum height=0.8cm, minimum width=1.8cm] (sv1) {4 GB RAM};
+  \node[server, minimum height=1.1cm, minimum width=1.8cm, below=0.5cm of sv1]
+        (sv2) {16 GB RAM};
+  \node[server, minimum height=1.5cm, minimum width=1.8cm, below=0.5cm of sv2]
+        (sv3) {64 GB RAM};
+  \node[above=0.1cm of sv1, text=uteqDark, font=\bfseries\small]
+        {Vertical};
+  \draw[arrow] (sv1) -- (sv2) node[midway,right,font=\tiny] {upgrade};
+  \draw[arrow] (sv2) -- (sv3) node[midway,right,font=\tiny] {upgrade};
+  \node[below=0.2cm of sv3, font=\tiny, text=warnRed]
+        {Límite físico: un solo nodo};
+
+  % Flecha separadora
+  \node[right=3.0cm of sv2, font=\Large\bfseries\color{gray}] (vs) {vs};
+
+  % Escalabilidad horizontal
+  \node[server, minimum height=0.9cm, minimum width=1.6cm,
+        right=5.0cm of sv1, xshift=0.5cm] (sh1) {Nodo 1};
+  \node[server, minimum height=0.9cm, minimum width=1.6cm,
+        right=0.5cm of sh1] (sh2) {Nodo 2};
+  \node[server, minimum height=0.9cm, minimum width=1.6cm,
+        right=0.5cm of sh2] (sh3) {Nodo N};
+  \node[above=0.1cm of sh2, text=uteqDark, font=\bfseries\small, xshift=-0.5cm]
+        {Horizontal};
+  \node[rectangle, draw=uteqGreen, fill=uteqLight, rounded corners=2pt,
+        below=0.8cm of sh2, minimum width=3.8cm]
+        (lb) {Load Balancer};
+  \draw[arrow] (lb) -- (sh1);
+  \draw[arrow] (lb) -- (sh2);
+  \draw[arrow] (lb) -- (sh3);
+  \node[below=0.2cm of lb, font=\tiny, text=uteqDark]
+        {Sin límite teórico};
+  \node[font=\tiny, right=0.2cm of sh3] {\ldots};
+\end{tikzpicture}
+\caption{Escalabilidad vertical vs.\ horizontal en sistemas distribuidos.}
+\label{fig:escalabilidad}
+\end{figure}
+
+Existen tres dimensiones de escalabilidad \parencite{vanSteen2023}:
+\begin{enumerate}
+  \item \textbf{Tamaño}: más usuarios y/o más datos.
+  \item \textbf{Geográfica}: nodos en diferentes regiones del mundo.
+  \item \textbf{Administrativa}: múltiples organizaciones o dominios de administración.
+\end{enumerate}
+
+% -------------------------------------------------------------
+\section{Historia y Evolución de los Sistemas Distribuidos}
+% -------------------------------------------------------------
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[font=\small, x=1.65cm, y=1.0cm]
+  % Línea temporal
+  \draw[line width=2pt, uteqGreen] (0,0) -- (7.2,0);
+  % Nodos arriba: 1960s, 1970s, 1990s, 2010s
+  \foreach \x/\yr/\lbl in {
+    0/1960s/Mainframes,
+    1.2/1970s/ARPANET+RPC,
+    2.4/1990s/Internet+Web,
+    3.6/2010s/Cloud+Docker
+  }{
+    \filldraw[uteqGreen] (\x,0) circle (4pt);
+    \draw[thick, uteqDark] (\x,0) -- (\x,0.7);
+    \node[font=\bfseries\tiny, text=uteqDark, above] at (\x,0.7) {\yr};
+    \node[font=\tiny, text width=2.0cm, align=center, above=0.4cm] at (\x,0.7) {\lbl};
+  }
+  % Nodos abajo: 1980s, 2000s, 2020s
+  \foreach \x/\yr/\lbl in {
+    0.6/1980s/LAN+NFS,
+    1.8/2000s/SOA+Grid,
+    4.8/2020s/Edge+IA Dist.
+  }{
+    \filldraw[uteqGreen] (\x,0) circle (4pt);
+    \draw[thick, uteqDark] (\x,0) -- (\x,-0.7);
+    \node[font=\bfseries\tiny, text=uteqDark, below] at (\x,-0.7) {\yr};
+    \node[font=\tiny, text width=2.0cm, align=center, below=0.4cm] at (\x,-0.7) {\lbl};
+  }
+  \filldraw[uteqGreen] (4.8,0) circle (4pt);
+\end{tikzpicture}
+\caption{Línea de tiempo de la evolución de los sistemas distribuidos.}
+\label{fig:timeline}
+\end{figure}
+
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+  \toprule
+  \rowcolor{uteqLight}
+  \textbf{Era} & \textbf{Hitos y Tecnologías} \\
+  \midrule
+  1960s & Mainframes IBM 360/370.  Terminales pasivas remotas (TN3270).
+          Computación centralizada pura. \\
+  1970s & ARPANET (1969, primer paquete).  Primeras RPC (Birrell \& Nelson, 1984 ---
+          trabajo teórico inicia en los 70s).  Protocolos TCP/IP. \\
+  1980s & LAN Ethernet (Xerox PARC).  NFS (Network File System, Sun 1984).
+          Sistemas cliente-servidor.  X Window System. \\
+  1990s & World Wide Web (Tim Berners-Lee, CERN, 1991).  HTTP/HTML.
+          Java RMI, CORBA.  E-commerce inicial. \\
+  2000s & Grid computing (SETI@Home, LHC).  SOA y SOAP Web Services.
+          Amazon lanza EC2 y S3 (2006) --- nace el rectangle, rounded corners=8pt público. \\
+  2010s & Docker (2013), Kubernetes (2014).  Microservicios (Netflix, Uber).
+          Serverless (AWS Lambda 2014).  Apache Kafka, Spark. \\
+  2020s & Edge computing, WebAssembly en servidor.  IA distribuida (GPT-4
+          entrenado en miles de GPUs).  5G MEC. \\
+  \bottomrule
+\end{tabularx}
+
+% -------------------------------------------------------------
+\section{Las Ocho Falacias de la Computación Distribuida}
+% -------------------------------------------------------------
+
+En 1994 L. Peter Deutsch, de Sun Microsystems, enunció las \textbf{``Ocho Falacias''}:
+suposiciones incorrectas que los diseñadores novatos hacen sobre las redes y que
+producen sistemas frágiles en producción \parencite{kleppmann2017}.
+
+\begin{tabularx}{\linewidth}{@{}clX@{}}
+  \toprule
+  \rowcolor{uteqLight}
+  \textbf{\#} & \textbf{Falacia} & \textbf{Consecuencia práctica} \\
+  \midrule
+  1 & La red es confiable        & Sin reintentos $\to$ pérdida de mensajes. \\
+  2 & La latencia es cero        & Sin timeouts $\to$ el sistema se bloquea indefinidamente. \\
+  3 & El ancho de banda es $\infty$ & Sin compresión/paginación $\to$ saturación de red. \\
+  4 & La red es segura           & Sin TLS ni autenticación $\to$ datos expuestos. \\
+  5 & La topología no cambia     & Sin descubrimiento de servicios $\to$ conexiones rotas. \\
+  6 & Hay un administrador único & Sin gobernanza distribuida $\to$ caos organizacional. \\
+  7 & El costo de transporte es 0 & Sin caché $\to$ costos de red inesperados. \\
+  8 & La red es homogénea        & Sin serialización estándar $\to$ incompatibilidades. \\
+  \bottomrule
+\end{tabularx}
+
+% -------------------------------------------------------------
+\section{Ejercicios de la Semana 1}
+% -------------------------------------------------------------
+
+\ejercicio{Identificación de sistemas distribuidos en la vida cotidiana}
+\begin{ejerciciobox}{Clasificar aplicaciones según su arquitectura}
+Para cada aplicación de la siguiente lista, indique: (a) si es centralizada, paralela
+o distribuida; (b) los nodos involucrados; (c) el tipo de transparencia más relevante
+que ofrece.
+
+\begin{enumerate}
+  \item WhatsApp
+  \item Microsoft Word (versión de escritorio, sin OneDrive)
+  \item Netflix
+  \item Google Search
+  \item Un cajero automático (ATM) de su banco
+  \item Minecraft (modo multijugador)
+\end{enumerate}
+
+\textbf{Solución (caso WhatsApp):}
+\begin{itemize}
+  \item \textit{Tipo}: Distribuido.
+  \item \textit{Nodos}: dispositivo del usuario (cliente), servidores de mensajería
+        (data centers en múltiples continentes), servidores de llaves de cifrado
+        (Signal Protocol).
+  \item \textit{Transparencia principal}: \textbf{ubicación} --- el usuario no sabe
+        qué servidor procesa su mensaje; y \textbf{réplica} --- los mensajes se replican
+        para garantizar disponibilidad.
+\end{itemize}
+\end{ejerciciobox}
+
+\ejercicio{Cálculo de disponibilidad con los ``nines''}
+\begin{ejerciciobox}{Disponibilidad y SLA}
+El SLA de un banco ecuatoriano establece ``cuatro nueves de disponibilidad'' (99.99\%).
+
+\textbf{Calcule:}
+\begin{enumerate}
+  \item El tiempo máximo de inactividad permitido por año.
+  \item El tiempo máximo de inactividad permitido por mes.
+  \item Si en noviembre 2025 el sistema estuvo caído 4 horas, \textquestiondown{}se cumplió el SLA?
+\end{enumerate}
+
+\textbf{Solución:}
+
+La fórmula de disponibilidad es:
+\[
+  D = \frac{\text{MTBF}}{\text{MTBF} + \text{MTTR}} \times 100\%
+  \qquad\Rightarrow\qquad
+  T_{\text{caída}} = (1 - D) \times T_{\text{total}}
+\]
+
+\textbf{(a)} Tiempo de inactividad permitido/año:
+\[
+  T_{\text{caída/año}} = (1 - 0{,}9999) \times 8\,760\,\text{h} = 0{,}0001 \times 8\,760 = 0{,}876\,\text{h} \approx 52{,}6\,\text{min}
+\]
+
+\textbf{(b)} Tiempo de inactividad permitido/mes (30 días):
+\[
+  T_{\text{caída/mes}} = 0{,}0001 \times 720\,\text{h} = 0{,}072\,\text{h} \approx 4{,}32\,\text{min}
+\]
+
+\textbf{(c)} 4 horas de caída en noviembre $\gg$ 4.32 minutos permitidos.
+\textbf{No se cumplió el SLA}.  El incumplimiento es de $240 - 4{,}32 \approx 235{,}7$ minutos
+por encima del límite contractual.
+\end{ejerciciobox}
+
+\begin{ejercicioprop}{Analizar las falacias en un escenario real}
+Revise la postmortem pública del apagón de AWS us-east-1 del 7 de diciembre de 2021
+(disponible en: \url{https://aws.amazon.com/message/12721}).  Identifique qué
+falacias de Deutsch se incumplieron y explique el impacto técnico de cada una.
+\end{ejercicioprop}
+
+\subsection{Actividad Práctica de Clase}
+
+\begin{practicabox}{Mapa Conceptual Colaborativo: Ecosistema SD (FORM-MC-01)}
+\textbf{Objetivo:} Construir colectivamente el mapa del ecosistema de los sistemas
+distribuidos, relacionando definiciones, propiedades, ejemplos y desafíos.
+
+\textbf{Herramienta:} Miro o Lucidchart (el docente comparte tablero colaborativo).
+
+\textbf{Instrucciones:}
+\begin{enumerate}
+  \item Grupos de 3-4 personas (asignados por el docente).
+  \item Cada grupo ocupa una zona del tablero.
+  \item En 20 minutos construir el mapa con al menos:
+        \begin{itemize}
+          \item Definición central de SD.
+          \item 4 propiedades con ejemplos reales ecuatorianos o latinoamericanos.
+          \item 5 aplicaciones del mundo real clasificadas.
+          \item 3 falacias de Deutsch con su consecuencia técnica.
+        \end{itemize}
+  \item Presentación de 5 min por grupo.
+\end{enumerate}
+
+\textbf{Evaluación:} Completitud del mapa (40\%), precisión conceptual (40\%),
+creatividad en los ejemplos (20\%).
+
+\textbf{Entregable:} Exportar el tablero en PDF y subirlo al LMS antes del final
+de la clase.
+\end{practicabox}

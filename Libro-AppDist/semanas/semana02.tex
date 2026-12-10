@@ -1,0 +1,930 @@
+%  capitulo: Modelos y Comunicación en Sistemas Distribuidos
+\chapter{Modelos y comunicación en sistemas distribuidos}\label{cap:comunicacion}
+\chaptermark{Modelos y comunicación}
+
+\mapacapitulo{%
+	\item Comparar los modelos cliente-servidor\index{cliente-servidor@cliente-servidor}, entre pares e híbridos.
+	\item Implementar comunicación con sockets\index{socket@socket} TCP\index{tcp@TCP} y RMI\index{rmi@RMI} en Java.
+	\item Ordenar eventos de varios procesos con relojes de Lamport\index{lamport, reloj de@Lamport, reloj de}.
+}{%
+	\item Falacias\index{falacias de la computacion distribuida@falacias de la computación distribuida} de la red (Cap.~\ref{cap:fundamentos}).
+	\item Hilos\index{hilo@hilo} y excepciones en Java.
+}
+
+\section{Modelos de sistemas distribuidos}
+Un modelo de sistema describe qué papel cumple cada nodo y quién inicia la comunicación. Antes de programar la primera comunicación entre procesos conviene distinguir los tres modelos que aparecen en la práctica \parencite{vanSteen2023}:
+
+\begin{elementos}{Tres modelos de sistema}
+	\elemento{Modelo cliente-servidor}{Unos nodos solicitan servicios y otros, siempre disponibles, los atienden.}
+	\elemento{Modelo P2P}{Todos los nodos son iguales y actúan a la vez como clientes y como servidores.}
+	\elemento{Arquitecturas híbridas}{Combinan ambos: un servidor coordina y los pares intercambian los datos.}
+\end{elementos}
+
+
+\subsection{Modelo cliente-servidor}
+
+El modelo \textbf{cliente-servidor\index{cliente-servidor@cliente-servidor}} establece una asimetría de roles: el servidor
+espera pasivamente solicitudes mientras que el cliente las inicia activamente
+\parencite{vanSteen2023}.
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}
+			\foreach \i/\y in {1/1.6, 2/0, 3/-1.6}{\node[client] (c\i) at (0,\y) {Cliente \i};}
+			\node[server, minimum height=4.3cm] (srv) at (6,0) {Servidor};
+			\node[database, right=1.4cm of srv] (db) {BD};
+			\foreach \i in {1,2,3}{
+				\draw[msgarrow] ([yshift=3pt]c\i.east) -- ([yshift=3pt]srv.west |- c\i.east);
+				\draw[-Stealth, thick, uteqDark, dashed] ([yshift=-3pt]srv.west |- c\i.east) -- ([yshift=-3pt]c\i.east);
+			}
+			\draw[darrow] (srv) -- node[above]{SQL} (db);
+			\node[text=practiceBlue] at (3,2.35) {petición};
+			\node[text=uteqDark] at (3,2.05) {respuesta (- - -)};
+		\end{tikzpicture}
+	\caption{Modelo cliente-servidor con múltiples clientes concurrentes.}
+\label{fig:client_server}
+\end{figure}
+
+\subsection{Modelo Peer-to-Peer (P2P)}
+
+En P2P\index{p2p@P2P} todos los nodos actúan simultáneamente como clientes y servidores.
+No existe coordinador central, lo que elimina el punto único de fallo\index{punto unico de fallo@punto único de fallo} pero complica la consistencia \parencite{vanSteen2023, androutsellis2004}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  % Nodos del anillo P2P
+  \foreach \i/\lbl in {1/Peer A, 2/Peer B, 3/Peer C, 4/Peer D, 5/Peer E}{
+    \node[server, minimum width=1.4cm, minimum height=0.8cm]
+      (p\i) at ({(\i-1)*72}:2.5cm) {\lbl};
+  }
+  % Conexiones (todos con todos)
+  \foreach \i in {1,2,3,4,5}{
+    \foreach \j in {1,2,3,4,5}{
+      \ifnum\i<\j
+        \draw[gray!50, thin] (p\i) -- (p\j);
+      \fi
+    }
+  }
+  % Resaltar algunas conexiones activas
+  \draw[msgarrow, thick] (p1) -- (p3);
+  \draw[msgarrow, thick] (p2) -- (p5);
+\end{tikzpicture}
+\caption{Topología P2P: todos los nodos son clientes y servidores simultáneamente.}
+\label{fig:p2p}
+\end{figure}
+
+\subsection{Arquitecturas híbridas}
+
+Muchos sistemas reales no encajan en un único modelo. En las arquitecturas híbridas, un conjunto de servidores coordina a los participantes mientras el intercambio de datos ocurre directamente entre pares; los sistemas de distribución de archivos como BitTorrent usan un servidor de seguimiento para localizar a los pares y luego transfieren los bloques de igual a igual \parencite{vanSteen2023}. Los sistemas de servidores de borde siguen una idea parecida: ubican réplicas\index{replica@réplica} cerca de los usuarios para reducir la latencia, sin renunciar a un origen central que conserva los datos maestros.
+
+\section{Comunicación entre procesos: sockets en Java}
+Un \textbf{socket\index{socket@socket}} es el extremo de una conexión de red a través del cual un proceso envía y recibe datos; es la forma más básica de comunicación entre procesos de computadoras distintas \parencite{kurose2021}. El desarrollo avanza en tres pasos: primero se describe el ciclo de vida de una conexión TCP\index{tcp@TCP}, luego se construye un servidor que atiende a varios clientes con un hilo\index{hilo@hilo} por conexión y, por último, se programa el cliente y se prueba la comunicación completa.
+
+
+\subsection{Ciclo de vida de una conexión TCP}
+
+Un \textbf{socket\index{socket@socket}} es el punto final de una comunicación de red, identificado por la dirección IP, el puerto y el protocolo de transporte \parencite{kurose2021}. En Java, el paquete \code{java.net} provee las clases \code{ServerSocket} y \code{Socket} para la comunicación por TCP\index{tcp@TCP} \parencite{coulouris2012}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.3cm and 1.2cm]
+  % Proceso servidor
+  \node[process, minimum width=3.2cm, minimum height=1.0cm, align=center] (ss)
+    {ServerSocket\\bind(9000)};
+  \node[process, below=0.5cm of ss, minimum width=3.2cm] (acc)
+    {accept() [BLOQUEA]};
+  \node[process, below=0.5cm of acc, minimum width=3.2cm, align=center] (handler)
+    {ClientHandler\\(hilo separado)};
+  \node[above=0.1cm of ss, font=\bfseries, text=uteqDark]
+    {SERVIDOR};
+  \draw[arrow] (ss) -- (acc);
+  \draw[arrow] (acc) -- (handler);
+
+  % Proceso cliente
+  \node[process, minimum width=3.2cm, minimum height=1.0cm, right=3.5cm of ss, align=center]
+    (conn) {Socket.connect\\(localhost, 9000)};
+  \node[process, below=0.5cm of conn, minimum width=3.2cm, align=center] (send)
+    {getOutputStream()\\write(mensaje)};
+  \node[process, below=0.5cm of send, minimum width=3.2cm, align=center] (recv)
+    {getInputStream()\\read(respuesta)};
+  \node[above=0.1cm of conn, font=\bfseries, text=practiceBlue]
+    {CLIENTE};
+  \draw[arrow] (conn) -- (send);
+  \draw[arrow] (send) -- (recv);
+
+  % Mensajes entre procesos
+  \draw[msgarrow] (send.west) to[bend right=20]
+    node[above,sloped]{''Hola servidor''} (handler.east);
+  \draw[arrow, dashed] (handler.east) to[bend right=20]
+    node[below,sloped]{''ACK: Hola''} (recv.west);
+\end{tikzpicture}
+\caption{Ciclo de vida de la comunicación por sockets TCP en Java.}
+\label{fig:socket_lifecycle}
+\end{figure}
+
+\subsection{Servidor TCP multihilo}
+
+\begin{idebox}{IntelliJ IDEA -- Proyecto Maven: servidor-tcp}
+
+\resetpasos
+\paso{Abrir IntelliJ IDEA.  Seleccionar \textit{File $\to$ New $\to$ Project}.
+  Elegir \textbf{Maven Archetype} $\to$ archetype \code{maven-archetype-quickstart}.
+  \begin{itemize}
+    \item Name: \code{servidor-tcp}
+    \item GroupId: \code{com.example.distribuidas}
+    \item ArtifactId: \code{servidor-tcp}
+    \item Java versión: 25
+  \end{itemize}
+  Hacer clic en \textbf{Create}.}
+
+\paso{En el \code{pom.xml} generado, agregar la propiedad de versión Java:}
+\begin{lstlisting}[style=JavaStyle, language=XML, morekeywords={properties,maven.compiler.release}]
+<properties>
+    <maven.compiler.release>25</maven.compiler.release>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+</properties>
+\end{lstlisting}
+
+\paso{Crear el paquete \code{com.example.distribuidas.socket} en
+  \code{src/main/java}. Clic derecho en el paquete raíz $\to$
+  \textit{New $\to$ Package}.}
+
+\paso{Crear la clase \code{ServidorTCP.java}:}
+\end{idebox}
+
+\begin{lstlisting}[style=JavaStyle, caption={ServidorTCP.java -- Servidor multihilo con ThreadPool},
+  label={lst:servidor_tcp}]
+package com.example.distribuidas.socket;
+
+import java.io.*;
+import java.net.*;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.logging.Logger;
+
+/**
+ * Servidor TCP multihilo que acepta conexiones concurrentes.
+ * Usa un ExecutorService con pool fijo para controlar la carga.
+ *
+ * @author Guerrero Ulloa Gleiston Ciceron
+ * @version 1.0
+ */
+public class ServidorTCP {
+
+    private static final int PUERTO = 9000;
+    private static final int MAX_CLIENTES = 50;
+    private static final Logger logger =
+        Logger.getLogger(ServidorTCP.class.getName());
+    private static final AtomicInteger contadorClientes =
+        new AtomicInteger(0);
+
+    public static void main(String[] args) {
+        // ExecutorService gestiona el pool de hilos
+        ExecutorService pool = Executors.newFixedThreadPool(MAX_CLIENTES);
+
+        logger.info("Iniciando servidor en puerto " + PUERTO);
+
+        try (ServerSocket servidor = new ServerSocket(PUERTO)) {
+            servidor.setReuseAddress(true);  // permite reinicio rapido
+            System.out.println("[" + timestamp() + "] Servidor listo en :"
+                + PUERTO);
+
+            // Bucle de aceptacion de conexiones (infinito)
+            while (!Thread.currentThread().isInterrupted()) {
+                Socket clienteSocket = servidor.accept();
+                int id = contadorClientes.incrementAndGet();
+                System.out.printf("[%s] Cliente #%d conectado desde %s%n",
+                    timestamp(), id,
+                    clienteSocket.getRemoteSocketAddress());
+
+                // Delegar el manejo al pool de hilos
+                pool.submit(new ManejadorCliente(clienteSocket, id));
+            }
+        } catch (IOException e) {
+            logger.severe("Error en servidor: " + e.getMessage());
+        } finally {
+            pool.shutdown();
+        }
+    }
+
+    /** Obtiene marca de tiempo formateada. */
+    private static String timestamp() {
+        return LocalDateTime.now()
+            .format(DateTimeFormatter.ofPattern("HH:mm:ss.SSS"));
+    }
+
+    // -- Clase interna para manejar cada cliente en su propio hilo --
+
+    static class ManejadorCliente implements Runnable {
+        private final Socket socket;
+        private final int idCliente;
+
+        ManejadorCliente(Socket socket, int idCliente) {
+            this.socket = socket;
+            this.idCliente = idCliente;
+        }
+
+        @Override
+        public void run() {
+            String nombreHilo = "Cliente-" + idCliente;
+            Thread.currentThread().setName(nombreHilo);
+
+            try (
+                BufferedReader entrada = new BufferedReader(
+                    new InputStreamReader(socket.getInputStream()));
+                PrintWriter salida = new PrintWriter(
+                    socket.getOutputStream(), true)  // autoFlush=true
+            ) {
+                String linea;
+                while ((linea = entrada.readLine()) != null) {
+                    System.out.printf("[%s][%s] Recibido: %s%n",
+                        ServidorTCP.timestamp(), nombreHilo, linea);
+
+                    // Procesar el mensaje
+                    String respuesta = procesarMensaje(linea);
+                    salida.println(respuesta);
+
+                    if ("SALIR".equalsIgnoreCase(linea.trim())) {
+                        break;  // el cliente pide desconectarse
+                    }
+                }
+            } catch (IOException e) {
+                System.err.println("[" + nombreHilo + "] Desconectado: "
+                    + e.getMessage());
+            } finally {
+                cerrarSocket();
+            }
+        }
+
+        /** Logica de negocio del servidor: eco con marca de tiempo. */
+        private String procesarMensaje(String mensaje) {
+            if ("HORA".equalsIgnoreCase(mensaje.trim())) {
+                return "HORA_ACTUAL:" + LocalDateTime.now();
+            }
+            if ("SALIR".equalsIgnoreCase(mensaje.trim())) {
+                return "ADIOS:hasta luego cliente #" + idCliente;
+            }
+            return "ECO[#" + idCliente + "]:" + mensaje;
+        }
+
+        private void cerrarSocket() {
+            try { socket.close(); }
+            catch (IOException ignored) {}
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{Cliente TCP y prueba de la comunicación}
+
+\begin{idebox}{IntelliJ IDEA -- Crear y ejecutar el cliente}
+\resetpasos
+\paso{Crear la clase \code{ClienteTCP.java} en el mismo paquete:}
+\end{idebox}
+
+\begin{lstlisting}[style=JavaStyle, caption={ClienteTCP.java -- Cliente interactivo},
+  label={lst:cliente_tcp}]
+package com.example.distribuidas.socket;
+
+import java.io.*;
+import java.net.*;
+import java.util.Scanner;
+
+/**
+ * Cliente TCP interactivo que se conecta al ServidorTCP.
+ * Permite enviar mensajes desde la consola y mostrar las respuestas.
+ */
+public class ClienteTCP {
+
+    private static final String HOST = "localhost";
+    private static final int PUERTO = 9000;
+
+    public static void main(String[] args) {
+        System.out.println("=== Cliente TCP -- Aplicaciones Distribuidas ===");
+
+        try (
+            Socket socket = new Socket(HOST, PUERTO);
+            BufferedReader entrada = new BufferedReader(
+                new InputStreamReader(socket.getInputStream()));
+            PrintWriter salida = new PrintWriter(
+                socket.getOutputStream(), true);
+            Scanner teclado = new Scanner(System.in)
+        ) {
+            System.out.println("Conectado a " + HOST + ":" + PUERTO);
+            System.out.println("Comandos: HORA | SALIR | cualquier texto");
+            System.out.println("----------------------------------------");
+
+            while (true) {
+                System.out.print("> ");
+                String mensaje = teclado.nextLine();
+                salida.println(mensaje);               // enviar al servidor
+
+                String respuesta = entrada.readLine(); // esperar respuesta
+                System.out.println("Servidor: " + respuesta);
+
+                if (respuesta != null && respuesta.startsWith("ADIOS")) {
+                    System.out.println("Desconectando...");
+                    break;
+                }
+            }
+        } catch (ConnectException e) {
+            System.err.println("ERROR: No se pudo conectar a " + HOST
+                + ":" + PUERTO + ". \textquestiondown{}Esta el servidor corriendo?");
+        } catch (IOException e) {
+            System.err.println("Error de comunicacion: " + e.getMessage());
+        }
+    }
+}
+\end{lstlisting}
+
+\begin{idebox}{IntelliJ IDEA -- Ejecución y prueba}
+\resetpasos
+\paso{Ejecutar \code{ServidorTCP}: clic derecho en la clase $\to$
+  \textit{Run 'ServidorTCP.main()'}.  Debe aparecer en la consola:}
+\begin{lstlisting}[style=BashStyle]
+[10:05:32.001] Servidor listo en :9000
+\end{lstlisting}
+\paso{Abrir una segunda ventana de ejecución: \textit{Run $\to$ Edit
+  Configurations $\to$ + $\to$ Application}.  Configurar la clase principal
+  como \code{ClienteTCP} y ejecutar.}
+\paso{En la consola del cliente, escribir:}
+\begin{lstlisting}[style=BashStyle]
+> HORA
+Servidor: HORA_ACTUAL:2026-05-11T10:05:40.234
+> Hola mundo
+Servidor: ECO[#1]:Hola mundo
+> SALIR
+Servidor: ADIOS:hasta luego cliente #1
+Desconectando...
+\end{lstlisting}
+\paso{Para probar la concurrencia, ejecutar 3 instancias del cliente
+  simultáneamente (duplicar la configuración de ejecución en IntelliJ
+  activando \textit{Allow múltiple instances}).}
+\paso{Verificar en el servidor que aparecen los 3 clientes con IDs distintos
+  y que son atendidos en hilos paralelos.}
+\end{idebox}
+
+\section{Remote Method Invocation (RMI) en Java}
+Los sockets\index{socket@socket} obligan al programador a definir el formato de cada mensaje. Java RMI\index{rmi@RMI} eleva el nivel de abstracción: permite invocar un método de un objeto que reside en otra computadora con la misma sintaxis que una llamada local \parencite{vanSteen2023}. Primero se explican las piezas que lo hacen posible, el \textit{stub\index{stub@stub}}, el \textit{skeleton} y el registro; después se construye un servicio completo en tres pasos: la interfaz remota con su implementación, la publicación del servicio en el registro y su consumo desde un cliente.
+
+
+\subsection{Stub, skeleton y registro}
+
+Java RMI\index{rmi@RMI} permite invocar métodos de objetos remotos como si fueran locales: el servicio se describe con una interfaz que extiende \code{java.rmi.Remote}, y el cliente la usa sin conocer dónde reside el objeto \parencite{coulouris2012}. Es la versión orientada a objetos de las llamadas a procedimientos remotos \parencite{birrell1984}.
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[comp/.style={rectangle, rounded corners=3pt, draw=#1, fill=white, font=\bfseries, text=#1, minimum width=2.8cm, minimum height=0.8cm, align=center}]
+			\node[comp=practiceBlue] (app) at (0,1.2) {Aplicación cliente};
+			\node[comp=practiceBlue] (stub) at (0,0) {Stub (proxy)};
+			\node[comp=uteqDark] (impl) at (8,1.2) {Implementación};
+			\node[comp=uteqDark] (skel) at (8,0) {Skeleton};
+			\begin{scope}[on background layer]
+				\node[rectangle, rounded corners=6pt, draw=practiceBlue, fill=practiceLight, fit=(app)(stub), inner sep=10pt, label={[font=\bfseries, text=practiceBlue]above:JVM cliente}] {};
+				\node[rectangle, rounded corners=6pt, draw=uteqGreen, fill=uteqLight, fit=(impl)(skel), inner sep=10pt, label={[font=\bfseries, text=uteqDark]above:JVM servidor}] {};
+			\end{scope}
+			\node[rectangle, rounded corners=3pt, draw=gray, fill=gray!15, minimum width=2cm, minimum height=0.8cm] (net) at (4,0) {Red (TCP)};
+			\node[server, font=\bfseries] (reg) at (4,-2.2) {RMI Registry\\(puerto 1099)};
+			\draw[arrow] (app) -- node[left]{invoca} (stub);
+			\draw[msgarrow] ([yshift=3pt]stub.east) -- node[above]{serializa} ([yshift=3pt]net.west);
+			\draw[msgarrow] ([yshift=3pt]net.east) -- node[above]{deserializa} ([yshift=3pt]skel.west);
+			\draw[-Stealth, thick, uteqDark, dashed] ([yshift=-3pt]skel.west) -- ([yshift=-3pt]net.east);
+			\draw[-Stealth, thick, uteqDark, dashed] ([yshift=-3pt]net.west) -- node[below]{resultado} ([yshift=-3pt]stub.east);
+			\draw[arrow] (skel) -- node[right]{delega} (impl);
+			\draw[-Stealth, thick, gray, dashed] (stub.south) |- node[pos=0.25, left]{1. lookup} (reg.west);
+			\draw[-Stealth, thick, gray, dashed] (skel.south) |- node[pos=0.25, right]{0. bind} (reg.east);
+		\end{tikzpicture}
+	\caption{Arquitectura interna de Java RMI: stub, skeleton y registro.}
+\label{fig:rmi_arch}
+\end{figure}
+
+\subsection{Interfaz remota e implementación del servicio}
+
+El ejemplo es una calculadora remota. Su interfaz declara las operaciones que el cliente podrá invocar y su implementación se ejecuta en el servidor.
+
+\begin{idebox}{IntelliJ IDEA -- Proyecto Maven: calculadora-rmi}
+\resetpasos
+\paso{Crear nuevo proyecto Maven: \code{calculadora-rmi}.  Mismo proceso que
+  el proyecto anterior.}
+\paso{Crear la interfaz remota. En Java RMI toda interfaz remota debe extender
+  \code{java.rmi.Remote}:}
+\end{idebox}
+
+\begin{lstlisting}[style=JavaStyle, caption={CalculadoraRemota.java -- Interfaz del servicio RMI\index{rmi@RMI}}]
+package com.example.distribuidas.rmi;
+
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+
+/**
+ * Contrato del servicio de calculadora distribuida.
+ * Toda excepcion en metodos remotos DEBE declarar RemoteException.
+ */
+public interface CalculadoraRemota extends Remote {
+
+    double sumar(double a, double b)       throws RemoteException;
+    double restar(double a, double b)      throws RemoteException;
+    double multiplicar(double a, double b) throws RemoteException;
+    double dividir(double a, double b)
+        throws RemoteException, ArithmeticException;
+
+    /** Calcula el factorial de n (numero entero >= 0). */
+    long factorial(int n) throws RemoteException, IllegalArgumentException;
+
+    /** Retorna el nombre del servidor que proceso la solicitud. */
+    String obtenerInfoServidor() throws RemoteException;
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle, caption={CalculadoraImpl.java -- Implementación del servicio RMI}]
+package com.example.distribuidas.rmi;
+
+import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
+
+/**
+ * Implementacion de CalculadoraRemota.
+ * Extiende UnicastRemoteObject para exportar el objeto automaticamente.
+ */
+public class CalculadoraImpl
+        extends UnicastRemoteObject
+        implements CalculadoraRemota {
+
+    private final String nombreServidor;
+
+    public CalculadoraImpl() throws RemoteException {
+        super();  // exporta el objeto en un puerto anonimo
+        try {
+            this.nombreServidor = InetAddress.getLocalHost().getHostName();
+        } catch (UnknownHostException e) {
+            throw new RemoteException("No se pudo obtener hostname", e);
+        }
+    }
+
+    @Override
+    public double sumar(double a, double b) throws RemoteException {
+        registrarLlamada("sumar", a, b);
+        return a + b;
+    }
+
+    @Override
+    public double restar(double a, double b) throws RemoteException {
+        registrarLlamada("restar", a, b);
+        return a - b;
+    }
+
+    @Override
+    public double multiplicar(double a, double b) throws RemoteException {
+        registrarLlamada("multiplicar", a, b);
+        return a * b;
+    }
+
+    @Override
+    public double dividir(double a, double b)
+            throws RemoteException, ArithmeticException {
+        if (b == 0) {
+            throw new ArithmeticException("Division por cero no permitida");
+        }
+        registrarLlamada("dividir", a, b);
+        return a / b;
+    }
+
+    @Override
+    public long factorial(int n)
+            throws RemoteException, IllegalArgumentException {
+        if (n < 0) {
+            throw new IllegalArgumentException("n debe ser >= 0, recibido: " + n);
+        }
+        if (n > 20) {
+            throw new IllegalArgumentException("n > 20 desborda long");
+        }
+        long resultado = 1;
+        for (int i = 2; i <= n; i++) resultado *= i;
+        System.out.printf("[RMI] factorial(%d) = %d%n", n, resultado);
+        return resultado;
+    }
+
+    @Override
+    public String obtenerInfoServidor() throws RemoteException {
+        return String.format("Servidor: %s | Thread: %s | JVM: %s",
+            nombreServidor,
+            Thread.currentThread().getName(),
+            System.getProperty("java.version"));
+    }
+
+    private void registrarLlamada(String op, double a, double b) {
+        System.out.printf("[RMI][%s] %s(%.2f, %.2f)%n",
+            Thread.currentThread().getName(), op, a, b);
+    }
+}
+\end{lstlisting}
+
+\subsection{Publicación del servicio en el registro}
+
+El servidor crea el registro RMI\index{rmi@RMI}, exporta la implementación y la publica con un nombre lógico, que es el que los clientes usarán para localizarla.
+
+\begin{lstlisting}[style=JavaStyle, caption={ServidorRMI.java -- Registro y publicación del servicio}]
+package com.example.distribuidas.rmi;
+
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+
+/**
+ * Inicia el Registry RMI y registra la implementacion de la calculadora.
+ */
+public class ServidorRMI {
+
+    private static final int PUERTO_RMI = 1099;
+    private static final String NOMBRE_SERVICIO = "CalculadoraService";
+
+    public static void main(String[] args) {
+        try {
+            // 1. Crear (o localizar) el Registry en el puerto 1099
+            Registry registry = LocateRegistry.createRegistry(PUERTO_RMI);
+
+            // 2. Crear la implementacion
+            CalculadoraRemota calculadora = new CalculadoraImpl();
+
+            // 3. Registrar el objeto bajo un nombre logico
+            registry.rebind(NOMBRE_SERVICIO, calculadora);
+
+            System.out.println("=== Servidor RMI iniciado ===");
+            System.out.println("Servicio registrado como: " + NOMBRE_SERVICIO);
+            System.out.println("Puerto RMI: " + PUERTO_RMI);
+            System.out.println("Esperando llamadas remotas...");
+
+            // Mantener el servidor activo
+            Thread.currentThread().join();
+        } catch (Exception e) {
+            System.err.println("Error al iniciar servidor RMI: " + e);
+            e.printStackTrace();
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{Consumo del servicio desde el cliente}
+
+El cliente obtiene una referencia al registro, busca el servicio por su nombre y, a partir de ahí, invoca sus métodos como si el objeto fuera local; el stub\index{stub@stub} se encarga de serializar los argumentos y de enviar la petición por la red.
+
+\begin{lstlisting}[style=JavaStyle, caption={ClienteRMI.java -- Consumo del servicio remoto}]
+package com.example.distribuidas.rmi;
+
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+
+/**
+ * Cliente que invoca metodos de la CalculadoraRemota como si fueran locales.
+ */
+public class ClienteRMI {
+
+    private static final String HOST = "localhost";
+    private static final int PUERTO = 1099;
+
+    public static void main(String[] args) {
+        try {
+            // 1. Localizar el Registry en el servidor
+            Registry registry = LocateRegistry.getRegistry(HOST, PUERTO);
+
+            // 2. Hacer lookup del servicio por nombre logico
+            CalculadoraRemota calc =
+                (CalculadoraRemota) registry.lookup("CalculadoraService");
+
+            // 3. Invocar metodos remotos (transparencia de ubicacion)
+            System.out.println("=== Cliente RMI -- Calculadora Distribuida ===");
+            System.out.println("Info servidor: " + calc.obtenerInfoServidor());
+            System.out.println();
+
+            double a = 15.5, b = 4.2;
+            System.out.printf("%.1f + %.1f = %.2f%n", a, b, calc.sumar(a, b));
+            System.out.printf("%.1f - %.1f = %.2f%n", a, b, calc.restar(a, b));
+            System.out.printf("%.1f * %.1f = %.2f%n", a, b, calc.multiplicar(a, b));
+            System.out.printf("%.1f / %.1f = %.4f%n", a, b, calc.dividir(a, b));
+
+            // Probar factorial
+            for (int n : new int[]{0, 1, 5, 10, 15}) {
+                System.out.printf("%d! = %d%n", n, calc.factorial(n));
+            }
+
+            // Probar manejo de excepciones
+            try {
+                calc.dividir(10, 0);
+            } catch (ArithmeticException e) {
+                System.out.println("Division por cero capturada: " + e.getMessage());
+            }
+
+        } catch (Exception e) {
+            System.err.println("Error en cliente RMI: " + e.getMessage());
+            e.printStackTrace();
+        }
+    }
+}
+\end{lstlisting}
+
+\begin{idebox}{IntelliJ IDEA -- Ejecución de RMI\index{rmi@RMI}}
+\resetpasos
+\paso{Ejecutar \textbf{ServidorRMI} primero.  Salida esperada:}
+\begin{lstlisting}[style=BashStyle]
+  === Servidor RMI iniciado ===
+  Servicio registrado como: CalculadoraService
+  Puerto RMI: 1099
+  Esperando llamadas remotas...
+\end{lstlisting}
+
+\paso{Ejecutar \textbf{ClienteRMI}.  Salida esperada:}
+\begin{lstlisting}[style=BashStyle]
+  === Cliente RMI -- Calculadora Distribuida ===
+  Info servidor: Servidor: DESKTOP-01 | Thread: RMI TCP...
+  15.5 + 4.2 = 19.70
+  15.5 - 4.2 = 11.30
+  15.5 * 4.2 = 65.10
+  15.5 / 4.2 = 3.6905
+  0! = 1
+  1! = 1
+  5! = 120
+  10! = 3628800
+  15! = 1307674368000
+  Division por cero capturada: Division por cero no permitida
+\end{lstlisting}
+
+
+\paso{Modificar el \code{HOST} en \code{ClienteRMI} para apuntar a la IP
+  de otro equipo de la red del laboratorio y verificar la transparencia
+  de ubicación.}
+\end{idebox}
+
+\section{Relojes de Lamport y sincronización}
+Como cada computadora tiene su propio reloj, en un sistema distribuido\index{sistema distribuido@sistema distribuido} no hay una hora común que ordene los eventos. Lamport propuso ordenarlos sin relojes físicos, solo con contadores que viajan en los mensajes \parencite{lamport1978}. El desarrollo parte de la relación \emph{sucede antes\index{sucede antes, relacion@sucede antes, relación}} y de las reglas que actualizan el reloj lógico, las aplica a la traza\index{traza distribuida@traza distribuida} de tres procesos y termina con una simulación en Java.
+
+
+\subsection{Relación sucede-antes y reglas del reloj}
+
+\begin{defbox}{Reloj de Lamport}
+Un \textbf{reloj de Lamport} es un contador lógico por proceso que permite
+ordenar eventos en un sistema distribuido\index{sistema distribuido@sistema distribuido} usando la relación
+\textit{sucede-antes\index{sucede antes, relacion@sucede antes, relación}} ($\rightarrow$) sin necesidad de un reloj físico
+global \parencite{lamport1978}.
+
+Reglas:
+\begin{enumerate}
+  \item Antes de todo evento interno, el proceso incrementa su contador:
+        $C_i \leftarrow C_i + 1$.
+  \item Al enviar un mensaje, se adjunta $C_i$ al mensaje.
+  \item Al recibir un mensaje con marca $T_m$:
+        $C_i \leftarrow \max(C_i, T_m) + 1$.
+\end{enumerate}
+\end{defbox}
+
+\subsection{Traza de tres procesos}
+
+La Figura~\ref{fig:lamport} aplica estas reglas a tres procesos que intercambian mensajes: cada envío lleva el valor del reloj del emisor y cada recepción toma el máximo entre el valor local y la marca recibida, y le suma uno.
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[x=1.65cm, y=0.85cm,
+			ev/.style={circle, fill=#1, inner sep=2.2pt},
+			lab/.style={fill=white, inner sep=1.5pt}]
+			\foreach \p/\x/\clr in {P1/0/uteqDark, P2/3/practiceBlue, P3/6/exerciseViolet}{
+				\draw[thick, \clr, -Stealth] (\x,0) -- (\x,-7.2);
+				\node[above, font=\bfseries, text=\clr] at (\x,0.1) {\p};
+			}
+			\node[text=gray, rotate=90] at (-0.9,-3.6) {tiempo $\longrightarrow$};
+			% P1
+			\node[ev=uteqDark] (a) at (0,-1) {}; \node[lab, left=3pt of a] {a: C=1};
+			\node[ev=uteqDark] (s1) at (0,-2) {}; \node[lab, left=3pt of s1] {envía m1: C=2};
+			\node[ev=uteqDark] (r3) at (0,-6.5) {}; \node[lab, left=3pt of r3] {recibe m3: C=7};
+			% P2
+			\node[ev=practiceBlue] (c) at (3,-0.8) {}; \node[lab, right=3pt of c] {c: C=1};
+			\node[ev=practiceBlue] (r1) at (3,-3) {}; \node[lab, right=3pt of r1] {recibe m1: C=3};
+			\node[ev=practiceBlue] (s2) at (3,-4) {}; \node[lab, left=3pt of s2] {envía m2: C=4};
+			\node[ev=practiceBlue] (d) at (3,-5.1) {}; \node[lab, right=3pt of d] {d: C=5};
+			% P3
+			\node[ev=exerciseViolet] (i) at (6,-1.5) {}; \node[lab, right=3pt of i] {i: C=1};
+			\node[ev=exerciseViolet] (r2) at (6,-4.8) {}; \node[lab, right=3pt of r2] {recibe m2: C=5};
+			\node[ev=exerciseViolet] (s3) at (6,-5.6) {}; \node[lab, right=3pt of s3] {envía m3: C=6};
+			% Mensajes
+			\draw[msgarrow] (s1) -- node[lab, pos=0.45, above, sloped]{m1 (2)} (r1);
+			\draw[msgarrow] (s2) -- node[lab, pos=0.35, above, sloped]{m2 (4)} (r2);
+			\draw[msgarrow] (s3) -- node[lab, pos=0.3, below, sloped]{m3 (6)} (r3);
+			% Notas
+			\node[note, anchor=north, align=center] at (3,-7.6) {Recepción: $C=\max(C_{\text{local}},C_{\text{msg}})+1$\\en P3: $\max(1,4)+1=5$ \quad en P1: $\max(2,6)+1=7$};
+					\end{tikzpicture}
+	\caption{Traza de relojes de Lamport en tres procesos concurrentes.}
+\label{fig:lamport}
+\end{figure}
+
+\subsection{Simulación en Java}
+
+Las clases siguientes llevan la traza\index{traza distribuida@traza distribuida} anterior a código, con un reloj lógico seguro para hilos\index{hilo@hilo} y tres procesos que se envían mensajes de forma concurrente.
+
+\begin{ejerciciobox}{Simular Relojes de Lamport en Java}
+Implementar una simulación de tres procesos concurrentes con relojes de Lamport\index{lamport, reloj de@Lamport, reloj de}.
+\begin{lstlisting}[style=JavaStyle, caption={LamportClock.java -- Reloj lógico thread-safe}]
+package com.example.distribuidas.lamport;
+
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * Implementacion de Reloj de Lamport (thread-safe mediante AtomicInteger).
+ * Sigue las tres reglas de Lamport (1978).
+ */
+public class LamportClock {
+
+    private final AtomicInteger contador = new AtomicInteger(0);
+    private final String nombreProceso;
+
+    public LamportClock(String nombre) {
+        this.nombreProceso = nombre;
+    }
+
+    /** Regla 1: incrementar antes de evento interno. */
+    public int eventoInterno(String descripcion) {
+        int t = contador.incrementAndGet();
+        System.out.printf("[%s] EVENTO INTERNO %-15s C=%d%n",
+            nombreProceso, descripcion, t);
+        return t;
+    }
+
+    /** Regla 2: incrementar y adjuntar marca al enviar. */
+    public int enviar(String destino, String mensaje) {
+        int t = contador.incrementAndGet();
+        System.out.printf("[%s] ENVIO -> %-8s msg='%-20s' C=%d%n",
+            nombreProceso, destino, mensaje, t);
+        return t;  // esta marca viaja con el mensaje
+    }
+
+    /** Regla 3: max(local, recibido) + 1 al recibir. */
+    public int recibir(String origen, int marcaMensaje, String mensaje) {
+        int nuevo;
+        while (true) {
+            int actual = contador.get();
+            nuevo = Math.max(actual, marcaMensaje) + 1;
+            if (contador.compareAndSet(actual, nuevo)) break;
+        }
+        System.out.printf("[%s] RECEPCION <- %-6s msg='%-20s' " +
+            "marcaMsg=%d C=%d%n",
+            nombreProceso, origen, mensaje, marcaMensaje, nuevo);
+        return nuevo;
+    }
+
+    public int getContador() { return contador.get(); }
+    public String getNombre() { return nombreProceso; }
+}
+\end{lstlisting}
+\begin{lstlisting}[style=JavaStyle, caption={SimulacionLamport.java -- Tres procesos con envio de mensajes}]
+package com.example.distribuidas.lamport;
+
+import java.util.concurrent.*;
+
+public class SimulacionLamport {
+
+    public static void main(String[] args)
+            throws InterruptedException, ExecutionException {
+
+        // Canales de comunicacion (BlockingQueue simula el paso de mensajes)
+        BlockingQueue<int[]> p1aP2 = new LinkedBlockingQueue<>();
+        BlockingQueue<int[]> p2aP3 = new LinkedBlockingQueue<>();
+        BlockingQueue<int[]> p3aP1 = new LinkedBlockingQueue<>();
+
+        ExecutorService exec = Executors.newFixedThreadPool(3);
+        CountDownLatch inicio = new CountDownLatch(3);
+
+        System.out.println("=== Simulacion de Relojes de Lamport ===");
+        System.out.println("Formato: [Proceso] TIPO ... C=valor\n");
+
+        // Proceso P1
+        Future<?> f1 = exec.submit(() -> {
+            LamportClock c = new LamportClock("P1");
+            inicio.countDown();
+            try { inicio.await(); } catch (InterruptedException e) {
+                Thread.currentThread().interrupt(); return;
+            }
+            c.eventoInterno("a");
+            int t = c.enviar("P2", "Hola P2");
+            p1aP2.offer(new int[]{t});   // enviar marca al canal P1->P2
+            c.eventoInterno("e");
+            // esperar mensaje de P3
+            try {
+                int[] marcaP3 = p3aP1.take();
+                c.recibir("P3", marcaP3[0], "Respuesta de P3");
+            } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+            c.eventoInterno("f");
+        });
+
+        // Proceso P2
+        Future<?> f2 = exec.submit(() -> {
+            LamportClock c = new LamportClock("P2");
+            inicio.countDown();
+            try { inicio.await(); } catch (InterruptedException e) {
+                Thread.currentThread().interrupt(); return;
+            }
+            c.eventoInterno("c");
+            // esperar mensaje de P1
+            try {
+                int[] marcaP1 = p1aP2.take();
+                c.recibir("P1", marcaP1[0], "Hola P2");
+                c.eventoInterno("g");
+                int t = c.enviar("P3", "Hola P3");
+                p2aP3.offer(new int[]{t});
+                c.eventoInterno("h");
+            } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        });
+
+        // Proceso P3
+        Future<?> f3 = exec.submit(() -> {
+            LamportClock c = new LamportClock("P3");
+            inicio.countDown();
+            try { inicio.await(); } catch (InterruptedException e) {
+                Thread.currentThread().interrupt(); return;
+            }
+            c.eventoInterno("i");
+            try {
+                int[] marcaP2 = p2aP3.take();
+                c.recibir("P2", marcaP2[0], "Hola P3");
+                c.eventoInterno("k");
+                int t = c.enviar("P1", "Hola P1");
+                p3aP1.offer(new int[]{t});
+            } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+        });
+
+        f1.get(); f2.get(); f3.get();
+        exec.shutdown();
+        System.out.println("\n=== Simulacion completada ===");
+    }
+}
+\end{lstlisting}
+\end{ejerciciobox}
+
+\begin{ejercicioprop}{Extender la simulación con relojes vectoriales}
+Los relojes de Lamport no detectan concurrencia real: si $C(a) < C(b)$
+no necesariamente $a \rightarrow b$.  Extienda \code{LamportClock}
+para implementar un \textbf{reloj vectorial} de tres componentes $[V_1, V_2, V_3]$
+y verifique qué pares de eventos son concurrentes en la simulación anterior.
+\end{ejercicioprop}
+
+\section{Middleware: rol en la distribución}
+
+\begin{defbox}{Middleware}
+El \textbf{middleware\index{middleware@middleware}} es la capa de software que se sitúa entre el sistema operativo
+y las aplicaciones distribuidas.  Provee abstracciones de alto nivel para:
+comunicación, nomenclatura, seguridad, transacciones y gestión del ciclo de vida
+de componentes \parencite{vanSteen2023}.
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  % Capas
+  \node[rectangle, fill=uteqLight, draw=uteqGreen, rounded corners=3pt,
+        minimum width=10cm, minimum height=0.7cm, text=uteqDark, font=\bfseries]
+        (app) at (0,3.5) {Aplicaciones Distribuidas};
+  \node[rectangle, fill=blue!12, draw=practiceBlue, rounded corners=3pt,
+        minimum width=10cm, minimum height=1.2cm, text=practiceBlue, font=\bfseries]
+        (mw) at (0,2.2) {Middleware (Java RMI, mensajería asíncrona)};
+  \node[rectangle, fill=gray!15, draw=gray, rounded corners=3pt,
+        minimum width=10cm, minimum height=0.7cm]
+        (os) at (0,1.0) {Sistema Operativo (Linux, Windows)};
+  \node[rectangle, fill=gray!30, draw=gray!60, rounded corners=3pt,
+        minimum width=10cm, minimum height=0.7cm]
+        (hw) at (0,0) {Hardware (CPU, Red, Disco)};
+
+  % Flechas
+  \draw[darrow] (app.south) -- (mw.north);
+  \draw[darrow] (mw.south) -- (os.north);
+  \draw[darrow] (os.south) -- (hw.north);
+
+  % Servicios del middleware
+  \node[note, align=center, text width=3cm] (srv) at (7.5,2.2)
+    {Comunicación, Seguridad,\\Transacciones, Nombrado};
+  \draw[gray!50, dashed] (mw.east) -- (srv.west);
+\end{tikzpicture}
+\caption{Posición del middleware en la arquitectura en capas de un SD.}
+\label{fig:middleware}
+\end{figure}
+
+%------------------------------------------------------------
+\section{Andesur: tres sedes que deben entenderse}
+%------------------------------------------------------------
+
+El primer problema técnico del caso Andesur (Sección~\ref{sec:caso-andesur}) es cómo se comunican las sedes. Un estudiante de Cuenca que se matricula en una asignatura dictada en Quito genera una operación que involucra datos de dos sedes, y el resultado debe ser el mismo aunque el enlace entre ellas tenga latencia variable.
+El equipo resuelve dos cuestiones: qué interacciones entre sedes deben ser síncronas y cuáles asíncronas, y cómo ordenar los eventos de matrícula con relojes lógicos\index{reloj logico@reloj lógico}.
+
+
+\subsection{Interacción síncrona y asíncrona entre sedes}
+
+El equipo distingue dos tipos de interacción. La reserva de un cupo necesita una respuesta inmediata, porque el estudiante espera saber si quedó matriculado; para ella se usa una invocación síncrona del tipo solicitud y respuesta, como los sockets\index{socket@socket} y Java RMI\index{rmi@RMI}. En cambio, el aviso al estudiante y la actualización de los reportes pueden esperar unos segundos, por lo que se modelan como mensajes asíncronos que un middleware\index{middleware@middleware} entrega cuando el destino está disponible \parencite{vanSteen2023}.
+
+Esta separación reduce el acoplamiento temporal: si la sede de Guayaquil queda aislada, las matrículas de sus estudiantes en cursos locales siguen funcionando, y los mensajes pendientes hacia otras sedes se entregan cuando el enlace se recupera. El costo es que el sistema deja de tener una única vista instantánea del estado, algo que el Capítulo~\ref{cap:coordinacion} aborda con detalle.
+
+\subsection{Orden de los eventos de matrícula con relojes lógicos}
+
+Cada sede registra eventos como \emph{cupo reservado}, \emph{pago confirmado} y \emph{matrícula anulada}. Los relojes físicos de los servidores de las tres sedes no están perfectamente sincronizados, de modo que ordenar esos eventos por la hora local puede producir secuencias imposibles, como una anulación anterior a la reserva que anula. Para evitarlo, cada servicio adjunta a sus mensajes una marca de tiempo de Lamport, que garantiza que si un evento causa otro, su marca es menor \parencite{lamport1978}.
+
+Con estas marcas, el historial de una matrícula puede reconstruirse en un orden coherente con la causalidad, aunque provenga de tres servidores distintos. El orden total que se obtiene al desempatar por identificador de sede no refleja el tiempo real, pero basta para auditar las operaciones y para que todas las sedes muestren el mismo historial.
+

@@ -1,0 +1,48 @@
+% ============================================================
+%  Apéndice: Entorno de Desarrollo
+% ============================================================
+\chapter{Configuración del entorno de desarrollo}\label{ap:entorno}
+
+Los ejemplos de este libro se desarrollan principalmente en Java~25 LTS con Spring Boot~4.2, utilizando Maven~3.10 como herramienta de construcción, Docker Desktop (con Docker Compose~v5) para la ejecución de contenedores, Git~2.x para el control de versiones e IntelliJ IDEA como entorno de desarrollo integrado. Este apéndice describe los pasos necesarios para preparar un entorno de trabajo reproducible en el que puedan ejecutarse todos los ejemplos y ejercicios.
+
+\begin{idebox}{Instalación y Configuración de IntelliJ IDEA + JDK 25}
+\resetpasos
+\paso{Descargar \textbf{IntelliJ IDEA 2026.3} desde
+  \url{https://www.jetbrains.com/idea/download}.  Desde la versión 2025.3 se distribuye como un único producto: sin suscripción incluye el soporte de Java, Maven y Spring necesario para los ejemplos del libro; la consola SQL y la vista de datos de la herramienta \textit{Database} requieren suscripción.}
+\paso{Instalar \textbf{JDK 25 (LTS)} de Eclipse Adoptium (\url{https://adoptium.net}).
+  Elegir el instalador MSI (Windows) o PKG (macOS).  En Linux:}
+\begin{lstlisting}[style=BashStyle]
+  sudo apt install temurin-25-jdk   # Ubuntu/Debian (repositorio de Adoptium)
+\end{lstlisting}
+\paso{Instalar \textbf{Apache Maven 3.10} (o cualquier versión 3.9+; los proyectos generados con Spring Initializr incluyen además el \textit{Maven Wrapper} \code{mvnw}).  En Linux/macOS usar SDKMAN:}
+\begin{lstlisting}[style=BashStyle]
+  curl -s "https://get.sdkman.io" | bash
+  sdk install maven
+\end{lstlisting}
+En Windows: descargar binarios desde \url{https://maven.apache.org/download.cgi}
+  y agregar \code{MAVEN\_HOME/bin} al \code{PATH}.
+
+\paso{Instalar \textbf{Docker Desktop} (versión vigente) desde \url{https://www.docker.com/products/docker-desktop}.
+  Verificar la instalación:}
+\begin{lstlisting}[style=BashStyle]
+  docker --version          # muestra la versión del motor
+  docker compose version    # Docker Compose v5.x
+  docker run hello-world
+\end{lstlisting}
+
+\paso{Abrir IntelliJ IDEA.  Ir a \textit{File $\to$ Settings $\to$ Build, Execution, Deployment
+  $\to$ Build Tools $\to$ Maven}.  Verificar que el campo ``Maven home path'' apunte al Maven
+  instalado.}
+\paso{Configurar el JDK en IntelliJ: \textit{File $\to$ Project Structure $\to$ SDKs $\to$ +
+  $\to$ Add JDK}.  Apuntar al directorio de instalación de Temurin 25.}
+\paso{Revisar los plugins (\textit{File $\to$ Settings $\to$ Plugins}): \textit{Lombok} y \textit{Docker} vienen incluidos; como opcionales se recomiendan \textit{GitToolBox} y \textit{Diagrams.net Integration}.}
+
+\medskip
+\textbf{Verificación:} crear un proyecto Maven simple y ejecutar:
+\begin{lstlisting}[style=BashStyle]
+mvn --version
+java --version
+\end{lstlisting}
+Ambos comandos deben mostrar versiones correctas.
+\end{idebox}
+

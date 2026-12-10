@@ -1,0 +1,643 @@
+% ============================================================
+%  capitulo: Computación en la Nube y Arquitecturas Serverless
+% ============================================================
+\chapter{Computación en la nube y arquitecturas serverless}\label{cap:nube}
+\chaptermark{Nube y arquitecturas serverless}
+
+\mapacapitulo{%
+	\item Explicar las características y los modelos de servicio de la nube.
+	\item Implementar y probar una función serverless\index{serverless@serverless} en Java para AWS Lambda\index{aws lambda@AWS Lambda}.
+	\item Desplegar un contenedor\index{contenedor@contenedor} en un servicio administrado como Cloud Run.
+}{%
+	\item Contenedores Docker\index{docker@Docker} (Cap.~\ref{cap:docker}).
+	\item Microservicios\index{microservicio@microservicio} (Cap.~\ref{cap:arquitectura}).
+}
+
+%------------------------------------------------------------
+\section{\textquestiondown{}Qué es la computación en la nube?}
+%------------------------------------------------------------
+
+\begin{defbox}{Computación en la Nube (NIST SP 800-145)}
+La \textbf{computación en la nube\index{computacion en la nube@computación en la nube}} es un modelo que permite acceso ubicuo,
+conveniente y bajo demanda a un conjunto compartido de recursos de cómputo
+configurables (redes, servidores, almacenamiento, aplicaciones y servicios)
+que pueden aprovisionarse y liberarse rápidamente con mínimo esfuerzo de
+gestión o interacción con el proveedor \parencite{mell2011}.
+
+Sus \textbf{cinco características esenciales} son: autoservicio bajo demanda,
+acceso amplio a la red, agrupación de recursos (multi-tenancy), elasticidad\index{elasticidad@elasticidad}
+rápida y servicio medido (pago por uso).
+\end{defbox}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \node[circle, fill=uteqGreen, text=white, font=\bfseries,
+        minimum size=2.2cm, align=center] (centro) at (0,0) {Cloud\\Computing};
+  % Autoservicio (90 deg = arriba)
+  \node[process, minimum width=2.8cm, align=center] (n90) at (90:4.0) {Autoservicio\\bajo demanda};
+  \draw[arrow] (centro) -- (n90);
+  % Acceso (18 deg)
+  \node[process, minimum width=2.8cm, align=center] (n18) at (18:4.0) {Acceso\\por red};
+  \draw[arrow] (centro) -- (n18);
+  % Agrupacion (306 deg)
+  \node[process, minimum width=2.8cm, align=center] (n306) at (306:4.0) {Agrupaci\'{o}n\\de recursos};
+  \draw[arrow] (centro) -- (n306);
+  % Elasticidad (234 deg)
+  \node[process, minimum width=2.8cm, align=center] (n234) at (234:4.0) {Elasticidad\\r\'{a}pida};
+  \draw[arrow] (centro) -- (n234);
+  % Servicio medido (162 deg)
+  \node[process, minimum width=2.8cm, align=center] (n162) at (162:4.0) {Servicio\\medido};
+  \draw[arrow] (centro) -- (n162);
+\end{tikzpicture}
+\caption{Las cinco características esenciales de la computación en la nube (NIST).}
+\label{fig:cloud_nist}
+\end{figure}
+
+\begin{notabox}
+\textbf{CAPEX vs OPEX}: Con infraestructura propia (on-premise), la institución
+incurre en gasto de capital (CAPEX): compra de servidores, racks, refrigeración,
+licencias. Con la nube se convierte en gasto operativo (OPEX): pago por lo que se
+usa \parencite{armbrust2010}. Un servidor de matrícula que se usa intensamente 2 semanas al año no necesita estar encendido (ni pagado) el resto del tiempo.
+\end{notabox}
+
+%------------------------------------------------------------
+\section{Modelos de servicio en la nube: IaaS, PaaS, SaaS y serverless}
+%------------------------------------------------------------
+El NIST define tres modelos de servicio que se distinguen por el punto hasta el cual el proveedor gestiona la pila de software. En la infraestructura como servicio (IaaS\index{iaas@IaaS}), el cliente recibe capacidad de procesamiento, almacenamiento y red, y controla el sistema operativo y las aplicaciones; en la plataforma como servicio (PaaS\index{paas@PaaS}), despliega sus propias aplicaciones sobre lenguajes y herramientas que ofrece el proveedor, sin administrar los servidores; y en el software como servicio (SaaS\index{saas@SaaS}), solo usa aplicaciones que el proveedor ejecuta en su infraestructura \parencite{mell2011}. El modelo sin servidor, posterior a esa definición, reduce aún más la parte que gestiona el cliente, que se limita al código de sus funciones \parencite{schleiersmith2021}. La Figura~\ref{fig:iaas_paas_saas} muestra qué capas gestiona cada parte y la Tabla~\ref{tab:modelos_nube} relaciona cada modelo con ejemplos conocidos.
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}
+			\def\cw{2.75} \def\ch{0.5} \def\gap{0.2}
+			\tikzset{prov/.style={fill=uteqGreen, draw=white, text=white}, cli/.style={fill=gray!15, draw=white, text=black}}
+			\foreach \c/\lbl/\ej/\np in {0/On-premise/Servidor propio/0, 1/IaaS/{AWS EC2, Azure VM}/3, 2/PaaS/{Heroku, App Engine}/6, 3/SaaS/{Gmail, Salesforce}/8, 4/Serverless (FaaS)/AWS Lambda/7}{
+				\pgfmathsetmacro{\x}{\c*(\cw+\gap)}
+				\node[font=\bfseries, text=uteqDark] at (\x+\cw/2, 8*\ch+0.35) {\lbl};
+				\node[font=\itshape, text=gray!70!black] at (\x+\cw/2, -0.3) {\ej};
+				\foreach \i/\nom in {0/Hardware, 1/Virtualización, 2/Red y discos, 3/Sistema operativo, 4/Middleware, 5/Runtime, 6/Datos, 7/Aplicación}{
+					\ifnum\i<\np\relax \def\sty{prov}\else\def\sty{cli}\fi
+					\node[\sty, rectangle, minimum width=\cw cm, minimum height=\ch cm, inner sep=0pt, anchor=south west] at (\x, \i*\ch) {\nom};
+				}
+				\draw[gray!50, rounded corners=2pt] (\x,0) rectangle (\x+\cw, 8*\ch);
+			}
+			\node[prov, rectangle, minimum width=0.5cm, minimum height=0.3cm] at (4.4,-0.95) {};
+			\node[anchor=west] at (4.7,-0.95) {Gestionado por el proveedor};
+			\node[cli, rectangle, draw=gray!50, minimum width=0.5cm, minimum height=0.3cm] at (9.0,-0.95) {};
+			\node[anchor=west] at (9.3,-0.95) {Gestionado por el cliente};
+		\end{tikzpicture}
+	\caption{Modelos de servicio en la nube: capas verdes son responsabilidad del proveedor.}
+\label{fig:iaas_paas_saas}
+\end{figure}
+
+\begin{table}[H]
+	\centering
+	\caption{Modelos de servicio en la nube, con ejemplos y su uso en Andesur.}
+	\label{tab:modelos_nube}
+\begin{tabularx}{\linewidth}{@{}lXXX@{}}
+  \toprule
+  \rowcolor{uteqLight}
+  \textbf{Modelo} & \textbf{Gestiona el cliente} & \textbf{Ejemplos reales} & \textbf{Caso universitario} \\
+  \midrule
+  \textbf{IaaS} & OS, middleware, runtime, datos, apps &
+    AWS EC2, Azure VM, GCP Compute Engine &
+    Servidor de BD institucional gestionado por TI \\
+  \textbf{PaaS} & Solo apps y datos &
+    Heroku, Google App Engine, Azure App Service &
+    Desplegar \code{svc-estudiantes} sin administrar el servidor \\
+  \textbf{SaaS} & Solo configuración y datos propios &
+    Office 365, Google Workspace, Zoom &
+    Email institucional y videoconferencias \\
+  \textbf{Serverless} & Solo el código de la función &
+    AWS Lambda, Cloud Functions, Azure Functions &
+    Notificaciones de matrícula sin servidor dedicado \\
+  \bottomrule
+\end{tabularx}
+\end{table}
+
+%------------------------------------------------------------
+\section{Arquitectura serverless y FaaS}
+En el modelo de funciones como servicio (FaaS\index{faas@FaaS}), el desarrollador escribe solo funciones y el proveedor de nube se encarga de los servidores, del escalado y del cobro por uso \parencite{schleiersmith2021, eismann2021}. Primero se explica cómo esas funciones se activan por eventos; después, el ciclo de vida de una función en AWS Lambda\index{aws lambda@AWS Lambda}, que determina su rendimiento y su costo.
+
+%------------------------------------------------------------
+
+\subsection{Funciones activadas por eventos}
+
+\begin{defbox}{Serverless / FaaS (Function as a Service)}
+En una arquitectura \textbf{serverless\index{serverless@serverless}}, el desarrollador escribe funciones
+individuales que se ejecutan en respuesta a eventos. La plataforma gestiona
+automáticamente el provisionamiento, el escalado (incluyendo escalar a \emph{cero}
+cuando no hay tráfico) y la disponibilidad\index{disponibilidad@disponibilidad}. El cobro se basa en el uso real, es decir, en el número de invocaciones y en el tiempo de ejecución \parencite{schleiersmith2021, eismann2021}.
+\end{defbox}
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[trg/.style={rectangle, rounded corners=3pt, draw=noteOrange, fill=noteLight, align=center, minimum width=3cm, minimum height=0.95cm},
+			fn/.style={rectangle, rounded corners=3pt, draw=uteqDark, fill=white, align=center, minimum width=3.3cm, minimum height=0.75cm, font=\ttfamily},
+			svc/.style={rectangle, rounded corners=3pt, draw=practiceBlue, fill=practiceLight, align=center, minimum width=2.6cm, minimum height=0.95cm},
+			arr/.style={-Stealth, thick, uteqDark},
+			sub/.style={font=\ttfamily, text=gray!70!black},
+			ttl/.style={font=\bfseries, text=uteqDark}]
+			\node[ttl] at (0,3.2) {Disparadores};
+			\node[ttl] at (5,3.2) {Plataforma FaaS};
+			\node[ttl] at (10,3.2) {Servicios gestionados};
+			\node[trg] (api) at (0,2.2) {API Gateway\\[-1pt]{\ttfamily POST /notificar}};
+			\node[trg] (qu) at (0,0.9) {Cola SQS\\[-1pt]{\ttfamily eventos-matricula}};
+			\node[trg] (s3) at (0,-0.4) {Evento S3\\[-1pt]{\ttfamily nuevo-archivo.csv}};
+			\node[trg] (cr) at (0,-1.7) {EventBridge\\[-1pt]{\ttfamily cron: lunes 08:00}};
+			\node[fn] (f1) at (5,1.55) {fn-notificar()};
+			\node[fn] (f2) at (5,-0.4) {fn-procesar-csv()};
+			\node[fn] (f3) at (5,-1.7) {fn-reporte()};
+			\begin{scope}[on background layer]
+				\node[rectangle, rounded corners=6pt, draw=uteqGreen, fill=uteqLight, fit=(f1)(f3), inner xsep=10pt, inner ysep=12pt] (plat) {};
+			\end{scope}
+			\node[font=\itshape, text=uteqDark, anchor=north] at (plat.north) {escala de 0 a $N$ instancias};
+			\node[svc] (ses) at (10,1.55) {Amazon SES\\[-1pt]{correo}};
+			\node[svc] (db) at (10,-0.4) {DynamoDB\\[-1pt]{datos}};
+			\node[svc] (out) at (10,-1.7) {Amazon S3\\[-1pt]{reportes}};
+			\draw[arr] (api.east) -- ++(0.8,0) |- ([yshift=1.5mm]f1.west);
+			\draw[arr] (qu.east) -- ++(0.8,0) |- ([yshift=-1.5mm]f1.west);
+			\draw[arr] (s3) -- (f2);
+			\draw[arr] (cr) -- (f3);
+			\draw[arr] (f1) -- (ses);
+			\draw[arr] (f2) -- (db);
+			\draw[arr] (f3) -- (out);
+			\node[rectangle, rounded corners=3pt, draw=gray!50, fill=gray!8] at (5,-2.95) {Sin servidores que administrar: se paga solo por invocación y sin costo en reposo};
+		\end{tikzpicture}
+	\caption{Arquitectura serverless: funciones efímeras activadas por eventos con escalado automático.}
+\label{fig:serverless_arch}
+\end{figure}
+
+\subsection{Ciclo de vida de una función Lambda}
+
+Cuando llega una petición y no hay una instancia disponible, la plataforma debe crear el entorno de ejecución de la función, lo que añade una demora conocida como \textbf{arranque en frío\index{arranque en frio@arranque en frío}}. Para evitarla en las peticiones siguientes, la plataforma conserva durante un tiempo las instancias que quedan inactivas y las reutiliza \parencite{wangl2018}. La Figura~\ref{fig:lambda_lifecycle} resume ese ciclo.
+
+\begin{figure}[H]
+	\centering
+		\begin{tikzpicture}[st/.style={rectangle, rounded corners=4pt, draw=uteqDark, fill=uteqLight, align=center, minimum width=2.5cm, minimum height=1.0cm},
+			arr/.style={-Stealth, thick, uteqDark},
+			lbl/.style={fill=white, inner sep=1.5pt}]
+			\node[st, fill=practiceLight, draw=practiceBlue] (init) at (0,0) {\textbf{Init}\\{arranque en frío}};
+			\node[st, fill=uteqGreen, text=white] (run) at (3.8,0) {\textbf{Ejecución}\\{se factura}};
+			\node[st] (idle) at (8.2,0) {\textbf{Inactiva}\\{instancia caliente}};
+			\node[st, fill=gray!15, draw=gray!60] (frz) at (12.0,0) {\textbf{Congelada}};
+			\node[st, fill=gray!15, draw=gray!60] (dst) at (12.0,-2.4) {\textbf{Destruida}};
+			\draw[arr] (init) -- node[lbl, below=0.6cm]{demora de arranque} (run);
+			\draw[arr] ([yshift=2mm]run.east) -- node[lbl, above=2pt]{completa} ([yshift=2mm]idle.west);
+			\draw[arr, practiceBlue] ([yshift=-2mm]idle.west) -- node[lbl, below=2pt, text=practiceBlue]{nueva petición} ([yshift=-2mm]run.east);
+			\draw[arr] (idle) -- node[lbl, above=2pt]{sin tráfico} (frz);
+			\draw[arr] (frz) -- node[lbl, right=2pt]{tiempo sin uso} (dst);
+			\draw[arr, practiceBlue] (dst.west) -- (0,-2.4) node[lbl, midway, below=2pt, text=practiceBlue]{nueva petición: se paga de nuevo el arranque en frío} -- (init.south);
+			\node[font=\itshape, text=uteqGreen!70!black] at (3.8,0.95) {única fase facturada (por ms)};
+		\end{tikzpicture}
+	\caption{Ciclo de vida de una función Lambda: solo se factura durante la ejecución efectiva.}
+\label{fig:lambda_lifecycle}
+\end{figure}
+
+%------------------------------------------------------------
+\section{Implementación Java para AWS Lambda}
+%------------------------------------------------------------
+
+El ejemplo es una función que recibe un evento de matrícula y envía la notificación correspondiente; se construye como un proyecto Maven, se prueba con JUnit\index{junit@JUnit} y, por último, se ejecuta en local con AWS SAM CLI.
+El trabajo se divide en tres pasos: el proyecto Maven con sus dependencias, el modelo del evento junto con el manejador de la función, y las pruebas unitarias\index{prueba unitaria@prueba unitaria} con la ejecución local.
+
+
+\subsection{Proyecto Maven y dependencias}
+
+La función solo necesita las bibliotecas de AWS Lambda\index{aws lambda@AWS Lambda} y Jackson, y se empaqueta como un único JAR con todas sus dependencias.
+
+\begin{idebox}{IntelliJ IDEA --- Crear proyecto Maven: \texttt{lambda-notificacion}}
+\resetpasos
+\paso{Abrir IntelliJ IDEA $\to$ \textbf{File $\to$ New $\to$ Project}.
+  Seleccionar \textbf{Maven Archetype} $\to$ archetype \code{maven-archetype-quickstart}.
+  \textbf{GroupId}: \code{com.example.distribuidas},
+  \textbf{ArtifactId}: \code{lambda-notificacion}, \textbf{Versión}: \code{1.0.0}.}
+\paso{Reemplazar el contenido de \code{pom.xml}:}
+\begin{lstlisting}[style=JavaStyle, language=XML]
+<properties>
+    <maven.compiler.release>25</maven.compiler.release>
+</properties>
+<dependencies>
+    <dependency>
+        <groupId>com.amazonaws</groupId>
+        <artifactId>aws-lambda-java-core</artifactId>
+        <version>1.3.0</version>
+    </dependency>
+    <dependency>
+        <groupId>com.amazonaws</groupId>
+        <artifactId>aws-lambda-java-events</artifactId>
+        <version>3.16.0</version>
+    </dependency>
+    <dependency>
+        <groupId>tools.jackson.core</groupId>   <!-- Jackson 3 -->
+        <artifactId>jackson-databind</artifactId>
+        <version>3.3.0</version>
+    </dependency>
+    <dependency>
+        <groupId>org.junit.jupiter</groupId>
+        <artifactId>junit-jupiter</artifactId>
+        <version>6.1.3</version>
+        <scope>test</scope>
+    </dependency>
+</dependencies>
+<build>
+  <plugins>
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-shade-plugin</artifactId>
+      <version>3.6.2</version>
+      <executions>
+        <execution>
+          <phase>package</phase>
+          <goals><goal>shade</goal></goals>
+        </execution>
+      </executions>
+    </plugin>
+  </plugins>
+</build>
+\end{lstlisting}
+\paso{Crear el paquete: clic derecho en \code{src/main/java} $\to$
+  \textbf{New Package} $\to$ \code{com.example.distribuidas.lambda}.}
+\end{idebox}
+
+\subsection{Modelo del evento y manejador de la función}
+
+Dos registros de Java definen el contrato de la función: el evento que recibe y la respuesta que devuelve. El manejador recibe el evento ya deserializado, valida sus campos y registra cada paso en el log de la plataforma.
+
+\begin{lstlisting}[style=JavaStyle,
+  caption={MatriculaEvent.java --- Record para el evento de entrada}]
+package com.example.distribuidas.lambda;
+
+/**
+ * Evento de entrada: {"cedula":"0912345678","email":"...",
+ *                     "materia":"Aplic. Distribuidas","periodo":"2026-1"}
+ */
+public record MatriculaEvent(
+    String cedula,
+    String email,
+    String materia,
+    String periodo
+) {
+    public boolean esValido() {
+        return cedula != null && !cedula.isBlank()
+            && email != null && email.contains("@")
+            && materia != null && !materia.isBlank()
+            && periodo != null && !periodo.isBlank();
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle,
+  caption={LambdaResponse.java --- Record para la respuesta estandarizada}]
+package com.example.distribuidas.lambda;
+
+import java.time.Instant;
+
+public record LambdaResponse(int statusCode, String estado,
+                              String mensaje, String timestamp) {
+
+    public static LambdaResponse ok(String msg) {
+        return new LambdaResponse(200, "OK", msg, Instant.now().toString());
+    }
+    public static LambdaResponse error(int code, String msg) {
+        return new LambdaResponse(code, "ERROR", msg, Instant.now().toString());
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=JavaStyle,
+  caption={FnNotificacionMatricula.java --- Handler principal de AWS Lambda}]
+package com.example.distribuidas.lambda;
+
+import com.amazonaws.services.lambda.runtime.*;
+import tools.jackson.databind.json.JsonMapper;
+import java.util.Map;
+
+/**
+ * Lambda que notifica al estudiante cuando su matricula es confirmada.
+ *
+ * Despliegue:
+ *   aws lambda create-function \
+ *     --function-name fn-notificacion-matricula \
+ *     --runtime java25 \
+ *     --handler com.example.distribuidas.lambda.FnNotificacionMatricula::handleRequest \
+ *     --zip-file fileb://target/lambda-notificacion-1.0.0.jar \
+ *     --timeout 15 --memory-size 512
+ */
+public class FnNotificacionMatricula
+        implements RequestHandler<Map<String, Object>, LambdaResponse> {
+
+    private static final JsonMapper JSON = JsonMapper.builder().build();
+
+    @Override
+    public LambdaResponse handleRequest(Map<String, Object> evento, Context ctx) {
+        LambdaLogger log = ctx.getLogger();
+        log.log("RequestId: " + ctx.getAwsRequestId());
+
+        try {
+            // 1. Deserializar el evento
+            MatriculaEvent m = JSON.convertValue(evento, MatriculaEvent.class);
+            log.log("Evento: cedula=" + m.cedula() + " email=" + m.email());
+
+            // 2. Validar campos obligatorios
+            if (!m.esValido()) {
+                return LambdaResponse.error(400,
+                    "Campos obligatorios: cedula, email, materia, periodo");
+            }
+
+            // 3. Construir email de confirmacion
+            String cuerpo = """
+                Estimado/a estudiante (CI: %s),
+                Su matricula en '%s' (periodo %s) fue CONFIRMADA.
+                Sistema Academico Distribuido
+                """.formatted(m.cedula(), m.materia(), m.periodo());
+            log.log("Email generado para: " + m.email());
+
+            // 4. En produccion: enviar con AWS SES
+            // SesClient.create().sendEmail(req -> req
+            //   .destination(d -> d.toAddresses(m.email()))
+            //   .message(msg -> msg
+            //     .subject(s -> s.data("Confirmacion de Matricula"))
+            //     .body(b -> b.text(t -> t.data(cuerpo)))));
+
+            return LambdaResponse.ok("Notificacion enviada a " + m.email());
+
+        } catch (Exception e) {
+            log.log("ERROR: " + e.getMessage());
+            return LambdaResponse.error(500, "Error: " + e.getMessage());
+        }
+    }
+}
+\end{lstlisting}
+
+\subsection{Pruebas unitarias y ejecución local}
+
+El manejador es una clase Java corriente, de modo que puede probarse con JUnit\index{junit@JUnit} sin desplegarlo, usando un contexto simulado. Después, SAM CLI ejecuta la función dentro de un contenedor\index{contenedor@contenedor} que reproduce el entorno de Lambda.
+
+\begin{lstlisting}[style=JavaStyle,
+  caption={FnNotificacionMatriculaTest.java --- Pruebas unitarias locales}]
+package com.example.distribuidas.lambda;
+
+import com.amazonaws.services.lambda.runtime.*;
+import org.junit.jupiter.api.*;
+import java.util.Map;
+import static org.junit.jupiter.api.Assertions.*;
+
+class FnNotificacionMatriculaTest {
+
+    private FnNotificacionMatricula fn;
+
+    @BeforeEach void setUp() { fn = new FnNotificacionMatricula(); }
+
+    @Test @DisplayName("Notificacion exitosa con datos validos")
+    void notificacionExitosa() {
+        var evento = Map.<String,Object>of(
+            "cedula",  "0912345678",
+            "email",   "ana@example.com",
+            "materia", "Aplicaciones Distribuidas",
+            "periodo", "2026-1"
+        );
+        LambdaResponse resp = fn.handleRequest(evento, mockContext());
+        assertEquals(200, resp.statusCode());
+        assertTrue(resp.mensaje().contains("ana@example.com"));
+    }
+
+    @Test @DisplayName("Retorna 400 si faltan campos obligatorios")
+    void camposFaltantes() {
+        var eventoInvalido = Map.<String,Object>of("cedula", "0912345678");
+        LambdaResponse resp = fn.handleRequest(eventoInvalido, mockContext());
+        assertEquals(400, resp.statusCode());
+    }
+
+    @Test @DisplayName("Retorna 400 si el email es invalido")
+    void emailInvalido() {
+        var evento = Map.<String,Object>of(
+            "cedula", "123", "email", "no-es-un-email",
+            "materia", "SD", "periodo", "2026-1");
+        LambdaResponse resp = fn.handleRequest(evento, mockContext());
+        assertEquals(400, resp.statusCode());
+    }
+
+    /** Context minimo para pruebas (no requiere AWS) */
+    private Context mockContext() {
+        return new Context() {
+            public String getAwsRequestId() { return "test-local-001"; }
+            public int getMemoryLimitInMB() { return 512; }
+            public LambdaLogger getLogger() {
+                return msg -> System.out.println("[TEST] " + msg);
+            }
+            public String getLogGroupName()  { return ""; }
+            public String getLogStreamName() { return ""; }
+            public String getFunctionName()  { return "fn-test"; }
+            public String getFunctionVersion(){ return "$LATEST"; }
+            public String getInvokedFunctionArn(){ return ""; }
+            public com.amazonaws.services.lambda.runtime.CognitoIdentity
+                getIdentity(){ return null; }
+            public com.amazonaws.services.lambda.runtime.ClientContext
+                getClientContext(){ return null; }
+            public int getRemainingTimeInMillis(){ return 15000; }
+        };
+    }
+}
+\end{lstlisting}
+
+\begin{idebox}{IntelliJ IDEA + Terminal --- Prueba local con SAM CLI}
+\resetpasos
+\paso{Instalar AWS SAM CLI: \url{https://docs.aws.amazon.com/serverless-application-model/latest/developerguide/install-sam-cli.html}
+  (requiere Docker Desktop en ejecución).}
+\paso{Crear \code{template.yaml} en la raíz del proyecto:}
+\begin{lstlisting}[style=YAMLStyle]
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Resources:
+  FnNotificacion:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: >-
+        com.example.distribuidas.lambda.FnNotificacionMatricula::handleRequest
+      Runtime: java25
+      CodeUri: target/lambda-notificacion-1.0.0.jar
+      MemorySize: 512
+      Timeout: 15
+      Events:
+        ApiNotificar:
+          Type: Api
+          Properties:
+            Path: /notificar
+            Method: post
+\end{lstlisting}
+
+\paso{Crear \code{evento.json} para la prueba local:}
+\begin{lstlisting}[style=YAMLStyle]
+{
+  "cedula": "0912345678",
+  "email":  "ana.torres@example.com",
+  "materia": "Aplicaciones Distribuidas",
+  "periodo": "2026-1"
+}
+\end{lstlisting}
+
+
+\paso{Compilar y ejecutar:}
+\begin{lstlisting}[style=BashStyle]
+# Compilar el fat-JAR (incluye todas las dependencias)
+mvn clean package -DskipTests
+
+# Invocar la funcion localmente
+sam local invoke FnNotificacion --event evento.json
+
+# O levantar un servidor HTTP local (simula API Gateway)
+sam local start-api --port 3000
+
+# Probar con curl en otra terminal
+curl -X POST http://localhost:3000/notificar \
+     -H "Content-Type: application/json" \
+     -d @evento.json
+\end{lstlisting}
+
+
+\paso{Verificar la respuesta esperada:}
+\begin{lstlisting}[style=BashStyle]
+{"statusCode":200,"estado":"OK",
+ "mensaje":"Notificacion enviada a ana.torres@example.com",
+ "timestamp":"2026-07-27T14:23:11.543Z"}
+\end{lstlisting}
+
+
+\end{idebox}
+
+%------------------------------------------------------------
+\section{Comparativa de proveedores de nube}
+%------------------------------------------------------------
+
+\noindent\begin{tabularx}{\linewidth}{@{}lXXX@{}}
+  \toprule
+  \rowcolor{uteqLight}
+  \textbf{Servicio} & \textbf{AWS} & \textbf{Google Cloud} & \textbf{Azure} \\
+  \midrule
+  Cómputo IaaS     & EC2         & Compute Engine     & Virtual Machines \\
+  Cómputo PaaS     & Elastic Beanstalk & App Engine  & App Service \\
+  Serverless FaaS  & Lambda      & Cloud Functions    & Azure Functions \\
+  Contenedores     & ECS / EKS   & GKE                & AKS \\
+  BD relacional    & RDS / Aurora& Cloud SQL          & Azure SQL \\
+  BD NoSQL         & DynamoDB    & Firestore          & CosmosDB \\
+  Almacenamiento   & S3          & Cloud Storage      & Blob Storage \\
+  Mensajería       & SQS / SNS   & Pub/Sub            & Service Bus \\
+  \textbf{Free Tier FaaS} & 1M inv./mes & 2M inv./mes & 1M inv./mes \\
+  \bottomrule
+\end{tabularx}
+
+%------------------------------------------------------------
+\section{Despliegue en Google Cloud Run (contenedores serverless)}
+\label{sec:run}
+%------------------------------------------------------------
+
+\begin{notabox}
+\textbf{Cloud Run} ejecuta \emph{contenedores\index{contenedor@contenedor}} (no solo funciones individuales)
+de forma serverless\index{serverless@serverless}. Es ideal para desplegar el \code{svc-estudiantes} completo
+sin gestionar servidores, reutilizando exactamente el mismo \code{Dockerfile}
+del Capítulo~\ref{cap:docker}.
+\end{notabox}
+\begin{lstlisting}[style=BashStyle,
+  caption={Desplegar svc-estudiantes en Google Cloud Run (GCP Free Tier)}]
+# 1. Autenticarse con Google Cloud CLI
+gcloud auth login
+gcloud config set project distribuidas-demo
+
+# 2. Habilitar los servicios necesarios
+gcloud services enable run.googleapis.com \
+                        artifactregistry.googleapis.com \
+                        cloudbuild.googleapis.com
+
+# 3. Construir y subir la imagen con Cloud Build (sin Docker local)
+gcloud builds submit --tag \
+  gcr.io/distribuidas-demo/svc-estudiantes:v1 .
+
+# 4. Desplegar en Cloud Run
+gcloud run deploy svc-estudiantes \
+  --image gcr.io/distribuidas-demo/svc-estudiantes:v1 \
+  --platform managed \
+  --region us-central1 \
+  --allow-unauthenticated \
+  --port 8080 \
+  --memory 512Mi \
+  --min-instances 0 \
+  --max-instances 10 \
+  --set-env-vars SPRING_PROFILES_ACTIVE=prod
+
+# 5. Obtener la URL publica asignada automaticamente
+gcloud run services describe svc-estudiantes \
+  --region us-central1 --format="value(status.url)"
+# Ejemplo: https://svc-estudiantes-abc123-uc.a.run.app
+
+# 6. Verificar el API desde internet
+curl https://svc-estudiantes-abc123-uc.a.run.app/api/v1/estudiantes
+\end{lstlisting}
+
+%------------------------------------------------------------
+\section{Llevar Andesur a la nube sin perder el control del costo}
+%------------------------------------------------------------
+
+La demanda de la plataforma de Andesur es muy desigual: durante tres días por periodo recibe varias veces la carga habitual, y el resto del tiempo su uso es moderado. Dimensionar servidores propios para el pico dejaría la mayor parte de la capacidad ociosa durante el año, por lo que el equipo evalúa el despliegue en la nube, cuya elasticidad\index{elasticidad@elasticidad} y pago por uso responden a este patrón \parencite{mell2011}.
+La propuesta combina cuatro decisiones: contenedores\index{contenedor@contenedor} administrados para los servicios, funciones para las tareas programadas, elasticidad para el pico de matrícula y bases de datos con capacidad fija.
+
+
+\subsection{Contenedores administrados para los servicios}
+
+Los tres servicios ya están empaquetados como imágenes (Capítulo~\ref{cap:docker}), de modo que se despliegan en una plataforma de contenedores\index{contenedor@contenedor} administrada como Cloud Run, que ajusta el número de instancias según las peticiones recibidas. Esta opción conserva el código de Spring Boot\index{spring boot@Spring Boot} sin cambios y evita administrar servidores.
+
+\subsection{Funciones para las tareas programadas}
+
+El envío de avisos de vencimiento de pago, en cambio, se ejecuta como una función: se activa con un evento programado, procesa la lista de matrículas sin pagar y termina. Su ejecución dura segundos y ocurre pocas veces al día, lo que encaja con el modelo de funciones como servicio, en el que solo se paga por el tiempo de ejecución.
+
+\subsection{Elasticidad para el pico de matrícula}
+
+Para el periodo de matrícula se fija un número mínimo de instancias en cada servicio, de modo que el primer estudiante no sufra el arranque en frío\index{arranque en frio@arranque en frío}. Se fija también un máximo, que protege a las bases de datos de recibir más conexiones de las que pueden atender. Terminado el pico, el mínimo vuelve a cero en los servicios que lo permiten.
+
+\subsection{Bases de datos con capacidad fija}
+
+Las bases de datos no se trasladan al modelo sin servidor. El equipo elige servicios administrados de PostgreSQL y MongoDB\index{mongodb@MongoDB} con capacidad fija, porque el control de cupos del Capítulo~\ref{cap:concurrencia} depende de transacciones y bloqueos que no conviene someter a cambios bruscos de capacidad.
+
+%------------------------------------------------------------
+\section{Ejercicios resueltos}
+%------------------------------------------------------------
+
+\ejercicio{Clasificación de servicios en la nube}
+Una universidad necesita: (a) servidores PostgreSQL gestionados por TI;
+(b) plataforma donde los docentes suban apps sin administrar el OS;
+(c) email institucional; (d) función que envíe alertas con más de 3 faltas.
+
+\textbf{Solución}:
+(a) \textbf{IaaS\index{iaas@IaaS}} --- TI gestiona OS, middleware\index{middleware@middleware} y PostgreSQL sobre VMs del proveedor.
+(b) \textbf{PaaS\index{paas@PaaS}} --- los docentes solo suben la app; el proveedor gestiona servidor y runtime.
+(c) \textbf{SaaS\index{saas@SaaS}} --- los usuarios simplemente usan Gmail/Office 365 sin administrar nada.
+(d) \textbf{Serverless\index{serverless@serverless}/FaaS\index{faas@FaaS}} --- Lambda se activa solo cuando se detectan las faltas;
+costo cero en reposo.
+
+\ejercicio{Análisis de costo: serverless vs servidor dedicado}
+La función Lambda recibe 5\,000 invocaciones/día durante 15 días de matrícula/año.
+Cada ejecución: 200 ms, 512 MB. AWS Lambda\index{aws lambda@AWS Lambda} cobra \$0.0000166528 por GB-segundo.
+
+\[
+  \text{GB-s por invocación} = \frac{512}{1024}\,\text{GB} \times 0.200\,\text{s}
+  = 0.1\;\text{GB-s}
+\]
+\[
+  \text{Total} = 5000 \times 15 \times 0.1 = 7{,}500\;\text{GB-s}
+  \;\Rightarrow\;
+  7500 \times \$0.0000166528 \approx \mathbf{\$0.12/a\tilde{n}o}
+\]
+
+Con AWS Free Tier (1M invocaciones/mes incluidas): \textbf{costo \$0.00}.
+Un servidor EC2 t3.micro equivalente cuesta \textasciitilde\$8.50/mes = \$102/año
+incluso apagado los 350 días restantes.
+
+\ejercicio{Diseño de arquitectura en la nube para el sistema de notas}
+\textbf{Requisitos}: guardar notas, notificar al publicarlas, generar reportes mensuales.
+
+\textbf{Solución (AWS)}:
+\textit{API\index{api@API} Gateway\index{pasarela de api@pasarela de API}} $\to$ \code{fn-guardar-nota} (Lambda + RDS + SNS publish) $\to$
+\textit{SNS tópico\index{topico@tópico}} $\to$ \code{fn-notificar-email} (SES) $\to$ email al estudiante.
+\textit{EventBridge cron} (1º de cada mes) $\to$ \code{fn-generar-reporte} (consulta RDS,
+escribe PDF en S3).
+\textit{CloudFront} distribuye el frontend (HTML/JS) desde un bucket S3 estático.
